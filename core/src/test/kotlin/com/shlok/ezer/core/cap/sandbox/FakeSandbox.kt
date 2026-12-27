@@ -9,7 +9,7 @@ import java.io.File
 import java.nio.file.Files
 import com.shlok.ezer.core.workspace.NioFdSys
 import com.shlok.ezer.core.workspace.SandboxPaths
-import com.shlok.ezer.core.learn.knowledge.ScriptEntry
+import com.shlok.ezer.core.engine.knowledge.ScriptEntry
 import com.shlok.ezer.core.workspace.WorkspaceFileGate
 import com.shlok.ezer.core.workspace.SandboxTree
 

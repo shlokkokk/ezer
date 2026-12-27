@@ -3,9 +3,9 @@ package com.shlok.ezer.core.agent
 import com.shlok.ezer.core.model.TokenEstimate
 import com.shlok.ezer.core.screen.observation.Place
 import com.shlok.ezer.core.model.Author
-import com.shlok.ezer.core.learn.knowledge.KnowledgeEntry
-import com.shlok.ezer.core.learn.knowledge.Link
-import com.shlok.ezer.core.learn.knowledge.Surface
+import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
+import com.shlok.ezer.core.engine.knowledge.Link
+import com.shlok.ezer.core.engine.knowledge.Surface
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
@@ -324,8 +324,8 @@ class RuntimeStateHistoryTest {
 
 class ForegroundAddsNoSkillsIndexTest {
     @Test fun foregroundAppAddsNoSkillLines() = runBlocking {
-        val catalog = com.shlok.ezer.core.learn.knowledge.GuideCatalog.loadBundled()
-        val store = com.shlok.ezer.core.learn.knowledge.KnowledgeStore(com.shlok.ezer.core.learn.knowledge.KnowledgeStore.loadBundled())
+        val catalog = com.shlok.ezer.core.engine.knowledge.GuideCatalog.loadBundled()
+        val store = com.shlok.ezer.core.engine.knowledge.KnowledgeStore(com.shlok.ezer.core.engine.knowledge.KnowledgeStore.loadBundled())
         val screen = object : com.shlok.ezer.core.screen.uistate.ScreenPort by FakeScreen() {
             override suspend fun snapshot() = com.shlok.ezer.core.screen.uistate.ScreenSnapshot("s", "com.whatsapp", emptyList(), 1080, 2400)
         }

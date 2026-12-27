@@ -2,9 +2,9 @@ package com.shlok.ezer.core.tool
 
 import com.shlok.ezer.core.safety.gate.IrreversibleDetector
 import com.shlok.ezer.core.safety.gate.needsCheck
-import com.shlok.ezer.core.learn.knowledge.Link
-import com.shlok.ezer.core.learn.knowledge.KnowledgeEntry
-import com.shlok.ezer.core.learn.knowledge.Surface
+import com.shlok.ezer.core.engine.knowledge.Link
+import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
+import com.shlok.ezer.core.engine.knowledge.Surface
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenPort

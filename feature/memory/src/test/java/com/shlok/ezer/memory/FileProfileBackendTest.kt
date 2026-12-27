@@ -1,7 +1,7 @@
 package com.shlok.ezer.memory
 
-import com.shlok.ezer.core.learn.memory.ProfileEntry
-import com.shlok.ezer.core.learn.memory.ProfileStatus
+import com.shlok.ezer.core.engine.memory.ProfileEntry
+import com.shlok.ezer.core.engine.memory.ProfileStatus
 import com.shlok.ezer.settings.KeyCipher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

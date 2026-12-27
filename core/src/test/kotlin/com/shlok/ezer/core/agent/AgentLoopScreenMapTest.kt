@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.learn.knowledge.KnowledgeEntry
-import com.shlok.ezer.core.learn.knowledge.KnowledgeStore
-import com.shlok.ezer.core.learn.knowledge.Surface
+import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
+import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
+import com.shlok.ezer.core.engine.knowledge.Surface
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.screen.map.ScreenGraph

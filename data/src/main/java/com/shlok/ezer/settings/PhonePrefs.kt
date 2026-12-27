@@ -3,7 +3,7 @@ package com.shlok.ezer.settings
 import android.content.Context
 import android.content.SharedPreferences
 import com.shlok.ezer.core.cap.phone.OperatingPace
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject

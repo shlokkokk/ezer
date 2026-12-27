@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.web
 
-import com.shlok.ezer.core.learn.knowledge.SiteCommandFile
+import com.shlok.ezer.core.engine.knowledge.SiteCommandFile
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.observation.Place

@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.learn.knowledge.ChannelFacts
-import com.shlok.ezer.core.learn.knowledge.KnowledgeStore
-import com.shlok.ezer.core.learn.knowledge.entry
+import com.shlok.ezer.core.engine.knowledge.ChannelFacts
+import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
+import com.shlok.ezer.core.engine.knowledge.entry
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part

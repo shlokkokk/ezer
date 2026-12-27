@@ -2,7 +2,7 @@ package com.shlok.ezer.core.learn.replay
 
 import com.shlok.ezer.core.net.jsonObjectOrNull
 import com.shlok.ezer.core.model.Author
-import com.shlok.ezer.core.learn.knowledge.KnowledgeStore
+import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part

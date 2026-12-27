@@ -29,12 +29,12 @@ import com.shlok.ezer.core.tool.PluginScriptTool
 import com.shlok.ezer.core.tool.PluginToolSpec
 import com.shlok.ezer.core.tool.ScriptRunner
 import com.shlok.ezer.core.general.GeneralGroup
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
-import com.shlok.ezer.core.learn.memory.MemoryStore
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.memory.MemoryStore
 import com.shlok.ezer.core.run.record.RunRecords
-import com.shlok.ezer.core.learn.memory.ProfileStore
-import com.shlok.ezer.core.learn.memory.UserUtterances
-import com.shlok.ezer.core.learn.skills.PersonalSkills
+import com.shlok.ezer.core.engine.memory.ProfileStore
+import com.shlok.ezer.core.engine.memory.UserUtterances
+import com.shlok.ezer.core.engine.skills.PersonalSkills
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.LegacyNames
@@ -125,7 +125,7 @@ fun toolDispatcher(
     
     personalSkills: PersonalSkills? = null,
     
-    selfConfig: com.shlok.ezer.core.self.SelfConfig? = null,
+    selfConfig: com.shlok.ezer.core.engine.self.SelfConfig? = null,
     
     runRecords: RunRecords? = null,
     
@@ -165,9 +165,9 @@ fun toolDispatcher(
     
     webFetch: com.shlok.ezer.core.search.WebFetch? = null,
     
-    self: com.shlok.ezer.core.self.SelfPort? = null,
+    self: com.shlok.ezer.core.engine.self.SelfPort? = null,
     
-    selfOperate: com.shlok.ezer.core.self.SelfPort? = null,
+    selfOperate: com.shlok.ezer.core.engine.self.SelfPort? = null,
     phoneCalls: com.shlok.ezer.core.calls.PhoneCallPort? = null,
     
     phoneData: com.shlok.ezer.core.cap.phonedata.PhoneDataPort? = null,
@@ -176,7 +176,7 @@ fun toolDispatcher(
     /** Null on a phone without app actions. */
     appActions: com.shlok.ezer.core.cap.appactions.AppActionsPort? = null,
     
-    taskMemory: com.shlok.ezer.core.learn.memory.TaskMemoryStore? = null,
+    taskMemory: com.shlok.ezer.core.engine.memory.TaskMemoryStore? = null,
     
     notices: com.shlok.ezer.core.engine.proactive.NoticeSource? = null,
     
@@ -192,7 +192,7 @@ fun toolDispatcher(
     
     miniapps: com.shlok.ezer.core.miniapp.MiniAppPort? = null,
     
-    skillFetch: com.shlok.ezer.core.learn.skills.SkillFetch? = null,
+    skillFetch: com.shlok.ezer.core.engine.skills.SkillFetch? = null,
     /** Without it no message is held back because of a name. */
     people: com.shlok.ezer.core.person.PeoplePort? = null,
 ): ToolDispatcher {

@@ -5,8 +5,8 @@ import android.content.Intent
 import android.os.Build
 import android.provider.AlarmClock
 import android.provider.MediaStore
-import com.shlok.ezer.core.learn.knowledge.AppKind
-import com.shlok.ezer.core.learn.knowledge.AppKindLookup
+import com.shlok.ezer.core.engine.knowledge.AppKind
+import com.shlok.ezer.core.engine.knowledge.AppKindLookup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

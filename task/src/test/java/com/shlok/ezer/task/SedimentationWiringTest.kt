@@ -5,12 +5,12 @@ import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.RunOutcome
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.screen.observation.Place
-import com.shlok.ezer.core.learn.skills.PersonalSkill
-import com.shlok.ezer.core.learn.skills.SkillDrafter
-import com.shlok.ezer.core.learn.skills.SkillStatus
+import com.shlok.ezer.core.engine.skills.PersonalSkill
+import com.shlok.ezer.core.engine.skills.SkillDrafter
+import com.shlok.ezer.core.engine.skills.SkillStatus
 import com.shlok.ezer.core.learn.replay.ROUTE_DISABLED_STATE
 import com.shlok.ezer.core.learn.replay.Route
 import com.shlok.ezer.core.learn.replay.RouteStore

@@ -7,13 +7,13 @@ import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.core.agent.SystemPrompt
 import com.shlok.ezer.core.prompt.PersonaPrompt
 import com.shlok.ezer.core.run.record.Redactor
-import com.shlok.ezer.core.learn.memory.UserUtterances
+import com.shlok.ezer.core.engine.memory.UserUtterances
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.run.RunOrigin
-import com.shlok.ezer.core.learn.knowledge.KnowledgeStore
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.settings.MemorySwitches

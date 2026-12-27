@@ -4,7 +4,7 @@ import java.io.Closeable
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
-import com.shlok.ezer.core.learn.knowledge.ScriptEntry
+import com.shlok.ezer.core.engine.knowledge.ScriptEntry
 import com.shlok.ezer.core.workspace.SandboxError
 import com.shlok.ezer.core.workspace.WorkspaceFileGate
 import com.shlok.ezer.core.workspace.SandboxTree

@@ -8,8 +8,8 @@ import com.shlok.ezer.chat.LibraryFile
 import com.shlok.ezer.chat.ui.Elsewhere
 import com.shlok.ezer.chat.ui.ElsewhereKind
 import com.shlok.ezer.contracts.MiniAppsAccess
-import com.shlok.ezer.core.learn.memory.MemoryStatus
-import com.shlok.ezer.core.learn.skills.SkillMeta
+import com.shlok.ezer.core.engine.memory.MemoryStatus
+import com.shlok.ezer.core.engine.skills.SkillMeta
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.memory.MemoryRuntime
 import com.shlok.ezer.settings.FeatureFlags

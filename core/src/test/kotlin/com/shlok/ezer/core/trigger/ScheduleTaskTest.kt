@@ -70,7 +70,7 @@ class ScheduleTaskTest {
     @Test fun aPlanIsSavedWithItsPeopleAndSaysWhoIsOpen() = runBlocking {
         var saved: TriggerDefinition? = null
         val tools = toolDispatcher(FakeScreen(), conversationId = "conversation", scheduleTrigger = { saved = it; Scheduled(true) },
-            utterances = com.shlok.ezer.core.learn.memory.UserUtterances(), people = Contacts)
+            utterances = com.shlok.ezer.core.engine.memory.UserUtterances(), people = Contacts)
         val r = tools.execute(Part.ToolCall("c", "schedule_task",
             """{"goal":"text max and leo good night","to":["max","leo"],"repeatAt":"23:00"}"""), ActionPass()).content
         assertEquals(listOf("Max"), saved!!.people.map { it.name })
@@ -85,7 +85,7 @@ class ScheduleTaskTest {
             people = listOf(max), sendsAllowed = true)
         suspend fun edit(json: String) = EditingAdmin(plan).also { admin ->
             toolDispatcher(FakeScreen(), conversationId = "conversation", scheduleAdmin = admin,
-                utterances = com.shlok.ezer.core.learn.memory.UserUtterances(), people = Contacts).execute(Part.ToolCall("e", "schedule_task", json), ActionPass())
+                utterances = com.shlok.ezer.core.engine.memory.UserUtterances(), people = Contacts).execute(Part.ToolCall("e", "schedule_task", json), ActionPass())
         }.plan
         edit("""{"op":"edit","triggerId":"plan","repeatAt":"10:00"}""").let { assertEquals(listOf(max) to true, it.people to it.sendsAllowed) }
         edit("""{"op":"edit","triggerId":"plan","goal":"text max to pay"}""").let { assertEquals(listOf(max) to false, it.people to it.sendsAllowed) }

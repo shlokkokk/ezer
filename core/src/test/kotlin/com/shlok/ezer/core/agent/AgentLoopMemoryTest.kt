@@ -1,11 +1,11 @@
 package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.model.Author
-import com.shlok.ezer.core.learn.memory.MemoryKind
-import com.shlok.ezer.core.learn.memory.MemorySource
-import com.shlok.ezer.core.learn.memory.UserUtterances
-import com.shlok.ezer.core.learn.memory.finishReply
-import com.shlok.ezer.core.learn.memory.memStore
+import com.shlok.ezer.core.engine.memory.MemoryKind
+import com.shlok.ezer.core.engine.memory.MemorySource
+import com.shlok.ezer.core.engine.memory.UserUtterances
+import com.shlok.ezer.core.engine.memory.finishReply
+import com.shlok.ezer.core.engine.memory.memStore
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
@@ -133,7 +133,7 @@ class AgentLoopMemoryTest {
         val found = model.requests[1].last { it.role == Role.Tool }.parts.filterIsInstance<Part.ToolResult>().single().content
         val result = model.requests[2].last { it.role == Role.Tool }.parts.filterIsInstance<Part.ToolResult>().single().content
         assertTrue("$found -> $result", "\"ok\":true" in result)
-        assertTrue(s.items.value.none { it.id == target.id && it.status == com.shlok.ezer.core.learn.memory.MemoryStatus.active })
+        assertTrue(s.items.value.none { it.id == target.id && it.status == com.shlok.ezer.core.engine.memory.MemoryStatus.active })
     }
 
     @Test fun aDeleteProposedDuringADiscussionIsNotCarriedOut() {
@@ -151,7 +151,7 @@ class AgentLoopMemoryTest {
         }
         assertTrue(end.toString(), end is com.shlok.ezer.core.agent.TaskState.Succeeded)
         assertTrue(events.filterIsInstance<RunEvent.ToolResult>().single { it.tool == "memory_edit" }.resultJson.contains("edit_not_requested"))
-        assertTrue("That one is still there", s.items.value.any { it.id == target.id && it.status == com.shlok.ezer.core.learn.memory.MemoryStatus.active })
+        assertTrue("That one is still there", s.items.value.any { it.id == target.id && it.status == com.shlok.ezer.core.engine.memory.MemoryStatus.active })
     }
 
     @Test fun severalRefusedSavesDoNotStopTheRunAsFailed() {
@@ -206,13 +206,13 @@ class AgentLoopMemoryTest {
         }
         assertTrue(end.toString(), end is com.shlok.ezer.core.agent.TaskState.Succeeded)
         assertEquals(10, s.items.value.size)
-        assertTrue(s.items.value.all { it.source.type == com.shlok.ezer.core.learn.memory.MemoryContext.INFERRED })
+        assertTrue(s.items.value.all { it.source.type == com.shlok.ezer.core.engine.memory.MemoryContext.INFERRED })
     }
 
     @Test fun aRunThatFindsAnInferredMemoryFinishesNormally() {
         val s = memStore()
         s.add(MemoryKind.fact, "User often orders from that place on Midtown Road", listOf("takeout"),
-            MemorySource(com.shlok.ezer.core.learn.memory.MemoryContext.INFERRED, "Sum up a few things yourself and save them to memory", atMs = 1)).getOrThrow()
+            MemorySource(com.shlok.ezer.core.engine.memory.MemoryContext.INFERRED, "Sum up a few things yourself and save them to memory", atMs = 1)).getOrThrow()
         val events = mutableListOf<RunEvent>()
         val model = FakeModel(
             ModelReply(listOf(Part.ToolCall("s1", "memory_search", """{"query":"takeout"}""")), StopReason.ToolUse, null),

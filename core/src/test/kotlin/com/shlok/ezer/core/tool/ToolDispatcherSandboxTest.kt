@@ -5,7 +5,7 @@ import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.sandbox.CommandResult
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
 import com.shlok.ezer.core.sandbox.SandboxStatus
-import com.shlok.ezer.core.learn.knowledge.ScriptEntry
+import com.shlok.ezer.core.engine.knowledge.ScriptEntry
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -141,9 +141,9 @@ class ToolDispatcherSandboxTest {
     }
 
     @Test fun personalSkillViewWithSandboxReady() = runTest {
-        val catalog = com.shlok.ezer.core.learn.knowledge.GuideCatalog.withPersonal(
-            com.shlok.ezer.core.learn.knowledge.GuideCatalog.loadBundled(),
-            com.shlok.ezer.core.learn.skills.InMemoryPersonalSkills(com.shlok.ezer.core.learn.skills.personalSkill("my-trip")),
+        val catalog = com.shlok.ezer.core.engine.knowledge.GuideCatalog.withPersonal(
+            com.shlok.ezer.core.engine.knowledge.GuideCatalog.loadBundled(),
+            com.shlok.ezer.core.engine.skills.InMemoryPersonalSkills(com.shlok.ezer.core.engine.skills.personalSkill("my-trip")),
         )
         val d = toolDispatcher(FakeScreen(), false, catalog, sandbox = sb, workspace = { "conv1" })
         val r = d.execute(call("skill_read", buildJsonObject { put("name", "my-trip") })).content

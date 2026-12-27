@@ -1,7 +1,7 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.learn.replay.Anchors
 import com.shlok.ezer.core.screen.map.ScreenGraph

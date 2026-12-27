@@ -1,14 +1,14 @@
 package com.shlok.ezer.memory
 
-import com.shlok.ezer.core.learn.knowledge.ScriptManifest
-import com.shlok.ezer.core.learn.skills.ImportedSkillNote
-import com.shlok.ezer.core.learn.skills.PersonalSkill
-import com.shlok.ezer.core.learn.skills.PersonalSkills
-import com.shlok.ezer.core.learn.skills.SkillDeps
-import com.shlok.ezer.core.learn.skills.SkillOrigin
-import com.shlok.ezer.core.learn.skills.SkillTree
-import com.shlok.ezer.core.learn.skills.SkillStatus
-import com.shlok.ezer.core.learn.skills.SkillRevision
+import com.shlok.ezer.core.engine.knowledge.ScriptManifest
+import com.shlok.ezer.core.engine.skills.ImportedSkillNote
+import com.shlok.ezer.core.engine.skills.PersonalSkill
+import com.shlok.ezer.core.engine.skills.PersonalSkills
+import com.shlok.ezer.core.engine.skills.SkillDeps
+import com.shlok.ezer.core.engine.skills.SkillOrigin
+import com.shlok.ezer.core.engine.skills.SkillTree
+import com.shlok.ezer.core.engine.skills.SkillStatus
+import com.shlok.ezer.core.engine.skills.SkillRevision
 import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json

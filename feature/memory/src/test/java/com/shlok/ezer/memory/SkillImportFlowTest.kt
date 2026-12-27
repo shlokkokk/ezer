@@ -1,6 +1,6 @@
 package com.shlok.ezer.memory
 
-import com.shlok.ezer.core.learn.skills.SkillFetch
+import com.shlok.ezer.core.engine.skills.SkillFetch
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Response

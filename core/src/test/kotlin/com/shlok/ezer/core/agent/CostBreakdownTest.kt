@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.model.TokenEstimate
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
-import com.shlok.ezer.core.learn.knowledge.KnowledgeStore
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.testing.FakeRequest
 import com.shlok.ezer.core.testing.Screen

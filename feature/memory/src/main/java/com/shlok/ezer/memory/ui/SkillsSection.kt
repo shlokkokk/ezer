@@ -25,9 +25,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.core.learn.knowledge.FrontMatter
-import com.shlok.ezer.core.learn.skills.SkillImport
-import com.shlok.ezer.core.learn.skills.SkillMeta
+import com.shlok.ezer.core.engine.knowledge.FrontMatter
+import com.shlok.ezer.core.engine.skills.SkillImport
+import com.shlok.ezer.core.engine.skills.SkillMeta
 import com.shlok.ezer.chat.AttachFilesProvider
 import com.shlok.ezer.memory.SkillImportFlow
 import androidx.compose.runtime.rememberCoroutineScope

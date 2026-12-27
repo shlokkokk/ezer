@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.general
 
-import com.shlok.ezer.core.learn.memory.TaskMemory
-import com.shlok.ezer.core.learn.memory.TaskMemoryIndex
-import com.shlok.ezer.core.learn.memory.TaskMemoryStore
+import com.shlok.ezer.core.engine.memory.TaskMemory
+import com.shlok.ezer.core.engine.memory.TaskMemoryIndex
+import com.shlok.ezer.core.engine.memory.TaskMemoryStore
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.prompt.Feedback

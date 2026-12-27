@@ -2,7 +2,7 @@ package com.shlok.ezer.settings
 
 import com.shlok.ezer.contracts.CapsuleModeAccess
 import com.shlok.ezer.core.cap.phone.OperatingPace
-import com.shlok.ezer.core.self.SelfConfig
+import com.shlok.ezer.core.engine.self.SelfConfig
 import com.shlok.ezer.contracts.ThemeAccent
 import com.shlok.ezer.contracts.ThemeMode
 

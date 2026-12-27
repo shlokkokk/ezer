@@ -4,8 +4,8 @@ import com.shlok.ezer.core.assembly.allTools
 import com.shlok.ezer.core.assembly.knownToolNames
 import com.shlok.ezer.core.assembly.knownTools
 import com.shlok.ezer.core.assembly.legacyNames
-import com.shlok.ezer.core.learn.knowledge.KnowledgeIndex
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.knowledge.KnowledgeIndex
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import com.shlok.ezer.core.tool.Verb

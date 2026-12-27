@@ -1,10 +1,10 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
-import com.shlok.ezer.core.learn.memory.MemoryExtractor
-import com.shlok.ezer.core.learn.memory.MemoryKind
-import com.shlok.ezer.core.learn.memory.MemorySource
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.memory.MemoryExtractor
+import com.shlok.ezer.core.engine.memory.MemoryKind
+import com.shlok.ezer.core.engine.memory.MemorySource
 import com.shlok.ezer.settings.MemorySwitches
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -16,7 +16,7 @@ class RunLearningMemoryTest {
     private val catalog = GuideCatalog.loadBundled()
     private val extractJson = """{"ops":[{"op":"add","kind":"preference","content":"user orders takeout without cilantro","quote":"no cilantro from now on"}]}"""
 
-    private fun aftermath(utterances: List<String>, saved: List<com.shlok.ezer.core.learn.memory.Change> = emptyList()) = RunAftermath(
+    private fun aftermath(utterances: List<String>, saved: List<com.shlok.ezer.core.engine.memory.Change> = emptyList()) = RunAftermath(
         "conv-1", "run-1", "order takeout", TaskState.Succeeded("ok"), utterances, saved, listOf("x"), emptySet(), knownTools(), events = { emptyList() },
     )
 
@@ -91,7 +91,7 @@ class RunLearningMemoryTest {
     @Test fun aRunGivenNotificationContextIsNotMinedForMemory() = runBlocking {
         fun run(observed: String?): Int {
             val store = memoryStore()
-            val utterances = com.shlok.ezer.core.learn.memory.UserUtterances()
+            val utterances = com.shlok.ezer.core.engine.memory.UserUtterances()
             val events = mutableListOf<com.shlok.ezer.core.run.record.RunEvent>()
             val screen = java.lang.reflect.Proxy.newProxyInstance(
                 com.shlok.ezer.core.screen.uistate.ScreenPort::class.java.classLoader, arrayOf(com.shlok.ezer.core.screen.uistate.ScreenPort::class.java),

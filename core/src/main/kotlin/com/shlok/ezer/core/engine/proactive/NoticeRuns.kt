@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.engine.proactive
 
 import com.shlok.ezer.core.general.NOTICES_READ
-import com.shlok.ezer.core.learn.memory.TaskMemory
-import com.shlok.ezer.core.learn.memory.TaskMemoryRecorder
+import com.shlok.ezer.core.engine.memory.TaskMemory
+import com.shlok.ezer.core.engine.memory.TaskMemoryRecorder
 import com.shlok.ezer.core.run.record.RunEvent
 
 object NoticeRuns {

@@ -4,7 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import com.shlok.ezer.contracts.AppLaunchPort
-import com.shlok.ezer.core.self.SelfScreen
+import com.shlok.ezer.core.engine.self.SelfScreen
 
 /** Receives the app's immutable notification PendingIntent. */
 class SelfNotificationActivity : Activity() {

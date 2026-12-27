@@ -8,10 +8,10 @@ import com.shlok.ezer.cap.sandbox.SkillsSync
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.contracts.TaskRunNotes
 import com.shlok.ezer.core.sandbox.SandboxStatus
-import com.shlok.ezer.core.learn.memory.MemoryItem
-import com.shlok.ezer.core.learn.memory.MemoryStore
-import com.shlok.ezer.core.learn.memory.ProfileStore
-import com.shlok.ezer.core.learn.memory.TaskMemoryStore
+import com.shlok.ezer.core.engine.memory.MemoryItem
+import com.shlok.ezer.core.engine.memory.MemoryStore
+import com.shlok.ezer.core.engine.memory.ProfileStore
+import com.shlok.ezer.core.engine.memory.TaskMemoryStore
 import com.shlok.ezer.settings.PlainData
 import com.shlok.ezer.memory.PersonalSkillFiles
 import com.shlok.ezer.knowledge.AppKnowledgeFiles

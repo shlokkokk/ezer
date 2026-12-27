@@ -1,8 +1,8 @@
 package com.shlok.ezer.teach
 
 import android.view.accessibility.AccessibilityEvent
-import com.shlok.ezer.core.learn.teach.TeachEventKind
-import com.shlok.ezer.core.learn.teach.TeachObservation
+import com.shlok.ezer.core.engine.teach.TeachEventKind
+import com.shlok.ezer.core.engine.teach.TeachObservation
 
 object TeachEvents {
     fun capture(event: AccessibilityEvent, displayId: Int): TeachObservation? {

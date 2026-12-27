@@ -1,6 +1,6 @@
 package com.shlok.ezer.self
 
-import com.shlok.ezer.core.self.SelfScreen
+import com.shlok.ezer.core.engine.self.SelfScreen
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

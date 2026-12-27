@@ -1,7 +1,7 @@
 package com.shlok.ezer.memory
 
-import com.shlok.ezer.core.learn.memory.ProfileBackend
-import com.shlok.ezer.core.learn.memory.ProfileEntry
+import com.shlok.ezer.core.engine.memory.ProfileBackend
+import com.shlok.ezer.core.engine.memory.ProfileEntry
 import com.shlok.ezer.core.engine.workspace.DamagedFiles
 import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.diag.EzerLog

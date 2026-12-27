@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.safety.guard.GuardCode
-import com.shlok.ezer.core.learn.memory.MemoryItem
-import com.shlok.ezer.core.learn.memory.MemoryPersistence
-import com.shlok.ezer.core.learn.memory.MemoryStore
-import com.shlok.ezer.core.learn.memory.UserUtterances
+import com.shlok.ezer.core.engine.memory.MemoryItem
+import com.shlok.ezer.core.engine.memory.MemoryPersistence
+import com.shlok.ezer.core.engine.memory.MemoryStore
+import com.shlok.ezer.core.engine.memory.UserUtterances
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
@@ -126,8 +126,8 @@ internal object PromptSurfaceFeedback {
         }, clock = { 1L }, ids = { "m" })
         val withMem = toolDispatcher(FakeScreen(), memory = mem, utterances = UserUtterances().apply { add("Check my orders") })
         add("memory quote not from user", withMem, "memory_save", """{"kind":"fact","content":"x","quote":"Other words"}""")
-        val withSkills = toolDispatcher(FakeScreen(), skills = com.shlok.ezer.core.learn.knowledge.GuideCatalog.loadBundled(), utterances = UserUtterances().apply { add("Create a skill for me") },
-            personalSkills = com.shlok.ezer.core.learn.skills.InMemoryPersonalSkills())
+        val withSkills = toolDispatcher(FakeScreen(), skills = com.shlok.ezer.core.engine.knowledge.GuideCatalog.loadBundled(), utterances = UserUtterances().apply { add("Create a skill for me") },
+            personalSkills = com.shlok.ezer.core.engine.skills.InMemoryPersonalSkills())
         add("skill save missing section", withSkills, "skill_save",
             """{"markdown":"---\nname: order-coffee\ndisplay: Order coffee\ndescription: Use when ordering coffee\n---\n## Entry point\nOpen the app","quote":"Create a skill for me"}""")
 

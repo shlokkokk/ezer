@@ -1,9 +1,9 @@
 package com.shlok.ezer.frontdesk
 
-import com.shlok.ezer.core.learn.memory.MemoryItem
-import com.shlok.ezer.core.learn.memory.MemoryKind
-import com.shlok.ezer.core.learn.memory.MemorySource
-import com.shlok.ezer.core.learn.memory.MemoryStatus
+import com.shlok.ezer.core.engine.memory.MemoryItem
+import com.shlok.ezer.core.engine.memory.MemoryKind
+import com.shlok.ezer.core.engine.memory.MemorySource
+import com.shlok.ezer.core.engine.memory.MemoryStatus
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

@@ -414,13 +414,13 @@ class ToolDispatcherTest {
 
     @Test fun lookupToolsListedOnlyWithCatalogAndAreReadOnly() = runTest {
         assertFalse(toolDispatcher(FakeScreen()).definitions().any { it.name in lookupTools })
-        val d = toolDispatcher(FakeScreen(), skills = com.shlok.ezer.core.learn.knowledge.GuideCatalog.loadBundled())
+        val d = toolDispatcher(FakeScreen(), skills = com.shlok.ezer.core.engine.knowledge.GuideCatalog.loadBundled())
         assertTrue(d.definitions().map { it.name }.containsAll(lookupTools))
         for (t in lookupTools) assertFalse(t, isWritingTool(t, JsonObject(emptyMap())))
     }
 
     @Test fun knowledgeAndSkillLookupsThroughDispatcher() = runTest {
-        val d = toolDispatcher(FakeScreen(), skills = com.shlok.ezer.core.learn.knowledge.GuideCatalog.loadBundled())
+        val d = toolDispatcher(FakeScreen(), skills = com.shlok.ezer.core.engine.knowledge.GuideCatalog.loadBundled())
         val found = d.execute(call("knowledge_search", """{"query":"Amazon"}""")).content
         val matches = found["matches"]!!.jsonArray
         assertTrue(matches.size in 1..10)

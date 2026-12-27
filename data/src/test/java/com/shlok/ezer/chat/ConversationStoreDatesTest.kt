@@ -1,8 +1,8 @@
 package com.shlok.ezer.chat
 
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.learn.memory.MemoryNote
-import com.shlok.ezer.core.learn.memory.NoteKind
+import com.shlok.ezer.core.engine.memory.MemoryNote
+import com.shlok.ezer.core.engine.memory.NoteKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule

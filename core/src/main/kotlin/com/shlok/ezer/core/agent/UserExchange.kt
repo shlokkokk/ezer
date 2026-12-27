@@ -6,7 +6,7 @@ import com.shlok.ezer.core.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.safety.gate.DeclareResult
 import com.shlok.ezer.core.safety.gate.TargetAppRestoreFailed
 import com.shlok.ezer.core.general.RequestConfirmation
-import com.shlok.ezer.core.learn.memory.UserUtterances
+import com.shlok.ezer.core.engine.memory.UserUtterances
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent

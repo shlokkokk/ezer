@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.general
 
-import com.shlok.ezer.core.learn.memory.ProfileChange
+import com.shlok.ezer.core.engine.memory.ProfileChange
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.ArgError

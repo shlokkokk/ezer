@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.replay
 
-import com.shlok.ezer.core.learn.knowledge.KnowledgeStore
+import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
 import com.shlok.ezer.core.miniapp.PageValues
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message

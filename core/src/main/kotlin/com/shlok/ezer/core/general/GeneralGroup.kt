@@ -7,6 +7,6 @@ internal object GeneralGroup {
         Wait, ViewPastScreens, ViewUserScreen, AskUser, RequestConfirmation, AskForList, HandToUser, HandleObstacle, EndNotDone,
         KnowledgeSearch, KnowledgeRead, SkillSearch, SkillRead, SkillSave, SkillImportTool, MemorySearch, MemorySave, MemoryEdit, ProfileEdit, HistoryRead, NoticesRead, WebSearchTool, WebFetchTool, ScheduleTask, SpawnAgent,
         TaskMemorySearch, TaskMemoryTimeline, TaskMemoryStepRead,
-        com.shlok.ezer.core.self.SettingsList, com.shlok.ezer.core.self.SettingsSet,
-    ) + com.shlok.ezer.core.self.SelfGroup.tools
+        com.shlok.ezer.core.engine.self.SettingsList, com.shlok.ezer.core.engine.self.SettingsSet,
+    ) + com.shlok.ezer.core.engine.self.SelfGroup.tools
 }

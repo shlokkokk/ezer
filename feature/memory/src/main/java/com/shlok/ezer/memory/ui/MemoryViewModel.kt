@@ -1,21 +1,21 @@
 package com.shlok.ezer.memory.ui
 
-import com.shlok.ezer.core.learn.memory.MemoryIndex
-import com.shlok.ezer.core.learn.memory.MemoryItem
-import com.shlok.ezer.core.learn.memory.MemoryKind
-import com.shlok.ezer.core.learn.memory.MemoryRejected
-import com.shlok.ezer.core.learn.memory.MemorySource
-import com.shlok.ezer.core.learn.memory.MemoryStatus
-import com.shlok.ezer.core.learn.memory.MemoryStore
-import com.shlok.ezer.core.learn.knowledge.FrontMatter
-import com.shlok.ezer.core.learn.skills.SkillDrafter
-import com.shlok.ezer.core.learn.skills.SkillMeta
+import com.shlok.ezer.core.engine.memory.MemoryIndex
+import com.shlok.ezer.core.engine.memory.MemoryItem
+import com.shlok.ezer.core.engine.memory.MemoryKind
+import com.shlok.ezer.core.engine.memory.MemoryRejected
+import com.shlok.ezer.core.engine.memory.MemorySource
+import com.shlok.ezer.core.engine.memory.MemoryStatus
+import com.shlok.ezer.core.engine.memory.MemoryStore
+import com.shlok.ezer.core.engine.knowledge.FrontMatter
+import com.shlok.ezer.core.engine.skills.SkillDrafter
+import com.shlok.ezer.core.engine.skills.SkillMeta
 import com.shlok.ezer.memory.SkillImportFlow
 import com.shlok.ezer.core.assembly.knownToolNames
-import com.shlok.ezer.core.learn.skills.PersonalSkill
-import com.shlok.ezer.core.learn.skills.PersonalSkills
-import com.shlok.ezer.core.learn.skills.SkillRepair
-import com.shlok.ezer.core.learn.skills.SkillStatus
+import com.shlok.ezer.core.engine.skills.PersonalSkill
+import com.shlok.ezer.core.engine.skills.PersonalSkills
+import com.shlok.ezer.core.engine.skills.SkillRepair
+import com.shlok.ezer.core.engine.skills.SkillStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -192,7 +192,7 @@ class MemoryViewModel(
         fun sourceLine(s: MemorySource): String =
             if (s.type == "manual") S.memory.manual
             else SimpleDateFormat(S.memory.datePatternMd, uiLocale()).format(Date(s.atMs)).let { day ->
-                if (s.type == com.shlok.ezer.core.learn.memory.MemoryContext.INFERRED) S.memory.inferred(day = day, words = s.quote.orEmpty())
+                if (s.type == com.shlok.ezer.core.engine.memory.MemoryContext.INFERRED) S.memory.inferred(day = day, words = s.quote.orEmpty())
                 else if (s.channel != null && s.channel != "Ui") S.memory.saidVia(day = day, channel = s.channel.orEmpty(), words = s.quote.orEmpty())
                 else S.memory.said(day = day, words = s.quote.orEmpty())
             }

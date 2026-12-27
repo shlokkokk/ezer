@@ -13,9 +13,9 @@ import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.settings.PersonaStore
 import com.shlok.ezer.core.agent.GeneratedAudio
 import com.shlok.ezer.core.agent.GeneratedPhoto
-import com.shlok.ezer.core.learn.memory.MemoryNote
-import com.shlok.ezer.core.learn.memory.NoteKind
-import com.shlok.ezer.core.learn.skills.SkillNote
+import com.shlok.ezer.core.engine.memory.MemoryNote
+import com.shlok.ezer.core.engine.memory.NoteKind
+import com.shlok.ezer.core.engine.skills.SkillNote
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged

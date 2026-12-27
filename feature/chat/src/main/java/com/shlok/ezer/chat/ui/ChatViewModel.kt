@@ -24,10 +24,10 @@ import com.shlok.ezer.chat.ChatReduce
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.learn.memory.MemoryItem
-import com.shlok.ezer.core.learn.memory.MemoryNote
+import com.shlok.ezer.core.engine.memory.MemoryItem
+import com.shlok.ezer.core.engine.memory.MemoryNote
 import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.learn.skills.SkillNote
+import com.shlok.ezer.core.engine.skills.SkillNote
 import com.shlok.ezer.contracts.TaskRunNotes
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.settings.Prerequisites

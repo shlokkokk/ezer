@@ -1,9 +1,9 @@
 package com.shlok.ezer.chat
 
 import com.shlok.ezer.contracts.SharedFile
-import com.shlok.ezer.core.learn.memory.MemoryNote
+import com.shlok.ezer.core.engine.memory.MemoryNote
 import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.learn.skills.SkillNote
+import com.shlok.ezer.core.engine.skills.SkillNote
 import com.shlok.ezer.contracts.SteerNote
 import com.shlok.ezer.contracts.SteerState
 import com.shlok.ezer.contracts.unconsumed

@@ -3,11 +3,11 @@ package com.shlok.ezer.core.agent
 import com.shlok.ezer.core.model.TokenEstimate
 import com.shlok.ezer.core.cap.root.RootPort
 import com.shlok.ezer.core.cap.root.RootRun
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
-import com.shlok.ezer.core.learn.memory.MemoryItem
-import com.shlok.ezer.core.learn.memory.MemoryPersistence
-import com.shlok.ezer.core.learn.memory.MemoryStore
-import com.shlok.ezer.core.learn.memory.UserUtterances
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.memory.MemoryItem
+import com.shlok.ezer.core.engine.memory.MemoryPersistence
+import com.shlok.ezer.core.engine.memory.MemoryStore
+import com.shlok.ezer.core.engine.memory.UserUtterances
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
@@ -23,7 +23,7 @@ import com.shlok.ezer.core.cap.web.FakeWebPort
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.learn.knowledge.KnowledgeStore
+import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
 
 class PromptSurfaceTest {
     private class Mem : MemoryPersistence {
@@ -69,7 +69,7 @@ class PromptSurfaceTest {
                     FakeScreen(), visionEnabled = true, skills = GuideCatalog.loadBundled(), vision = VisionService(says(), JvmTestImageOps),
                     web = FakeWebPort(), inlineScreen = true, deepLinks = true,
                     memory = mem, utterances = UserUtterances(), sandbox = FakeSandbox(SandboxStatus.Ready(network = false)), workspace = { "w" },
-                    personalSkills = com.shlok.ezer.core.learn.skills.InMemoryPersonalSkills(),
+                    personalSkills = com.shlok.ezer.core.engine.skills.InMemoryPersonalSkills(),
                     runSpec = com.shlok.ezer.core.run.RunSpec(com.shlok.ezer.core.run.RunId("t"), "t", "thread",
                         priorTurns = listOf(Turn("Earlier", "OK", "succeeded", runId = "r1"))),
                     childHost = com.shlok.ezer.core.run.ChildRunHost { spec, _ ->

@@ -45,10 +45,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.core.learn.knowledge.FrontMatter
-import com.shlok.ezer.core.learn.skills.PersonalSkill
-import com.shlok.ezer.core.learn.teach.TeachPhase
-import com.shlok.ezer.core.learn.teach.TeachSession
+import com.shlok.ezer.core.engine.knowledge.FrontMatter
+import com.shlok.ezer.core.engine.skills.PersonalSkill
+import com.shlok.ezer.core.engine.teach.TeachPhase
+import com.shlok.ezer.core.engine.teach.TeachSession
 import com.shlok.ezer.teach.TeachNotice
 import com.shlok.ezer.teach.TeachRuntime
 import com.shlok.ezer.teach.TeachUi

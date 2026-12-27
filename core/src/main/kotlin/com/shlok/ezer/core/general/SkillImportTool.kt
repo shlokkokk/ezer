@@ -1,11 +1,11 @@
 package com.shlok.ezer.core.general
 
 import com.shlok.ezer.core.agent.DO_STEPS_TOOL
-import com.shlok.ezer.core.learn.skills.SkillDeps
-import com.shlok.ezer.core.learn.skills.SkillDiscovery
-import com.shlok.ezer.core.learn.skills.SkillImporter
-import com.shlok.ezer.core.learn.skills.SkillOrigin
-import com.shlok.ezer.core.learn.skills.SkillStatus
+import com.shlok.ezer.core.engine.skills.SkillDeps
+import com.shlok.ezer.core.engine.skills.SkillDiscovery
+import com.shlok.ezer.core.engine.skills.SkillImporter
+import com.shlok.ezer.core.engine.skills.SkillOrigin
+import com.shlok.ezer.core.engine.skills.SkillStatus
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.Args
@@ -69,7 +69,7 @@ internal object SkillImportTool : AgentTool {
             put("note", "There are ${found.size} skills here. Ask the user which ones they want, then call skill_import again with skills, " +
                 "or tell them they can pick from the full list in Settings › Assistant › Skills › Import a skill.")
         }
-        val builtin = catalog.items.filter { it.kind != com.shlok.ezer.core.learn.knowledge.PERSONAL_KIND }.map { it.name }.toSet()
+        val builtin = catalog.items.filter { it.kind != com.shlok.ezer.core.engine.knowledge.PERSONAL_KIND }.map { it.name }.toSet()
         val scriptTool = ctx.tools.nameOf(Verb.RunBundledScript)
         val reserved = mutableSetOf<String>()
         val now = System.currentTimeMillis()

@@ -30,20 +30,20 @@ import com.shlok.ezer.core.engine.general.WebFetchTool
 import com.shlok.ezer.core.engine.general.WebSearchTool
 import com.shlok.ezer.core.engine.self.SelfTools
 import com.shlok.ezer.core.engine.tool.EngineTool
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
-import com.shlok.ezer.core.learn.memory.ProfileStore
-import com.shlok.ezer.core.learn.memory.TaskMemoryStore
-import com.shlok.ezer.core.learn.memory.UserUtterances
-import com.shlok.ezer.core.learn.skills.PersonalSkills
-import com.shlok.ezer.core.learn.skills.SkillFetch
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.memory.ProfileStore
+import com.shlok.ezer.core.engine.memory.TaskMemoryStore
+import com.shlok.ezer.core.engine.memory.UserUtterances
+import com.shlok.ezer.core.engine.skills.PersonalSkills
+import com.shlok.ezer.core.engine.skills.SkillFetch
 import com.shlok.ezer.core.engine.proactive.NoticeSource
 import com.shlok.ezer.core.run.ChildRunHost
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.run.record.RunRecords
 import com.shlok.ezer.core.search.WebFetch
 import com.shlok.ezer.core.search.WebSearch
-import com.shlok.ezer.core.self.SelfConfig
-import com.shlok.ezer.core.self.SelfPort
+import com.shlok.ezer.core.engine.self.SelfConfig
+import com.shlok.ezer.core.engine.self.SelfPort
 
 /** What the tools of every task are made of. A part that is not there costs only the tools that need it. */
 internal class GeneralParts(

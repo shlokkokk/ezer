@@ -19,8 +19,8 @@ import com.shlok.ezer.core.sandbox.SandboxShell
 import com.shlok.ezer.core.sandbox.PhoneCommandHandler
 import com.shlok.ezer.core.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
 import com.shlok.ezer.core.sandbox.SandboxStatus
-import com.shlok.ezer.core.learn.knowledge.ScriptEntry
-import com.shlok.ezer.core.learn.knowledge.ScriptManifest
+import com.shlok.ezer.core.engine.knowledge.ScriptEntry
+import com.shlok.ezer.core.engine.knowledge.ScriptManifest
 import com.shlok.ezer.core.cap.sandbox.ShareRules
 import com.shlok.ezer.core.workspace.WorkspacePathCheck
 import kotlinx.coroutines.CancellationException

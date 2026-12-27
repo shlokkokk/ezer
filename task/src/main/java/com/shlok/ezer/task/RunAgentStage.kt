@@ -16,7 +16,7 @@ import com.shlok.ezer.core.agent.ModelRouter
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.cap.web.WEB
-import com.shlok.ezer.core.learn.knowledge.ChannelFacts
+import com.shlok.ezer.core.engine.knowledge.ChannelFacts
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.learn.replay.RouteMatcher
 import com.shlok.ezer.core.run.RunInput

@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.shlok.ezer.cap.phone.a11y.OverlayPlacement
 import com.shlok.ezer.cap.phone.a11y.OverlayWindow
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
-import com.shlok.ezer.core.learn.teach.TeachPhase
+import com.shlok.ezer.core.engine.teach.TeachPhase
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.animationsOff
 import com.shlok.ezer.ui.theme.rememberConfiguredAppearance

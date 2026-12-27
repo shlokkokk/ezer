@@ -1,18 +1,18 @@
 package com.shlok.ezer.core.tool
 
-import com.shlok.ezer.core.learn.knowledge.Link
+import com.shlok.ezer.core.engine.knowledge.Link
 import com.shlok.ezer.core.miniapp.PageValues
-import com.shlok.ezer.core.learn.knowledge.KnowledgeEntry
+import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
 import com.shlok.ezer.core.screen.observation.CORE_SOURCE
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
-import com.shlok.ezer.core.learn.memory.Change
-import com.shlok.ezer.core.learn.memory.UserUtterances
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.memory.Change
+import com.shlok.ezer.core.engine.memory.UserUtterances
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.ToolSpec
-import com.shlok.ezer.core.learn.memory.MemoryContext
-import com.shlok.ezer.core.learn.memory.MemoryStatus
+import com.shlok.ezer.core.engine.memory.MemoryContext
+import com.shlok.ezer.core.engine.memory.MemoryStatus
 import com.shlok.ezer.core.person.Given
 import com.shlok.ezer.core.person.OutsideGuard
 import com.shlok.ezer.core.person.Person

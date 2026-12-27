@@ -1,8 +1,8 @@
 package com.shlok.ezer.memory
 
 import android.security.keystore.UserNotAuthenticatedException
-import com.shlok.ezer.core.learn.memory.MemoryItem
-import com.shlok.ezer.core.learn.memory.MemoryPersistence
+import com.shlok.ezer.core.engine.memory.MemoryItem
+import com.shlok.ezer.core.engine.memory.MemoryPersistence
 import com.shlok.ezer.core.engine.workspace.DamagedFiles
 import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.settings.KeyCipher

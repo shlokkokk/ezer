@@ -1,9 +1,9 @@
 package com.shlok.ezer.plugin
 
-import com.shlok.ezer.core.learn.knowledge.FrontMatter
-import com.shlok.ezer.core.learn.knowledge.GuideInfo
-import com.shlok.ezer.core.learn.skills.PLUGIN_KIND
-import com.shlok.ezer.core.learn.skills.PluginSkills
+import com.shlok.ezer.core.engine.knowledge.FrontMatter
+import com.shlok.ezer.core.engine.knowledge.GuideInfo
+import com.shlok.ezer.core.engine.skills.PLUGIN_KIND
+import com.shlok.ezer.core.engine.skills.PluginSkills
 import java.io.File
 
 class PluginSkillsProvider(

@@ -1,6 +1,6 @@
 package com.shlok.ezer.memory
 
-import com.shlok.ezer.core.learn.skills.SkillFetch
+import com.shlok.ezer.core.engine.skills.SkillFetch
 import com.shlok.ezer.core.engine.net.NetProxy
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit

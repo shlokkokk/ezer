@@ -5,9 +5,9 @@ import com.shlok.ezer.core.agent.GeneratedAudio
 import com.shlok.ezer.core.agent.GeneratedPhoto
 import com.shlok.ezer.core.agent.GeneratedVideo
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.learn.memory.MemoryNote
-import com.shlok.ezer.core.learn.memory.NoteKind
-import com.shlok.ezer.core.learn.skills.SkillNote
+import com.shlok.ezer.core.engine.memory.MemoryNote
+import com.shlok.ezer.core.engine.memory.NoteKind
+import com.shlok.ezer.core.engine.skills.SkillNote
 import com.shlok.ezer.core.miniapp.MiniAppMark
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

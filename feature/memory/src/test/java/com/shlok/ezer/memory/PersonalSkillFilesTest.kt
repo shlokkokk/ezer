@@ -1,11 +1,11 @@
 package com.shlok.ezer.memory
 
-import com.shlok.ezer.core.learn.skills.PersonalSkill
-import com.shlok.ezer.core.learn.skills.PersonalSkills
-import com.shlok.ezer.core.learn.skills.SkillOutcomes
-import com.shlok.ezer.core.learn.skills.SkillResult
-import com.shlok.ezer.core.learn.skills.SkillStatus
-import com.shlok.ezer.core.learn.skills.SkillOrigin
+import com.shlok.ezer.core.engine.skills.PersonalSkill
+import com.shlok.ezer.core.engine.skills.PersonalSkills
+import com.shlok.ezer.core.engine.skills.SkillOutcomes
+import com.shlok.ezer.core.engine.skills.SkillResult
+import com.shlok.ezer.core.engine.skills.SkillStatus
+import com.shlok.ezer.core.engine.skills.SkillOrigin
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -189,7 +189,7 @@ class PersonalSkillFilesTest {
         assertEquals(md, synced.getValue("imported/pdf/SKILL.md").decodeToString())
         assertTrue("imported/pdf/scripts/extract.py" in synced)
         assertTrue(synced.getValue("imported/pdf/scripts/manifest.json").decodeToString().contains("py:pypdf"))
-        f.update("pdf") { com.shlok.ezer.core.learn.skills.SkillOutcomes.record(it, com.shlok.ezer.core.learn.skills.SkillResult.verified, followed = true) }
+        f.update("pdf") { com.shlok.ezer.core.engine.skills.SkillOutcomes.record(it, com.shlok.ezer.core.engine.skills.SkillResult.verified, followed = true) }
         val after = files().get("pdf")!!
         assertEquals(SkillStatus.active, after.status)
         assertEquals("https://github.com/o/r", after.origin?.url)

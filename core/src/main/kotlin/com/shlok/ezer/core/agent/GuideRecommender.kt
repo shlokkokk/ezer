@@ -1,14 +1,14 @@
 package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.model.takeWhole
-import com.shlok.ezer.core.learn.knowledge.KNOWLEDGE_KINDS
-import com.shlok.ezer.core.learn.knowledge.KnowledgeIndex
-import com.shlok.ezer.core.learn.knowledge.PERSONAL_KIND
-import com.shlok.ezer.core.learn.knowledge.RECOMMEND_MIN_SCORE
-import com.shlok.ezer.core.learn.knowledge.SKILL_KINDS
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
-import com.shlok.ezer.core.learn.knowledge.GuideInfo
-import com.shlok.ezer.core.learn.skills.PLUGIN_KIND
+import com.shlok.ezer.core.engine.knowledge.KNOWLEDGE_KINDS
+import com.shlok.ezer.core.engine.knowledge.KnowledgeIndex
+import com.shlok.ezer.core.engine.knowledge.PERSONAL_KIND
+import com.shlok.ezer.core.engine.knowledge.RECOMMEND_MIN_SCORE
+import com.shlok.ezer.core.engine.knowledge.SKILL_KINDS
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.knowledge.GuideInfo
+import com.shlok.ezer.core.engine.skills.PLUGIN_KIND
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull

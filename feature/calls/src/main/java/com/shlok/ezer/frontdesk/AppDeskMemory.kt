@@ -1,7 +1,7 @@
 package com.shlok.ezer.frontdesk
 
-import com.shlok.ezer.core.learn.memory.MemoryIndex
-import com.shlok.ezer.core.learn.memory.MemoryItem
+import com.shlok.ezer.core.engine.memory.MemoryIndex
+import com.shlok.ezer.core.engine.memory.MemoryItem
 import com.shlok.ezer.core.model.takeWhole
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible

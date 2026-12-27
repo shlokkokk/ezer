@@ -25,8 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.core.learn.skills.ImportCandidate
-import com.shlok.ezer.core.learn.skills.SkillOrigin
+import com.shlok.ezer.core.engine.skills.ImportCandidate
+import com.shlok.ezer.core.engine.skills.SkillOrigin
 import com.shlok.ezer.memory.ui.MemoryViewModel
 import com.shlok.ezer.memory.SkillImportFlow
 import com.shlok.ezer.ui.components.ButtonKind

@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.cap.web
 
-import com.shlok.ezer.core.learn.knowledge.SiteCommandFile
+import com.shlok.ezer.core.engine.knowledge.SiteCommandFile
 import com.shlok.ezer.core.net.UrlHost
 import com.shlok.ezer.core.screen.observation.Untrusted
 import com.shlok.ezer.core.prompt.Prompts

@@ -1,14 +1,14 @@
 package com.shlok.ezer.core.general
 
-import com.shlok.ezer.core.learn.knowledge.GuideView
-import com.shlok.ezer.core.learn.knowledge.KNOWLEDGE_KINDS
-import com.shlok.ezer.core.learn.knowledge.KnowledgeIndex
-import com.shlok.ezer.core.learn.knowledge.PERSONAL_KIND
-import com.shlok.ezer.core.learn.knowledge.SKILL_KINDS
-import com.shlok.ezer.core.learn.knowledge.toolsNote
+import com.shlok.ezer.core.engine.knowledge.GuideView
+import com.shlok.ezer.core.engine.knowledge.KNOWLEDGE_KINDS
+import com.shlok.ezer.core.engine.knowledge.KnowledgeIndex
+import com.shlok.ezer.core.engine.knowledge.PERSONAL_KIND
+import com.shlok.ezer.core.engine.knowledge.SKILL_KINDS
+import com.shlok.ezer.core.engine.knowledge.toolsNote
 import com.shlok.ezer.core.prompt.Prompts
-import com.shlok.ezer.core.learn.skills.PLUGIN_KIND
-import com.shlok.ezer.core.learn.skills.PersonalSkills
+import com.shlok.ezer.core.engine.skills.PLUGIN_KIND
+import com.shlok.ezer.core.engine.skills.PersonalSkills
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.ArgError
 import com.shlok.ezer.core.tool.Args

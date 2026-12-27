@@ -140,15 +140,15 @@ sealed interface AppRoute {
     data object MiniApps : AppRoute { override val name get() = "MiniApps" }
 }
 
-internal fun com.shlok.ezer.core.self.SelfScreen.route(): AppRoute = when (this) {
-    com.shlok.ezer.core.self.SelfScreen.Chat -> AppRoute.Chat
-    com.shlok.ezer.core.self.SelfScreen.Settings -> AppRoute.Settings()
-    com.shlok.ezer.core.self.SelfScreen.Memory -> AppRoute.Memory
-    com.shlok.ezer.core.self.SelfScreen.Plans -> AppRoute.Plans
-    com.shlok.ezer.core.self.SelfScreen.Browser -> AppRoute.Browser
-    com.shlok.ezer.core.self.SelfScreen.Models -> AppRoute.Models
-    com.shlok.ezer.core.self.SelfScreen.Usage -> AppRoute.Usage
-    com.shlok.ezer.core.self.SelfScreen.About -> AppRoute.About
+internal fun com.shlok.ezer.core.engine.self.SelfScreen.route(): AppRoute = when (this) {
+    com.shlok.ezer.core.engine.self.SelfScreen.Chat -> AppRoute.Chat
+    com.shlok.ezer.core.engine.self.SelfScreen.Settings -> AppRoute.Settings()
+    com.shlok.ezer.core.engine.self.SelfScreen.Memory -> AppRoute.Memory
+    com.shlok.ezer.core.engine.self.SelfScreen.Plans -> AppRoute.Plans
+    com.shlok.ezer.core.engine.self.SelfScreen.Browser -> AppRoute.Browser
+    com.shlok.ezer.core.engine.self.SelfScreen.Models -> AppRoute.Models
+    com.shlok.ezer.core.engine.self.SelfScreen.Usage -> AppRoute.Usage
+    com.shlok.ezer.core.engine.self.SelfScreen.About -> AppRoute.About
 }
 
 @Stable

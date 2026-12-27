@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.sandbox
 
-import com.shlok.ezer.core.learn.knowledge.ScriptManifest
+import com.shlok.ezer.core.engine.knowledge.ScriptManifest
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.sandbox.CommandResult
 import com.shlok.ezer.core.sandbox.PhoneCommandHandler

@@ -1,13 +1,13 @@
 package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.model.takeWhole
-import com.shlok.ezer.core.learn.memory.MemoryContext
+import com.shlok.ezer.core.engine.memory.MemoryContext
 import com.shlok.ezer.core.miniapp.IndexApp
 import com.shlok.ezer.core.miniapp.MiniAppIndex
 import com.shlok.ezer.core.model.TokenEstimate
-import com.shlok.ezer.core.learn.knowledge.KnowledgeEntry
-import com.shlok.ezer.core.learn.knowledge.SiteCommandFile
-import com.shlok.ezer.core.learn.knowledge.Surface
+import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
+import com.shlok.ezer.core.engine.knowledge.SiteCommandFile
+import com.shlok.ezer.core.engine.knowledge.Surface
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.screen.observation.Place
 import com.shlok.ezer.core.screen.observation.PlaceKind

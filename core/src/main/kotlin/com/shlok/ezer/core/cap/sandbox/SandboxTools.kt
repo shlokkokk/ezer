@@ -38,9 +38,9 @@ import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.ToolIndex
 import com.shlok.ezer.core.tool.OutputClip
 import com.shlok.ezer.core.workspace.*
-import com.shlok.ezer.core.learn.knowledge.ScriptManifest
-import com.shlok.ezer.core.learn.skills.ImportedSkillNote
-import com.shlok.ezer.core.learn.skills.SkillDeps
+import com.shlok.ezer.core.engine.knowledge.ScriptManifest
+import com.shlok.ezer.core.engine.skills.ImportedSkillNote
+import com.shlok.ezer.core.engine.skills.SkillDeps
 
 private const val MB = 1L shl 20
 private const val GB = 1L shl 30

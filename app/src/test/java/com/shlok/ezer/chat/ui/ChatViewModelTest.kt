@@ -2365,9 +2365,9 @@ class ChatViewModelTest {
         override suspend fun save(notes: com.shlok.ezer.contracts.TaskRunNotes) { savedNotes += notes }
     }
     private val notesFlow = MutableStateFlow<Map<String, com.shlok.ezer.contracts.TaskRunNotes>>(emptyMap())
-    private fun item(id: String, content: String) = com.shlok.ezer.core.learn.memory.MemoryItem(
-        id, com.shlok.ezer.core.learn.memory.MemoryKind.preference, content, emptyList(),
-        com.shlok.ezer.core.learn.memory.MemorySource("manual", atMs = 0), com.shlok.ezer.core.learn.memory.MemoryStatus.active, createdAt = 0, updatedAt = 0,
+    private fun item(id: String, content: String) = com.shlok.ezer.core.engine.memory.MemoryItem(
+        id, com.shlok.ezer.core.engine.memory.MemoryKind.preference, content, emptyList(),
+        com.shlok.ezer.core.engine.memory.MemorySource("manual", atMs = 0), com.shlok.ezer.core.engine.memory.MemoryStatus.active, createdAt = 0, updatedAt = 0,
     )
     private val items = MutableStateFlow(listOf(item("a", "user orders takeout without cilantro"), item("b", "user drinks coffee without sugar"), item("p1", "compare prices before ordering takeout")))
 
@@ -2379,7 +2379,7 @@ class ChatViewModelTest {
         }
     }
 
-    private val remembered = com.shlok.ezer.core.learn.memory.MemoryNote(com.shlok.ezer.core.learn.memory.NoteKind.added, "a", "t1", null)
+    private val remembered = com.shlok.ezer.core.engine.memory.MemoryNote(com.shlok.ezer.core.engine.memory.NoteKind.added, "a", "t1", null)
 
     @Test fun memoryNotesShownUnderResult() = runTest {
         val vm = vmWithHistory()
@@ -2420,8 +2420,8 @@ class ChatViewModelTest {
 
     @Test fun suspendedSkillRestoreAndView() = runTest {
         val vm = vmWithHistory()
-        val learned = com.shlok.ezer.core.learn.skills.SkillNote("Ezer learned a skill:send a chat", draftId = "d1")
-        val suspended = com.shlok.ezer.core.learn.skills.SkillNote("this skill has not worked well lately,disabled for now", suspended = "chatapp-msg")
+        val learned = com.shlok.ezer.core.engine.skills.SkillNote("Ezer learned a skill:send a chat", draftId = "d1")
+        val suspended = com.shlok.ezer.core.engine.skills.SkillNote("this skill has not worked well lately,disabled for now", suspended = "chatapp-msg")
         notesFlow.value = mapOf("r1" to com.shlok.ezer.contracts.TaskRunNotes("c1", "r1", skillNotes = listOf(learned, suspended)))
         runCurrent()
         vm.viewSkill(learned)

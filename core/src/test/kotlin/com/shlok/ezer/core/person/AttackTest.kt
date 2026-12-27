@@ -8,7 +8,7 @@ import com.shlok.ezer.core.agent.FakeModel
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.cap.phonedata.PhoneDataPort
-import com.shlok.ezer.core.learn.memory.UserUtterances
+import com.shlok.ezer.core.engine.memory.UserUtterances
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
