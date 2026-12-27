@@ -62,9 +62,9 @@ class NoticeJournal(
             for (m in record.messages) {
                 if (m.text.isBlank()) continue
                 val at = if (NoticeDedup.trusted(m.atMs, record.postedAtMs)) m.atMs else record.postedAtMs
-                val sig = "${m.sender}\u0000${m.text}\u0000$at".hashCode()
+                val sig = "${m.sender.orEmpty()}\u0000${m.text}\u0000$at".hashCode()
                 val dup = entries.any { e ->
-                    e.styled && e.keyId == keyId && e.sig == sig && e.sender == m.sender.ifEmpty { null } && e.text == m.text
+                    e.styled && e.keyId == keyId && e.sig == sig && e.sender == m.sender?.ifEmpty { null } && e.text == m.text
                 }
                 if (!dup) {
                     entries.add(
@@ -72,7 +72,7 @@ class NoticeJournal(
                             packageName = record.packageName,
                             atMs = at,
                             title = record.title,
-                            sender = m.sender.ifEmpty { null },
+                            sender = m.sender?.ifEmpty { null },
                             text = m.text,
                             keyId = keyId,
                             sig = sig,

@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.proactive
 
 data class NoticeMessage(
-    val sender: String,
+    val sender: String?,
     val text: String,
     val atMs: Long,
 )
@@ -28,7 +28,7 @@ data class NoticeRecord(
     val said: String
         get() = if (messages.isNotEmpty()) {
             messages.joinToString("\n") { m ->
-                if (m.sender.isNotBlank()) "${m.sender}: ${m.text}" else m.text
+                if (!m.sender.isNullOrBlank()) "${m.sender}: ${m.text}" else m.text
             }
         } else if (!sender.isNullOrBlank()) {
             "$sender: $text"

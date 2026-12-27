@@ -49,7 +49,7 @@ class LearnBuffer(private val capacity: Int = LearnTuning.BUFFER_CAP) {
     fun capture(record: NoticeRecord, newMessages: List<NoticeMessage> = emptyList()): Boolean {
         val textRaw = if (newMessages.isNotEmpty()) {
             newMessages.takeLast(LearnTuning.NEW_LINES_MAX).joinToString(LINE_BREAK) { m ->
-                if (m.sender.isNotBlank()) "${m.sender}: ${m.text}" else m.text
+                if (!m.sender.isNullOrBlank()) "${m.sender}: ${m.text}" else m.text
             }
         } else {
             record.said
@@ -62,7 +62,7 @@ class LearnBuffer(private val capacity: Int = LearnTuning.BUFFER_CAP) {
             LearnText.sensitive("$title $text") ||
             (record.sender != null && LearnText.sensitive(record.sender)) ||
             (record.conversationTitle != null && LearnText.sensitive(record.conversationTitle)) ||
-            record.messages.any { LearnText.sensitive(it.sender) || LearnText.sensitive(it.text) }
+            record.messages.any { (!it.sender.isNullOrEmpty() && LearnText.sensitive(it.sender)) || LearnText.sensitive(it.text) }
         ) return false
 
         val sig = fingerprint("${record.packageName}\u0000$title\u0000$text")

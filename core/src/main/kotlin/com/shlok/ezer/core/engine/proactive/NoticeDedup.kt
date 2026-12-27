@@ -150,7 +150,7 @@ class NoticeDedup(private val capacity: Int = DEFAULT_CAPACITY) {
 
         internal fun fingerprint(m: NoticeMessage): Long {
             val md = MessageDigest.getInstance("SHA-256")
-            md.update(m.sender.toByteArray(Charsets.UTF_8))
+            md.update(m.sender.orEmpty().toByteArray(Charsets.UTF_8))
             md.update(0)
             md.update(m.text.toByteArray(Charsets.UTF_8))
             md.update(0)

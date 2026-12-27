@@ -122,7 +122,7 @@ class NoticeTriage(
                     }
                     val lines = if (r.messages.isNotEmpty()) {
                         r.messages.takeLast(LINES_MAX).map { m ->
-                            val who = if (m.sender.isNotBlank()) "${m.sender}: " else ""
+                            val who = if (!m.sender.isNullOrBlank()) "${m.sender}: " else ""
                             neutralize(NoticeFilter.clean(who + m.text, LINE_MAX))
                         }
                     } else {

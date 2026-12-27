@@ -67,7 +67,7 @@ object NoticeFilter {
             record.sender?.let(::add)
             record.conversationTitle?.let(::add)
             for (m in record.messages) {
-                add(m.sender)
+                m.sender?.let(::add)
                 add(m.text)
             }
         }
@@ -81,7 +81,7 @@ object NoticeFilter {
         val messages = record.messages
             .map { m ->
                 NoticeMessage(
-                    sender = clean(m.sender, TITLE_MAX),
+                    sender = m.sender?.let { clean(it, TITLE_MAX).ifEmpty { null } },
                     text = clean(m.text, TEXT_MAX),
                     atMs = m.atMs,
                 )
