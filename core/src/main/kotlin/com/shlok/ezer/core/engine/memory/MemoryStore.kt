@@ -75,7 +75,6 @@ class MemoryStore(
         val id = ids()
         if (current.any { it.id == id }) return Result.failure(MemoryRejected("duplicate_id"))
         val token = ids()
-        if (token == id || current.any { it.id == token }) return Result.failure(MemoryRejected("duplicate_id"))
         val now = clock()
         val item = MemoryItem(
             id = id,
