@@ -67,7 +67,7 @@ class ClientHolds(private val file: File? = null) {
             limits.remove(key)
         } else {
             gaveUpAfter[key] = next
-            limits[key] = Limit(next, needed = lim.needed, waits = 0)
+            limits[key] = Limit(lim.gaveUpMs, needed = lim.needed, waits = 0)
         }
         persist()
     }
