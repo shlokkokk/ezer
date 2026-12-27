@@ -81,7 +81,7 @@ internal object PhoneFind : PhoneTool(
                 last = shows
                 if (same >= 2) { why = "content_unchanged"; break }
                 if (scrolls >= most) { why = "scroll_limit"; break }
-                val moved = steps.run("phone_scroll", buildJsonObject { put("direction", direction); put("amount", 3) })
+                val moved = steps.run("phone_scroll", buildJsonObject { put("direction", direction) })
                 if (!moved.flag("ok")) { why = moved.text("error") ?: "scroll_failed"; break }
                 scrolls++
             }

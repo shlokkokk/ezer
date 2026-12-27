@@ -69,7 +69,7 @@ internal object PhoneCollect : PhoneTool(
             if (lines.size >= most) { why = "item_limit"; break }
             if (nothingNew >= 2) { why = "no_new_content"; break }
             if (read >= pages) break
-            val way = mapOf("direction" to JsonPrimitive(direction), "amount" to JsonPrimitive(3))
+            val way = mapOf("direction" to JsonPrimitive(direction))
             var moved = steps.run("phone_scroll", JsonObject(way))
             // Some lists do not know how to scroll, but follow a finger.
             if (moved.text("error") == "action_failed") moved = steps.run("phone_scroll", JsonObject(way + mapOf("x" to JsonPrimitive(500), "y" to JsonPrimitive((from + to) / 2))))

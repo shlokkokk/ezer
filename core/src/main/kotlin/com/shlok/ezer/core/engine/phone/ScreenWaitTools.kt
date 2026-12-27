@@ -174,6 +174,6 @@ internal object PhoneGesture : PhoneTool(
         }
         val ms = (a.int("durationMs", 50, 5_000) ?: 500).toLong()
         val screen = ctx.lastOrSnapshot()
-        return ctx.action(ctx.screen.gesture(points.map { path -> path.map { (x, y) -> toPx(x, screen.width) to toPx(y, screen.height) } }, ms))
+        return ctx.action(ctx.screen.gesture(points.map { path -> path.map { (x, y) -> toPx(x, screen.width) to toPx(y, screen.height) } }, ms), reportsEffect = true)
     }
 }

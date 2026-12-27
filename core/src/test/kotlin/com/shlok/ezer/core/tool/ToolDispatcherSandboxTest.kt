@@ -280,7 +280,10 @@ class ToolDispatcherSandboxTest {
 
     @Test fun viewImageRoutesToTheVisionModel() = runTest {
         File(ws, "note.png").writeBytes(byteArrayOf(-119, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0))
-        val vision = VisionService(says("The image says \"Booked\""), JvmTestImageOps)
+        val ops = object : com.shlok.ezer.core.screen.vision.ImageOps by JvmTestImageOps {
+            override fun toJpeg(img: ByteArray, maxSide: Int, quality: Int): ByteArray = JvmTestImageOps.encode(4, 4) { _, _ -> 1 }
+        }
+        val vision = VisionService(says("The image says \"Booked\""), ops)
         val d = toolDispatcher(FakeScreen(), false, vision = vision, sandbox = sb, workspace = { "conv1" })
         assertTrue(d.definitions().any { it.name == "view_image" })
         assertTrue(dispatcher().definitions().none { it.name == "view_image" })
