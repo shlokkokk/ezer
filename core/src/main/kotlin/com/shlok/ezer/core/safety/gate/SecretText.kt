@@ -93,7 +93,7 @@ class SecretText {
         const val STAND_IN_MARK = "\uE000"
         val WHITESPACE = Regex("\\s+")
         val HOST = Regex("[\\p{L}\\p{N}-]+\\.\\p{L}{2,}|(?<!\\d)\\d{1,3}(?:\\.\\d{1,3}){3}(?!\\d)")
-        val SPLIT = Regex("\\p{Nd}{3,4}[ -]\\p{Nd}{3,4}")
+        val SPLIT = Regex("\\p{Nd}{3}[ -]\\p{Nd}{3}|\\p{Nd}{4}[ -]\\p{Nd}{4}")
         const val SHORTEST = 4
         const val SHORT = 4
         const val MOST_IN_LINE = 4
@@ -101,9 +101,9 @@ class SecretText {
         val ADDRESS = Regex("://|^\\s*www\\.|^\\s*[\\w-]+(?:\\.[\\w-]+)+[/?]", RegexOption.IGNORE_CASE)
         val HINT = Regex("\\p{Nd}")
         val KEYS = Redactor.KEYS
-        private const val DIGITS = "(?<![\\d.,])(?<!(?:Rs\\.?|INR|USD|EUR|GBP|[$€£₹]) ?)((?<![0-9][ -])[0-9]{3,4}[ -][0-9]{3,4}(?![ -]?[0-9])|[0-9]{4,8})(?![\\d]|[.,]\\d)"
+        private const val DIGITS = "(?<![\\d.,])(?<!(?:Rs\\.?|INR|USD|EUR|GBP|[$€£₹]) ?)(?<![0-9][ -]{1,3})([0-9]{3}[ -][0-9]{3}|[0-9]{4}[ -][0-9]{4}|[0-9]{4,8})(?![\\d]|[.,]\\d)(?![ -]{1,3}[0-9])"
         val OTP = Regex("(?<![a-z])OTP(?![a-z])[^\\n\\[]{0,40}?$DIGITS|$DIGITS[^0-9\\n\\[]{0,24}?(?<![a-z])OTP(?![a-z])", RegexOption.IGNORE_CASE)
-        val SOME_CODE = Regex("(?<![\\p{L}\\p{N}\\[])(?:(?<!\\p{Nd}[ -])\\p{Nd}{3,4}[ -]\\p{Nd}{3,4}(?![ -]?\\p{Nd})|(?:[A-Za-z]{1,3}-)?\\p{Nd}{4,8}(?!\\p{N}))")
+        val SOME_CODE = Regex("(?<![\\p{L}\\p{N}\\[])(?<!\\p{Nd}[ -]{1,3})(?:\\p{Nd}{3}[ -]\\p{Nd}{3}|\\p{Nd}{4}[ -]\\p{Nd}{4}|(?:[A-Za-z]{1,3}-)?\\p{Nd}{4,8})(?!\\p{N})(?![ -]{1,3}\\p{Nd})")
 
         /** "PIN 560001" is an Indian postal code. */
         private val POSTAL = Regex("(?<![a-z])pin(?:\\s*code)?\\s*[:=-]?\\s*[1-9][0-9]{5}(?!\\d)", RegexOption.IGNORE_CASE)

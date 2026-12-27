@@ -178,7 +178,7 @@ object DeskFeed {
         }
         val urgent = changedViews.any { it.state == DeskTaskPhase.NeedsYou || it.state == DeskTaskPhase.Failed }
         val textBuilder = mutableListOf<String>()
-        val rowText = newRows.map(DeskTranscript::row).filter { it.isNotEmpty() }.joinToString("\n\n")
+        val rowText = newRows.map(DeskTranscript::row).filter { it.isNotEmpty() }.joinToString("\n")
         if (rowText.isNotEmpty()) textBuilder += rowText
         if (changedViews.isNotEmpty()) {
             val board = DeskTranscript.active(changedViews)
