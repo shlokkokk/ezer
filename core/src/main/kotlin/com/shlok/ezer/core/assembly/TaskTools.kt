@@ -178,7 +178,7 @@ fun toolDispatcher(
     
     taskMemory: com.shlok.ezer.core.learn.memory.TaskMemoryStore? = null,
     
-    notices: com.shlok.ezer.core.proactive.NoticeSource? = null,
+    notices: com.shlok.ezer.core.engine.proactive.NoticeSource? = null,
     
     deviceFiles: com.shlok.ezer.core.workspace.DeviceFilesPort? = null,
     

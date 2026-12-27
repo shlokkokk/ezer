@@ -1,15 +1,15 @@
 package com.shlok.ezer.proactive
 
-import com.shlok.ezer.core.proactive.ContactDrop
-import com.shlok.ezer.core.proactive.ContactPoolData
-import com.shlok.ezer.core.proactive.DigestData
-import com.shlok.ezer.core.proactive.LearnDrop
-import com.shlok.ezer.core.proactive.LearnTuning
-import com.shlok.ezer.core.proactive.NoticeEntry
-import com.shlok.ezer.core.proactive.NoticeJournal
-import com.shlok.ezer.core.proactive.NoticeJournalData
-import com.shlok.ezer.core.proactive.ObservedContact
-import com.shlok.ezer.core.proactive.TopicPoolData
+import com.shlok.ezer.core.engine.proactive.ContactDrop
+import com.shlok.ezer.core.engine.proactive.ContactPoolData
+import com.shlok.ezer.core.engine.proactive.DigestData
+import com.shlok.ezer.core.engine.proactive.LearnDrop
+import com.shlok.ezer.core.engine.proactive.LearnTuning
+import com.shlok.ezer.core.engine.proactive.NoticeEntry
+import com.shlok.ezer.core.engine.proactive.NoticeJournal
+import com.shlok.ezer.core.engine.proactive.NoticeJournalData
+import com.shlok.ezer.core.engine.proactive.ObservedContact
+import com.shlok.ezer.core.engine.proactive.TopicPoolData
 
 enum class LearnStatus {
     Off,

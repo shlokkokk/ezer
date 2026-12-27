@@ -1,9 +1,9 @@
 package com.shlok.ezer.proactive
 
-import com.shlok.ezer.core.proactive.ContactPoolData
-import com.shlok.ezer.core.proactive.ContactRelation
-import com.shlok.ezer.core.proactive.ContactType
-import com.shlok.ezer.core.proactive.ObservedContact
+import com.shlok.ezer.core.engine.proactive.ContactPoolData
+import com.shlok.ezer.core.engine.proactive.ContactRelation
+import com.shlok.ezer.core.engine.proactive.ContactType
+import com.shlok.ezer.core.engine.proactive.ObservedContact
 import com.shlok.ezer.settings.AesGcmKeyCipher
 import java.io.File
 import javax.crypto.KeyGenerator

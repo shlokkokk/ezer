@@ -5,9 +5,9 @@ import com.shlok.ezer.core.engine.tool.RunningCall
 import com.shlok.ezer.core.engine.tool.ToolArgs
 import com.shlok.ezer.core.engine.tool.failed
 import com.shlok.ezer.core.engine.tool.textAt
-import com.shlok.ezer.core.proactive.DigestLevel
-import com.shlok.ezer.core.proactive.DigestView
-import com.shlok.ezer.core.proactive.NoticeSource
+import com.shlok.ezer.core.engine.proactive.DigestLevel
+import com.shlok.ezer.core.engine.proactive.DigestView
+import com.shlok.ezer.core.engine.proactive.NoticeSource
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.agent.NoticeTurn
 import com.shlok.ezer.core.screen.observation.Untrusted

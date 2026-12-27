@@ -115,7 +115,7 @@ class RunLearningMemoryTest {
             runBlocking { RunLearning(MemorySwitches(), store, MapSkills(), catalog, MemoryExtractor(extraction), null, { "id" }).learn(aftermath) }
             return extraction.requests.size
         }
-        val observed = com.shlok.ezer.core.proactive.ObservedContext.render(listOf("someone in the group said no cilantro ever when ordering"), emptyList(), emptyList(), emptyList())!!
+        val observed = com.shlok.ezer.core.engine.proactive.ObservedContext.render(listOf("someone in the group said no cilantro ever when ordering"), emptyList(), emptyList(), emptyList())!!
         assertEquals(0, run(observed))
         assertEquals(1, run(null))
     }

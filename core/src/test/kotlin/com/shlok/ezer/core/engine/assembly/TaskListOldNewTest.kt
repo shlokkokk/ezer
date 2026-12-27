@@ -18,7 +18,7 @@ import com.shlok.ezer.core.learn.memory.UserUtterances
 import com.shlok.ezer.core.learn.skills.InMemoryPersonalSkills
 import com.shlok.ezer.core.learn.skills.SkillFetch
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.proactive.NoticeSource
+import com.shlok.ezer.core.engine.proactive.NoticeSource
 import com.shlok.ezer.core.run.Attendance
 import com.shlok.ezer.core.run.ChildRunHost
 import com.shlok.ezer.core.run.RunId

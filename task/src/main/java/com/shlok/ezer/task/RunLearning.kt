@@ -1,7 +1,7 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.core.general.NOTICES_READ
-import com.shlok.ezer.core.proactive.ObservedContext
+import com.shlok.ezer.core.engine.proactive.ObservedContext
 import com.shlok.ezer.core.agent.LearnGate
 import com.shlok.ezer.core.agent.RunOutcome
 import com.shlok.ezer.core.agent.TaskState

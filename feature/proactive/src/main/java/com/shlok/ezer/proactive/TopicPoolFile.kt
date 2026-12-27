@@ -1,6 +1,6 @@
 package com.shlok.ezer.proactive
 
-import com.shlok.ezer.core.proactive.TopicPoolData
+import com.shlok.ezer.core.engine.proactive.TopicPoolData
 import com.shlok.ezer.core.engine.workspace.DamagedFiles
 import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.settings.KeyCipher

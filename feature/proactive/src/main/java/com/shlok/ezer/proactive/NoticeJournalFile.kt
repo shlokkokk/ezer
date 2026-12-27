@@ -1,7 +1,7 @@
 package com.shlok.ezer.proactive
 
-import com.shlok.ezer.core.proactive.NoticeJournal
-import com.shlok.ezer.core.proactive.NoticeJournalData
+import com.shlok.ezer.core.engine.proactive.NoticeJournal
+import com.shlok.ezer.core.engine.proactive.NoticeJournalData
 import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.settings.KeyCipher
 import java.io.File

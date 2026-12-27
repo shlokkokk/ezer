@@ -1,10 +1,10 @@
 package com.shlok.ezer.proactive
 
-import com.shlok.ezer.core.proactive.ContactPool
-import com.shlok.ezer.core.proactive.ContactRelation
-import com.shlok.ezer.core.proactive.DigestPool
-import com.shlok.ezer.core.proactive.SpanKind
-import com.shlok.ezer.core.proactive.TopicPool
+import com.shlok.ezer.core.engine.proactive.ContactPool
+import com.shlok.ezer.core.engine.proactive.ContactRelation
+import com.shlok.ezer.core.engine.proactive.DigestPool
+import com.shlok.ezer.core.engine.proactive.SpanKind
+import com.shlok.ezer.core.engine.proactive.TopicPool
 import kotlinx.coroutines.CancellationException
 import com.shlok.ezer.proactive.LearnRunner.Companion.PURGE_SENSITIVE
 import com.shlok.ezer.proactive.LearnRunner.Companion.MARK_ALL

@@ -8,14 +8,14 @@ import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.ToolSpec
-import com.shlok.ezer.core.proactive.NoticeInbox
-import com.shlok.ezer.core.proactive.NoticeRecord
-import com.shlok.ezer.core.proactive.TargetedModel
-import com.shlok.ezer.core.proactive.TriageConsent
-import com.shlok.ezer.core.proactive.TriageDecision
-import com.shlok.ezer.core.proactive.TriageMark
-import com.shlok.ezer.core.proactive.TriagePlanner
-import com.shlok.ezer.core.proactive.TriageTarget
+import com.shlok.ezer.core.engine.proactive.NoticeInbox
+import com.shlok.ezer.core.engine.proactive.NoticeRecord
+import com.shlok.ezer.core.engine.proactive.TargetedModel
+import com.shlok.ezer.core.engine.proactive.TriageConsent
+import com.shlok.ezer.core.engine.proactive.TriageDecision
+import com.shlok.ezer.core.engine.proactive.TriageMark
+import com.shlok.ezer.core.engine.proactive.TriagePlanner
+import com.shlok.ezer.core.engine.proactive.TriageTarget
 import com.shlok.ezer.core.model.usage.ProactiveBudget
 import java.time.ZoneOffset
 import kotlinx.coroutines.CompletableDeferred
@@ -95,7 +95,7 @@ class TriageRunnerTest {
                 target = { targetError?.let { throw it }; effective },
                 model = { call ->
                     models++
-                    assertEquals("building a judge model says judge", com.shlok.ezer.core.proactive.ProactiveCall.Triage, call)
+                    assertEquals("building a judge model says judge", com.shlok.ezer.core.engine.proactive.ProactiveCall.Triage, call)
                     modelError?.let { throw it }
                     (built ?: effective)?.let { TargetedModel(it, model) }
                 },
@@ -615,7 +615,7 @@ class TriageRunnerTest {
         e.model.gate = CompletableDeferred()
         e.post("a")
         wait(TriagePlanner.WINDOW_MS)
-        wait(com.shlok.ezer.core.proactive.NoticeTriage.TIMEOUT_MS)
+        wait(com.shlok.ezer.core.engine.proactive.NoticeTriage.TIMEOUT_MS)
         assertEquals(1, e.model.calls.size)
         assertEquals(1, e.runner.state.value.counts.failed)
         e.post("b", pkg = "com.other", at = 2)

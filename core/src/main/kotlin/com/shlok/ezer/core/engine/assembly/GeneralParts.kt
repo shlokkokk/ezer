@@ -36,7 +36,7 @@ import com.shlok.ezer.core.learn.memory.TaskMemoryStore
 import com.shlok.ezer.core.learn.memory.UserUtterances
 import com.shlok.ezer.core.learn.skills.PersonalSkills
 import com.shlok.ezer.core.learn.skills.SkillFetch
-import com.shlok.ezer.core.proactive.NoticeSource
+import com.shlok.ezer.core.engine.proactive.NoticeSource
 import com.shlok.ezer.core.run.ChildRunHost
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.run.record.RunRecords

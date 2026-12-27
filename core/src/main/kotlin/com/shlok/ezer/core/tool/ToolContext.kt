@@ -55,7 +55,7 @@ internal class ToolConfig(
     
     val taskMemory: com.shlok.ezer.core.learn.memory.TaskMemoryStore? = null,
     
-    val notices: com.shlok.ezer.core.proactive.NoticeSource? = null,
+    val notices: com.shlok.ezer.core.engine.proactive.NoticeSource? = null,
     
     val skillFetch: com.shlok.ezer.core.learn.skills.SkillFetch? = null,
     

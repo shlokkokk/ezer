@@ -1,10 +1,10 @@
 package com.shlok.ezer.proactive
 
 import com.shlok.ezer.core.device.access.AppAccessState
-import com.shlok.ezer.core.proactive.NoticeDecision
-import com.shlok.ezer.core.proactive.NoticeFilter
-import com.shlok.ezer.core.proactive.NoticeInbox
-import com.shlok.ezer.core.proactive.NoticeRecord
+import com.shlok.ezer.core.engine.proactive.NoticeDecision
+import com.shlok.ezer.core.engine.proactive.NoticeFilter
+import com.shlok.ezer.core.engine.proactive.NoticeInbox
+import com.shlok.ezer.core.engine.proactive.NoticeRecord
 
 /** [known] is false while the saved list cannot be read. No notification is taken in then, and nothing kept is thrown away. */
 data class AppGate(val blocked: Set<String>, val known: Boolean = true) {

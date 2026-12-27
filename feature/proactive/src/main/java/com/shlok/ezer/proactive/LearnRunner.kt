@@ -1,24 +1,24 @@
 package com.shlok.ezer.proactive
 
 import android.service.notification.NotificationListenerService
-import com.shlok.ezer.core.proactive.ContactPool
-import com.shlok.ezer.core.proactive.ContactPoolData
-import com.shlok.ezer.core.proactive.DayDigest
-import com.shlok.ezer.core.proactive.DigestData
-import com.shlok.ezer.core.proactive.DigestNote
-import com.shlok.ezer.core.proactive.DigestPool
-import com.shlok.ezer.core.proactive.LearnBuffer
-import com.shlok.ezer.core.proactive.LearnOutcome
-import com.shlok.ezer.core.proactive.LearnTuning
-import com.shlok.ezer.core.proactive.NoticeJournal
-import com.shlok.ezer.core.proactive.NoticeJournalData
-import com.shlok.ezer.core.proactive.SpanDigest
-import com.shlok.ezer.core.proactive.SpanKind
-import com.shlok.ezer.core.proactive.NoticeMessage
-import com.shlok.ezer.core.proactive.NoticeRecord
-import com.shlok.ezer.core.proactive.ObservedTopic
-import com.shlok.ezer.core.proactive.TopicPool
-import com.shlok.ezer.core.proactive.TriageConsent
+import com.shlok.ezer.core.engine.proactive.ContactPool
+import com.shlok.ezer.core.engine.proactive.ContactPoolData
+import com.shlok.ezer.core.engine.proactive.DayDigest
+import com.shlok.ezer.core.engine.proactive.DigestData
+import com.shlok.ezer.core.engine.proactive.DigestNote
+import com.shlok.ezer.core.engine.proactive.DigestPool
+import com.shlok.ezer.core.engine.proactive.LearnBuffer
+import com.shlok.ezer.core.engine.proactive.LearnOutcome
+import com.shlok.ezer.core.engine.proactive.LearnTuning
+import com.shlok.ezer.core.engine.proactive.NoticeJournal
+import com.shlok.ezer.core.engine.proactive.NoticeJournalData
+import com.shlok.ezer.core.engine.proactive.SpanDigest
+import com.shlok.ezer.core.engine.proactive.SpanKind
+import com.shlok.ezer.core.engine.proactive.NoticeMessage
+import com.shlok.ezer.core.engine.proactive.NoticeRecord
+import com.shlok.ezer.core.engine.proactive.ObservedTopic
+import com.shlok.ezer.core.engine.proactive.TopicPool
+import com.shlok.ezer.core.engine.proactive.TriageConsent
 import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -182,7 +182,7 @@ internal class LearnRunner(
         if (stopped) stopRequest()
         buffer.forgetKey(key, sinceMs)
         if (on() && digest()) {
-            val keyId = com.shlok.ezer.core.proactive.NoticeDedup.idOf(key)
+            val keyId = com.shlok.ezer.core.engine.proactive.NoticeDedup.idOf(key)
             val mark = MARK_KEY + keyId + KEY_SINCE + sinceMs
             val j = loadedJournal()
             if (j == null) {
@@ -294,7 +294,7 @@ internal class LearnRunner(
         internal const val MARK_KEY = ":key:"
         internal const val KEY_SINCE = "@"
         
-        internal const val LIVE_WINDOW_MS = com.shlok.ezer.core.proactive.LiveUpdates.WINDOW_MS
+        internal const val LIVE_WINDOW_MS = com.shlok.ezer.core.engine.proactive.LiveUpdates.WINDOW_MS
         
         internal const val MARK_MERGE = ":merge:"
         internal const val MERGE_INTO = ">"

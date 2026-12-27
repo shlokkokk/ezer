@@ -11,7 +11,7 @@ import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
-import com.shlok.ezer.core.proactive.ObservedContext
+import com.shlok.ezer.core.engine.proactive.ObservedContext
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.run.RunId

@@ -1,6 +1,6 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.proactive.ProactiveCall
+import com.shlok.ezer.core.engine.proactive.ProactiveCall
 import com.shlok.ezer.core.miniapp.PageValues
 import com.shlok.ezer.core.screen.observation.Untrusted
 import com.shlok.ezer.core.model.Author
@@ -1909,7 +1909,7 @@ class ProviderStoreTest {
             assertEquals("high" to null, ProactiveModelSetup.of(ProviderConfig.Kind.Anthropic, null, "high", call))
         }
         assertFalse(ProactiveCall.Triage.long || ProactiveCall.Learn.long)
-        val fullBatch = com.shlok.ezer.core.proactive.NoticeTriage.MAX_BATCH * (com.shlok.ezer.core.proactive.NoticeTriage.REASON_MAX + 60)
+        val fullBatch = com.shlok.ezer.core.engine.proactive.NoticeTriage.MAX_BATCH * (com.shlok.ezer.core.engine.proactive.NoticeTriage.REASON_MAX + 60)
         assertTrue("a full batch of judgments (one and a half per character token calc) also fits", ProactiveModelSetup.CAP >= fullBatch * 3 / 2)
     }
 
@@ -2077,7 +2077,7 @@ class ProviderStoreTest {
     }
 
     @Suppress("TestFunctionName")
-    private fun TriageTargetOf(id: String, name: String, model: String) = com.shlok.ezer.core.proactive.TriageTarget(id, name, model)
+    private fun TriageTargetOf(id: String, name: String, model: String) = com.shlok.ezer.core.engine.proactive.TriageTarget(id, name, model)
 
     private class FakeModel(override val capabilities: Capabilities) : ChatModel {
         override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply =

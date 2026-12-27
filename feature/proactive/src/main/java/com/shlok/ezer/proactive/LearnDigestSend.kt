@@ -1,12 +1,12 @@
 package com.shlok.ezer.proactive
 
 import com.shlok.ezer.core.model.ChatModel
-import com.shlok.ezer.core.proactive.DayResult
-import com.shlok.ezer.core.proactive.DigestPool
-import com.shlok.ezer.core.proactive.LearnTuning
-import com.shlok.ezer.core.proactive.ProactiveCall
-import com.shlok.ezer.core.proactive.NoticeNotes
-import com.shlok.ezer.core.proactive.NotesResult
+import com.shlok.ezer.core.engine.proactive.DayResult
+import com.shlok.ezer.core.engine.proactive.DigestPool
+import com.shlok.ezer.core.engine.proactive.LearnTuning
+import com.shlok.ezer.core.engine.proactive.ProactiveCall
+import com.shlok.ezer.core.engine.proactive.NoticeNotes
+import com.shlok.ezer.core.engine.proactive.NotesResult
 import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope

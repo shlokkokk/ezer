@@ -1,6 +1,6 @@
 package com.shlok.ezer.proactive
 
-import com.shlok.ezer.core.proactive.DigestData
+import com.shlok.ezer.core.engine.proactive.DigestData
 import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.settings.KeyCipher
 import java.io.File

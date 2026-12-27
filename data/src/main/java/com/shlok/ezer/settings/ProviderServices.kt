@@ -32,9 +32,9 @@ import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.engine.search.GoogleGroundingSearch
 import com.shlok.ezer.core.search.WebSearch
 import com.shlok.ezer.core.model.usage.ProactiveBudget
-import com.shlok.ezer.core.proactive.ProactiveCall
-import com.shlok.ezer.core.proactive.TargetedModel
-import com.shlok.ezer.core.proactive.TriageTarget
+import com.shlok.ezer.core.engine.proactive.ProactiveCall
+import com.shlok.ezer.core.engine.proactive.TargetedModel
+import com.shlok.ezer.core.engine.proactive.TriageTarget
 import com.shlok.ezer.core.model.usage.Tariffs
 import com.shlok.ezer.core.model.usage.UsagePurpose
 import com.shlok.ezer.core.model.usage.UsageSource

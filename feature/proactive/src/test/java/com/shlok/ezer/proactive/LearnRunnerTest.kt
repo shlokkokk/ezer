@@ -9,33 +9,33 @@ import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.ToolSpec
-import com.shlok.ezer.core.proactive.ContactDrop
-import com.shlok.ezer.core.proactive.ContactPoolData
-import com.shlok.ezer.core.proactive.ContactRelation
-import com.shlok.ezer.core.proactive.DigestData
-import com.shlok.ezer.core.proactive.DayDigest
-import com.shlok.ezer.core.proactive.DigestLine
-import com.shlok.ezer.core.proactive.DigestNote
-import com.shlok.ezer.core.proactive.SpanKind
-import com.shlok.ezer.core.proactive.TopicPool
-import com.shlok.ezer.core.proactive.LearnDrop
-import com.shlok.ezer.core.proactive.DigestPool
-import com.shlok.ezer.core.proactive.SpanDigest
-import com.shlok.ezer.core.proactive.DigestLevel
-import com.shlok.ezer.core.proactive.LearnTuning
-import com.shlok.ezer.core.proactive.NoticeJournal
-import com.shlok.ezer.core.proactive.NoticeEntry
-import com.shlok.ezer.core.proactive.ProactiveCall
-import com.shlok.ezer.core.proactive.NoticeJournalData
-import com.shlok.ezer.core.proactive.NoticeMessage
-import com.shlok.ezer.core.proactive.NoticeRecord
-import com.shlok.ezer.core.proactive.ObservedContact
-import com.shlok.ezer.core.proactive.ObservedTopic
-import com.shlok.ezer.core.proactive.TopicKind
-import com.shlok.ezer.core.proactive.TargetedModel
-import com.shlok.ezer.core.proactive.TopicPoolData
-import com.shlok.ezer.core.proactive.TriageConsent
-import com.shlok.ezer.core.proactive.TriageTarget
+import com.shlok.ezer.core.engine.proactive.ContactDrop
+import com.shlok.ezer.core.engine.proactive.ContactPoolData
+import com.shlok.ezer.core.engine.proactive.ContactRelation
+import com.shlok.ezer.core.engine.proactive.DigestData
+import com.shlok.ezer.core.engine.proactive.DayDigest
+import com.shlok.ezer.core.engine.proactive.DigestLine
+import com.shlok.ezer.core.engine.proactive.DigestNote
+import com.shlok.ezer.core.engine.proactive.SpanKind
+import com.shlok.ezer.core.engine.proactive.TopicPool
+import com.shlok.ezer.core.engine.proactive.LearnDrop
+import com.shlok.ezer.core.engine.proactive.DigestPool
+import com.shlok.ezer.core.engine.proactive.SpanDigest
+import com.shlok.ezer.core.engine.proactive.DigestLevel
+import com.shlok.ezer.core.engine.proactive.LearnTuning
+import com.shlok.ezer.core.engine.proactive.NoticeJournal
+import com.shlok.ezer.core.engine.proactive.NoticeEntry
+import com.shlok.ezer.core.engine.proactive.ProactiveCall
+import com.shlok.ezer.core.engine.proactive.NoticeJournalData
+import com.shlok.ezer.core.engine.proactive.NoticeMessage
+import com.shlok.ezer.core.engine.proactive.NoticeRecord
+import com.shlok.ezer.core.engine.proactive.ObservedContact
+import com.shlok.ezer.core.engine.proactive.ObservedTopic
+import com.shlok.ezer.core.engine.proactive.TopicKind
+import com.shlok.ezer.core.engine.proactive.TargetedModel
+import com.shlok.ezer.core.engine.proactive.TopicPoolData
+import com.shlok.ezer.core.engine.proactive.TriageConsent
+import com.shlok.ezer.core.engine.proactive.TriageTarget
 import com.shlok.ezer.core.model.usage.ProactiveBudget
 import java.time.ZoneOffset
 import kotlinx.coroutines.CompletableDeferred
@@ -1422,8 +1422,8 @@ class LearnRunnerTest {
     }
 
     @Test fun storedContactsAreMergedByConversationNameWhenLoaded() = runTest {
-        fun old(key: String, title: String) = com.shlok.ezer.core.proactive.ContactIdentity.of(
-            "com.chat", key, title, com.shlok.ezer.core.proactive.ContactIdStrategy.KeyAndTitle)!!.id
+        fun old(key: String, title: String) = com.shlok.ezer.core.engine.proactive.ContactIdentity.of(
+            "com.chat", key, title, com.shlok.ezer.core.engine.proactive.ContactIdStrategy.KeyAndTitle)!!.id
         val e = Env(this)
         e.contacts.data = ContactPoolData(contacts = listOf(
             ObservedContact(old("k1", "parent group"), "com.chat", "parent group", 1L, start, days = listOf(19_998L)),
@@ -1449,8 +1449,8 @@ class LearnRunnerTest {
     }
 
     @Test fun aDeleteMadeAfterAnUnsavedMigrationStillHolds() = runTest {
-        fun old(key: String, title: String) = com.shlok.ezer.core.proactive.ContactIdentity.of(
-            "com.chat", key, title, com.shlok.ezer.core.proactive.ContactIdStrategy.KeyAndTitle)!!.id
+        fun old(key: String, title: String) = com.shlok.ezer.core.engine.proactive.ContactIdentity.of(
+            "com.chat", key, title, com.shlok.ezer.core.engine.proactive.ContactIdStrategy.KeyAndTitle)!!.id
         val e = Env(this)
         e.contacts.data = ContactPoolData(contacts = listOf(
             ObservedContact(old("k1", "parent group"), "com.chat", "parent group", 1L, start, days = listOf(19_999L)),
@@ -1557,7 +1557,7 @@ class LearnRunnerTest {
         val e = Env(this)
         e.digest = true
         val since = start - 60_000L
-        val keyId = com.shlok.ezer.core.proactive.NoticeDedup.idOf("nav")
+        val keyId = com.shlok.ezer.core.engine.proactive.NoticeDedup.idOf("nav")
         e.journal.data = NoticeJournalData(sinceMs = start - 3_600_000L, entries = listOf(
             NoticeEntry("com.maps", start - 3_000_000L, "earlier normal notifications", text = "the same key", keyId = keyId),
             NoticeEntry("com.maps", start - 30_000L, "navigation", text = "300 m ahead turn right", keyId = keyId),

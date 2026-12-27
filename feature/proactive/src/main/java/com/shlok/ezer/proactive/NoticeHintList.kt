@@ -5,7 +5,7 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
-import com.shlok.ezer.core.proactive.NoticeHints
+import com.shlok.ezer.core.engine.proactive.NoticeHints
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.ui.components.GroupCard

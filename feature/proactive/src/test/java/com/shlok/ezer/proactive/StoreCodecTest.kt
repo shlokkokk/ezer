@@ -1,6 +1,6 @@
 package com.shlok.ezer.proactive
 
-import com.shlok.ezer.core.proactive.NoticeJournal
+import com.shlok.ezer.core.engine.proactive.NoticeJournal
 import com.shlok.ezer.settings.KeyCipher
 import java.io.File
 import java.io.IOException
@@ -122,25 +122,25 @@ class StoreCodecTest {
     }
 
     private val plainJson = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
-    private val topics = com.shlok.ezer.core.proactive.TopicPoolData(
-        topics = listOf(com.shlok.ezer.core.proactive.ObservedTopic("k1", com.shlok.ezer.core.proactive.TopicKind.Interest, "hiking", 1L, 2L)))
-    private val contacts = com.shlok.ezer.core.proactive.ContactPoolData(
-        contacts = listOf(com.shlok.ezer.core.proactive.ObservedContact("c1", "com.chat", "Zhang San", 1L, 2L)))
-    private val journal = com.shlok.ezer.core.proactive.NoticeJournalData(
-        sinceMs = 5L, entries = listOf(com.shlok.ezer.core.proactive.NoticeEntry("com.chat", 6L, "t", text = "x")))
-    private val digest = com.shlok.ezer.core.proactive.DigestData(
-        days = listOf(com.shlok.ezer.core.proactive.DayDigest(20_000, 1L, listOf(com.shlok.ezer.core.proactive.DigestLine("one sentence", apps = listOf("com.chat"))))))
+    private val topics = com.shlok.ezer.core.engine.proactive.TopicPoolData(
+        topics = listOf(com.shlok.ezer.core.engine.proactive.ObservedTopic("k1", com.shlok.ezer.core.engine.proactive.TopicKind.Interest, "hiking", 1L, 2L)))
+    private val contacts = com.shlok.ezer.core.engine.proactive.ContactPoolData(
+        contacts = listOf(com.shlok.ezer.core.engine.proactive.ObservedContact("c1", "com.chat", "Zhang San", 1L, 2L)))
+    private val journal = com.shlok.ezer.core.engine.proactive.NoticeJournalData(
+        sinceMs = 5L, entries = listOf(com.shlok.ezer.core.engine.proactive.NoticeEntry("com.chat", 6L, "t", text = "x")))
+    private val digest = com.shlok.ezer.core.engine.proactive.DigestData(
+        days = listOf(com.shlok.ezer.core.engine.proactive.DayDigest(20_000, 1L, listOf(com.shlok.ezer.core.engine.proactive.DigestLine("one sentence", apps = listOf("com.chat"))))))
 
     
     private class Case(val name: String, val old: String, val save: () -> Unit, val load: () -> Any?, val data: Any, val known: Int = 1)
     private fun cases() = listOf(
-        Case(TopicPoolFile.FILE, plainJson.encodeToString(com.shlok.ezer.core.proactive.TopicPoolData.serializer(), topics),
+        Case(TopicPoolFile.FILE, plainJson.encodeToString(com.shlok.ezer.core.engine.proactive.TopicPoolData.serializer(), topics),
             { TopicPoolFile(tmp.root, identity).save(topics) }, { TopicPoolFile(tmp.root, identity).load() }, topics, known = TopicPoolFile.VERSION),
-        Case(ContactPoolFile.FILE, plainJson.encodeToString(com.shlok.ezer.core.proactive.ContactPoolData.serializer(), contacts),
+        Case(ContactPoolFile.FILE, plainJson.encodeToString(com.shlok.ezer.core.engine.proactive.ContactPoolData.serializer(), contacts),
             { ContactPoolFile(tmp.root, identity).save(contacts) }, { ContactPoolFile(tmp.root, identity).load() }, contacts),
-        Case(NoticeJournalFile.FILE, plainJson.encodeToString(com.shlok.ezer.core.proactive.NoticeJournalData.serializer(), journal),
+        Case(NoticeJournalFile.FILE, plainJson.encodeToString(com.shlok.ezer.core.engine.proactive.NoticeJournalData.serializer(), journal),
             { NoticeJournalFile(tmp.root, identity).save(journal) }, { NoticeJournalFile(tmp.root, identity).load() }, journal),
-        Case(DigestFile.FILE, plainJson.encodeToString(com.shlok.ezer.core.proactive.DigestData.serializer(), digest),
+        Case(DigestFile.FILE, plainJson.encodeToString(com.shlok.ezer.core.engine.proactive.DigestData.serializer(), digest),
             { DigestFile(tmp.root, identity).save(digest) }, { DigestFile(tmp.root, identity).load() }, digest),
     )
     private fun root(name: String) = kotlinx.serialization.json.Json.parseToJsonElement(File(dir, name).readText()) as kotlinx.serialization.json.JsonObject
@@ -200,7 +200,7 @@ class StoreCodecTest {
         for (fine in listOf(0, 1)) {
             tmp.root.listFiles()?.forEach { it.deleteRecursively() }
             seed(c.name, with(kotlinx.serialization.json.JsonPrimitive(fine)))
-            assertEquals(topics.topics, (c.load() as com.shlok.ezer.core.proactive.TopicPoolData).topics)
+            assertEquals(topics.topics, (c.load() as com.shlok.ezer.core.engine.proactive.TopicPoolData).topics)
         }
     }
 }

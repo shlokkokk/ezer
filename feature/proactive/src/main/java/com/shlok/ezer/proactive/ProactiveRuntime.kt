@@ -14,22 +14,22 @@ import android.service.notification.StatusBarNotification
 import android.text.format.DateUtils
 import android.util.Log
 import com.shlok.ezer.core.model.usage.ProactiveBudget
-import com.shlok.ezer.core.proactive.CatchUp
+import com.shlok.ezer.core.engine.proactive.CatchUp
 import com.shlok.ezer.device.MainScreen
-import com.shlok.ezer.core.proactive.GrantResult
-import com.shlok.ezer.core.proactive.ListenerGrant
-import com.shlok.ezer.core.proactive.LiveUpdates
-import com.shlok.ezer.core.proactive.NoticeDedup
-import com.shlok.ezer.core.proactive.NoticeFilter
-import com.shlok.ezer.core.proactive.NoticeHints
-import com.shlok.ezer.core.proactive.NoticeInbox
-import com.shlok.ezer.core.proactive.NoticeRecord
-import com.shlok.ezer.core.proactive.NoticeShapes
-import com.shlok.ezer.core.proactive.NoticeView
-import com.shlok.ezer.core.proactive.NoticeSource
-import com.shlok.ezer.core.proactive.NoticeTalk
-import com.shlok.ezer.core.proactive.TriageConsent
-import com.shlok.ezer.core.proactive.TriageTarget
+import com.shlok.ezer.core.engine.proactive.GrantResult
+import com.shlok.ezer.core.engine.proactive.ListenerGrant
+import com.shlok.ezer.core.engine.proactive.LiveUpdates
+import com.shlok.ezer.core.engine.proactive.NoticeDedup
+import com.shlok.ezer.core.engine.proactive.NoticeFilter
+import com.shlok.ezer.core.engine.proactive.NoticeHints
+import com.shlok.ezer.core.engine.proactive.NoticeInbox
+import com.shlok.ezer.core.engine.proactive.NoticeRecord
+import com.shlok.ezer.core.engine.proactive.NoticeShapes
+import com.shlok.ezer.core.engine.proactive.NoticeView
+import com.shlok.ezer.core.engine.proactive.NoticeSource
+import com.shlok.ezer.core.engine.proactive.NoticeTalk
+import com.shlok.ezer.core.engine.proactive.TriageConsent
+import com.shlok.ezer.core.engine.proactive.TriageTarget
 import com.shlok.ezer.core.device.shell.ShellCommandRunner
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.platform.ListenerComponent
@@ -263,7 +263,7 @@ class ProactiveRuntime(
                 kotlinx.coroutines.withTimeoutOrNull(NOTICES_WAIT_MS) {
                     scope.async { learn.notices(fromMs, toMs) }.await()
                 }
-            override suspend fun digests(level: com.shlok.ezer.core.proactive.DigestLevel): com.shlok.ezer.core.proactive.DigestsView? =
+            override suspend fun digests(level: com.shlok.ezer.core.engine.proactive.DigestLevel): com.shlok.ezer.core.engine.proactive.DigestsView? =
                 kotlinx.coroutines.withTimeoutOrNull(NOTICES_WAIT_MS) {
                     scope.async { learn.digests(level) }.await()
                 }
@@ -497,7 +497,7 @@ class ProactiveRuntime(
     }
 
     
-    private fun talkItem(h: com.shlok.ezer.core.proactive.NoticeHint, now: Long) = NoticeTalk.Item(
+    private fun talkItem(h: com.shlok.ezer.core.engine.proactive.NoticeHint, now: Long) = NoticeTalk.Item(
         app = com.shlok.ezer.platform.AppLabels.label(app, h.packageName),
         time = DateUtils.formatSameDayTime(h.postedAtMs, now, java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).toString(),
         title = h.title, text = h.text, reason = h.reason,

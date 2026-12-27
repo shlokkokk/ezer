@@ -4,8 +4,8 @@ import android.app.Notification
 import android.os.Bundle
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
-import com.shlok.ezer.core.proactive.NoticeMessage
-import com.shlok.ezer.core.proactive.NoticeRecord
+import com.shlok.ezer.core.engine.proactive.NoticeMessage
+import com.shlok.ezer.core.engine.proactive.NoticeRecord
 
 data class RawNotice(
     val key: String,

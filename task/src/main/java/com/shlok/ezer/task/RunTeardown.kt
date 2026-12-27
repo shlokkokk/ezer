@@ -21,7 +21,7 @@ import com.shlok.ezer.core.learn.memory.MemoryStore
 import com.shlok.ezer.core.learn.memory.TaskMemoryRecorder
 import com.shlok.ezer.core.learn.memory.UserUtterances
 import com.shlok.ezer.core.model.ChatModel
-import com.shlok.ezer.core.proactive.NoticeRuns
+import com.shlok.ezer.core.engine.proactive.NoticeRuns
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.learn.replay.RouteRecorder
 import com.shlok.ezer.core.run.RunProvenance
