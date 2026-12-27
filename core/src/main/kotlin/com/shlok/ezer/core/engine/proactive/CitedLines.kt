@@ -21,13 +21,14 @@ internal object CitedLines {
         itemCount: Int,
         maxLines: Int,
         maxLineChars: Int,
+        key: String = "lines",
     ): Parsed? {
         val ending = ReplyJson.ending(raw)
         val element = (ending as? ReplyJson.Ending.Value)?.element ?: return null
         val obj = element as? JsonObject
         val arr = when (element) {
             is JsonArray -> element
-            is JsonObject -> element["lines"] as? JsonArray ?: return null
+            is JsonObject -> element[key] as? JsonArray ?: return null
             else -> return null
         }
 
@@ -61,7 +62,7 @@ internal object CitedLines {
                 drop(NoteDrop.Sensitive)
                 continue
             }
-            val idArr = row[idField] as? JsonArray ?: run { drop(NoteDrop.NoIds); continue }
+            val idArr = (row["ids"] as? JsonArray) ?: (row[idField] as? JsonArray) ?: run { drop(NoteDrop.NoIds); continue }
             if (idArr.isEmpty()) {
                 drop(NoteDrop.NoIds)
                 continue

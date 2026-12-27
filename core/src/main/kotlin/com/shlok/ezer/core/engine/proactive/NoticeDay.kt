@@ -79,21 +79,19 @@ class NoticeDay(
             language: String,
             zone: ZoneId,
             appLabel: (String) -> String,
-        ): String {
-            val sb = StringBuilder()
-            sb.append("Language: ").append(language).append("\nNotes:")
-            notes.forEachIndexed { idx, n ->
-                val time = TIME.format(Instant.ofEpochMilli(n.fromMs).atZone(zone))
-                val label = NoticeFilter.appName(appLabel(n.packageName), n.packageName)
-                val body = buildString {
-                    append(noteId(idx)).append(" ").append(time).append(" [").append(label).append("]")
-                    if (!n.title.isNullOrBlank()) append(" ").append(neutralize(n.title))
-                    append(": ").append(neutralize(n.text))
-                }
-                sb.append('\n').append(Untrusted.wrap(body))
+        ): String = buildString {
+            appendLine("Language for the digest: $language")
+            appendLine()
+            appendLine("Notes from today (oldest first):")
+            notes.forEachIndexed { i, n ->
+                appendLine()
+                val from = TIME.format(Instant.ofEpochMilli(n.fromMs).atZone(zone))
+                val to = TIME.format(Instant.ofEpochMilli(n.toMs).atZone(zone))
+                appendLine("[${noteId(i)}] app: ${NoticeFilter.appName(appLabel(n.packageName), n.packageName)}, time: ${if (from == to) from else "$from-$to"}")
+                n.title?.let { NoticeFilter.clean(it, LearnTuning.CONTACT_NAME_MAX) }?.takeIf(String::isNotEmpty)?.let { appendLine("chat: ${Untrusted.wrap(neutralize(it))}") }
+                appendLine("note: ${Untrusted.wrap(neutralize(NoticeFilter.clean(n.text, LearnTuning.NOTE_MAX)))}")
             }
-            return sb.toString()
-        }
+        }.trimEnd()
 
         fun parse(raw: String, noteCount: Int): DayResult.Done? {
             val parsed = CitedLines.parse(

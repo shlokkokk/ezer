@@ -56,11 +56,13 @@ class NoticeSpan(
         const val PROMPT_WEEK = "notice_week"
         const val PROMPT_MONTH = "notice_month"
         private val TAG = Regex("</?untrusted", RegexOption.IGNORE_CASE)
-        private val DATE = DateTimeFormatter.ISO_LOCAL_DATE.withLocale(Locale.ENGLISH)
+        private val DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd (EEE)", Locale.ENGLISH)
 
         private fun neutralize(s: String): String = TAG.replace(s) { m ->
             if (m.value.startsWith("</")) "&lt;/untrusted" else "&lt;untrusted"
         }
+
+        private fun date(day: Long): String = DATE.format(LocalDate.ofEpochDay(day))
 
         fun prompt(kind: SpanKind): String = when (kind) {
             SpanKind.Week -> PROMPT_WEEK
@@ -75,23 +77,25 @@ class NoticeSpan(
             input: List<SpanInput>,
             language: String,
             appLabel: (String) -> String,
-        ): String {
-            val sb = StringBuilder()
-            sb.append("Period: ").append(kind.name.lowercase())
-                .append(" starting ").append(DATE.format(LocalDate.ofEpochDay(start)))
-            sb.append("\nLanguage: ").append(language).append("\nLines:")
-            input.forEachIndexed { idx, si ->
-                val apps = si.line.apps.joinToString(", ") { NoticeFilter.appName(appLabel(it), it) }
-                val date = DATE.format(LocalDate.ofEpochDay(si.from))
-                val body = buildString {
-                    append(lineId(idx)).append(" ").append(date)
-                    if (apps.isNotEmpty()) append(" [").append(apps).append("]")
-                    append(": ").append(neutralize(si.line.text))
-                }
-                sb.append('\n').append(Untrusted.wrap(body))
+        ): String = buildString {
+            appendLine("Language for the digest: $language")
+            if (kind == SpanKind.Week) {
+                appendLine("Week: ${date(start)} to ${date(start + 6)}")
+                appendLine()
+                appendLine("Lines from the daily digests of this week (oldest day first):")
+            } else {
+                appendLine("Month: ${DateTimeFormatter.ofPattern("yyyy-MM", Locale.ENGLISH).format(LocalDate.ofEpochDay(start))}")
+                appendLine()
+                appendLine("Lines from the weekly digests of this month (oldest week first):")
             }
-            return sb.toString()
-        }
+            input.forEachIndexed { i, it ->
+                appendLine()
+                val whence = if (kind == SpanKind.Week) "date: ${date(it.from)}" else "week: ${date(it.from)} to ${date(it.from + 6)}"
+                val apps = it.line.apps.map { p -> NoticeFilter.appName(appLabel(p), p) }.filter(String::isNotEmpty).distinct()
+                appendLine("[${lineId(i)}] $whence" + if (apps.isEmpty()) "" else ", apps: ${apps.joinToString(", ")}")
+                appendLine("line: ${Untrusted.wrap(neutralize(NoticeFilter.clean(it.line.text, LearnTuning.SPAN_LINE_MAX)))}")
+            }
+        }.trimEnd()
 
         fun parse(raw: String, count: Int): DayResult.Done? {
             val parsed = CitedLines.parse(

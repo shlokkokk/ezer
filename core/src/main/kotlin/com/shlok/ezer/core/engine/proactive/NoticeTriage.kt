@@ -84,8 +84,8 @@ class NoticeTriage(
         }
 
         val replyText = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
-        val verdicts = parse(replyText, ids) ?: return TriageResult.Failed(unreadable = true)
-        return TriageResult.Judged(verdicts)
+        val byId = parse(replyText, ids) ?: return TriageResult.Failed(unreadable = true)
+        return TriageResult.Judged(items.indices.associate { i -> items[i].record.key to byId.getValue(ids[i]) })
     }
 
     companion object {
@@ -106,39 +106,29 @@ class NoticeTriage(
             if (m.value.startsWith("</")) "&lt;/untrusted" else "&lt;untrusted"
         }
 
-        fun buildInput(items: List<TriageItem>, language: String): String {
-            val sb = StringBuilder()
-            sb.append("Language: ").append(language).append('\n')
-            items.forEachIndexed { idx, item ->
+        fun buildInput(items: List<TriageItem>, language: String): String = buildString {
+            appendLine("Language for reasons: $language")
+            appendLine("App package: ${items.first().record.packageName}")
+            appendLine("Notifications (oldest first):")
+            items.forEachIndexed { i, item ->
                 val r = item.record
-                val body = buildString {
-                    append("id=").append(idOf(idx))
-                    append(" app=").append(NoticeFilter.appName(r.packageName))
-                    if (r.title.isNotBlank()) {
-                        append("\ntitle: ").append(neutralize(NoticeFilter.clean(r.title, TITLE_MAX)))
-                    }
-                    if (r.text.isNotBlank()) {
-                        append("\ntext: ").append(neutralize(NoticeFilter.clean(r.text, TEXT_MAX)))
-                    }
-                    val lines = if (r.messages.isNotEmpty()) {
-                        r.messages.takeLast(LINES_MAX).map { m ->
-                            val who = if (!m.sender.isNullOrBlank()) "${m.sender}: " else ""
-                            neutralize(NoticeFilter.clean(who + m.text, LINE_MAX))
-                        }
-                    } else {
-                        item.history.takeLast(LINES_MAX).map { h ->
-                            neutralize(NoticeFilter.clean(h.text, LINE_MAX))
-                        }
-                    }
-                    if (lines.isNotEmpty()) {
-                        append("\nlines:")
-                        for (l in lines) append("\n- ").append(l)
-                    }
-                }
-                sb.append('\n').append(Untrusted.wrap(body)).append('\n')
+                appendLine()
+                appendLine("[${idOf(i)}]")
+                r.group?.let { appendLine("chat: ${if (it) "group" else "private"}") }
+                val title = NoticeFilter.clean(r.title, TITLE_MAX)
+                val text = NoticeFilter.clean(r.said, TEXT_MAX)
+                if (title.isNotEmpty()) appendLine("title: ${Untrusted.wrap(neutralize(title))}")
+                if (text.isNotEmpty()) appendLine("text: ${Untrusted.wrap(neutralize(text))}")
+                val earlier = item.history.dropLast(1).takeLast(LINES_MAX)
+                    .map { line -> NoticeFilter.clean(listOf(line.title, line.text).filter { it.isNotBlank() }.joinToString(": "), LINE_MAX) }
+                    .filter { it.isNotEmpty() }
+                if (earlier.isNotEmpty()) appendLine("earlier: ${Untrusted.wrap(neutralize(earlier.joinToString("\n") { "- $it" }))}")
+                val messages = r.messages.takeLast(LINES_MAX)
+                    .map { m -> NoticeFilter.clean(listOfNotNull(m.sender, m.text).joinToString(": "), LINE_MAX) }
+                    .filter { it.isNotEmpty() }
+                if (messages.isNotEmpty()) appendLine("messages: ${Untrusted.wrap(neutralize(messages.joinToString("\n") { "- $it" }))}")
             }
-            return sb.toString().trimEnd()
-        }
+        }.trimEnd()
 
         fun parse(raw: String, ids: List<String>): Map<String, TriageVerdict>? {
             val ending = ReplyJson.ending(raw)

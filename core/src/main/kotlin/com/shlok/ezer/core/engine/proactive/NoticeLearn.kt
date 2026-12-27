@@ -98,8 +98,14 @@ class NoticeLearn(
         const val PROMPT = "notice_learn"
         private val TAG = Regex("</?untrusted", RegexOption.IGNORE_CASE)
 
-        fun eventId(index: Int): String = "e${index + 1}"
+        fun eventId(index: Int): String = "n${index + 1}"
         fun topicRef(index: Int): String = "t${index + 1}"
+
+        private fun outcomeWire(o: LearnOutcome) = when (o) {
+            LearnOutcome.Opened -> "opened"
+            LearnOutcome.Dismissed -> "dismissed"
+            LearnOutcome.None -> "none"
+        }
 
         private fun neutralize(s: String): String = TAG.replace(s) { m ->
             if (m.value.startsWith("</")) "&lt;/untrusted" else "&lt;untrusted"
@@ -124,35 +130,32 @@ class NoticeLearn(
             language: String,
             sensitiveAllowed: Boolean = false,
             contactsAllowed: Boolean = false,
-        ): String {
-            val sb = StringBuilder()
-            sb.append("App: ").append(NoticeFilter.appName(packageName))
-            sb.append("\nLanguage: ").append(language)
-            sb.append("\nSensitive topics allowed: ").append(sensitiveAllowed)
-            sb.append("\nContacts allowed: ").append(contactsAllowed)
-
-            val cappedTopics = existing.take(LearnTuning.EXISTING_MAX)
-            if (cappedTopics.isNotEmpty()) {
-                sb.append("\nExisting topics:")
-                cappedTopics.forEachIndexed { idx, t ->
-                    sb.append("\n- ").append(topicRef(idx))
-                        .append(" [").append(t.kind.wire).append("] ")
-                        .append(neutralize(t.label))
+        ): String = buildString {
+            appendLine("Language for labels: $language")
+            appendLine("App package: $packageName")
+            appendLine("Sensitive topics: ${if (sensitiveAllowed) "allowed" else "not allowed"}")
+            appendLine("Contacts: ${if (contactsAllowed) "on" else "off"}")
+            appendLine()
+            if (existing.isEmpty()) {
+                appendLine("Existing topics: none")
+            } else {
+                appendLine("Existing topics (cite one of these ids when it is about the same subject):")
+                existing.forEachIndexed { i, t ->
+                    appendLine("[${topicRef(i)}] kind: ${t.kind.wire}, label: ${Untrusted.wrap(neutralize(NoticeFilter.clean(t.label, LearnTuning.LABEL_MAX)))}")
                 }
             }
-
-            sb.append("\nEvents:")
-            events.forEachIndexed { idx, e ->
-                val body = buildString {
-                    append(eventId(idx))
-                    append(" outcome=").append(e.outcome.name.lowercase())
-                    if (e.title.isNotBlank()) append(" title=").append(neutralize(e.title))
-                    if (e.text.isNotBlank()) append("\n").append(neutralize(e.text))
-                }
-                sb.append('\n').append(Untrusted.wrap(body))
+            appendLine()
+            appendLine("Notifications (oldest first):")
+            events.forEachIndexed { i, e ->
+                appendLine()
+                appendLine("[${eventId(i)}] user action: ${outcomeWire(e.outcome)}")
+                e.group?.let { appendLine("chat: ${if (it) "group" else "private"}") }
+                val title = NoticeFilter.clean(e.title, LearnTuning.TITLE_MAX)
+                val text = NoticeFilter.clean(e.text, LearnTuning.TEXT_MAX)
+                if (title.isNotEmpty()) appendLine("title: ${Untrusted.wrap(neutralize(title))}")
+                if (text.isNotEmpty()) appendLine("text: ${Untrusted.wrap(neutralize(text))}")
             }
-            return sb.toString()
-        }
+        }.trimEnd()
 
         fun parse(
             raw: String,
@@ -196,7 +199,7 @@ class NoticeLearn(
                     dropSig(LearnDrop.Malformed)
                     continue
                 }
-                val evIds = parseEventIds(obj["events"] as? JsonArray, validEvents)
+                val evIds = parseEventIds((obj["ids"] as? JsonArray) ?: (obj["events"] as? JsonArray), validEvents)
                 if (evIds == null) {
                     dropSig(LearnDrop.NoIds)
                     continue
@@ -205,7 +208,9 @@ class NoticeLearn(
                     dropSig(LearnDrop.UnknownId)
                     continue
                 }
-                val isSensitive = (obj["sensitive"] as? JsonPrimitive)?.booleanOrNull == true
+                val newObj = obj["new"] as? JsonObject
+                val isSensitive = ((newObj?.get("sensitive") as? JsonPrimitive)?.booleanOrNull == true) ||
+                    ((obj["sensitive"] as? JsonPrimitive)?.booleanOrNull == true)
                 if (isSensitive && !sensitiveAllowed) {
                     dropSig(LearnDrop.SensitiveOff)
                     continue
@@ -215,9 +220,10 @@ class NoticeLearn(
                     val realId = validTopics[topicRefRaw] ?: run { dropSig(LearnDrop.UnknownTopic); continue }
                     signals.add(LearnSignal(evIds, topicId = realId, sensitive = isSensitive))
                 } else {
-                    val kind = TopicKind.ofWire((obj["kind"] as? JsonPrimitive)?.takeIf { it.isString }?.content)
+                    val kindSrc = newObj ?: obj
+                    val kind = TopicKind.ofWire((kindSrc["kind"] as? JsonPrimitive)?.takeIf { it.isString }?.content)
                         ?: run { dropSig(LearnDrop.BadKind); continue }
-                    val labelRaw = (obj["label"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+                    val labelRaw = (kindSrc["label"] as? JsonPrimitive)?.takeIf { it.isString }?.content
                         ?: run { dropSig(LearnDrop.BadLabel); continue }
                     when (val check = checkLabel(labelRaw)) {
                         is LabelCheck.Bad -> dropSig(check.why)
@@ -244,7 +250,7 @@ class NoticeLearn(
                             continue
                         }
                         val obj = el as? JsonObject ?: run { dropContact(ContactDrop.Malformed); continue }
-                        val evIds = parseEventIds(obj["events"] as? JsonArray, validEvents)
+                        val evIds = parseEventIds((obj["ids"] as? JsonArray) ?: (obj["events"] as? JsonArray), validEvents)
                         if (evIds == null) {
                             dropContact(ContactDrop.NoIds)
                             continue

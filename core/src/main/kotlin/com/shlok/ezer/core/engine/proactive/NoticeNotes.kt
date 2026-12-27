@@ -91,23 +91,21 @@ class NoticeNotes(
             entries: List<NoticeEntry>,
             language: String,
             zone: ZoneId,
-        ): String {
-            val sb = StringBuilder()
-            sb.append("App: ").append(NoticeFilter.appName(packageName))
-            sb.append("\nLanguage: ").append(language)
-            sb.append("\nEntries:")
-            entries.forEachIndexed { idx, e ->
-                val time = TIME.format(Instant.ofEpochMilli(e.atMs).atZone(zone))
-                val body = buildString {
-                    append(entryId(idx)).append(" ").append(time)
-                    if (e.title.isNotBlank()) append(" ").append(neutralize(e.title))
-                    if (!e.sender.isNullOrBlank()) append(" (").append(neutralize(e.sender)).append(")")
-                    if (e.text.isNotBlank()) append(": ").append(neutralize(e.text))
-                }
-                sb.append('\n').append(Untrusted.wrap(body))
+        ): String = buildString {
+            appendLine("Language for notes: $language")
+            appendLine("App package: $packageName")
+            appendLine()
+            appendLine("Notifications (oldest first):")
+            entries.forEachIndexed { i, e ->
+                appendLine()
+                appendLine("[${entryId(i)}] time: ${TIME.format(Instant.ofEpochMilli(e.atMs).atZone(zone))}")
+                e.group?.let { appendLine("chat: ${if (it) "group" else "private"}") }
+                val title = NoticeFilter.clean(e.title, LearnTuning.TITLE_MAX)
+                val said = NoticeFilter.clean(listOfNotNull(e.sender?.takeIf(String::isNotBlank), e.text).joinToString(": "), LearnTuning.TEXT_MAX)
+                if (title.isNotEmpty()) appendLine("title: ${Untrusted.wrap(neutralize(title))}")
+                if (said.isNotEmpty()) appendLine("text: ${Untrusted.wrap(neutralize(said))}")
             }
-            return sb.toString()
-        }
+        }.trimEnd()
 
         fun parse(raw: String, entryCount: Int): NotesResult.Noted? {
             val parsed = CitedLines.parse(
@@ -117,6 +115,7 @@ class NoticeNotes(
                 itemCount = entryCount,
                 maxLines = LearnTuning.NOTES_MAX,
                 maxLineChars = LearnTuning.NOTE_MAX,
+                key = "notes",
             ) ?: return null
             return NotesResult.Noted(parsed.lines, parsed.dropped)
         }

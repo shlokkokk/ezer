@@ -192,12 +192,12 @@ class ProactiveSafetyRepairsTest {
         val raw = """
             {
               "signals": [
-                {"events": ["e1"], "kind": "interest", "label": "Doctor visit", "sensitive": true},
-                {"events": ["e1"], "kind": "interest", "label": "Hiking", "sensitive": false}
+                {"ids": ["n1"], "new": {"kind": "interest", "label": "Doctor visit", "sensitive": true}},
+                {"ids": ["n1"], "new": {"kind": "interest", "label": "Hiking", "sensitive": false}}
               ],
               "contacts": [
-                {"events": ["e1"], "type": "person", "relation": "partner"},
-                {"events": ["e1"], "type": "person", "relation": "friend"}
+                {"ids": ["n1"], "type": "person", "relation": "partner"},
+                {"ids": ["n1"], "type": "person", "relation": "friend"}
               ]
             }
         """.trimIndent()
