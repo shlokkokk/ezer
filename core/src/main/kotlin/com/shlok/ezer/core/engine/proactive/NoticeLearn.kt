@@ -67,9 +67,10 @@ class NoticeLearn(
         existing: List<ExistingTopic>,
     ): LearnResult {
         if (events.isEmpty()) return LearnResult.Learned(emptyList())
+        val shown = existing.take(LearnTuning.EXISTING_MAX)
         val system = Prompts.role(PROMPT)
-        val input = buildInput(packageName, events, existing, language, sensitiveAllowed, contactsAllowed)
-        val topicIds = existing.take(LearnTuning.EXISTING_MAX).map { it.id }
+        val input = buildInput(packageName, events, shown, language, sensitiveAllowed, contactsAllowed)
+        val topicIds = shown.map { it.id }
 
         val reply = try {
             withTimeoutOrNull(timeoutMs) {

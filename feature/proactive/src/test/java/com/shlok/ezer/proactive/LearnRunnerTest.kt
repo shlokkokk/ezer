@@ -560,7 +560,9 @@ class LearnRunnerTest {
 
     @Test fun modelChangeKeepsLearning() = runTest {
         val e = Env(this)
-        e.effective = TriageTarget("p2", "Other", "m2")
+        val next = TriageTarget("p2", "Other", "m2")
+        e.effective = next
+        e.consent = TriageConsent.of(next)
         e.post(count = LearnTuning.DUE_COUNT)
         assertTrue(e.model.calls.isNotEmpty())
     }
