@@ -20,9 +20,9 @@ import com.shlok.ezer.core.tool.okObj
 import com.shlok.ezer.core.tool.str
 import kotlinx.serialization.json.put
 import com.shlok.ezer.core.screen.uistate.confirmTarget
-import com.shlok.ezer.core.screen.uistate.focus
-import com.shlok.ezer.core.screen.uistate.lastSnapshot
-import com.shlok.ezer.core.screen.uistate.session
+import com.shlok.ezer.core.engine.screen.session.focus
+import com.shlok.ezer.core.engine.screen.session.lastSnapshot
+import com.shlok.ezer.core.engine.screen.session.session
 
 internal object RequestConfirmation : SurfaceAware {
     override val verb = Verb.RequestConfirmation
