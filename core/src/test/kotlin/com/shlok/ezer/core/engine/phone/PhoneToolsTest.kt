@@ -11,7 +11,7 @@ import com.shlok.ezer.core.screen.uistate.SystemActionResult
 import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.screen.uistate.UiTreeNode
 import com.shlok.ezer.core.screen.uistate.UiWindowTree
-import com.shlok.ezer.core.screen.uistate.tools.ScreenTool
+import com.shlok.ezer.core.engine.screen.tools.ScreenTool
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.SubActions
 import com.shlok.ezer.core.tool.execute

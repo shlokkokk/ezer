@@ -6,7 +6,7 @@ import com.shlok.ezer.core.device.access.AppAccessPolicy
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.uistate.ScreenPort
-import com.shlok.ezer.core.screen.uistate.tools.ScreenTool
+import com.shlok.ezer.core.engine.screen.tools.ScreenTool
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.SubActions
 import com.shlok.ezer.core.tool.execute

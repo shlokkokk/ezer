@@ -13,7 +13,7 @@ import com.shlok.ezer.core.screen.uistate.IdleScroll
 import com.shlok.ezer.core.screen.uistate.PageDialog
 import com.shlok.ezer.core.screen.uistate.PlacePace
 import com.shlok.ezer.core.screen.uistate.UiElement
-import com.shlok.ezer.core.screen.uistate.tools.ScreenTool
+import com.shlok.ezer.core.engine.screen.tools.ScreenTool
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.SubActions
 import com.shlok.ezer.core.tool.ToolConfig
