@@ -191,6 +191,7 @@ object SkillDeps {
             if (regex.containsMatchIn(allText)) out.add(dep)
         }
 
+        val npmSpecs = LinkedHashSet<String>()
         val codeSnippets = buildList {
             for (m in FENCE.findAll(markdown)) add(m.value)
             for (m in INLINE_CODE.findAll(markdown)) add(m.groupValues[1])
@@ -203,12 +204,13 @@ object SkillDeps {
             }
             for (m in NPM_INSTALL.findAll(snippet)) {
                 for (tok in installArgs(m.groupValues[1], NPM_VALUE_OPTIONS)) {
-                    if (tok.isNotEmpty() && !tok.startsWith("-") && (tok.first().isLetter() || tok.startsWith("@")) && SAFE_PKG.matches(tok)) out.add("npm:$tok")
+                    if (tok.isNotEmpty() && !tok.startsWith("-") && (tok.first().isLetter() || tok.startsWith("@")) && SAFE_PKG.matches(tok)) npmSpecs.add("npm:$tok")
                 }
             }
         }
 
         for (v in pySpecs.values) out.add("py:$v")
+        out.addAll(npmSpecs)
         return out.toList()
     }
 

@@ -140,7 +140,7 @@ object SkillImporter {
         now: Long,
         ezerFormat: Boolean,
     ): Pair<PersonalSkill, Map<String, ByteArray>> {
-        val md = if (c.name != name) PersonalSkills.withName(c.markdown, name) else c.markdown
+        val md = if (ezerFormat && c.name != name) PersonalSkills.withName(c.markdown, name) else c.markdown
         val fullOrigin = origin.copy(
             path = c.path,
             importedAt = now,

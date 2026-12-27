@@ -33,7 +33,7 @@ object NoticeFilter {
 
     private val BIDI_AND_INVISIBLE = Regex("[\\u202A-\\u202E\\u2066-\\u2069\\u200E\\u200F\\u061C\\u00AD\\u180E\\u2060-\\u2064]")
     private val WS_AND_ZWSP = Regex("[\\s\\u200B-\\u200D\\uFEFF]+")
-    private val APP_NAME_STRIP = Regex("[<>\\[\\]{}\"'`:,;]")
+    private val APP_NAME_STRIP = Regex("[^\\p{L}\\p{M}\\p{N}._+&-]+")
 
     fun isSelf(pkg: String): Boolean = pkg.startsWith(SELF_PREFIX)
 
@@ -108,7 +108,7 @@ object NoticeFilter {
         return cap(collapsed, max)
     }
 
-    fun appName(raw: String): String = clean(APP_NAME_STRIP.replace(raw, ""), APP_NAME_MAX)
+    fun appName(raw: String): String = clean(APP_NAME_STRIP.replace(raw, " "), APP_NAME_MAX)
 
     fun appName(raw: String, packageName: String): String = appName(raw).ifEmpty { packageName }
 

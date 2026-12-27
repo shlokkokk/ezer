@@ -72,7 +72,7 @@ internal object DoEach : PhoneTool(
             if (next == null) {
                 val shows = screen.shows()
                 // The last scroll moved nothing, so this is the end of the list.
-                if (!work.scroll || shows == last || ++without >= SCREENS_WITHOUT) break
+                if (!work.scroll || shows == last || ++without > SCREENS_WITHOUT) break
                 last = shows
                 if (!steps.run("phone_scroll", buildJsonObject { put("direction", "down"); put("amount", 3) }).flag("ok")) break
                 continue

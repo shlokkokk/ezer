@@ -71,7 +71,7 @@ internal class NoticesTool(private val notices: NoticeSource) : GeneralTool("not
                 } }, from, PAGE, ::length)
             } else {
                 putJsonArray("apps") {
-                    entries.groupingBy { it.packageName }.eachCount().entries.sortedByDescending { it.value }.forEach { (pkg, count) ->
+                    entries.groupingBy { it.packageName }.eachCount().forEach { (pkg, count) ->
                         addJsonObject { put("app", name(pkg)); put("package", pkg); put("notifications", count) }
                     }
                 }
