@@ -197,19 +197,37 @@ object SkillDeps {
         }
         for (snippet in codeSnippets) {
             for (m in PIP_INSTALL.findAll(snippet)) {
-                for (tok in m.groupValues[1].trim().split(Regex("\\s+"))) {
-                    if (tok.isNotEmpty() && !tok.startsWith("-")) addPy(tok)
+                for (tok in installArgs(m.groupValues[1], PIP_VALUE_OPTIONS)) {
+                    if (tok.isNotEmpty() && !tok.startsWith("-") && tok.first().isLetter() && SAFE_PKG.matches(tok)) addPy(tok)
                 }
             }
             for (m in NPM_INSTALL.findAll(snippet)) {
-                for (tok in m.groupValues[1].trim().split(Regex("\\s+"))) {
-                    if (tok.isNotEmpty() && !tok.startsWith("-")) out.add("npm:$tok")
+                for (tok in installArgs(m.groupValues[1], NPM_VALUE_OPTIONS)) {
+                    if (tok.isNotEmpty() && !tok.startsWith("-") && (tok.first().isLetter() || tok.startsWith("@")) && SAFE_PKG.matches(tok)) out.add("npm:$tok")
                 }
             }
         }
 
         for (v in pySpecs.values) out.add("py:$v")
         return out.toList()
+    }
+
+    private val PIP_VALUE_OPTIONS = setOf(
+        "-r", "--requirement", "-c", "--constraint", "-e", "--editable", "-i", "--index-url", "--extra-index-url",
+        "-f", "--find-links", "-t", "--target", "--prefix", "--root", "--trusted-host",
+        "--root-user-action", "--upgrade-strategy", "--progress-bar", "--only-binary", "--no-binary", "--platform", "--implementation",
+        "--abi", "--src", "--cache-dir", "--log", "--report", "--exists-action", "-C", "--config-settings", "--global-option",
+    )
+    private val NPM_VALUE_OPTIONS = setOf("--prefix", "-w", "--workspace", "--omit", "--loglevel", "--tag", "--registry")
+
+    private fun installArgs(text: String, valueOptions: Set<String>): List<String> {
+        val out = mutableListOf<String>()
+        var skip = false
+        for (t in text.trim().split(Regex("\\s+"))) {
+            if (t.startsWith("#")) break
+            if (skip) skip = false else if (t in valueOptions) skip = true else out += t
+        }
+        return out
     }
 
     private val SAFE_PKG = Regex("^[A-Za-z0-9_.+<>=!~@:/\\[\\]-]+$")

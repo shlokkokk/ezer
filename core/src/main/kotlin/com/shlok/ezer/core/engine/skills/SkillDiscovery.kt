@@ -212,10 +212,10 @@ object SkillDiscovery {
                     else -> null
                 } ?: continue
                 if (src.startsWith("http") || ".github.com" in src) continue
-                val cleanSrc = src.trim('/').removePrefix("./").trim('/')
+                val cleanSrc = cleanRel(src)
                 val skillsPaths = readStringList(p["skills"]).ifEmpty { listOf("skills") }
                 for (sp in skillsPaths) {
-                    val joined = listOfNotNull(cleanSrc.ifEmpty { null }, sp.trim('/').removePrefix("./").trim('/').ifEmpty { null }).joinToString("/")
+                    val joined = listOfNotNull(cleanSrc.ifEmpty { null }, cleanRel(sp).ifEmpty { null }).joinToString("/")
                     if (joined.isNotEmpty()) roots.add(joined)
                 }
             }
@@ -224,7 +224,7 @@ object SkillDiscovery {
             val obj = parseJsonObject(bytes.toString(Charsets.UTF_8))
             val skillsPaths = readStringList(obj?.get("skills")).ifEmpty { listOf("skills") }
             for (sp in skillsPaths) {
-                val clean = sp.trim('/').removePrefix("./").trim('/')
+                val clean = cleanRel(sp)
                 if (clean.isNotEmpty()) roots.add(clean)
             }
         }
@@ -259,6 +259,7 @@ object SkillDiscovery {
 
         val origText = tree.getValue(raw.path).toString(Charsets.UTF_8)
         var md = origText
+        if (md.startsWith('\uFEFF')) md = md.removePrefix("\uFEFF")
         if ('\r' in md) {
             md = md.replace("\r\n", "\n").replace("\r", "\n")
             fixes.add("line_endings")
@@ -284,7 +285,11 @@ object SkillDiscovery {
         val originalName = meta.name?.ifBlank { null }
         val rawName = originalName ?: run {
             fixes.add("name_from_path")
-            raw.dir.substringAfterLast('/').ifEmpty {
+            if (raw.standard) {
+                raw.dir.substringAfterLast('/').ifEmpty {
+                    raw.path.substringAfterLast('/').substringBeforeLast('.')
+                }
+            } else {
                 raw.path.substringAfterLast('/').substringBeforeLast('.')
             }
         }
@@ -352,7 +357,7 @@ object SkillDiscovery {
         return ImportCandidate(
             name = name,
             originalName = originalName,
-            path = raw.path,
+            path = raw.dir,
             markdown = md,
             files = sidecars,
             meta = meta,
@@ -364,6 +369,12 @@ object SkillDiscovery {
             codexManualOnly = codexManualOnly,
             codexMcp = codexMcp,
         )
+    }
+
+    private fun cleanRel(raw: String): String {
+        var r = raw.trim().replace('\\', '/')
+        while (r.startsWith("./")) r = r.removePrefix("./")
+        return r.trim('/').let { if (it == ".") "" else it }
     }
 
     private fun dirOf(path: String): String =

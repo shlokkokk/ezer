@@ -188,37 +188,36 @@ class SkillFetch(private val http: OkHttpClient) {
 
         fun github(source: String): GitHubRef? {
             val s = source.trim()
-            if (s.contains("releases/download", ignoreCase = true)) return null
-            if (s.startsWith("https://raw.githubusercontent.com/") || s.startsWith("http://raw.githubusercontent.com/")) {
-                val parts = s.substringAfter("raw.githubusercontent.com/").split('/')
-                if (parts.size < 4) return null
-                return GitHubRef(parts[0], parts[1], parts[2], parts.drop(3).joinToString("/"))
+            OWNER_REPO.matchEntire(s)?.let { m ->
+                return GitHubRef(m.groupValues[1], m.groupValues[2], m.groupValues[3].ifEmpty { null }, "")
             }
-            if (s.startsWith("https://github.com/") || s.startsWith("http://github.com/") || s.startsWith("github.com/")) {
-                val rest = s.substringAfter("github.com/").trim('/')
-                val parts = rest.split('/')
-                if (parts.size < 2) return null
-                val owner = parts[0]
-                val repo = parts[1].removeSuffix(".git")
-                return when {
-                    parts.size == 2 -> GitHubRef(owner, repo, null, "")
-                    parts[2] == "tree" || parts[2] == "blob" -> {
-                        if (parts.size < 4) return null
-                        GitHubRef(owner, repo, parts[3], parts.drop(4).joinToString("/"))
-                    }
-                    parts[2] == "archive" -> {
-                        val rawRef = parts.drop(3).joinToString("/")
-                            .removePrefix("refs/heads/")
-                            .removePrefix("refs/tags/")
-                            .removeSuffix(".zip")
-                            .removeSuffix(".tar.gz")
-                        GitHubRef(owner, repo, rawRef.ifEmpty { null }, "")
-                    }
-                    else -> GitHubRef(owner, repo, null, parts.drop(2).joinToString("/"))
+            val u = s.removePrefix("https://").removePrefix("http://").removePrefix("www.")
+            val parts = u.substringBefore('?').substringBefore('#').split('/')
+            return when (parts.firstOrNull()) {
+                "github.com" -> {
+                    if (parts.size < 3) return null
+                    val repo = parts[2].removeSuffix(".git")
+                    val mode = parts.getOrNull(3)
+                    val link = s.startsWith("https://") || s.startsWith("http://")
+                    val sub = parts.drop(4)
+                    if (mode == "tree" || mode == "blob") GitHubRef(parts[1], repo, parts.getOrNull(4), parts.drop(5).joinToString("/"))
+                    else if (mode == "archive") GitHubRef(
+                        parts[1], repo,
+                        sub.drop(if (sub.firstOrNull() == "refs") 2 else 0).joinToString("/")
+                            .removeSuffix(".zip").removeSuffix(".tar.gz").ifEmpty { null },
+                        "",
+                    )
+                    else if (link && mode == "releases" && (sub.firstOrNull() == "download" || sub.take(2) == listOf("latest", "download"))) null
+                    else GitHubRef(parts[1], repo, null, "")
                 }
+                "raw.githubusercontent.com" -> if (parts.size < 5) null
+                else GitHubRef(
+                    parts[1], parts[2],
+                    parts[3].takeIf { it != "refs" } ?: parts.getOrNull(5),
+                    parts.drop(if (parts[3] == "refs") 6 else 4).joinToString("/"),
+                )
+                else -> null
             }
-            val m = OWNER_REPO.matchEntire(s) ?: return null
-            return GitHubRef(m.groupValues[1], m.groupValues[2], m.groupValues[3].ifEmpty { null }, "")
         }
 
         fun unpack(bytes: ByteArray): Map<String, ByteArray>? =

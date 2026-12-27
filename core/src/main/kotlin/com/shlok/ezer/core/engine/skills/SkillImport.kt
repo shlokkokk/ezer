@@ -142,11 +142,13 @@ object SkillImporter {
     ): Pair<PersonalSkill, Map<String, ByteArray>> {
         val md = if (c.name != name) PersonalSkills.withName(c.markdown, name) else c.markdown
         val fullOrigin = origin.copy(
+            path = c.path,
             importedAt = now,
             treeHash = c.treeHash,
             license = origin.license ?: c.meta.license,
+            adapters = c.fixes,
             format = if (ezerFormat) SkillOrigin.FORMAT_EZER else SkillOrigin.FORMAT_STANDARD,
-            display = c.display,
+            display = c.codexDisplay,
             manualOnly = c.manualOnly,
             mcp = c.mcp,
         )
