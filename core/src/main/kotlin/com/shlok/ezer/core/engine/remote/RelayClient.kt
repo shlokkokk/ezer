@@ -79,7 +79,7 @@ class RelayClient(
         identity = nextId
         val wsUrl = try {
             val base = RelayGateway.parse(pairing.gateway, allowLoopbackHttp)
-            val httpUrl = base.newBuilder().addPathSegments("ws").build().toString()
+            val httpUrl = base.newBuilder().encodedPath("/device").build().toString()
             if (base.scheme == "https") {
                 "wss" + httpUrl.removePrefix("https")
             } else {
