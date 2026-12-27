@@ -98,7 +98,13 @@ object ActionDigest {
             }
         }
         val out = mutableListOf<ActionLine>()
+        var lastPlace: String? = null
         for (e in events) {
+            if (e is RunEvent.Observed) {
+                val p = e.place?.name?.takeIf { it.isNotBlank() }
+                if (p != null) lastPlace = p
+                continue
+            }
             if (e !is RunEvent.ToolResult) continue
             val verb = tools.verb(e.tool) ?: continue
             if (verb !in ACTION_VERBS || out.size >= maxLines) continue
@@ -109,7 +115,7 @@ object ActionDigest {
                     step = e.step,
                     tool = e.tool,
                     target = t?.target?.name?.takeIf { it.isNotBlank() },
-                    where = t?.before?.packageName?.takeIf { it.isNotBlank() },
+                    where = t?.before?.packageName?.takeIf { it.isNotBlank() } ?: lastPlace,
                     changed = e.changed,
                     error = err,
                     typed = verb == Verb.TypeText,
