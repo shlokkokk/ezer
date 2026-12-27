@@ -62,9 +62,9 @@ class RelayGateway(
 
     suspend fun unpair(deviceToken: String) {
         val req = Request.Builder()
-            .url(url.newBuilder().addPathSegments("unpair").build())
+            .url(url.newBuilder().encodedPath("/device").build())
             .header("Authorization", "Bearer $deviceToken")
-            .post(ByteArray(0).toRequestBody(null))
+            .delete()
             .build()
         exchange(req, allowUnauthorizedAsOk = true)
     }
@@ -76,8 +76,16 @@ class RelayGateway(
                     val bytes = readCapped(resp)
                     bytes.toString(Charsets.UTF_8)
                 }
-                401 -> {
-                    if (allowUnauthorizedAsOk) "" else throw Failure(unauthorized = true)
+                401, 403 -> {
+                    if (allowUnauthorizedAsOk && resp.code == 401) {
+                        ""
+                    } else {
+                        val err = gatewayError(resp)
+                        throw Failure(
+                            unauthorized = err == REJECTED_PAIRING_CODE || (err == null && resp.code == 401),
+                            rateLimited = err == ACCESS_DENIED,
+                        )
+                    }
                 }
                 429 -> throw Failure(rateLimited = true)
                 else -> throw Failure()
@@ -100,7 +108,18 @@ class RelayGateway(
     }
 
     companion object {
+        private fun gatewayError(resp: okhttp3.Response): String? {
+            val text = runCatching { resp.peekBody(MAX_RESPONSE_BYTES.toLong()).string() }.getOrNull() ?: return null
+            return runCatching {
+                (json.parseToJsonElement(text) as? kotlinx.serialization.json.JsonObject)
+                    ?.get("error")
+                    ?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
+            }.getOrNull()
+        }
+
         private val JSON_MEDIA = "application/json; charset=utf-8".toMediaType()
+        private const val REJECTED_PAIRING_CODE = "invalid_pairing_code"
+        private const val ACCESS_DENIED = "access_denied"
         private val DEVICE_TOKEN_RE = Regex("^[A-Za-z0-9_-]{43}$")
         private const val MIN_CODE = 8
         private const val MAX_CODE = 64
