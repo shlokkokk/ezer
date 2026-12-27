@@ -227,7 +227,7 @@ class SkillDrafter(private val model: ChatModel) {
             markdown = md,
             status = SkillStatus.pending,
             learnedFrom = input.runId,
-            replacesDraftOf = if (existingSkill != null) updates else replacesPending,
+            replacesDraftOf = if (existingSkill != null) updates else null,
             createdAt = 0L,
             outcomes = emptyList(),
             baseHash = existingSkill?.let { PersonalSkills.fingerprint(it.markdown) },
