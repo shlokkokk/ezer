@@ -189,7 +189,7 @@ internal class ScreenSession(val surface: Surface, stableRefs: Boolean, private 
         val reason = if (adaptive) reason(s, read) else null
         val png = when {
             rechecked -> if (s.protected || s.captureError != null) null else (if (pictures.recorded) picture(s) else null) ?: safePicture()
-            withImage || recordFrame || reason != null -> picture(s)
+            withImage || recordFrame || reason != null -> if (textOnlyDepth > 0) null else picture(s)
             else -> null
         }
         val given = png?.takeIf { withImage || reason != null }
@@ -319,7 +319,7 @@ internal class ScreenSession(val surface: Surface, stableRefs: Boolean, private 
     private suspend fun safePicture(): ByteArray? = attempt { if (screen.isProtected()) null else screen.screenshotPng() }
 
     /** The picture for the record of the task, null when the screen may not be shown there. */
-    suspend fun playbackFrame(): ByteArray? = withTimeoutOrNull(PLAYBACK_MS) {
+    suspend fun playbackFrame(): ByteArray? = if (textOnlyDepth > 0) null else withTimeoutOrNull(PLAYBACK_MS) {
         attempt {
             screen.checkAppAccess()
             val s = screen.peek()

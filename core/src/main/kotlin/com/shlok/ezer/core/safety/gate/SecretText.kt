@@ -57,7 +57,13 @@ class SecretText {
     }
 
     private fun codeIn(line: String): String? {
-        OTP.find(line)?.let { m -> return VerificationCode.find(line) ?: m.groupValues.drop(1).first(String::isNotEmpty).filter(Char::isDigit) }
+        OTP.findAll(line).forEach { m ->
+            VerificationCode.find(line)?.let { return it }
+            val hit = m.groups.drop(1).firstOrNull { it != null } ?: return@forEach
+            val before = line.substring((hit.range.first - 10).coerceAtLeast(0), hit.range.first)
+            if (PRICE.containsMatchIn(before)) return@forEach
+            return hit.value.filter(Char::isDigit)
+        }
         if (!LearnText.authCode(POSTAL.replace(line, " "))) return null
         return VerificationCode.find(line) ?: SOME_CODE.find(line)?.value?.let { if (SPLIT.matches(it)) it.filter(Char::isDigit) else it }
     }
@@ -101,6 +107,7 @@ class SecretText {
         val ADDRESS = Regex("://|^\\s*www\\.|^\\s*[\\w-]+(?:\\.[\\w-]+)+[/?]", RegexOption.IGNORE_CASE)
         val HINT = Regex("\\p{Nd}")
         val KEYS = Redactor.KEYS
+        private val PRICE = Regex("(?:Rs\\.?|INR|USD|EUR|GBP|[$€£₹])\\s?$", RegexOption.IGNORE_CASE)
         private const val DIGITS = "(?<![\\d.,])(?<!(?:Rs\\.?|INR|USD|EUR|GBP|[$€£₹]) ?)(?<![0-9][ -]{1,3})([0-9]{3}[ -][0-9]{3}|[0-9]{4}[ -][0-9]{4}|[0-9]{4,8})(?![\\d]|[.,]\\d)(?![ -]{1,3}[0-9])"
         val OTP = Regex("(?<![a-z])OTP(?![a-z])[^\\n\\[]{0,40}?$DIGITS|$DIGITS[^0-9\\n\\[]{0,24}?(?<![a-z])OTP(?![a-z])", RegexOption.IGNORE_CASE)
         val SOME_CODE = Regex("(?<![\\p{L}\\p{N}\\[])(?<!\\p{Nd}[ -]{1,3})(?:\\p{Nd}{3}[ -]\\p{Nd}{3}|\\p{Nd}{4}[ -]\\p{Nd}{4}|(?:[A-Za-z]{1,3}-)?\\p{Nd}{4,8})(?!\\p{N})(?![ -]{1,3}\\p{Nd})")
