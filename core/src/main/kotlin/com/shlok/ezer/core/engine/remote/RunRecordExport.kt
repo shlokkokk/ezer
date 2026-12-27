@@ -44,15 +44,17 @@ object RunRecordExport {
         val partial = record.summary?.endedAtMs == null && record.events.none { it is RunEvent.TaskEnded }
         val eventEls = record.events.map { encodeEvent(it) }
         val header = buildJsonObject {
-            put("format", FORMAT)
+            put("exportFormat", FORMAT)
             put("task_id", record.taskId)
             put("conversation_id", record.conversationId)
             put("run_id", record.runId)
             put("partial", partial)
             put("includesScreenshots", false)
-            record.summary?.let {
-                put("summary", redact(jsonCodec.encodeToJsonElement(RunSummary.serializer(), it)))
-            }
+            put("run", if (record.summary != null) {
+                redact(jsonCodec.encodeToJsonElement(RunSummary.serializer(), record.summary))
+            } else {
+                kotlinx.serialization.json.JsonNull
+            })
         }
         val full = buildJsonObject {
             header.forEach { (k, v) -> put(k, v) }
