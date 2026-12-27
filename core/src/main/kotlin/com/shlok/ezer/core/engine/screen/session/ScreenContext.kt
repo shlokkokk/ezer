@@ -67,7 +67,7 @@ private fun done(r: ActionResult.Ok, reportsEffect: Boolean): JsonObject {
         else -> Feedback.format("profile.copy_not_requested", "user" to r.profileUser, "wanted" to r.requestedUser)
     }
     val hint = listOfNotNull(
-        HINT_TAP_UNCHANGED.takeIf { r.changed == false && !reportsEffect && r.opened == null },
+        HINT_TAP_UNCHANGED.takeIf { r.changed == false && !reportsEffect && r.opened == null && r.hint == null },
         HINT_NOT_SETTLED.takeIf { r.settled == false },
         r.coveredBy?.let { Feedback.format("covered_by", "pkg" to it) },
         r.opened?.let(::openedHint),

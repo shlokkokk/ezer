@@ -20,14 +20,22 @@ object VerificationCode {
         listOf(Regex("(?:$words)[^0-9]{0,12}?$OWN_NUMBER", RegexOption.IGNORE_CASE), Regex("$OWN_NUMBER[^0-9]{0,12}?(?:$words)", RegexOption.IGNORE_CASE))
     }
 
-    private fun near(words: String, body: String): String? = besides.getValue(words).firstNotNullOfOrNull { it.find(body)?.groupValues?.get(1) }
+    private val PRICE = Regex("(?:Rs\\.?|INR|USD|EUR|GBP|[¥$€£₹])\\s?$", RegexOption.IGNORE_CASE)
+    private fun notPrice(body: String, match: MatchResult): Boolean {
+        val g = match.groups[1] ?: return false
+        return !PRICE.containsMatchIn(body.substring((g.range.first - 10).coerceAtLeast(0), g.range.first))
+    }
+
+    private fun near(words: String, body: String): String? = besides.getValue(words).firstNotNullOfOrNull { rx ->
+        rx.findAll(body).firstOrNull { notPrice(body, it) }?.groupValues?.get(1)
+    }
 
     private fun number(body: String): String? {
         if (!keyword.containsMatchIn(body)) return null
         for (words in listOf(SURE_WORDS, WORDS)) near(words, body)?.let { return it }
-        ownNumber.find(body)?.let { return it.groupValues[1] }
-        after.find(body)?.let { return it.groupValues[1] }
-        before.find(body)?.let { return it.groupValues[1] }
-        return number.find(body)?.groupValues?.get(1)
+        ownNumber.findAll(body).firstOrNull { notPrice(body, it) }?.let { return it.groupValues[1] }
+        after.findAll(body).firstOrNull { notPrice(body, it) }?.let { return it.groupValues[1] }
+        before.findAll(body).firstOrNull { notPrice(body, it) }?.let { return it.groupValues[1] }
+        return number.findAll(body).firstOrNull { notPrice(body, it) }?.groupValues?.get(1)
     }
 }
