@@ -73,12 +73,13 @@ class GuideCatalog private constructor(
     private val bundledByKey: Map<String, IndexEntry> = rows.associateBy { "${it.kind}:${it.name}" }
     private val bundledItems: List<GuideInfo> = rows.map(::info)
 
-    private val personalEntries: List<PersonalEntry> by lazy {
-        val store = personal ?: return@lazy emptyList()
-        store.list()
-            .filter { it.status == SkillStatus.active || it.status == SkillStatus.trial }
-            .mapNotNull { skill -> toPersonalEntry(skill, store) }
-    }
+    private val personalEntries: List<PersonalEntry>
+        get() {
+            val store = personal ?: return emptyList()
+            return store.list()
+                .filter { it.status == SkillStatus.active || it.status == SkillStatus.trial }
+                .mapNotNull { skill -> toPersonalEntry(skill, store) }
+        }
 
     private val pluginRefs: Map<String, com.shlok.ezer.core.engine.knowledge.GuideInfo> by lazy {
         val provider = plugins ?: return@lazy emptyMap()
