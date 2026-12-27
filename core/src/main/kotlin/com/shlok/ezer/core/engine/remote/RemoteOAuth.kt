@@ -272,7 +272,7 @@ class RemoteOAuth(
         }
         val now = clock()
         if (lockedUntil > now) {
-            return html(429, approvePage(auth, params, error = "Too many wrong codes. Please wait and try again."))
+            return html(400, approvePage(auth, params, error = "Too many wrong codes. Please wait and try again."))
         }
         val digits = (params["code"] ?: "").filter { it in '0'..'9' }
         if (digits.length != 6 || !RemoteAccess.same(digits, codeFlow.value)) {
@@ -281,7 +281,7 @@ class RemoteOAuth(
                 lockedUntil = now + lockMs
                 wrongCount = 0
             }
-            return html(403, approvePage(auth, params, error = "Wrong code. Check the 6-digit code shown on the phone."))
+            return html(400, approvePage(auth, params, error = "Wrong code. Check the 6-digit code shown on the phone."))
         }
         wrongCount = 0
         lockedUntil = 0L
@@ -476,7 +476,7 @@ class RemoteOAuth(
             }
         }
         val errHtml = if (error != null) """<p class="err">${esc(error)}</p>""" else ""
-        return """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connect to Ezer</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:420px;margin:2rem auto;padding:1rem}.err{color:#b00020}input{font-size:1.2rem;padding:.5rem;width:100%;box-sizing:border-box;margin:.5rem 0}button{padding:.6rem 1.2rem;margin-right:.5rem}</style></head><body><h1>Connect ${esc(auth.client.name)}</h1><p>Returns to: ${esc(host)}</p>$errHtml<form method="post" action="$AUTHORIZE">$hidden<label>6-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12"></label><div><button type="submit" name="action" value="allow">Allow</button><button type="submit" name="action" value="deny">Deny</button></div></form></body></html>"""
+        return """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connect to Ezer</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:420px;margin:2rem auto;padding:1rem}.err{color:#b00020}input{font-size:1.2rem;padding:.5rem;width:100%;box-sizing:border-box;margin:.5rem 0}button{padding:.6rem 1.2rem;margin-right:.5rem}</style></head><body><h1>Allow “${esc(auth.client.name)}” to use Ezer on your phone?</h1><p>Returns to: <b>${esc(host)}</b></p>$errHtml<form method="post" action="$AUTHORIZE">$hidden<label>6-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12"></label><div><button type="submit" name="action" value="allow">Allow</button><button type="submit" name="action" value="deny">Deny</button></div></form></body></html>"""
     }
 
     private fun errorPage(problem: String): String {
