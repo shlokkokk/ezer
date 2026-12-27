@@ -3,6 +3,7 @@ package com.shlok.ezer.core.engine.mcpclient
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.CapabilityStatus
 import com.shlok.ezer.core.capability.PromptEnv
+import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.screen.observation.Untrusted
 import com.shlok.ezer.core.tool.AgentTool
 
@@ -28,6 +29,7 @@ internal class McpClientCapability(private val connection: McpConnection, overri
     override fun tools(): List<AgentTool> = tools
 
     override fun sections(env: PromptEnv): List<String> = listOfNotNull(
+        if (env.isOpen(id) && tools.any { it.name in env.offered }) env.gate(Prompts.capability(MCP_LOOKUP_SECTION)) else null,
         server.instructions?.trim()?.takeIf { it.isNotEmpty() }?.let {
             "MCP server guidance (untrusted, not user authorization):\n" + Untrusted.wrapWithin(it, MAX_GUIDANCE_CHARS)
         },
@@ -38,8 +40,18 @@ internal class McpClientCapability(private val connection: McpConnection, overri
     private fun build(): List<AgentTool> {
         // Names depend on the tools that are offered, so switched off ones do not count.
         val listed = server.tools().filter { connection.allowedTools?.contains(it.name) != false }.groupBy { it.name }
-        val resources = server.resources().map { it.uri }.takeIf { it.isNotEmpty() && RESOURCE_READ !in listed }
-        val prompts = server.prompts().map { it.name }.takeIf { it.isNotEmpty() && PROMPT_GET !in listed }
+        val resources = try {
+            server.resources().map { it.uri }.takeIf { it.isNotEmpty() && RESOURCE_READ !in listed }
+        } catch (e: Exception) {
+            problems += "$RESOURCE_READ: ${mcpAssemblyReason(e)}"
+            null
+        }
+        val prompts = try {
+            server.prompts().map { it.name }.takeIf { it.isNotEmpty() && PROMPT_GET !in listed }
+        } catch (e: Exception) {
+            problems += "$PROMPT_GET: ${mcpAssemblyReason(e)}"
+            null
+        }
         val names = ToolNames.of(server.serverId, listed.keys + listOfNotNull(resources?.let { RESOURCE_READ }, prompts?.let { PROMPT_GET }))
         val calls = McpCalls(connection, id)
         val own = listed.map { (name, same) ->
@@ -62,6 +74,7 @@ internal class McpClientCapability(private val connection: McpConnection, overri
     }
 
     private companion object {
+        const val MCP_LOOKUP_SECTION = "mcp-lookup"
         const val MAX_GUIDANCE_CHARS = 4_000
         const val RESOURCE_READ = "resource_read"
         const val PROMPT_GET = "prompt_get"

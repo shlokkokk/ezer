@@ -90,7 +90,7 @@ internal object ServerSays {
             val type = o.scalar("mimeType")
             when {
                 text != null -> { lines += text; quoted = quoted || text.isNotEmpty() }
-                blob != null -> file(type?.substringBefore('/')?.takeIf { it == "image" || it == "audio" } ?: "file", type, blob)
+                blob != null -> file(type?.substringBefore('/')?.trim()?.lowercase()?.takeIf { it == "image" || it == "audio" } ?: "file", type, blob)
                 else -> o.scalar("uri")?.let { lines += it; quoted = quoted || it.isNotEmpty() }
             }
         }

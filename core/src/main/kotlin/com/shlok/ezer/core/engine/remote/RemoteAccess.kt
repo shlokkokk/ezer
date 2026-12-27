@@ -117,6 +117,8 @@ class RemoteAccess(
                 existing.count++
                 if (existing.count >= maxFailures) {
                     existing.lockedUntil = now + lockMs
+                    existing.count = 0
+                    existing.since = now
                 }
             }
             while (failures.size > MAX_FAILURE_ENTRIES) {

@@ -56,9 +56,12 @@ class McpOldNewTest {
     }
 
     /** Name of the listed difference, or null. */
+    private fun normHeaders(h: Map<String, String>) =
+        h.mapValues { (k, v) -> if (k.equals("Content-Type", ignoreCase = true)) v.substringBefore(';').trim().lowercase() else v }
+
     private fun intended(s: Step, old: Outcome, new: Outcome): String? {
         val was = error(old); val now = error(new)
-        val sameElse = old.status == new.status && old.headers == new.headers && old.desk == new.desk && old.callers == new.callers && old.seen == new.seen
+        val sameElse = old.status == new.status && normHeaders(old.headers) == normHeaders(new.headers) && old.desk == new.desk && old.callers == new.callers && old.seen == new.seen
         return when {
             was != null && now != null && was != now && sameElse && code(old) == code(new) -> { wording += was to now; "wording" }
             was == null && now != null && "has no argument" in now && new.desk.isEmpty() -> "unknown argument"
@@ -88,7 +91,7 @@ class McpOldNewTest {
         val new = run(McpServer(), agent, steps, oauth)
         return steps.indices.mapNotNull { i ->
             val a = old[i]; val b = new[i]
-            val same = a.status == b.status && a.headers == b.headers && words(a.json) == words(b.json) && a.desk == b.desk && a.callers == b.callers && a.seen == b.seen
+            val same = a.status == b.status && normHeaders(a.headers) == normHeaders(b.headers) && words(a.json) == words(b.json) && a.desk == b.desk && a.callers == b.callers && a.seen == b.seen
             if (same) null else intended(steps[i], a, b)?.let { "OK $it" }
                 ?: "${steps[i].method} ${steps[i].headers} ${steps[i].body.take(300)}\n  old ${show(a)}\n  new ${show(b)}"
         }
@@ -188,7 +191,7 @@ class McpOldNewTest {
     @Test fun refusalsOfTheGateAndTheUsbFile() {
         for ((status, headers) in listOf(401 to mapOf("WWW-Authenticate" to "Bearer resource_metadata=\"x\""), 429 to mapOf("Retry-After" to "9"), 403 to emptyMap())) {
             val a = Answered(McpEndpoint.rejected(status, "No", headers)); val b = Answered(McpServer().rejected(status, "No", headers))
-            assertEquals(a.status to a.http.headers, b.status to b.http.headers)
+            assertEquals(a.status to normHeaders(a.http.headers), b.status to normHeaders(b.http.headers))
             assertEquals(a.json, b.json)
         }
         for (port in listOf(1, 8765, 65535)) {

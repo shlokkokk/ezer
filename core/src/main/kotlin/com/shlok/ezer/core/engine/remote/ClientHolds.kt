@@ -59,12 +59,12 @@ class ClientHolds(private val file: File? = null) {
         val target = holdMs(key)
         if (ms * 10L < target * 9L) return
         val lim = limits.getOrPut(key) { Limit(learned) }
+        if (ms > lim.gaveUpMs) lim.needed = 1
         lim.waits++
         if (lim.waits < lim.needed) return
         val next = learned + maxOf(learned / 2L, 1_000L)
         if (next * 3L / 4L >= START_MS) {
             gaveUpAfter.remove(key)
-            limits.remove(key)
         } else {
             gaveUpAfter[key] = next
             limits[key] = Limit(lim.gaveUpMs, needed = lim.needed, waits = 0)
