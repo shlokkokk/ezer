@@ -38,7 +38,10 @@ internal class RunAssembler(private val providers: List<CapabilityProvider>) {
         val capabilityTools = capabilities.flatMap { it.tools() }.filter { !readOnly || it.risk == Risk.Read ||
             it.capability == "web" && it.verb == Verb.Navigate }
         return ToolDispatcher(capabilities, general + capabilityTools,
-            listOf(CoreSections) + capabilities, config, { ctx -> capabilities.mapNotNull { it.surface }.takeIf { it.isNotEmpty() }?.let { Interfaces.attach(ctx, it, stableRefs) } ?: NoSurfaces },
+            listOf(CoreSections) + capabilities, config, { ctx -> capabilities.mapNotNull { it.surface }.takeIf { it.isNotEmpty() }?.let {
+                val sight = config.vision?.let { v -> com.shlok.ezer.core.engine.screen.sight.VisionService(v.chain, v.ops) }
+                Interfaces.attach(ctx, it, stableRefs, sight)
+            } ?: NoSurfaces },
             formerPrefix, renamed, retired, moved,
             dynamicCapabilities = capabilities.filter { it.dynamicAvailability }.map { it.id }.toSet())
     }
