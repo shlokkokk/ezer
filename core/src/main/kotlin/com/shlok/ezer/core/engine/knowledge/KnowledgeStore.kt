@@ -34,8 +34,8 @@ class KnowledgeStore(
     ): List<KnowledgeEntry> {
         if (limit <= 0 || text.isBlank()) return emptyList()
         val lower = text.lowercase()
-        val packages = installed.map { it.second }.toSet()
-        val labels = installed.map { it.first.trim().lowercase() }.filter { it.length >= 2 }.distinct()
+        val packages = installed.map { it.first }.toSet()
+        val labels = installed.map { it.second.trim().lowercase() }.filter { it.length >= 2 }.distinct()
 
         val scored = entries.mapNotNull { entry ->
             val score = score(entry, lower, labels)
