@@ -114,11 +114,20 @@ object SkillDiscovery {
             .trim('-')
 
     private fun findRaw(tree: Map<String, ByteArray>, focus: String?): List<RawFound> {
-        // 1. Exact focus file
+        // 1. Exact focus file or folder
         if (focus != null && focus in tree) {
             val file = focus.substringAfterLast('/')
             val std = file.equals(ImportCandidate.SKILL_FILE, ignoreCase = true)
             return listOf(RawFound(focus, dirOf(focus), standard = std))
+        }
+        if (focus != null) {
+            val folder = focus.trimEnd('/')
+            val focusedSkill = tree.keys.firstOrNull { path ->
+                path.startsWith("$folder/") &&
+                    dirOf(path) == folder &&
+                    path.substringAfterLast('/').equals(ImportCandidate.SKILL_FILE, ignoreCase = true)
+            }
+            if (focusedSkill != null) return listOf(RawFound(focusedSkill, folder, standard = true))
         }
 
         // 2. Claude plugin manifests
