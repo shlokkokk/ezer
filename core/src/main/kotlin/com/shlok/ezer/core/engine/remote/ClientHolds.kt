@@ -36,7 +36,7 @@ class ClientHolds(private val file: File? = null) {
     @Synchronized
     fun holdMs(key: String): Long {
         val after = gaveUpAfter[key] ?: return START_MS
-        return minOf(START_MS, after * 3L / 4L).coerceAtLeast(1_000L)
+        return minOf(START_MS, after * 3L / 4L)
     }
 
     @Synchronized
@@ -67,7 +67,7 @@ class ClientHolds(private val file: File? = null) {
             limits.remove(key)
         } else {
             gaveUpAfter[key] = next
-            limits.remove(key)
+            limits[key] = Limit(next, needed = lim.needed, waits = 0)
         }
         persist()
     }
