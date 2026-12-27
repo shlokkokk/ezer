@@ -23,7 +23,9 @@ class UserUtterances {
     @Synchronized
     fun getBefore(): List<String> = earlier.toList()
 
+    @get:JvmName("allList")
     val all: List<String> get() = getAll()
+    @get:JvmName("beforeList")
     val before: List<String> get() = getBefore()
 
     @Synchronized
