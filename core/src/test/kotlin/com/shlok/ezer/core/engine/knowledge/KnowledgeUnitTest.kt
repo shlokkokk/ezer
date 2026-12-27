@@ -391,6 +391,7 @@ class KnowledgeUnitTest {
         val v12001 = catalog.view("personal:len-12001", note = SANDBOX_TOOLS_NOTE, among = SKILL_KINDS) as GuideView.Found
         assertTrue(v12001.truncated)
         assertEquals(VIEW_LIMIT + 1, v12001.totalChars)
-        assertEquals(VIEW_LIMIT, v12001.content.length)
+        assertTrue(v12001.content.startsWith("x".repeat(VIEW_LIMIT)))
+        assertTrue(v12001.content.endsWith("…(truncated; use file_path to view the other files)"))
     }
 }
