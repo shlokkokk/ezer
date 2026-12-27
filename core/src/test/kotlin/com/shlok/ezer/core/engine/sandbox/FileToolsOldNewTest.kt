@@ -101,7 +101,7 @@ class FileToolsOldNewTest {
             val r = Random(seed)
             val a = FakeSandbox(); val b = FakeSandbox()
             fill(a.workspaceDir("c")); fill(b.workspaceDir("c"))
-            val old = TestTask(OldCapability(a, { "c" })); val new = New(b)
+            val old = TestTask(OldCapability(a, { "c" }, false, {}, {}, {}, null)); val new = New(b)
             repeat(40) {
                 val (tool, args) = call(r)
                 fun ready(o: JsonObject) = plain(o).jsonObject.let { sorted(it, if (tool == "search_files") "matches" else "entries") }
