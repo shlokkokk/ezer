@@ -145,16 +145,23 @@ class RelayClient(
         var socket: WebSocket? = null
         var incompatible = false
         var replaced = false
+        @Volatile private var closingFatal: Boolean? = null
         private var openedAt = 0L
         private val seen = HashSet<String>()
         private val jobs = LinkedHashMap<String, Job>()
+
+        private fun closeGracefully(webSocket: WebSocket, code: Int, reason: String, fatal: Boolean) {
+            closingFatal = fatal
+            if (!webSocket.close(code, reason)) {
+                finished.complete(fatal)
+            }
+        }
 
         override fun onOpen(webSocket: WebSocket, response: Response) {
             val proto = response.header("Sec-WebSocket-Protocol")
             if (proto != null && proto != PROTOCOL && proto != PROTOCOL_V2) {
                 incompatible = true
-                webSocket.close(1002, "incompatible")
-                finished.complete(true)
+                closeGracefully(webSocket, 1002, "incompatible", fatal = true)
                 return
             }
             openedAt = monotonicMs()
@@ -162,14 +169,12 @@ class RelayClient(
         }
 
         override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
-            webSocket.close(1003, "binary not supported")
-            finished.complete(false)
+            closeGracefully(webSocket, 1003, "binary not supported", fatal = false)
         }
 
         override fun onMessage(webSocket: WebSocket, text: String) {
             if (text.length > MAX_FRAME) {
-                webSocket.close(1009, "frame too large")
-                finished.complete(false)
+                closeGracefully(webSocket, 1009, "frame too large", fatal = false)
                 return
             }
             val frame = try {
@@ -207,16 +212,14 @@ class RelayClient(
                     true
                 } else {
                     if (seen.size > MAX_SEEN) {
-                        webSocket.close(1001, "rotate")
-                        finished.complete(false)
+                        closeGracefully(webSocket, 1001, "rotate", fatal = false)
                         return
                     }
                     false
                 }
             }
             if (dup) {
-                webSocket.close(1008, "duplicate request id")
-                finished.complete(true)
+                closeGracefully(webSocket, 1008, "duplicate request id", fatal = true)
                 return
             }
             val busy = synchronized(jobs) { jobs.size >= MAX_JOBS }
@@ -286,6 +289,11 @@ class RelayClient(
         }
 
         private fun handleCloseCode(code: Int) {
+            val pending = closingFatal
+            if (pending != null) {
+                finished.complete(pending)
+                return
+            }
             when (code) {
                 1008 -> finished.complete(true)
                 4001 -> {
@@ -297,6 +305,11 @@ class RelayClient(
         }
 
         override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+            val pending = closingFatal
+            if (pending != null) {
+                finished.complete(pending)
+                return
+            }
             val code = response?.code
             if (code == 401 || code == 403) {
                 finished.complete(true)
