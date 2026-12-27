@@ -74,7 +74,7 @@ internal object DoEach : PhoneTool(
                 // The last scroll moved nothing, so this is the end of the list.
                 if (!work.scroll || shows == last || ++without > SCREENS_WITHOUT) break
                 last = shows
-                if (!steps.run("phone_scroll", buildJsonObject { put("direction", "down") }).flag("ok")) break
+                if (!steps.run("phone_scroll", buildJsonObject { put("direction", "down"); put("amount", 3) }).flag("ok")) break
                 continue
             }
             last = null

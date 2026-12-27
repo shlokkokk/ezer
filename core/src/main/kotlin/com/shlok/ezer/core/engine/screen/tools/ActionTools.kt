@@ -142,14 +142,14 @@ internal class Scroll(f: ScreenFamily) : ActingTool(
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val direction = a.str("direction")!!.trim().lowercase().takeIf { it in DIRECTIONS } ?: throw ArgError("direction", "must be up, down, left or right")
-        val amount = a.int("amount", 1, 20)
+        val amount = a.int("amount", 1, 20) ?: 3
         val x = a.coord("x")
         val y = a.coord("y")
         if ((x == null) != (y == null)) throw ArgError("x", "give both x and y or neither")
         val along = direction == "up" || direction == "down"
-        val r = if (along && amount == null && x == null) ctx.screen.scroll(null, null, down = direction == "down") else {
+        val r = if (along && amount == 3 && x == null) ctx.screen.scroll(null, null, down = direction == "down") else {
             // The finger goes the other way than the page.
-            val way = (if (direction == "up" || direction == "left") 1 else -1) * min(FARTHEST, (amount ?: 3) * 100) / 2.0
+            val way = (if (direction == "up" || direction == "left") 1 else -1) * min(FARTHEST, amount * 100) / 2.0
             fun end(from: Int, by: Double) = (from + by).roundToInt().coerceIn(EDGE, 999 - EDGE)
             val (cx, cy) = (x ?: 500) to (y ?: 500)
             if (along) swipeNormalized(ctx, end(cx, 0.0), end(cy, -way), end(cx, 0.0), end(cy, way), SCROLL_MS) else swipeNormalized(ctx, end(cx, -way), end(cy, 0.0), end(cx, way), end(cy, 0.0), SCROLL_MS)
