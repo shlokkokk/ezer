@@ -22,7 +22,7 @@ class InMemoryPersonalSkills(vararg skills: PersonalSkill) : PersonalSkills {
         return s
     }
     override fun reject(id: String) { drafts.remove(id) }
-    override fun files(name: String): Map<String, ByteArray> = importedFiles[name].orEmpty()
+    override fun files(name: String): List<String> = importedFiles[name]?.keys?.sorted().orEmpty()
     override fun putImported(s: PersonalSkill, files: Map<String, ByteArray>, pendingId: String?) {
         if (pendingId != null) drafts.remove(pendingId)
         active[s.name] = s
