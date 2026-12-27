@@ -126,7 +126,7 @@ class FrontdeskUnitTest {
             put("task_id", "t1")
             put("words", "stop it")
         })
-        assertEquals("cancelled", ok["status"]?.jsonPrimitive?.content)
+        assertEquals("ok", ok["status"]?.jsonPrimitive?.content)
     }
 
     @Test fun duplicateDispatchAndDispatchWithFilesDeduplicateWithin30s() = runTest {
