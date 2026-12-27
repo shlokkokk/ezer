@@ -194,7 +194,7 @@ class GuideCatalog private constructor(
     }
 
     fun fullText(info: GuideInfo): String? = when (info.kind) {
-        PERSONAL_KIND -> personalEntries.firstOrNull { it.info.name == info.name }?.body
+        PERSONAL_KIND -> personalEntries.firstOrNull { it.info.name == info.name }?.body?.let(rewrite)
         PLUGIN_KIND -> pluginRefs[info.name]?.let { plugins?.read(it, info.files.first()) }
         else -> readResource("${KnowledgeIndex.dirOf(info.kind)}/${info.name}/${KnowledgeIndex.fileOf(info.kind)}")
     }
