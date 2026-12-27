@@ -10,13 +10,17 @@ import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StreamingChatModel
 import com.shlok.ezer.core.model.TokenEstimate
 import com.shlok.ezer.core.model.ToolSpec
+import com.shlok.ezer.core.model.usage.ConversationMeter
 import com.shlok.ezer.core.prompt.Prompts
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -45,7 +49,7 @@ class LlmBrain(
     private val maxToolRounds: Int = 4,
     private val background: DeskBackground? = null,
     private val log: (String) -> Unit = {},
-    @Suppress("unused") private val recordRequest: Boolean = true,
+    private val recordRequest: Boolean = true,
     private val judge: ChatModel = model,
 ) : DeskBrain {
     private val lock = Any()
@@ -122,7 +126,7 @@ class LlmBrain(
             if (round > 0) ctx.nextRound()
             val queryText = directUserText ?: synchronized(lock) { lastUserText }
             val bg = renderBackground(background, queryText)
-            val reply = complete(ctx, bg)
+            val reply = complete(ctx, bg, step = round + 1)
             val toolCalls = reply.parts.filterIsInstance<Part.ToolCall>()
             val spokenParts = reply.parts.filterIsInstance<Part.Text>()
             val spokenText = spokenParts.joinToString("") { it.text }
@@ -178,9 +182,12 @@ class LlmBrain(
         }
     }
 
-    private suspend fun complete(ctx: ReplyContext, backgroundText: String?): ModelReply {
+    private suspend fun complete(ctx: ReplyContext, backgroundText: String?, step: Int): ModelReply {
         val sys = buildSystem()
         val messages = buildMessages(backgroundText)
+        val requestContext: CoroutineContext =
+            if (recordRequest && currentCoroutineContext()[ConversationMeter] != null) ConversationMeter.MainRequest(step)
+            else EmptyCoroutineContext
         return if (model is StreamingChatModel) {
             coroutineScope {
                 val chunks = Channel<String>(Channel.UNLIMITED)
@@ -191,14 +198,16 @@ class LlmBrain(
                 }
                 var spoken = 0
                 try {
-                    val reply = model.completeStreaming(sys, messages, tools) { full ->
-                        if (full.length < spoken) {
-                            spoken = 0
-                        }
-                        if (full.length > spoken) {
-                            val delta = full.substring(spoken)
-                            spoken = full.length
-                            chunks.trySend(delta)
+                    val reply = withContext(requestContext) {
+                        model.completeStreaming(sys, messages, tools) { full ->
+                            if (full.length < spoken) {
+                                spoken = 0
+                            }
+                            if (full.length > spoken) {
+                                val delta = full.substring(spoken)
+                                spoken = full.length
+                                chunks.trySend(delta)
+                            }
                         }
                     }
                     val finalText = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
@@ -212,7 +221,7 @@ class LlmBrain(
                 }
             }
         } else {
-            val reply = model.complete(sys, messages, tools)
+            val reply = withContext(requestContext) { model.complete(sys, messages, tools) }
             val text = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
             if (text.isNotEmpty()) ctx.say(text)
             reply
