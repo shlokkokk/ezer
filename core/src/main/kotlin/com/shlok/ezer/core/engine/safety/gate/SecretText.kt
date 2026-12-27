@@ -219,7 +219,7 @@ class SecretText {
             "(?:\\b(?:otp|code|passcode|verification|verify|one[\\s-]?time|security\\s+code|login\\s+code|auth\\s+code|2fa|two[\\s-]?factor|ihr\\s+code|codigo|código|код)\\b|कोड|ओटीपी|验证码|인증번호)",
             RegexOption.IGNORE_CASE,
         )
-        private val OTP = Regex("(?<![A-Za-z0-9])(?<!\\d[\\s-])(?:\\d{3}[\\s-]\\d{3}|\\d{4}[\\s-]\\d{4}|\\d{4,8})(?![A-Za-z0-9])(?![\\s-]\\d)")
+        private val OTP = Regex("(?<![A-Za-z0-9])(?<!\\d[\\s-]{1,3})(?:\\d{3}[\\s-]\\d{3}|\\d{4}[\\s-]\\d{4}|\\d{4,8})(?![A-Za-z0-9])(?![\\s-]{1,3}\\d)")
         private val ALNUM_LOGIN_CODE = Regex("(?<![A-Za-z0-9])[A-Z0-9]{6,8}(?![A-Za-z0-9])")
         private val PASSWORD = Regex(
             "((?:\\b(?:password|passwd|passcode|passwort|contraseña|senha|mot\\s+de\\s+passe|пароль)\\b|पासवर्ड)\\s*(?:is|was|ist|:|=)\\s*)(\\S{4,64})",
