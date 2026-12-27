@@ -57,6 +57,20 @@ object SkillYaml {
         }
     }
 
+    fun parseDocument(yaml: String): Map<String, Any?> {
+        val clean = yaml
+            .removePrefix("\uFEFF")
+            .replace("\r\n", "\n")
+            .replace("\r", "\n")
+            .replace("\t", "  ")
+        return try {
+            val loaded = Load(loadSettings).loadFromString(clean)
+            if (loaded is Map<*, *>) normalizeMap(loaded) else emptyMap()
+        } catch (_: Exception) {
+            emptyMap()
+        }
+    }
+
     fun render(fields: Map<String, Any?>, body: String): String {
         val dumped = Dump(dumpSettings).dumpToString(fields).trimEnd('\n')
         val trimmedBody = body.trim()

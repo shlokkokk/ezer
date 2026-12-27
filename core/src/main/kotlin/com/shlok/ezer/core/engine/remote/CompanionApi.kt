@@ -43,7 +43,7 @@ class CompanionApi(private val companion: RemoteCompanion) {
                     put("conversations", buildJsonArray {
                         for (c in items) {
                             add(buildJsonObject {
-                                put("id", c.id)
+                                put("conversation", c.id)
                                 put("title", RemoteText.clip(c.title, RemoteCompanion.MAX_TITLE).text)
                                 put("updated_at_ms", c.updatedAtMs)
                                 c.pinnedAtMs?.let { put("pinned_at_ms", it) }
@@ -77,7 +77,7 @@ class CompanionApi(private val companion: RemoteCompanion) {
                 val page = companion.conversation(id, from, limit)
                     ?: throw ApiError(404, "not_found", "No such conversation")
                 HttpResponse.json(200, buildJsonObject {
-                    put("id", page.id)
+                    put("conversation", page.id)
                     put("title", RemoteText.clip(page.title, RemoteCompanion.MAX_TITLE).text)
                     put("total", page.total)
                     put("from", page.from)

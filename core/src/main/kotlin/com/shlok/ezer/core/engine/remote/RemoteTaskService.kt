@@ -70,10 +70,11 @@ class RemoteTaskService(
         requestId: String? = null,
         attachments: List<String> = emptyList(),
     ): RemoteTask {
-        if (goal.length > MAX_GOAL) {
+        val cleanGoal = goal.trim()
+        if (cleanGoal.length > MAX_GOAL) {
             throw RemoteTaskError.General(RemoteTaskError.Code.INVALID_ARGUMENT, "goal must be at most $MAX_GOAL characters")
         }
-        if (goal.isBlank() && attachments.isEmpty()) {
+        if (cleanGoal.isBlank() && attachments.isEmpty()) {
             throw RemoteTaskError.General(RemoteTaskError.Code.INVALID_ARGUMENT, "goal must not be empty")
         }
         val conv = if (conversation == null) {
@@ -86,7 +87,7 @@ class RemoteTaskService(
         if (requestId != null && !isUuid(requestId)) {
             throw RemoteTaskError.General(RemoteTaskError.Code.INVALID_ARGUMENT, "request_id must be a canonical lowercase UUID")
         }
-        return when (val outcome = tasks.start(goal, conv, requestId, attachments)) {
+        return when (val outcome = tasks.start(cleanGoal, conv, requestId, attachments)) {
             is StartOutcome.Started -> outcome.task
             is StartOutcome.Refused -> throw RemoteTaskError.General(RemoteTaskError.Code.UNAVAILABLE, outcome.message)
         }
@@ -210,7 +211,8 @@ class RemoteTaskService(
     }
 
     fun answer(id: String, text: String): String {
-        if (text.isBlank() || text.length > MAX_ANSWER) {
+        val cleanText = text.trim()
+        if (cleanText.isBlank() || cleanText.length > MAX_ANSWER) {
             throw RemoteTaskError.General(RemoteTaskError.Code.INVALID_ARGUMENT, "answer must be 1..$MAX_ANSWER characters")
         }
         val task = tasks.get(id) ?: throw RemoteTaskError.NoSuchTask(id)
@@ -219,23 +221,28 @@ class RemoteTaskService(
         if (status != RemoteStatus.WAITING_FOR_ANSWER) {
             throw RemoteTaskError.General(RemoteTaskError.Code.CONFLICT, "Task is not waiting for an answer")
         }
-        if (!tasks.answer(id, text)) throw RemoteTaskError.QuestionClosed()
+        if (!tasks.answer(id, cleanText)) throw RemoteTaskError.QuestionClosed()
         return id
     }
 
     fun steer(id: String, text: String): RemoteSteerReceipt {
-        if (text.isBlank() || text.length > MAX_STEER) {
+        val cleanId = id.trim()
+        if (cleanId.isEmpty()) {
+            throw RemoteTaskError.General(RemoteTaskError.Code.INVALID_ARGUMENT, "task id must not be empty")
+        }
+        val cleanText = text.trim()
+        if (cleanText.isBlank() || cleanText.length > MAX_STEER) {
             throw RemoteTaskError.General(RemoteTaskError.Code.INVALID_ARGUMENT, "message must be 1..$MAX_STEER characters")
         }
-        val task = tasks.get(id) ?: throw RemoteTaskError.NoSuchTask(id)
+        val task = tasks.get(cleanId) ?: throw RemoteTaskError.NoSuchTask(cleanId)
         val status = RemoteStatus.of(task.state)
         if (status == RemoteStatus.WAITING_ON_PHONE) throw RemoteTaskError.NeedsPhone()
         if (status != RemoteStatus.RUNNING) {
             throw RemoteTaskError.General(RemoteTaskError.Code.CONFLICT, "Task is not running")
         }
-        val messageId = tasks.steer(id, text)
+        val messageId = tasks.steer(cleanId, cleanText)
             ?: throw RemoteTaskError.General(RemoteTaskError.Code.CONFLICT, "Task is not running")
-        return RemoteSteerReceipt(id, messageId)
+        return RemoteSteerReceipt(cleanId, messageId)
     }
 
     fun cancel(id: String): RemoteCancellation {

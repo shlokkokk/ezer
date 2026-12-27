@@ -95,8 +95,9 @@ object RemoteRunningView {
         when (state) {
             is TaskState.Running -> {
                 step = state.step
-                if (state.note.isNotBlank()) {
-                    val cp = RemoteText.clip(state.note, RemoteCompanion.MAX_PROGRESS)
+                val text = state.narration?.takeIf { it.isNotBlank() } ?: state.note
+                if (text.isNotBlank()) {
+                    val cp = RemoteText.clip(text, RemoteCompanion.MAX_PROGRESS)
                     progress = cp.text
                     truncated = truncated || cp.truncated
                 }

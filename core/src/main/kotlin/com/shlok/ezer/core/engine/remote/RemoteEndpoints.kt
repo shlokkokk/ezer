@@ -78,8 +78,10 @@ class RemoteEndpoints(
                 protocol.handle(req, service, phone, desk, serverVersion, onClient)
             companion != null && CompanionApi.owns(req.path) ->
                 CompanionApi(companion).handle(req)
-            req.path == RemoteTaskApi.ROOT || req.path.startsWith("${RemoteTaskApi.ROOT}/") ->
+            req.path == RemoteTaskApi.ROOT || req.path.startsWith("${RemoteTaskApi.ROOT}/") -> {
+                onClient(req.header("x-ezer-client"))
                 RemoteTaskApi(service, serverVersion, effDevice, history, companion != null, phone).handle(req)
+            }
             else -> RemoteTaskApi.error(404, "not_found", "No such endpoint")
         }
 

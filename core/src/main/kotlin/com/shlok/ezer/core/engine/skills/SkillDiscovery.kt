@@ -304,12 +304,12 @@ object SkillDiscovery {
         var codexManualOnly = false
         var codexMcp: List<String> = emptyList()
         sidecars["agents/openai.yaml"]?.let { bytes ->
-            val parsed = SkillYaml.parse(bytes.toString(Charsets.UTF_8))
-            val iface = SkillYaml.map(parsed.fields, "interface")
+            val fields = SkillYaml.parseDocument(bytes.toString(Charsets.UTF_8))
+            val iface = SkillYaml.map(fields, "interface")
             codexDisplay = iface?.let { SkillYaml.text(it, "display_name") }
-            val policy = SkillYaml.map(parsed.fields, "policy")
+            val policy = SkillYaml.map(fields, "policy")
             codexManualOnly = policy?.let { SkillYaml.flag(it, "allow_implicit_invocation") } == false
-            val deps = SkillYaml.map(parsed.fields, "dependencies")
+            val deps = SkillYaml.map(fields, "dependencies")
             val tools = deps?.get("tools") as? List<*>
             if (tools != null) {
                 codexMcp = tools.mapNotNull { t ->
