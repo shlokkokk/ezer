@@ -111,7 +111,7 @@ class RelayGateway(
         private fun gatewayError(resp: okhttp3.Response): String? {
             val text = runCatching { resp.peekBody(MAX_RESPONSE_BYTES.toLong()).string() }.getOrNull() ?: return null
             return runCatching {
-                (json.parseToJsonElement(text) as? kotlinx.serialization.json.JsonObject)
+                (Json.parseToJsonElement(text) as? kotlinx.serialization.json.JsonObject)
                     ?.get("error")
                     ?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
             }.getOrNull()
