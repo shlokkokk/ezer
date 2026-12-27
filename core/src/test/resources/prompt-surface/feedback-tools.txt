@@ -143,7 +143,7 @@
 ### interact on phone
 {"ok":true,"changed":true,"effect":{"kind":"small_change"},"interfaceStale":true,"hint":"Only a small local change followed (focus, highlight, or one or two elements). Check that it did what you meant before relying on it.","moreTools":"From your next call on you also have the full web tools (web_observe, web_list_elements, web_tap, web_scroll and the rest), with their descriptions and how to use them."}
 ### script on phone
-{"ok":false,"error":"devtools_unavailable","message":"Page scripts need the page's DevTools connection, which is not available here.. Do the steps with web_observe, web_tap and web_type_text instead.","recoverable":true,"actions":[]}
+{"ok":false,"error":"devtools_unavailable","message":"Page scripts need the page's DevTools connection, which is not available here. Do the steps with web_observe, web_tap and web_type_text instead.","recoverable":true,"actions":[]}
 ### navigate
 {"ok":true,"tabId":"t1","url":"https://shop.example.com/","title":"Cart","httpStatus":200,"loaded":true,"newTab":false}
 ### tabs switch unknown
