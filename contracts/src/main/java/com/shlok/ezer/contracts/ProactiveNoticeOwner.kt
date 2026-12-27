@@ -1,7 +1,7 @@
 package com.shlok.ezer.contracts
 
 import android.content.Context
-import com.shlok.ezer.core.proactive.NoticeSource
+import com.shlok.ezer.core.engine.proactive.NoticeSource
 
 /** Narrow provider of [NoticeSource] without depending on `proactive`. */
 interface ProactiveNoticeOwner {

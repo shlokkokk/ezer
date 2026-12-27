@@ -1,8 +1,8 @@
 package com.shlok.ezer.contracts
 
 import android.content.Context
-import com.shlok.ezer.core.remote.ExternalDesk
-import com.shlok.ezer.core.remote.RemoteUploads
+import com.shlok.ezer.core.engine.remote.ExternalDesk
+import com.shlok.ezer.core.engine.remote.RemoteUploads
 
 /** The desk that answers chats started from a computer. */
 interface ExternalDeskOwner {

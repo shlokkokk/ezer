@@ -1,14 +1,14 @@
 package com.shlok.ezer.contracts
 
 import android.content.Context
-import com.shlok.ezer.core.learn.knowledge.AppKnowledgeDraftStore
-import com.shlok.ezer.core.learn.memory.MemoryNote
-import com.shlok.ezer.core.learn.memory.MemoryStore
-import com.shlok.ezer.core.learn.memory.ProfileStore
-import com.shlok.ezer.core.learn.memory.TaskMemoryStore
-import com.shlok.ezer.core.learn.skills.PersonalSkills
-import com.shlok.ezer.core.learn.skills.SkillFetch
-import com.shlok.ezer.core.learn.skills.SkillNote
+import com.shlok.ezer.core.engine.knowledge.AppKnowledgeDraftStore
+import com.shlok.ezer.core.engine.memory.MemoryNote
+import com.shlok.ezer.core.engine.memory.MemoryStore
+import com.shlok.ezer.core.engine.memory.ProfileStore
+import com.shlok.ezer.core.engine.memory.TaskMemoryStore
+import com.shlok.ezer.core.engine.skills.PersonalSkills
+import com.shlok.ezer.core.engine.skills.SkillFetch
+import com.shlok.ezer.core.engine.skills.SkillNote
 import com.shlok.ezer.core.screen.map.ScreenMapStore
 import kotlinx.coroutines.CoroutineScope
 
