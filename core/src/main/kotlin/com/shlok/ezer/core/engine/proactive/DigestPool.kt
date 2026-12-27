@@ -15,7 +15,7 @@ data class DigestNote(
     val count: Int,
     val title: String? = null,
     val text: String,
-    val madeAtMs: Long,
+    val madeAtMs: Long = 0L,
 )
 
 @Serializable
@@ -35,7 +35,7 @@ enum class SpanKind {
 @Serializable
 data class SpanDigest(
     val start: Long,
-    val madeAtMs: Long,
+    val madeAtMs: Long = 0L,
     val lines: List<DigestLine> = emptyList(),
     val partial: Boolean = false,
     val inputCount: Int = 0,
@@ -53,7 +53,7 @@ class SpanInput(
 @Serializable
 data class DayDigest(
     val day: Long,
-    val madeAtMs: Long,
+    val madeAtMs: Long = 0L,
     val lines: List<DigestLine> = emptyList(),
     val partial: Boolean = false,
     val noteCount: Int = 0,

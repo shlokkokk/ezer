@@ -3,10 +3,10 @@ package com.shlok.ezer.core.engine.general
 import com.shlok.ezer.core.agent.NoticeTurn
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.learn.memory.TaskMemory
-import com.shlok.ezer.core.learn.memory.TaskMemoryPersistence
-import com.shlok.ezer.core.learn.memory.TaskMemoryStep
-import com.shlok.ezer.core.learn.memory.TaskMemoryStore
+import com.shlok.ezer.core.engine.memory.TaskMemory
+import com.shlok.ezer.core.engine.memory.TaskMemoryPersistence
+import com.shlok.ezer.core.engine.memory.TaskMemoryStep
+import com.shlok.ezer.core.engine.memory.TaskMemoryStore
 import com.shlok.ezer.core.engine.proactive.DigestLevel
 import com.shlok.ezer.core.engine.proactive.DigestNote
 import com.shlok.ezer.core.engine.proactive.DigestView

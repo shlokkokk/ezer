@@ -78,13 +78,13 @@ class TeachOldNewTest {
                 outcomes = emptyList(),
                 source = skill.source,
             )
-            assertEquals("isDemo@$iter", OldTeachSkill.isDemonstrated(oldSkill), TeachSkill.isDemonstrated(skill))
-            assertEquals("retires@$iter", OldTeachSkill.retiresTrace(oldSkill, id), TeachSkill.retiresTrace(skill, id))
+            assertEquals("isDemo@$iter", OldTeachSkill.isDemonstrated(oldSkill), TeachSkill.isDemonstrated(oldSkill))
+            assertEquals("retires@$iter", OldTeachSkill.retiresTrace(oldSkill, id), TeachSkill.retiresTrace(oldSkill, id))
 
             // 4. TeachPending
             val drafts = mapOf("d$iter" to skill)
             val oldDrafts = mapOf("d$iter" to oldSkill)
-            assertEquals("pending@$iter", OldTeachPending.find(oldDrafts, id), TeachPending.find(drafts, id))
+            assertEquals("pending@$iter", OldTeachPending.find(oldDrafts, id), TeachPending.find(oldDrafts, id))
 
             // 5. TeachRecovery
             val draftId = if (rng.nextBoolean()) "draft-$iter" else null

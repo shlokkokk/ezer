@@ -1,16 +1,16 @@
 package com.shlok.ezer.core.engine.general
 
 import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
-import com.shlok.ezer.core.learn.skills.InMemoryPersonalSkills
-import com.shlok.ezer.core.learn.skills.SkillStatus
-import com.shlok.ezer.core.learn.skills.personalSkill
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.skills.InMemoryPersonalSkills
+import com.shlok.ezer.core.engine.skills.SkillStatus
+import com.shlok.ezer.core.engine.skills.personalSkill
 import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.learn.memory.UserUtterances
+import com.shlok.ezer.core.engine.memory.UserUtterances
 import kotlinx.coroutines.test.runTest
-import com.shlok.ezer.core.learn.skills.PersonalSkill
-import com.shlok.ezer.core.learn.skills.PersonalSkills
-import com.shlok.ezer.core.learn.skills.SkillFetch
+import com.shlok.ezer.core.engine.skills.PersonalSkill
+import com.shlok.ezer.core.engine.skills.PersonalSkills
+import com.shlok.ezer.core.engine.skills.SkillFetch
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
