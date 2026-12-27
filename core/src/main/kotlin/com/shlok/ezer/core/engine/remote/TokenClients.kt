@@ -230,8 +230,8 @@ class TokenClients(
         private const val MAX_NAME_LEN = 64
         private const val THROTTLE_MS = 10 * 60_000L
 
-        fun normalize(raw: String): String =
-            raw.trim().substringBefore('/').trim().take(MAX_NAME_LEN)
+        fun normalize(raw: String?): String =
+            raw?.trim()?.substringBefore('/')?.trim()?.take(MAX_NAME_LEN).orEmpty()
 
         private fun hash(s: String): String {
             val digest = MessageDigest.getInstance("SHA-256").digest(s.toByteArray(StandardCharsets.UTF_8))

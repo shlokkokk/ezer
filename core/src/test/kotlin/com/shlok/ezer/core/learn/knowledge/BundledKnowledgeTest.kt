@@ -1,4 +1,4 @@
-package com.shlok.ezer.core.learn.knowledge
+package com.shlok.ezer.core.engine.knowledge
 
 import com.shlok.ezer.core.agent.KNOWLEDGE_BODY_LIMIT
 import com.shlok.ezer.core.model.TokenEstimate

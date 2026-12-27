@@ -1,4 +1,4 @@
-package com.shlok.ezer.core.learn.memory
+package com.shlok.ezer.core.engine.memory
 
 import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.tool.execute
@@ -39,10 +39,7 @@ private class MemPersistence : MemoryPersistence {
     override fun save(items: List<MemoryItem>) {}
 }
 
-internal fun memStore(inferenceAllowed: () -> Boolean = { false }): MemoryStore {
-    var seq = 0
-    return MemoryStore(MemPersistence(), clock = { 1L }, ids = { "id${++seq}" }, inferenceAllowed = inferenceAllowed)
-}
+// memStore moved to EngineMemTestHelpers.kt
 
 private var callSeq = 0
 internal fun memCall(name: String, args: JsonObject = JsonObject(emptyMap())) = Part.ToolCall("mc${++callSeq}", name, args.toString())
@@ -53,7 +50,7 @@ internal fun saveArgs(kind: String, content: String, quote: String) = buildJsonO
 internal fun editArgs(op: String, id: String, quote: String, content: String? = null) = buildJsonObject {
     put("op", op); put("id", id); put("quote", quote); content?.let { put("content", it) }
 }
-internal val finishReply = com.shlok.ezer.core.testing.answerReply("ok")
+// finishReply moved to EngineMemTestHelpers.kt
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MemoryToolsTest {

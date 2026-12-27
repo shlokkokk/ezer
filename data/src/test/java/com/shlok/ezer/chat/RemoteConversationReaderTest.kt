@@ -67,7 +67,7 @@ class RemoteConversationReaderTest {
         val turn = reader.conversation(id, 0, 10)!!.turns.single()
         assertTrue(turn.truncated)
         assertTrue(turn.userText.endsWith("…"))
-        assertTrue(turn.outcome.endsWith("…"))
+        assertTrue(turn.outcome?.endsWith("…") == true)
         assertEquals("note", turn.note)
     }
 

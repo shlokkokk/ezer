@@ -1,4 +1,4 @@
-package com.shlok.ezer.core.learn.knowledge
+package com.shlok.ezer.core.engine.knowledge
 
 import com.shlok.ezer.core.tool.execute
 import com.shlok.ezer.core.model.Part

@@ -1,4 +1,4 @@
-package com.shlok.ezer.core.learn.skills
+package com.shlok.ezer.core.engine.skills
 
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.learn.knowledge.FrontMatter
