@@ -110,7 +110,7 @@ internal object PhoneRun : PhoneTool(
             "tap" -> "phone_tap" to JsonObject(target)
             "type" -> "phone_type_text" to JsonObject(some("text", "pressEnter") + target)
             "clear" -> "phone_clear_text" to JsonObject(target)
-            "scroll" -> "phone_scroll" to JsonObject(some("direction") + ("amount" to JsonPrimitive(3)) + some("amount", "x", "y"))
+            "scroll" -> "phone_scroll" to JsonObject(some("direction") + some("amount", "x", "y"))
             "swipe" -> "phone_swipe" to JsonObject(some("startX", "startY", "endX", "endY", "durationMs"))
             "key" -> "phone_press_key" to JsonObject(some("key"))
             "back" -> "phone_back" to JsonObject(emptyMap())
