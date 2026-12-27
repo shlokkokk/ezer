@@ -162,7 +162,7 @@ class GuideCatalog private constructor(
                 (among == null || it.kind in among)
         }
         if (hits.isEmpty()) {
-            val code = if (isSkillQuery) "skill_not_found" else "knowledge_not_found"
+            val code = if (among == KNOWLEDGE_KINDS) "knowledge_not_found" else "skill_not_found"
             val msg = if (isSkillQuery) {
                 if (named.isNotEmpty()) {
                     "'$targetName' is App or website knowledge, not a skill; read it with knowledge_read."
@@ -342,7 +342,8 @@ class GuideCatalog private constructor(
         }
         val text = readResource("${KnowledgeIndex.dirOf(info.kind)}/${info.name}/$path")
             ?: return GuideView.Failed("file_not_found", "File '$path' could not be read.")
-        return found(info, path, text, "$note\n")
+        val body = if (path == KnowledgeIndex.fileOf(info.kind)) FrontMatter.parse(text).second else text
+        return found(info, path, body, "$note\n")
     }
 
     private fun viewPersonal(info: GuideInfo, path: String, note: String): GuideView {
