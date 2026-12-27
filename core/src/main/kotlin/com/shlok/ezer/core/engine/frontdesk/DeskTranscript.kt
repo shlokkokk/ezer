@@ -44,7 +44,7 @@ object DeskTranscript {
 
     fun render(rows: List<Row>, views: List<DeskTaskView>): String {
         val sections = mutableListOf<String>()
-        val body = rows.map(::row).filter { it.isNotEmpty() }.joinToString("\n\n")
+        val body = rows.map(::row).filter { it.isNotBlank() }.joinToString("\n")
         if (body.isNotEmpty()) sections += body
         val board = active(views)
         if (board.isNotEmpty()) sections += board
