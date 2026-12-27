@@ -1,6 +1,6 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.cap.mcp.McpPackageSpec
+import com.shlok.ezer.core.engine.mcpclient.McpPackageSpec
 import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json

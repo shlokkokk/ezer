@@ -1,12 +1,12 @@
 package com.shlok.ezer.mcp.ui
 
-import com.shlok.ezer.core.cap.mcp.McpCatalog
-import com.shlok.ezer.core.cap.mcp.McpCopy
-import com.shlok.ezer.core.cap.mcp.McpPackageSpec
-import com.shlok.ezer.core.cap.mcp.McpPreset
-import com.shlok.ezer.core.cap.mcp.McpPresetField
-import com.shlok.ezer.core.cap.mcp.McpStdioLauncher
-import com.shlok.ezer.core.cap.mcp.McpStdioProcess
+import com.shlok.ezer.core.engine.mcpclient.McpCatalog
+import com.shlok.ezer.core.engine.mcpclient.McpCopy
+import com.shlok.ezer.core.engine.mcpclient.McpPackageSpec
+import com.shlok.ezer.core.engine.mcpclient.McpPreset
+import com.shlok.ezer.core.engine.mcpclient.McpPresetField
+import com.shlok.ezer.core.engine.mcpclient.McpStdioLauncher
+import com.shlok.ezer.core.engine.mcpclient.McpStdioProcess
 import com.shlok.ezer.core.sandbox.CommandResult
 import com.shlok.ezer.core.sandbox.SandboxPort
 import com.shlok.ezer.core.sandbox.SandboxStatus

@@ -1,7 +1,7 @@
 package com.shlok.ezer.mcp.ui
 
-import com.shlok.ezer.core.cap.mcp.McpCatalog
-import com.shlok.ezer.core.cap.mcp.McpPreset
+import com.shlok.ezer.core.engine.mcpclient.McpCatalog
+import com.shlok.ezer.core.engine.mcpclient.McpPreset
 import com.shlok.ezer.settings.McpServerConfig
 import com.shlok.ezer.settings.McpServerStore
 import kotlinx.coroutines.CancellationException

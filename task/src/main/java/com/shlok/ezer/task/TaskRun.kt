@@ -244,7 +244,7 @@ class TaskRun(
     @Volatile internal var mcpConnections: com.shlok.ezer.settings.McpConnections? = null
 
     
-    internal fun mcpEndpoints(): List<com.shlok.ezer.core.cap.mcp.McpConnection> = buildList {
+    internal fun mcpEndpoints(): List<com.shlok.ezer.core.engine.mcpclient.McpConnection> = buildList {
         mcpConnections?.let { addAll(it.connections) }
     }
     

@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.assembly
 
-import com.shlok.ezer.core.cap.mcp.McpCapability
-import com.shlok.ezer.core.cap.mcp.McpConnection
-import com.shlok.ezer.core.cap.mcp.mcpAssemblyReason
+import com.shlok.ezer.core.engine.mcpclient.McpClientCapability
+import com.shlok.ezer.core.engine.mcpclient.McpConnection
+import com.shlok.ezer.core.engine.mcpclient.mcpAssemblyReason
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.CapabilityStatus
 import com.shlok.ezer.core.capability.PromptEnv
@@ -12,7 +12,7 @@ import com.shlok.ezer.core.tool.AgentTool
 internal class McpClientProvider(private val connection: McpConnection) : CapabilityProvider {
     override val id: String = "mcp:${connection.endpoint.serverId}"
     override fun open(spec: RunSpec): Capability = try {
-        McpCapability(connection, id)
+        McpClientCapability(connection, id)
     } catch (e: Exception) {
         McpFailedCapability(id, connection.endpoint.serverId, mcpAssemblyReason(e))
     }

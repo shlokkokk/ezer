@@ -90,7 +90,9 @@ data class McpConnection(
     val trust: McpTrust = McpTrust.Restricted,
     val allowedTools: Set<String>? = null,
     val displayName: String = endpoint.serverId,
-)
+) {
+    init { require(previewChars > 0 && (maxCostUnits == null || maxCostUnits >= 0)) }
+}
 
 /** A warning of the server always counts. That a tool only reads counts only when the user trusts the server. */
 fun mcpApprovalRisk(a: McpAnnotations, trust: McpTrust = McpTrust.TrustAnnotations): ApprovalRisk {

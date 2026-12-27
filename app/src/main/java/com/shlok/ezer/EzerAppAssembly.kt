@@ -108,9 +108,9 @@ internal fun mcpServerStore(app: EzerApp): com.shlok.ezer.settings.McpServerStor
         java.io.File(app.filesDir, "settings"),
         com.shlok.ezer.settings.KeystoreKeyCipher("ezer-mcp-servers"),
         clientVersion = app.appInfo.versionName,
-        stdio = com.shlok.ezer.core.cap.mcp.McpStdioLauncher { workspace, argv, environment ->
+        stdio = com.shlok.ezer.core.engine.mcpclient.McpStdioLauncher { workspace, argv, environment ->
             val process = AndroidSandbox(app, SandboxState.get(app)).openProcess(workspace, argv, null, environment, maxSeconds = 0)
-            object : com.shlok.ezer.core.cap.mcp.McpStdioProcess {
+            object : com.shlok.ezer.core.engine.mcpclient.McpStdioProcess {
                 override val stdin get() = process.stdin
                 override val stdout get() = process.stdout
                 override val stderr get() = process.stderr

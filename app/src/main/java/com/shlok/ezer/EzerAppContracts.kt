@@ -70,7 +70,7 @@ internal class AppLaunchPortImpl(private val app: EzerApp) : com.shlok.ezer.cont
 }
 
 internal class AppMcpResultStoreFactory(private val app: EzerApp) : com.shlok.ezer.contracts.McpResultStoreFactory {
-    override fun open(workspaceKeyWire: String): com.shlok.ezer.core.cap.mcp.McpResultStore =
+    override fun open(workspaceKeyWire: String): com.shlok.ezer.core.engine.mcpclient.McpResultStore =
         com.shlok.ezer.mcp.ConversationMcpResultStore(
             com.shlok.ezer.cap.sandbox.SandboxDirs(app),
             com.shlok.ezer.contracts.WorkspaceKey.parse(workspaceKeyWire),

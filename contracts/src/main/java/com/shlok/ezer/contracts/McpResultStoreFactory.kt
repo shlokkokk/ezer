@@ -1,6 +1,6 @@
 package com.shlok.ezer.contracts
 
-import com.shlok.ezer.core.cap.mcp.McpResultStore
+import com.shlok.ezer.core.engine.mcpclient.McpResultStore
 
 interface McpResultStoreFactory {
     fun open(workspaceKeyWire: String): McpResultStore

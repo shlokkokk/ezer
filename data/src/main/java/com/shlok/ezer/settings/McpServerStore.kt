@@ -1,23 +1,23 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.cap.mcp.HttpMcpEndpoint
-import com.shlok.ezer.core.cap.mcp.LegacySseMcpEndpoint
-import com.shlok.ezer.core.cap.mcp.McpCatalog
-import com.shlok.ezer.core.cap.mcp.McpEndpoint
-import com.shlok.ezer.core.cap.mcp.McpOAuth
-import com.shlok.ezer.core.cap.mcp.McpRpcEndpoint
-import com.shlok.ezer.core.cap.mcp.ResilientMcpEndpoint
-import com.shlok.ezer.core.cap.mcp.McpOAuthException
-import com.shlok.ezer.core.cap.mcp.McpOAuthTokens
-import com.shlok.ezer.core.cap.mcp.McpPackageSpec
-import com.shlok.ezer.core.cap.mcp.McpPreset
-import com.shlok.ezer.core.cap.mcp.McpPresetResolver
-import com.shlok.ezer.core.cap.mcp.McpStdioLauncher
-import com.shlok.ezer.core.cap.mcp.StdioMcpEndpoint
-import com.shlok.ezer.core.cap.mcp.parseStdioCommand
-import com.shlok.ezer.core.cap.mcp.McpClientException
-import com.shlok.ezer.core.cap.mcp.McpConnection
-import com.shlok.ezer.core.cap.mcp.McpTrust
+import com.shlok.ezer.core.engine.mcpclient.HttpMcpEndpoint
+import com.shlok.ezer.core.engine.mcpclient.LegacySseMcpEndpoint
+import com.shlok.ezer.core.engine.mcpclient.McpCatalog
+import com.shlok.ezer.core.engine.mcpclient.McpEndpoint
+import com.shlok.ezer.core.engine.mcpclient.McpOAuth
+import com.shlok.ezer.core.engine.mcpclient.McpRpcEndpoint
+import com.shlok.ezer.core.engine.mcpclient.ResilientMcpEndpoint
+import com.shlok.ezer.core.engine.mcpclient.McpOAuthException
+import com.shlok.ezer.core.engine.mcpclient.McpOAuthTokens
+import com.shlok.ezer.core.engine.mcpclient.McpPackageSpec
+import com.shlok.ezer.core.engine.mcpclient.McpPreset
+import com.shlok.ezer.core.engine.mcpclient.McpPresetResolver
+import com.shlok.ezer.core.engine.mcpclient.McpStdioLauncher
+import com.shlok.ezer.core.engine.mcpclient.StdioMcpEndpoint
+import com.shlok.ezer.core.engine.mcpclient.parseStdioCommand
+import com.shlok.ezer.core.engine.mcpclient.McpClientException
+import com.shlok.ezer.core.engine.mcpclient.McpConnection
+import com.shlok.ezer.core.engine.mcpclient.McpTrust
 import com.shlok.ezer.core.engine.net.LocalHosts
 import com.shlok.ezer.core.engine.net.NetProxy
 import com.shlok.ezer.core.model.oauth.LoopbackCallback
@@ -273,7 +273,7 @@ class McpServerStore(
     }
 
     /** Resolve a saved preset config from its snapshot plus current field secrets (never the live catalog). */
-    private fun resolvedPreset(config: McpServerConfig): com.shlok.ezer.core.cap.mcp.ResolvedMcpPreset? {
+    private fun resolvedPreset(config: McpServerConfig): com.shlok.ezer.core.engine.mcpclient.ResolvedMcpPreset? {
         val snapshot = config.presetSnapshot ?: return null
         return resolver.resolve(snapshot, config.fieldValues + fieldSecrets.all(config.id))
     }
@@ -356,14 +356,14 @@ class McpServerStore(
     
     suspend fun connectionsFor(
         owner: ResourceScope,
-        resultStore: com.shlok.ezer.core.cap.mcp.McpResultStore? = null,
+        resultStore: com.shlok.ezer.core.engine.mcpclient.McpResultStore? = null,
         workspace: String = SETTINGS_WORKSPACE,
         budgetMs: Long = CONNECT_BUDGET_MS,
     ): McpConnections = owner.acquire(Dispatchers.IO, { c: McpConnections -> c.close() }) { connections(resultStore, workspace, budgetMs) }
 
     
     suspend fun connections(
-        resultStore: com.shlok.ezer.core.cap.mcp.McpResultStore? = null,
+        resultStore: com.shlok.ezer.core.engine.mcpclient.McpResultStore? = null,
         workspace: String = SETTINGS_WORKSPACE,
         budgetMs: Long = CONNECT_BUDGET_MS,
     ): McpConnections {
@@ -400,7 +400,7 @@ class McpServerStore(
     
     private suspend fun attempt(
         config: McpServerConfig,
-        resultStore: com.shlok.ezer.core.cap.mcp.McpResultStore?,
+        resultStore: com.shlok.ezer.core.engine.mcpclient.McpResultStore?,
         workspace: String,
     ): Result<McpConnection> {
         val result = try {

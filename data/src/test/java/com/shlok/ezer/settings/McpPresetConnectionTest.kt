@@ -1,10 +1,10 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.cap.mcp.McpCatalog
-import com.shlok.ezer.core.cap.mcp.McpCopy
-import com.shlok.ezer.core.cap.mcp.McpOAuthTokens
-import com.shlok.ezer.core.cap.mcp.McpPreset
-import com.shlok.ezer.core.cap.mcp.McpPresetField
+import com.shlok.ezer.core.engine.mcpclient.McpCatalog
+import com.shlok.ezer.core.engine.mcpclient.McpCopy
+import com.shlok.ezer.core.engine.mcpclient.McpOAuthTokens
+import com.shlok.ezer.core.engine.mcpclient.McpPreset
+import com.shlok.ezer.core.engine.mcpclient.McpPresetField
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse

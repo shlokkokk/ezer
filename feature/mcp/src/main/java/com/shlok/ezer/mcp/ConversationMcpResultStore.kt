@@ -2,7 +2,7 @@ package com.shlok.ezer.mcp
 
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.contracts.WorkspaceKey
-import com.shlok.ezer.core.cap.mcp.McpResultStore
+import com.shlok.ezer.core.engine.mcpclient.McpResultStore
 import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import java.util.UUID
 

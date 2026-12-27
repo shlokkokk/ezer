@@ -38,8 +38,8 @@ import com.shlok.ezer.settings.McpServerConfig
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.EzerSwitch
 import com.shlok.ezer.ui.components.PageIntro
-import com.shlok.ezer.core.cap.mcp.McpCatalog
-import com.shlok.ezer.core.cap.mcp.McpPreset
+import com.shlok.ezer.core.engine.mcpclient.McpCatalog
+import com.shlok.ezer.core.engine.mcpclient.McpPreset
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.KeyboardDismissArea

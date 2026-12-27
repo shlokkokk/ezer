@@ -23,7 +23,7 @@ import com.shlok.ezer.core.screen.vision.ModelImage
 import com.shlok.ezer.core.screen.uistate.IdleScroll
 import com.shlok.ezer.core.cap.web.PagePacing
 import com.shlok.ezer.core.screen.uistate.PlacePace
-import com.shlok.ezer.core.cap.mcp.McpConnection
+import com.shlok.ezer.core.engine.mcpclient.McpConnection
 import com.shlok.ezer.core.tool.PluginCapability
 import com.shlok.ezer.core.tool.PluginScriptTool
 import com.shlok.ezer.core.tool.PluginToolSpec
