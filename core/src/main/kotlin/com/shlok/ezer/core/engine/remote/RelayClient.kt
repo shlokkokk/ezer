@@ -159,7 +159,7 @@ class RelayClient(
 
         override fun onOpen(webSocket: WebSocket, response: Response) {
             val proto = response.header("Sec-WebSocket-Protocol")
-            if (proto != null && proto != PROTOCOL && proto != PROTOCOL_V2) {
+            if (proto != PROTOCOL && proto != PROTOCOL_V2) {
                 incompatible = true
                 closeGracefully(webSocket, 1002, "incompatible", fatal = true)
                 return
@@ -191,15 +191,30 @@ class RelayClient(
         }
 
         private fun handleRequestFrame(webSocket: WebSocket, frame: RelayFrame) {
-            if (!ID_RE.matches(frame.id)) return
-            if (frame.method !in ALLOWED_METHODS || !relayPath(frame.path)) return
-            if (frame.query.length > MAX_QUERY || frame.query.indexOf('\r') >= 0 || frame.query.indexOf('\n') >= 0) return
+            if (!ID_RE.matches(frame.id)) {
+                closeGracefully(webSocket, 1008, "Invalid relay message", fatal = true)
+                return
+            }
+            if (frame.method !in ALLOWED_METHODS || !relayPath(frame.path)) {
+                closeGracefully(webSocket, 1008, "Invalid relay message", fatal = true)
+                return
+            }
+            if (frame.query.length > MAX_QUERY || frame.query.indexOf('\r') >= 0 || frame.query.indexOf('\n') >= 0) {
+                closeGracefully(webSocket, 1008, "Invalid relay message", fatal = true)
+                return
+            }
             if (frame.query.indexOf('#') >= 0) {
                 sendRaw(webSocket, frame.id, 400, """{"error":"invalid_query"}""")
                 return
             }
-            if (!validHeaders(frame.headers)) return
-            if (!CLIENT_RE.matches(frame.client)) return
+            if (!validHeaders(frame.headers)) {
+                closeGracefully(webSocket, 1008, "Invalid relay message", fatal = true)
+                return
+            }
+            if (!CLIENT_RE.matches(frame.client)) {
+                closeGracefully(webSocket, 1008, "Invalid relay message", fatal = true)
+                return
+            }
             val bodyBytes = try {
                 if (frame.body.isEmpty()) ByteArray(0) else Base64.getDecoder().decode(frame.body)
             } catch (_: IllegalArgumentException) {
@@ -350,12 +365,13 @@ class RelayClient(
         private val ANY_LOCAL = InetAddress.getByName("0.0.0.0")
 
         private val REQUEST_HEADERS = setOf(
-            "accept", "authorization", "content-type", "mcp-session-id",
-            "mcp-protocol-version", "x-ezer-client", "origin", "last-event-id",
+            "authorization", "origin", "x-ezer-client", "content-type", "accept",
+            "mcp-protocol-version", "mcp-method", "mcp-name", "mcp-session-id",
+            "last-event-id", "accept-language",
         )
         private val RESPONSE_HEADERS = setOf(
-            "content-type", "www-authenticate", "retry-after", "allow",
-            "location", "mcp-session-id",
+            "content-type", "allow", "retry-after", "www-authenticate",
+            "mcp-protocol-version", "location",
         )
 
         private fun relayPath(path: String): Boolean =
