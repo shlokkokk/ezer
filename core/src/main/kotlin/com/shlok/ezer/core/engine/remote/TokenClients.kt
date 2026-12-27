@@ -116,16 +116,14 @@ class TokenClients(
             val e = entries[grant] ?: return
             val changed = e.lastAt == null || e.via != via.name || (name.isNotEmpty() && e.name != name)
             val stale = e.lastAt == null || now - e.lastAt >= THROTTLE_MS
-            if (changed || stale) {
-                entries[grant] = e.copy(
-                    name = name.ifEmpty { e.name },
-                    via = via.name,
-                    firstAt = e.firstAt ?: now,
-                    lastAt = now,
-                )
-                persist()
-                publish()
-            }
+            entries[grant] = e.copy(
+                name = name.ifEmpty { e.name },
+                via = via.name,
+                firstAt = e.firstAt ?: now,
+                lastAt = now,
+            )
+            if (changed || stale) persist()
+            publish()
             return
         }
         val kind = if (usb) TokenKind.Usb else TokenKind.Shared
@@ -146,16 +144,14 @@ class TokenClients(
         } else {
             val changed = existing.via != via.name || existing.name != name
             val stale = existing.lastAt == null || now - existing.lastAt >= THROTTLE_MS
-            if (changed || stale) {
-                entries[id] = existing.copy(
-                    name = name,
-                    via = via.name,
-                    firstAt = existing.firstAt ?: now,
-                    lastAt = now,
-                )
-                persist()
-                publish()
-            }
+            entries[id] = existing.copy(
+                name = name,
+                via = via.name,
+                firstAt = existing.firstAt ?: now,
+                lastAt = now,
+            )
+            if (changed || stale) persist()
+            publish()
         }
     }
 
@@ -171,7 +167,7 @@ class TokenClients(
 
     @Synchronized
     fun clearShared() {
-        val removed = entries.entries.removeAll { it.value.kind == TokenKind.Shared.name || it.value.kind == TokenKind.Usb.name }
+        val removed = entries.entries.removeAll { it.value.kind == TokenKind.Shared.name }
         if (removed) {
             persist()
             publish()

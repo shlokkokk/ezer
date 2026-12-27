@@ -101,7 +101,7 @@ class RemoteEndpoints(
             activityFlow.value = RemoteActivity(recent.size, now)
             chosen
         }
-        if (tokenClients != null && req.accessClient == null && req.accessOwner != null && !knownName.isNullOrEmpty()) {
+        if (tokenClients != null && req.accessClient == null && req.accessOwner != null && (req.accessGrant != null || !knownName.isNullOrEmpty())) {
             tokenClients.seen(
                 rawName = knownName,
                 via = transport,
