@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.engine.teach
 
-import com.shlok.ezer.core.learn.memory.SensitiveFilter
-import com.shlok.ezer.core.learn.skills.PersonalSkill
-import com.shlok.ezer.core.learn.skills.PersonalSkills
-import com.shlok.ezer.core.learn.skills.SkillDrafter
-import com.shlok.ezer.core.learn.skills.SkillStatus
+import com.shlok.ezer.core.engine.memory.SensitiveFilter
+import com.shlok.ezer.core.engine.skills.PersonalSkill
+import com.shlok.ezer.core.engine.skills.PersonalSkills
+import com.shlok.ezer.core.engine.skills.SkillDrafter
+import com.shlok.ezer.core.engine.skills.SkillStatus
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part

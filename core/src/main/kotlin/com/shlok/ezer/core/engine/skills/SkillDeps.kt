@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.skills
 
-import com.shlok.ezer.core.learn.knowledge.ScriptEntry
+import com.shlok.ezer.core.engine.knowledge.ScriptEntry
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 

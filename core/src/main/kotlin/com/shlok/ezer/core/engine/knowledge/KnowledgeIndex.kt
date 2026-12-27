@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.knowledge
 
-import com.shlok.ezer.core.learn.skills.PersonalSkills
+import com.shlok.ezer.core.engine.skills.PersonalSkills
 import com.shlok.ezer.core.tool.LinkPolicy
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString

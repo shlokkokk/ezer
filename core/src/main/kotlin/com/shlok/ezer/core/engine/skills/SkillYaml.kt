@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.skills
 
-import com.shlok.ezer.core.learn.knowledge.FrontMatter
+import com.shlok.ezer.core.engine.knowledge.FrontMatter
 import org.snakeyaml.engine.v2.api.Dump
 import org.snakeyaml.engine.v2.api.DumpSettings
 import org.snakeyaml.engine.v2.api.Load

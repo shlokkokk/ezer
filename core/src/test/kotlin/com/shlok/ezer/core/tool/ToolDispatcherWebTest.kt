@@ -308,7 +308,7 @@ class ToolDispatcherWebTest {
     }
 
     @Test fun siteCommandsAreOfferedOnlyForDeclaredSitesAndRunWithCheckedArgs() = runTest {
-        val catalog = com.shlok.ezer.core.engine.knowledge.testCatalog(*com.shlok.ezer.core.engine.knowledge.SiteCommandsTest.files)
+        val catalog = com.shlok.ezer.core.engine.knowledge.testCatalog(*com.shlok.ezer.core.learn.knowledge.SiteCommandsTest.files)
         val web = FakeWebPort().apply { tabList = listOf(com.shlok.ezer.core.cap.web.TabInfo("t1", "https://www.shop.test/list", "list", true)) }
         val t = toolDispatcher(FakeScreen(), web = web, skills = catalog)
         assertTrue(t.definitions().any { it.name == "web_run_site_command" })

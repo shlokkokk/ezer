@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.teach
 
-import com.shlok.ezer.core.learn.skills.PersonalSkill
+import com.shlok.ezer.core.engine.skills.PersonalSkill
 import kotlinx.coroutines.CancellationException
 
 object TeachSummary {

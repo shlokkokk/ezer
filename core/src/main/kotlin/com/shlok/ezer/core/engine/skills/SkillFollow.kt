@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.skills
 
-import com.shlok.ezer.core.learn.knowledge.SiteMatch
-import com.shlok.ezer.core.learn.knowledge.SkillPlaces
+import com.shlok.ezer.core.engine.knowledge.SiteMatch
+import com.shlok.ezer.core.engine.knowledge.SkillPlaces
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.tool.ToolIndex
 import com.shlok.ezer.core.tool.Verb

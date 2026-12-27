@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.skills
 
-import com.shlok.ezer.core.learn.knowledge.FrontMatter
+import com.shlok.ezer.core.engine.knowledge.FrontMatter
 
 object SkillImport {
     private val LOCAL_FIELDS = listOf("updates", "learned_from", "source")

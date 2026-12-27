@@ -1,13 +1,13 @@
 package com.shlok.ezer.core.engine.knowledge
 
-import com.shlok.ezer.core.learn.skills.ImportedSkillNote
-import com.shlok.ezer.core.learn.skills.PLUGIN_KIND
-import com.shlok.ezer.core.learn.skills.PersonalSkill
-import com.shlok.ezer.core.learn.skills.PersonalSkills
-import com.shlok.ezer.core.learn.skills.PluginSkills
-import com.shlok.ezer.core.learn.skills.SkillMeta
-import com.shlok.ezer.core.learn.skills.SkillStatus
-import com.shlok.ezer.core.learn.teach.TeachSkill
+import com.shlok.ezer.core.engine.skills.ImportedSkillNote
+import com.shlok.ezer.core.engine.skills.PLUGIN_KIND
+import com.shlok.ezer.core.engine.skills.PersonalSkill
+import com.shlok.ezer.core.engine.skills.PersonalSkills
+import com.shlok.ezer.core.engine.skills.PluginSkills
+import com.shlok.ezer.core.engine.skills.SkillMeta
+import com.shlok.ezer.core.engine.skills.SkillStatus
+import com.shlok.ezer.core.engine.teach.TeachSkill
 import com.shlok.ezer.core.model.takeWhole
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
@@ -80,7 +80,7 @@ class GuideCatalog private constructor(
             .mapNotNull { skill -> toPersonalEntry(skill, store) }
     }
 
-    private val pluginRefs: Map<String, com.shlok.ezer.core.learn.knowledge.GuideInfo> by lazy {
+    private val pluginRefs: Map<String, com.shlok.ezer.core.engine.knowledge.GuideInfo> by lazy {
         val provider = plugins ?: return@lazy emptyMap()
         val reserved = (personalEntries.map { it.info.name } + rows.map { it.name }).toSet()
         provider.entries().filter { it.name !in reserved }.associateBy { it.name }

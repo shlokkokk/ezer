@@ -2,7 +2,7 @@ package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.engine.knowledge.ChannelFacts
 import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
-import com.shlok.ezer.core.engine.knowledge.entry
+import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
@@ -28,6 +28,8 @@ class AgentLoopWebKnowledgeTest {
     private fun List<Message>.userTexts() = filter { it.role == Role.User }.map { it.plainText() }
     private fun List<Message>.refs() = contextBodies(ContextKind.AppKnowledge, ContextKind.SiteKnowledge)
 
+    private fun entry(name: String, body: String, apps: List<String> = emptyList(), domains: List<String> = emptyList()) =
+        KnowledgeEntry(name, body, apps, domains)
     private val shop = entry("shop", "Good shop", domains = listOf("shop.example.com"))
     private val news = entry("news", "News", domains = listOf("news.example.org"))
 

@@ -5,10 +5,10 @@ import com.shlok.ezer.core.agent.LearnGate
 import com.shlok.ezer.core.agent.RunOutcome
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.engine.memory.SensitiveFilter
-import com.shlok.ezer.core.learn.skills.ActionDigest
-import com.shlok.ezer.core.learn.skills.ActionLine
-import com.shlok.ezer.core.learn.skills.Eligibility
-import com.shlok.ezer.core.learn.skills.SkillDrafter
+import com.shlok.ezer.core.engine.skills.ActionDigest
+import com.shlok.ezer.core.engine.skills.ActionLine
+import com.shlok.ezer.core.engine.skills.Eligibility
+import com.shlok.ezer.core.engine.skills.SkillDrafter
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
