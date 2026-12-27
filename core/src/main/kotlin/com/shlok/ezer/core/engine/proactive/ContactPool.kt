@@ -282,10 +282,8 @@ class ContactPool(data: ContactPoolData = ContactPoolData()) {
 
     fun delete(id: String, strategy: ContactIdStrategy = LearnTuning.CONTACT_ID): Boolean {
         val c = contacts.remove(id) ?: return false
-        addBlocked(id)
-        if (c.name != null) {
-            ContactIdentity.ofStored(c.packageName, c.name, strategy)?.let(::addBlocked)
-        }
+        val canonical = c.name?.let { ContactIdentity.ofStored(c.packageName, it, strategy) }
+        addBlocked(canonical ?: id)
         return true
     }
 
@@ -301,6 +299,10 @@ class ContactPool(data: ContactPoolData = ContactPoolData()) {
             val newId = ContactIdentity.ofStored(old.packageName, name, strategy) ?: continue
             if (newId == old.id) continue
             contacts.remove(old.id)
+            if (newId in blocked || old.id in blocked) {
+                changed = true
+                continue
+            }
             val existing = contacts[newId]
             contacts[newId] = if (existing != null) merge(existing, old.copy(id = newId)) else old.copy(id = newId)
             changed = true
@@ -323,7 +325,21 @@ class ContactPool(data: ContactPoolData = ContactPoolData()) {
 
     fun clearApp(packageName: String): Boolean = contacts.entries.removeAll { it.value.packageName == packageName }
 
-    fun deleteSensitive(): Boolean = contacts.entries.removeAll { it.value.sensitive }
+    fun deleteSensitive(): Boolean {
+        var changed = false
+        for ((id, c) in contacts.entries.toList()) {
+            val dropPartnerVote = ContactRelation.Partner in c.relationVotes
+            val clearUserPartner = c.userRelation == ContactRelation.Partner
+            if (dropPartnerVote || clearUserPartner) {
+                contacts[id] = c.copy(
+                    relationVotes = c.relationVotes - ContactRelation.Partner,
+                    userRelation = if (clearUserPartner) null else c.userRelation,
+                )
+                changed = true
+            }
+        }
+        return changed
+    }
 
     private fun addBlocked(id: String) {
         blocked.remove(id)

@@ -259,7 +259,9 @@ class TopicPool(
 
     fun delete(id: String): Boolean {
         val t = topics.remove(id) ?: return false
-        addBlocked(fingerprint(t.label))
+        val fp = fingerprint(t.label)
+        addBlocked(fp)
+        merged.remove(fp)
         val aliases = merged.filterValues { it == id }.keys.toList()
         for (alias in aliases) {
             addBlocked(alias)
@@ -289,6 +291,7 @@ class TopicPool(
         moved[fromId] = intoId
 
         val fromFp = fingerprint(from.label)
+        blocked.remove(fromFp)
         if (fromFp != fingerprint(into.label)) {
             merged[fromFp] = intoId
         }
