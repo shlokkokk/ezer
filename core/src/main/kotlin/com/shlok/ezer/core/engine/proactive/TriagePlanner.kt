@@ -65,12 +65,8 @@ class TriagePlanner(
         marksMap.keys.retainAll(liveKeys)
         for (r in records) {
             val m = marksMap[r.key]
-            if (m != null && m.postedAtMs != r.postedAtMs) {
+            if (m != null && m.postedAtMs != r.postedAtMs && m !is TriageMark.Failed) {
                 marksMap.remove(r.key)
-            }
-            val cool = cools[r.key]
-            if (cool != null && nowMs >= cool.untilMs && marksMap[r.key] !is TriageMark.Done) {
-                // Keep verdict/failure counters across cooldown expiry for backoff.
             }
             if (r.key !in marksMap) {
                 firstSeen.putIfAbsent(r.key, nowMs)
@@ -120,7 +116,7 @@ class TriagePlanner(
                 r.key in sendingKeys -> sendingCount++
                 mark(r) is TriageMark.Done -> judgedCount++
                 mark(r) is TriageMark.Failed -> failedCount++
-                isCooling(r.key, nowRef) -> coolingCount++
+                isCooling(r.key, nowRef) -> if (marksMap[r.key] is TriageMark.Failed) failedCount++ else coolingCount++
                 else -> pendingCount++
             }
         }
@@ -158,7 +154,7 @@ class TriagePlanner(
         inFlightPkg = null
         val currentByKey = records.associateBy { it.key }
         batch.forEachIndexed { idx, sent ->
-            val raw = verdicts[NoticeTriage.idOf(idx)] ?: TriageVerdict(TriageDecision.Ignore, "", TriageNote.NoVerdict)
+            val raw = verdicts[sent.key] ?: verdicts[NoticeTriage.idOf(idx)] ?: TriageVerdict(TriageDecision.Ignore, "", TriageNote.NoVerdict)
             val updatedDuringFlight = currentByKey[sent.key]?.postedAtMs?.let { it != sent.postedAtMs } ?: false
             val finalVerdict = if (raw.decision == TriageDecision.Surface) {
                 val appKeys = surfaceKeysByApp.getOrPut(sent.packageName) { HashSet() }
@@ -212,6 +208,8 @@ class TriagePlanner(
     }
 
     fun budgetExhausted(nowMs: Long) {
+        inFlight = null
+        inFlightPkg = null
         budgetDay = dayOf(nowMs)
     }
 

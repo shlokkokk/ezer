@@ -167,15 +167,10 @@ class LearnBuffer(private val capacity: Int = LearnTuning.BUFFER_CAP) {
     }
 
     fun fail(): Int {
-        var count = 0
-        for (i in events.indices) {
-            if (events[i].state == LearnEvent.State.Sending) {
-                events[i] = events[i].copy(state = LearnEvent.State.Pending)
-                count++
-            }
-        }
-        if (count > 0) publish()
-        return count
+        val before = events.size
+        events.removeAll { it.state == LearnEvent.State.Sending }
+        publish()
+        return before - events.size
     }
 
     fun finish(topicsBySeq: Map<Long, Set<String>>) {
