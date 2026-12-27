@@ -68,12 +68,23 @@ class TeachOldNewTest {
                 outcomes = emptyList(),
                 source = if (rng.nextBoolean()) "demonstrated" else "user",
             )
-            assertEquals("isDemo@$iter", OldTeachSkill.isDemonstrated(skill), TeachSkill.isDemonstrated(skill))
-            assertEquals("retires@$iter", OldTeachSkill.retiresTrace(skill, id), TeachSkill.retiresTrace(skill, id))
+            val oldSkill = com.shlok.ezer.core.learn.skills.PersonalSkill(
+                name = skill.name,
+                markdown = skill.markdown,
+                status = com.shlok.ezer.core.learn.skills.SkillStatus.valueOf(skill.status.name),
+                learnedFrom = skill.learnedFrom,
+                replacesDraftOf = skill.replacesDraftOf,
+                createdAt = skill.createdAt,
+                outcomes = emptyList(),
+                source = skill.source,
+            )
+            assertEquals("isDemo@$iter", OldTeachSkill.isDemonstrated(oldSkill), TeachSkill.isDemonstrated(skill))
+            assertEquals("retires@$iter", OldTeachSkill.retiresTrace(oldSkill, id), TeachSkill.retiresTrace(skill, id))
 
             // 4. TeachPending
             val drafts = mapOf("d$iter" to skill)
-            assertEquals("pending@$iter", OldTeachPending.find(drafts, id), TeachPending.find(drafts, id))
+            val oldDrafts = mapOf("d$iter" to oldSkill)
+            assertEquals("pending@$iter", OldTeachPending.find(oldDrafts, id), TeachPending.find(drafts, id))
 
             // 5. TeachRecovery
             val draftId = if (rng.nextBoolean()) "draft-$iter" else null

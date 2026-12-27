@@ -2,7 +2,7 @@ package com.shlok.ezer.core.engine.sandbox
 
 import com.shlok.ezer.core.capability.PromptEnv
 import com.shlok.ezer.core.engine.mcpclient.face
-import com.shlok.ezer.core.learn.knowledge.ScriptEntry
+import com.shlok.ezer.core.engine.knowledge.ScriptEntry
 import com.shlok.ezer.core.sandbox.CommandResult
 import com.shlok.ezer.core.sandbox.FolderFiles
 import com.shlok.ezer.core.sandbox.SandboxStatus

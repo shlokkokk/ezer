@@ -2,14 +2,14 @@ package com.shlok.ezer.core.engine.knowledge
 
 import com.shlok.ezer.core.agent.RunOutcome
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.learn.knowledge.GuideInfo as LegacyGuideInfo
-import com.shlok.ezer.core.learn.skills.ActionLine
-import com.shlok.ezer.core.learn.skills.ImportedSkillNote
-import com.shlok.ezer.core.learn.skills.PersonalSkill
-import com.shlok.ezer.core.learn.skills.PersonalSkills
-import com.shlok.ezer.core.learn.skills.PluginSkills
-import com.shlok.ezer.core.learn.skills.SkillMeta
-import com.shlok.ezer.core.learn.skills.SkillStatus
+import com.shlok.ezer.core.engine.knowledge.GuideInfo as LegacyGuideInfo
+import com.shlok.ezer.core.engine.skills.ActionLine
+import com.shlok.ezer.core.engine.skills.ImportedSkillNote
+import com.shlok.ezer.core.engine.skills.PersonalSkill
+import com.shlok.ezer.core.engine.skills.PersonalSkills
+import com.shlok.ezer.core.engine.skills.PluginSkills
+import com.shlok.ezer.core.engine.skills.SkillMeta
+import com.shlok.ezer.core.engine.skills.SkillStatus
 import com.shlok.ezer.core.learn.teach.TeachSkill
 import com.shlok.ezer.core.tool.ToolIndex
 import com.shlok.ezer.core.tool.ToolInfo

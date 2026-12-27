@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.engine.skills
 
 import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.learn.knowledge.FrontMatter
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
-import com.shlok.ezer.core.learn.knowledge.GuideView
-import com.shlok.ezer.core.learn.memory.UserUtterances
+import com.shlok.ezer.core.engine.knowledge.FrontMatter
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.knowledge.GuideView
+import com.shlok.ezer.core.engine.memory.UserUtterances
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.Attendance
