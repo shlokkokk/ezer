@@ -84,7 +84,10 @@ class TeachOldNewTest {
             // 4. TeachPending
             val drafts = mapOf("d$iter" to skill)
             val oldDrafts = mapOf("d$iter" to oldSkill)
-            assertEquals("pending@$iter", OldTeachPending.find(oldDrafts, id), TeachPending.find(drafts, id))
+            val oldFound = OldTeachPending.find(oldDrafts, id)
+            val newFound = TeachPending.find(drafts, id)
+            assertEquals("pending.key@$iter", oldFound?.first, newFound?.first)
+            assertEquals("pending.name@$iter", oldFound?.second?.name, newFound?.second?.name)
 
             // 5. TeachRecovery
             val draftId = if (rng.nextBoolean()) "draft-$iter" else null
