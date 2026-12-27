@@ -215,6 +215,7 @@ class SkillDrafter(private val model: ChatModel) {
             return DraftResult.Dropped("name_taken")
         }
         val replacesPending = existing.drafts().entries.firstOrNull { it.value.name == targetName }?.key
+        val isUpdateOf = if (existingSkill != null) updates else null
         val skill = PersonalSkill(
             name = targetName,
             markdown = md,
@@ -224,7 +225,7 @@ class SkillDrafter(private val model: ChatModel) {
             createdAt = 0L,
             outcomes = emptyList(),
         )
-        return DraftResult.Draft(skill = skill, isUpdateOf = updates, replacesPending = replacesPending)
+        return DraftResult.Draft(skill = skill, isUpdateOf = isUpdateOf, replacesPending = replacesPending)
     }
 
     suspend fun repair(

@@ -54,9 +54,13 @@ object SkillFollow {
         Verb.LaunchApp, Verb.Tap, Verb.Scroll, Verb.Swipe, Verb.TypeText,
         Verb.ClearText, Verb.Back, Verb.PressKey, Verb.ShareText,
         -> {
+            val opened = obj["opened"] as? JsonObject
+            val screen = obj["screen"] as? JsonObject
             val pkg = (obj["package"] as? JsonPrimitive)?.content
                 ?: (obj["packageName"] as? JsonPrimitive)?.content
                 ?: (obj["app"] as? JsonPrimitive)?.content
+                ?: (opened?.get("package") as? JsonPrimitive)?.content
+                ?: (screen?.get("currentApp") as? JsonPrimitive)?.content
                 ?: return false
             pkg in places.packages
         }
