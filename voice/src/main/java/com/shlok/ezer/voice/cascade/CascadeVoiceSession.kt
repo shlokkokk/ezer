@@ -4,8 +4,8 @@ import com.shlok.ezer.voice.SentenceSplitter
 import com.shlok.ezer.voice.CallRealtimeSession
 import com.shlok.ezer.voice.LiveVoiceEvent
 import com.shlok.ezer.voice.LiveVoiceException
-import com.shlok.ezer.core.frontdesk.DeskBrain
-import com.shlok.ezer.core.frontdesk.ReplyContext
+import com.shlok.ezer.core.engine.frontdesk.DeskBrain
+import com.shlok.ezer.core.engine.frontdesk.ReplyContext
 import com.shlok.ezer.core.model.usage.ConversationMeter
 import com.shlok.ezer.core.model.Pcm16
 import com.shlok.ezer.voice.SpeechEvent

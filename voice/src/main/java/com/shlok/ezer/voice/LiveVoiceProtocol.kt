@@ -1,8 +1,8 @@
 package com.shlok.ezer.voice
 
-import com.shlok.ezer.core.frontdesk.DeskPersona
-import com.shlok.ezer.core.frontdesk.DeskToolSet
-import com.shlok.ezer.core.frontdesk.DeskTools
+import com.shlok.ezer.core.engine.frontdesk.DeskPersona
+import com.shlok.ezer.core.engine.frontdesk.DeskToolSet
+import com.shlok.ezer.core.engine.frontdesk.DeskTools
 import java.util.Base64
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray

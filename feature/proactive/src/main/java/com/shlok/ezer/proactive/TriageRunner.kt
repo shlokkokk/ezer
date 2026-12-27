@@ -207,7 +207,7 @@ internal class TriageRunner(
             }
             return publish(TriageStatus.Unreachable)
         }
-        when (val plan = planner.plan(unlocked = true, busy = hooks.busy.value, budgetLeft = budgetLeft(), nowMs = now)) {
+        when (val plan = planner.plan(locked = false, busy = hooks.busy.value, budgetUsedUp = !budgetLeft(), nowMs = now)) {
             is TriagePlan.Send -> if (slot.heldByOther(this)) publish(TriageStatus.Waiting) else send(scope, plan.packageName)
             is TriagePlan.WaitUntil -> {
                 timer = scope.launch {

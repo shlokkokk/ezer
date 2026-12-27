@@ -1,9 +1,9 @@
 package com.shlok.ezer.voice.cascade
 
 import android.content.ContextWrapper
-import com.shlok.ezer.core.frontdesk.DeskTools
-import com.shlok.ezer.core.frontdesk.LlmBrain
-import com.shlok.ezer.core.frontdesk.ReplyContext
+import com.shlok.ezer.core.engine.frontdesk.DeskTools
+import com.shlok.ezer.core.engine.frontdesk.LlmBrain
+import com.shlok.ezer.core.engine.frontdesk.ReplyContext
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message

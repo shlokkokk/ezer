@@ -111,7 +111,7 @@ object RemoteStatus {
                 }
                 is TaskState.Succeeded -> {
                     put("answer", s.answer)
-                    put("verified", s.verified)
+                    if (s.reviewed) put("verified", s.verified)
                     s.note?.let { put("verification_note", it) }
                 }
                 is TaskState.Failed -> {

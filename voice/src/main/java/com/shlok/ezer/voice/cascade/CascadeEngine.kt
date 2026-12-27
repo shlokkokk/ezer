@@ -3,8 +3,8 @@ package com.shlok.ezer.voice.cascade
 import com.shlok.ezer.diag.EzerLog
 import android.content.Context
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.frontdesk.DeskBackground
-import com.shlok.ezer.core.frontdesk.LlmBrain
+import com.shlok.ezer.core.engine.frontdesk.DeskBackground
+import com.shlok.ezer.core.engine.frontdesk.LlmBrain
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.StreamingTtsModel

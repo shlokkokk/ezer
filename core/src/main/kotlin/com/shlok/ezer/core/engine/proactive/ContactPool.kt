@@ -226,7 +226,7 @@ class ContactPool(data: ContactPoolData = ContactPoolData()) {
         return Applied(accepted, dropped, changed)
     }
 
-    fun maintain(nowMs: Long, liveTopics: Set<String>): Boolean {
+    fun maintain(nowMs: Long, liveTopics: Set<String>? = null): Boolean {
         var changed = false
         val it = contacts.entries.iterator()
         while (it.hasNext()) {

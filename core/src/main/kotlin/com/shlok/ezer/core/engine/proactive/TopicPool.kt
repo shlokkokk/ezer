@@ -100,7 +100,7 @@ class TopicPool(
 
     fun all(): List<ObservedTopic> = topics.values.toList()
 
-    fun get(id: String): ObservedTopic? = topics[id]
+    operator fun get(id: String): ObservedTopic? = topics[id]
 
     fun strongest(
         nowMs: Long,
