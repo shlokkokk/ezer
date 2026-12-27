@@ -83,7 +83,7 @@ internal fun LazyListScope.exchange(
     
     gapAbove: androidx.compose.ui.unit.Dp = 0.dp,
     
-    deskCards: List<com.shlok.ezer.core.frontdesk.DeskTaskView> = emptyList(),
+    deskCards: List<com.shlok.ezer.core.engine.frontdesk.DeskTaskView> = emptyList(),
     onTaskDetail: (String) -> Unit = {},
     
     taskTitle: String = "",

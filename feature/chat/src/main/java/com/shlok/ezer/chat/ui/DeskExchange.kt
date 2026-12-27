@@ -1,6 +1,6 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.core.frontdesk.DeskTaskPhase
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,7 +34,7 @@ import com.shlok.ezer.strings.chat
 internal fun LazyListScope.deskExchange(
     index: Int, ex: Exchange, conversationId: String?, reduceMotion: Boolean, highlightKey: String?,
     gapAbove: androidx.compose.ui.unit.Dp, vm: ChatViewModel,
-    cards: List<com.shlok.ezer.core.frontdesk.DeskTaskView> = emptyList(), onTaskDetail: (String) -> Unit = {},
+    cards: List<com.shlok.ezer.core.engine.frontdesk.DeskTaskView> = emptyList(), onTaskDetail: (String) -> Unit = {},
     via: String? = null,
 ) {
     if (ex.goal.isNotEmpty()) item("u$index") {

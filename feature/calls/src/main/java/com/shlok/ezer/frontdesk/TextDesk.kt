@@ -2,12 +2,12 @@ package com.shlok.ezer.frontdesk
 
 import com.shlok.ezer.chat.ConversationTitler
 import com.shlok.ezer.core.assembly.DeskToolIndex
-import com.shlok.ezer.core.frontdesk.DeskBackground
-import com.shlok.ezer.core.frontdesk.DeskBrain
-import com.shlok.ezer.core.frontdesk.DeskPrompt
-import com.shlok.ezer.core.frontdesk.DeskToolSet
-import com.shlok.ezer.core.frontdesk.DeskTools
-import com.shlok.ezer.core.frontdesk.LlmBrain
+import com.shlok.ezer.core.engine.frontdesk.DeskBackground
+import com.shlok.ezer.core.engine.frontdesk.DeskBrain
+import com.shlok.ezer.core.engine.frontdesk.DeskPrompt
+import com.shlok.ezer.core.engine.frontdesk.DeskToolSet
+import com.shlok.ezer.core.engine.frontdesk.DeskTools
+import com.shlok.ezer.core.engine.frontdesk.LlmBrain
 import com.shlok.ezer.core.model.ModelSession
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.i18n.AppLanguage

@@ -3,8 +3,8 @@ package com.shlok.ezer.core.model.usage
 import com.shlok.ezer.core.agent.ContextBuilder
 import com.shlok.ezer.core.agent.ContextKind
 import com.shlok.ezer.core.model.TokenEstimate
-import com.shlok.ezer.core.frontdesk.DeskBackground
-import com.shlok.ezer.core.frontdesk.LlmBrain
+import com.shlok.ezer.core.engine.frontdesk.DeskBackground
+import com.shlok.ezer.core.engine.frontdesk.LlmBrain
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part

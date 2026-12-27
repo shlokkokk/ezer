@@ -4,8 +4,8 @@ import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.GeneratedPhoto
 import com.shlok.ezer.core.agent.GeneratedVideo
-import com.shlok.ezer.core.frontdesk.DeskEvent
-import com.shlok.ezer.core.frontdesk.DeskReport
+import com.shlok.ezer.core.engine.frontdesk.DeskEvent
+import com.shlok.ezer.core.engine.frontdesk.DeskReport
 import com.shlok.ezer.core.miniapp.MiniAppMark
 import com.shlok.ezer.i18n.deskEventLine
 import com.shlok.ezer.strings.S

@@ -1,7 +1,7 @@
 package com.shlok.ezer.voicecall
 
 import com.shlok.ezer.core.agent.Turn as ChatTurn
-import com.shlok.ezer.core.frontdesk.DeskTaskPhase
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase
 
 object VoiceCallTaskLink {
     

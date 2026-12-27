@@ -1,6 +1,6 @@
 package com.shlok.ezer.voicecall
 
-import com.shlok.ezer.core.frontdesk.DeskReport
+import com.shlok.ezer.core.engine.frontdesk.DeskReport
 import com.shlok.ezer.i18n.deskEventLine
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive

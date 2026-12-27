@@ -61,14 +61,14 @@ class FrontdeskUnitTest {
             DispatchOutcome.Started(id)
         }
 
-        override fun dispatch(words: String, title: String, note: String?, resultOf: String?): DispatchOutcome {
-            lastDispatchedTitle = title
+        override fun dispatch(words: String, note: String, parentConversation: String, resultOf: String?): DispatchOutcome {
+            lastDispatchedTitle = parentConversation
             return nextOutcome(words)
         }
 
-        override suspend fun dispatchWithFiles(title: String, prepare: suspend (String) -> String): DispatchOutcome {
-            lastDispatchedTitle = title
-            return nextFileOutcome(title)
+        override suspend fun dispatchWithFiles(parentConversation: String, prepare: suspend (String) -> String?): DispatchOutcome {
+            lastDispatchedTitle = parentConversation
+            return nextFileOutcome(parentConversation)
         }
 
         override fun named(taskId: String, title: String) {
@@ -170,7 +170,7 @@ class FrontdeskUnitTest {
             put("words", "raw paraphrase")
             put("title", "x".repeat(120))
         })
-        assertEquals("verified user phrasing", port.lastDispatchedTitle)
+        assertEquals("verified user phrasing", port.titles.values.firstOrNull())
     }
 
     @Test fun immediateStartDoesNotDelayFirstProgressUpdate() = runTest {
@@ -232,7 +232,7 @@ class FrontdeskUnitTest {
 
     @Test fun deskToolExecutorWrapsExceptionsAsRecoverableJson() = runTest {
         val throwingPort = object : DeskTaskPort {
-            override fun dispatch(words: String, title: String, note: String?, resultOf: String?): DispatchOutcome =
+            override fun dispatch(words: String, note: String, parentConversation: String, resultOf: String?): DispatchOutcome =
                 DispatchOutcome.Started("t1")
             override fun documents(taskId: String): List<DeskDocument> = error("docs boom")
             override fun state(taskId: String): StateFlow<TaskState>? = error("state boom")

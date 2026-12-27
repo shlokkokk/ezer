@@ -6,11 +6,11 @@ import com.shlok.ezer.core.agent.FailureCode
 import com.shlok.ezer.core.agent.FailureTexts
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.agent.UserWords
-import com.shlok.ezer.core.frontdesk.DeskBrain
-import com.shlok.ezer.core.frontdesk.DeskToolExecutor
-import com.shlok.ezer.core.frontdesk.DeskTools
-import com.shlok.ezer.core.frontdesk.DeskWords
-import com.shlok.ezer.core.frontdesk.ReplyContext
+import com.shlok.ezer.core.engine.frontdesk.DeskBrain
+import com.shlok.ezer.core.engine.frontdesk.DeskToolExecutor
+import com.shlok.ezer.core.engine.frontdesk.DeskTools
+import com.shlok.ezer.core.engine.frontdesk.DeskWords
+import com.shlok.ezer.core.engine.frontdesk.ReplyContext
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.diag.EzerLog
 import kotlinx.coroutines.CancellationException

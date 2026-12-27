@@ -2,8 +2,8 @@ package com.shlok.ezer.core.engine.mcp
 
 import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.frontdesk.DeskFeed
-import com.shlok.ezer.core.frontdesk.DeskTranscript
+import com.shlok.ezer.core.engine.frontdesk.DeskFeed
+import com.shlok.ezer.core.engine.frontdesk.DeskTranscript
 import com.shlok.ezer.core.mcp.FakeDesk
 import com.shlok.ezer.core.mcp.FakeRemoteTasks
 import com.shlok.ezer.core.engine.remote.ExternalDesk

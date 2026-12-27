@@ -2,11 +2,11 @@ package com.shlok.ezer.voicecall
 
 import com.shlok.ezer.voice.CallRealtimeSession
 import com.shlok.ezer.voice.LiveVoiceProtocol
-import com.shlok.ezer.core.frontdesk.DeskReport
-import com.shlok.ezer.core.frontdesk.DeskSurface
-import com.shlok.ezer.core.frontdesk.DeskToolExecutor
-import com.shlok.ezer.core.frontdesk.DeskTools
-import com.shlok.ezer.core.frontdesk.FrontDesk
+import com.shlok.ezer.core.engine.frontdesk.DeskReport
+import com.shlok.ezer.core.engine.frontdesk.DeskSurface
+import com.shlok.ezer.core.engine.frontdesk.DeskToolExecutor
+import com.shlok.ezer.core.engine.frontdesk.DeskTools
+import com.shlok.ezer.core.engine.frontdesk.FrontDesk
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.StateFlow

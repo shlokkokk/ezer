@@ -2,7 +2,7 @@ package com.shlok.ezer.frontdesk
 
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.frontdesk.DeskTools
+import com.shlok.ezer.core.engine.frontdesk.DeskTools
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.chat.DeskReports

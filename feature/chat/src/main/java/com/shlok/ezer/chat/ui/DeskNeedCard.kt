@@ -15,8 +15,8 @@ import androidx.compose.ui.text.style.TextAlign
 import com.shlok.ezer.chat.ChatReduce
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.frontdesk.ActionKind
-import com.shlok.ezer.core.frontdesk.DeskTaskView
+import com.shlok.ezer.core.engine.frontdesk.ActionKind
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskView
 import com.shlok.ezer.takeover.Takeover
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize

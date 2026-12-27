@@ -2,8 +2,8 @@ package com.shlok.ezer.chat.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import com.shlok.ezer.core.frontdesk.DeskTaskPhase
-import com.shlok.ezer.core.frontdesk.DeskTaskView
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskView
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.chat

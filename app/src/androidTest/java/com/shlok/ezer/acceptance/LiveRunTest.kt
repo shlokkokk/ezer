@@ -27,7 +27,7 @@ import com.shlok.ezer.cap.phone.a11y.DeviceSupport.sh
 import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.cap.phone.OperatingPace
-import com.shlok.ezer.core.frontdesk.DeskTaskPhase
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply

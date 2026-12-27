@@ -15,9 +15,9 @@ sealed interface DispatchOutcome {
 }
 
 interface DeskTaskPort {
-    fun dispatch(words: String, title: String, note: String? = null, resultOf: String? = null): DispatchOutcome
+    fun dispatch(words: String, note: String, parentConversation: String, resultOf: String? = null): DispatchOutcome
 
-    suspend fun dispatchWithFiles(title: String, prepare: suspend (String) -> String): DispatchOutcome =
+    suspend fun dispatchWithFiles(parentConversation: String, prepare: suspend (child: String) -> String?): DispatchOutcome =
         DispatchOutcome.Failed("files_unsupported")
 
     fun named(taskId: String, title: String) {}

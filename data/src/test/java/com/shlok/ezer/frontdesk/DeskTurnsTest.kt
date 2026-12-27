@@ -4,12 +4,12 @@ import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.frontdesk.DeskBrain
-import com.shlok.ezer.core.frontdesk.DeskLedger
-import com.shlok.ezer.core.frontdesk.DeskTaskPort
-import com.shlok.ezer.core.frontdesk.DeskToolExecutor
-import com.shlok.ezer.core.frontdesk.DispatchOutcome
-import com.shlok.ezer.core.frontdesk.ReplyContext
+import com.shlok.ezer.core.engine.frontdesk.DeskBrain
+import com.shlok.ezer.core.engine.frontdesk.DeskLedger
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPort
+import com.shlok.ezer.core.engine.frontdesk.DeskToolExecutor
+import com.shlok.ezer.core.engine.frontdesk.DispatchOutcome
+import com.shlok.ezer.core.engine.frontdesk.ReplyContext
 import com.shlok.ezer.chat.DeskTurnSink
 import com.shlok.ezer.chat.DeskTurns
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -126,7 +126,7 @@ class DeskTurnsTest {
     private class BreaksOff(val starts: Boolean) : DeskBrain {
         override suspend fun reply(userText: String, ctx: ReplyContext) {
             ctx.say("I will open it.")
-            if (starts) ctx.callTool(com.shlok.ezer.core.frontdesk.DeskTools.DISPATCH, buildJsonObject {
+            if (starts) ctx.callTool(com.shlok.ezer.core.engine.frontdesk.DeskTools.DISPATCH, buildJsonObject {
                 put("words", JsonPrimitive("open it")); put("title", JsonPrimitive("Open it"))
             })
             throw com.shlok.ezer.core.model.ModelError.RateLimited(null)

@@ -38,8 +38,8 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.chat.ExchangeStatus
-import com.shlok.ezer.core.frontdesk.DeskTaskPhase
-import com.shlok.ezer.core.frontdesk.DeskTaskView
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskView
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.settings.RecommendedTask
 import com.shlok.ezer.settings.TaskTemplate
@@ -108,7 +108,7 @@ fun ChatScreen(
     
     onVoiceCall: (() -> Unit)? = null,
     
-    openDeskRun: (taskId: String, phase: com.shlok.ezer.core.frontdesk.DeskTaskPhase) -> Unit = { _, _ -> },
+    openDeskRun: (taskId: String, phase: com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase) -> Unit = { _, _ -> },
     
     openCallSettings: () -> Unit = {},
     switches: StateFlow<Map<String, List<ModelSwitch>>> = MutableStateFlow(emptyMap()),

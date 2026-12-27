@@ -146,7 +146,7 @@ internal fun Composer(
     sendFromIme: Boolean = false,
     draftKey: String? = null,
     
-    deskHidden: List<com.shlok.ezer.core.frontdesk.DeskTaskView> = emptyList(),
+    deskHidden: List<com.shlok.ezer.core.engine.frontdesk.DeskTaskView> = emptyList(),
     
     onTaskOpen: (String) -> Unit = {},
     /** Lies on top of everything else, such as which backup model is at work. */

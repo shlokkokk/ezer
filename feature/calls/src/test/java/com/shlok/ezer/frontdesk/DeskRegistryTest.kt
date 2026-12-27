@@ -8,12 +8,12 @@ import com.shlok.ezer.chat.AndroidBranchWorkspace
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.frontdesk.DeskReport
-import com.shlok.ezer.core.frontdesk.DeskSink
-import com.shlok.ezer.core.frontdesk.DeskTaskPhase
-import com.shlok.ezer.core.frontdesk.DeskTaskPort
-import com.shlok.ezer.core.frontdesk.DeskTools
-import com.shlok.ezer.core.frontdesk.DispatchOutcome
+import com.shlok.ezer.core.engine.frontdesk.DeskReport
+import com.shlok.ezer.core.engine.frontdesk.DeskSink
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPort
+import com.shlok.ezer.core.engine.frontdesk.DeskTools
+import com.shlok.ezer.core.engine.frontdesk.DispatchOutcome
 import com.shlok.ezer.core.workspace.SandboxTree
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -88,7 +88,7 @@ class DeskRegistryTest {
         val said = mutableListOf<String>()
         val registry = DeskRegistry(store, FakePort(), NoSink, { null }, miniApps = { said += it; "ledger · use when tracking spending" })
         val text = registry.background("p").render("lunch cost 32 bucks")!!
-        assertTrue(text, text.endsWith("${com.shlok.ezer.core.frontdesk.DeskBackground.miniAppsHeading()}\nledger · use when tracking spending"))
+        assertTrue(text, text.endsWith("${com.shlok.ezer.core.engine.frontdesk.DeskBackground.miniAppsHeading()}\nledger · use when tracking spending"))
         assertEquals(listOf("lunch cost 32 bucks"), said)
     }
 

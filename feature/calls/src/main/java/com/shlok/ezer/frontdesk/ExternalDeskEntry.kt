@@ -13,12 +13,12 @@ import com.shlok.ezer.cap.sandbox.workspaceKeyOf
 import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.cap.sandbox.ShareRules
-import com.shlok.ezer.core.frontdesk.DeskEvent
-import com.shlok.ezer.core.frontdesk.DeskFeed
-import com.shlok.ezer.core.frontdesk.DeskReport
-import com.shlok.ezer.core.frontdesk.DeskSurface
-import com.shlok.ezer.core.frontdesk.DeskTaskView
-import com.shlok.ezer.core.frontdesk.DeskTranscript
+import com.shlok.ezer.core.engine.frontdesk.DeskEvent
+import com.shlok.ezer.core.engine.frontdesk.DeskFeed
+import com.shlok.ezer.core.engine.frontdesk.DeskReport
+import com.shlok.ezer.core.engine.frontdesk.DeskSurface
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskView
+import com.shlok.ezer.core.engine.frontdesk.DeskTranscript
 import com.shlok.ezer.core.engine.remote.ClientHolds
 import com.shlok.ezer.core.engine.remote.ExternalDesk
 import com.shlok.ezer.core.engine.remote.Handovers
@@ -52,7 +52,7 @@ class ExternalDeskEntry(
     private val conversations: ConversationStore,
     private val desks: DeskRegistry,
     private val deskTurns: DeskTurns,
-    private val buildTextDeskBrain: (conversationId: String, mainOverride: com.shlok.ezer.settings.ModelChoice?, via: String?) -> com.shlok.ezer.core.frontdesk.DeskBrain?,
+    private val buildTextDeskBrain: (conversationId: String, mainOverride: com.shlok.ezer.settings.ModelChoice?, via: String?) -> com.shlok.ezer.core.engine.frontdesk.DeskBrain?,
     override val uploads: RemoteUploads?,
     private val handovers: Handovers,
     private val work: ChatWork,
@@ -192,7 +192,7 @@ class ExternalDeskEntry(
         val deadline = System.currentTimeMillis() + waitMs
         val surface = Follower(conversation)
         var handle: AutoCloseable? = null
-        var desk: com.shlok.ezer.core.frontdesk.FrontDesk? = null
+        var desk: com.shlok.ezer.core.engine.frontdesk.FrontDesk? = null
         try {
             while (true) {
                 if (desk == null) {

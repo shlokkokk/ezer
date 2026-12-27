@@ -39,7 +39,7 @@ class DeskToolExecutor(
     suspend fun dispatchWithFiles(
         typed: String,
         title: String,
-        prepare: suspend (String) -> String,
+        prepare: suspend (String) -> String?,
     ): JsonObject = dispatching.withLock {
         val now = clock()
         val key = typed.trim()
@@ -58,7 +58,7 @@ class DeskToolExecutor(
         }
         val cleanTitle = ModelName.accept(title, ModelName.Title) ?: fallbackTitle.ifEmpty { "Task" }
         val outcome = try {
-            tasks.dispatchWithFiles(cleanTitle, prepare)
+            tasks.dispatchWithFiles(conversationId, prepare)
         } catch (ce: CancellationException) {
             throw ce
         } catch (e: Exception) {
@@ -91,8 +91,8 @@ class DeskToolExecutor(
         val outcome = try {
             tasks.dispatch(
                 words = verified,
-                title = title,
-                note = composedNote ?: note,
+                note = composedNote ?: note.orEmpty(),
+                parentConversation = conversationId,
                 resultOf = if (missingRef) null else refId,
             )
         } catch (ce: CancellationException) {

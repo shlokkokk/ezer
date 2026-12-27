@@ -65,7 +65,7 @@ data class ChatUi(
     
     val queued: List<QueuedFollowUp> = emptyList(),
     
-    val deskTasks: List<com.shlok.ezer.core.frontdesk.DeskTaskView> = emptyList(),
+    val deskTasks: List<com.shlok.ezer.core.engine.frontdesk.DeskTaskView> = emptyList(),
     val takeoverStage: Takeover.Stage = Takeover.Stage.None,
     
     val attachEnabled: Boolean = false,

@@ -1,7 +1,7 @@
 package com.shlok.ezer.chat.ui
 
 import com.shlok.ezer.ui.components.rememberAsk
-import com.shlok.ezer.core.frontdesk.DeskStep
+import com.shlok.ezer.core.engine.frontdesk.DeskStep
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import com.shlok.ezer.core.run.record.RunEvent
@@ -38,8 +38,8 @@ import androidx.compose.ui.unit.dp
 import com.shlok.ezer.chat.ChatReduce
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
-import com.shlok.ezer.core.frontdesk.DeskTaskPhase
-import com.shlok.ezer.core.frontdesk.DeskTaskView
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskView
 import com.shlok.ezer.ui.components.cardSurface
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes

@@ -8,11 +8,11 @@ import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.frontdesk.ActionKind
-import com.shlok.ezer.core.frontdesk.DeskEvent
-import com.shlok.ezer.core.frontdesk.DeskReport
-import com.shlok.ezer.core.frontdesk.DeskSink
-import com.shlok.ezer.core.frontdesk.ReportPolicy
+import com.shlok.ezer.core.engine.frontdesk.ActionKind
+import com.shlok.ezer.core.engine.frontdesk.DeskEvent
+import com.shlok.ezer.core.engine.frontdesk.DeskReport
+import com.shlok.ezer.core.engine.frontdesk.DeskSink
+import com.shlok.ezer.core.engine.frontdesk.ReportPolicy
 import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.chat.DeskReports
 import com.shlok.ezer.ui.MarkdownModel

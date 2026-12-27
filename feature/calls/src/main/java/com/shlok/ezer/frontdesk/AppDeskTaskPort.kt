@@ -6,8 +6,8 @@ import com.shlok.ezer.core.agent.Conversation
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.frontdesk.DeskTaskPort
-import com.shlok.ezer.core.frontdesk.DispatchOutcome
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPort
+import com.shlok.ezer.core.engine.frontdesk.DispatchOutcome
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -59,7 +59,7 @@ class AppDeskTaskPort(
     
     private val carryResult: (resultOf: String, child: String) -> List<Pair<String, Long>> = { _, _ -> emptyList() },
     
-    private val documentsOf: (taskId: String) -> List<com.shlok.ezer.core.frontdesk.DeskDocument> = { emptyList() },
+    private val documentsOf: (taskId: String) -> List<com.shlok.ezer.core.engine.frontdesk.DeskDocument> = { emptyList() },
     
     private val projectOf: (conversation: String) -> String? = conversations::projectId,
     

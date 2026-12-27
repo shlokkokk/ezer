@@ -1,7 +1,7 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.core.frontdesk.DeskTaskPhase
-import com.shlok.ezer.core.frontdesk.DeskTaskView
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskView
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import com.shlok.ezer.chat.ExchangeStatus

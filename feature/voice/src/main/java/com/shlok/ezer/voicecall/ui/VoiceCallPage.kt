@@ -1,6 +1,6 @@
 package com.shlok.ezer.voicecall.ui
 
-import com.shlok.ezer.core.frontdesk.DeskTaskPhase
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase
 import android.text.format.DateFormat
 import android.view.View
 import android.view.ViewParent

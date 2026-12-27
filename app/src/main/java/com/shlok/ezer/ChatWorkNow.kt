@@ -1,6 +1,6 @@
 package com.shlok.ezer
 
-import com.shlok.ezer.core.frontdesk.DeskTaskPhase
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase
 import com.shlok.ezer.frontdesk.ChatWork
 
 /** What runs in one chat: its own task and the ones it handed out. */

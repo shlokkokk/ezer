@@ -5,7 +5,7 @@ import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.GateReason
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.frontdesk.DispatchOutcome
+import com.shlok.ezer.core.engine.frontdesk.DispatchOutcome
 import com.shlok.ezer.task.TaskCapacity
 import com.shlok.ezer.task.TaskCenterState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
