@@ -74,7 +74,7 @@ class RemoteTaskLog(
         fun origin(req: HttpRequest): Pair<RemoteTransport, String> = when {
             req.remote.isAnyLocalAddress -> RemoteTransport.Relay to req.source.removePrefix("relay|")
             req.accessOwner == RemoteOwnership.USB -> RemoteTransport.Usb to ""
-            else -> RemoteTransport.Network to (req.remote.hostAddress ?: "?")
+            else -> RemoteTransport.Network to (req.remote.hostAddress ?: "")
         }
     }
 }

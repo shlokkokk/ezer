@@ -34,7 +34,7 @@ class HttpRequest(
     fun header(name: String): String? =
         headers.entries.firstOrNull { it.key.equals(name, ignoreCase = true) }?.value
 
-    val connection: String get() = remote.hostAddress ?: "?"
+    val connection: String get() = header("user-agent")?.take(80)?.let { "$source|$it" } ?: source
 
     fun ownedBy(owner: String, client: RemoteOAuth.ClientRef? = null, grant: String? = null): HttpRequest =
         HttpRequest(method, path, headers, body, remote, query, source, owner, client, watch, grant)

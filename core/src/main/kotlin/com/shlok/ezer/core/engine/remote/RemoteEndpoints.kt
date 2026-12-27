@@ -18,7 +18,7 @@ interface ProtocolEndpoint {
         phone: PhoneTools,
         desk: ExternalDesk?,
         serverVersion: String,
-        onClient: (String) -> Unit,
+        onClient: (String?) -> Unit,
     ): HttpResponse
 }
 
@@ -63,8 +63,8 @@ class RemoteEndpoints(
 
         val now = clock()
         var reportedName: String? = null
-        val onClient: (String) -> Unit = { rawName ->
-            val clean = TokenClients.normalize(rawName)
+        val onClient: (String?) -> Unit = { rawName ->
+            val clean = if (rawName == null) "" else TokenClients.normalize(rawName)
             if (clean.isNotEmpty()) {
                 reportedName = clean
                 if (req.accessGrant == null) {
