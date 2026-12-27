@@ -7,7 +7,7 @@ import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.screen.uistate.CdpKeys
 import com.shlok.ezer.core.screen.uistate.KeyCombo
 import com.shlok.ezer.core.screen.uistate.KeyModifier
-import com.shlok.ezer.core.screen.uistate.Resolved
+import com.shlok.ezer.core.engine.screen.Resolved
 import com.shlok.ezer.core.engine.screen.session.action
 import com.shlok.ezer.core.engine.screen.session.lastOrSnapshot
 import com.shlok.ezer.core.engine.screen.tools.refTarget

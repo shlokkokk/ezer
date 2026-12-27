@@ -34,8 +34,6 @@ class PagePacing(private val random: Random?, val limits: Limits = Limits(), val
     
     private val outward = HashSet<String>()
 
-    val paced: Boolean get() = random != null
-
     
     val paced: Boolean get() = random != null
 

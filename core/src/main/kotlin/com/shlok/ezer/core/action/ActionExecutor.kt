@@ -18,7 +18,7 @@ import com.shlok.ezer.core.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.learn.replay.Anchors
 import com.shlok.ezer.core.learn.replay.effectiveWrite
-import com.shlok.ezer.core.screen.uistate.Described
+import com.shlok.ezer.core.engine.screen.session.Described
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.engine.screen.session.interfaces
 import com.shlok.ezer.core.tool.ActionPass
