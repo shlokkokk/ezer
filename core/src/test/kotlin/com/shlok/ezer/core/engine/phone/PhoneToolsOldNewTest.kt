@@ -1,14 +1,20 @@
 package com.shlok.ezer.core.engine.phone
 
+import com.shlok.ezer.core.agent.CoreSections
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.PromptEnv
 import com.shlok.ezer.core.device.access.AppAccessPolicy
+import com.shlok.ezer.core.general.GeneralGroup
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.screen.observation.Observation
+import com.shlok.ezer.core.screen.uistate.Interfaces as OldInterfaces
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.engine.screen.tools.ScreenTool
 import com.shlok.ezer.core.tool.AgentTool
+import com.shlok.ezer.core.tool.NoSurfaces
 import com.shlok.ezer.core.tool.SubActions
+import com.shlok.ezer.core.tool.ToolConfig
+import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.execute
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -30,8 +36,7 @@ import com.shlok.ezer.core.cap.phone.PhoneCapability as OldCapability
 class PhoneToolsOldNewTest {
     private inner class Side(new: Boolean, seed: Int, calm: Boolean) {
         val phone = PretendPhone(seed, calm)
-        val capability: Capability = if (new) PhoneCapability(phone, true, screenTools = ScreenTool.of(PHONE_FAMILY)) else OldCapability(phone, true)
-        val task = taskWith(capability)
+        val task = if (new) taskWith(PhoneCapability(phone, true, screenTools = ScreenTool.of(PHONE_FAMILY))) else oldTaskWith(OldCapability(phone, true))
         val parts = ArrayList<String>()
         private var n = 0
 
@@ -163,6 +168,17 @@ class PhoneToolsOldNewTest {
         var at = 0
         for (line in a) if (at < b.size && b[at] == line) at++
         return at == b.size && a.toSet() == b.toSet()
+    }
+
+    private fun oldTaskWith(vararg all: Capability): ToolDispatcher {
+        val capabilities = all.toList()
+        val config = ToolConfig(false, null, false, null, false, false, null, null, null, null, null)
+        return ToolDispatcher(
+            capabilities, GeneralGroup.tools + capabilities.flatMap { it.tools() }, listOf(CoreSections) + capabilities, config,
+            { ctx -> capabilities.mapNotNull { it.surface }.takeIf { it.isNotEmpty() }?.let { OldInterfaces.attach(ctx, it, false) } ?: NoSurfaces },
+            emptyMap(), emptyMap(), emptyMap(), emptyMap(),
+            dynamicCapabilities = capabilities.filter { it.dynamicAvailability }.map { it.id }.toSet(),
+        )
     }
 
     private companion object {

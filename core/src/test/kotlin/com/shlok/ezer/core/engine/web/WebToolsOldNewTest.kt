@@ -1,7 +1,11 @@
 package com.shlok.ezer.core.engine.web
 
+import com.shlok.ezer.core.agent.CoreSections
 import com.shlok.ezer.core.assembly.CapabilityProvider
 import com.shlok.ezer.core.assembly.RunAssembler
+import com.shlok.ezer.core.general.GeneralGroup
+import com.shlok.ezer.core.tool.NoSurfaces
+import com.shlok.ezer.core.screen.uistate.Interfaces as OldInterfaces
 import com.shlok.ezer.core.cap.web.FakeWebPort
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.model.Part
@@ -59,7 +63,11 @@ class WebToolsOldNewTest {
         val fake = FakeWebPort().apply(setUp)
         val port = ScriptedPort(fake)
         val files: (String) -> WorkspacePathCheck = { if ("gone" in it) WorkspacePathCheck.NotFound else if ("link" in it) WorkspacePathCheck.Outside else WorkspacePathCheck.Ok }
-        val task: ToolDispatcher = dispatcher(if (new) WebCapability(FromOldPort(port), files, PagePacing.Off, { PlacePace.NORMAL }, null, ScreenTool.of(WEB_FAMILY)) else OldCapability(port, files), stable)
+        val task: ToolDispatcher = if (new) {
+            dispatcher(WebCapability(FromOldPort(port), files, PagePacing.Off, { PlacePace.NORMAL }, null, ScreenTool.of(WEB_FAMILY)), stable)
+        } else {
+            oldDispatcher(OldCapability(port, files), stable)
+        }
         var n = 0
         var refusal: ToolExecution? = null
 
@@ -229,5 +237,16 @@ class WebToolsOldNewTest {
             override val id = web.id
             override fun open(spec: RunSpec) = web
         })).assemble(RunSpec(RunId("r"), "goal", "t"), ToolConfig(false, null, false, null, false, false, null, null, null, null, null), stable, emptyMap(), emptyMap(), emptyMap(), emptyMap())
+
+        fun oldDispatcher(web: Capability, stable: Boolean): ToolDispatcher {
+            val capabilities = listOf(web)
+            val config = ToolConfig(false, null, false, null, false, false, null, null, null, null, null)
+            return ToolDispatcher(
+                capabilities, GeneralGroup.tools + web.tools(), listOf(CoreSections) + capabilities, config,
+                { ctx -> capabilities.mapNotNull { it.surface }.takeIf { it.isNotEmpty() }?.let { OldInterfaces.attach(ctx, it, stable) } ?: NoSurfaces },
+                emptyMap(), emptyMap(), emptyMap(), emptyMap(),
+                dynamicCapabilities = capabilities.filter { it.dynamicAvailability }.map { it.id }.toSet(),
+            )
+        }
     }
 }
