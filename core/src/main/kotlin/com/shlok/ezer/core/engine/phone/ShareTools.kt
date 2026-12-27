@@ -7,9 +7,9 @@ import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenDiagnosis
 import com.shlok.ezer.core.screen.uistate.ScreenPort
-import com.shlok.ezer.core.screen.uistate.action
-import com.shlok.ezer.core.screen.uistate.screen
-import com.shlok.ezer.core.screen.uistate.session
+import com.shlok.ezer.core.engine.screen.session.action
+import com.shlok.ezer.core.engine.screen.session.screen
+import com.shlok.ezer.core.engine.screen.session.session
 import com.shlok.ezer.core.tool.ArgError
 import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.EvidenceLog

@@ -19,7 +19,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.screen.uistate.interfaces
+import com.shlok.ezer.core.engine.screen.session.interfaces
 import com.shlok.ezer.core.screen.uistate.ScreenDiagnosis
 
 class ToolDispatcherVisionTest {

@@ -8,7 +8,7 @@ import com.shlok.ezer.core.safety.gate.CommandSteer
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.RootCommandClass
 import com.shlok.ezer.core.screen.observation.Untrusted
-import com.shlok.ezer.core.screen.uistate.screen
+import com.shlok.ezer.core.engine.screen.session.screen
 import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.Entry
 import com.shlok.ezer.core.tool.Risk

@@ -8,10 +8,10 @@ import com.shlok.ezer.core.screen.uistate.CdpKeys
 import com.shlok.ezer.core.screen.uistate.KeyCombo
 import com.shlok.ezer.core.screen.uistate.KeyModifier
 import com.shlok.ezer.core.screen.uistate.Resolved
-import com.shlok.ezer.core.screen.uistate.action
-import com.shlok.ezer.core.screen.uistate.lastOrSnapshot
-import com.shlok.ezer.core.screen.uistate.tools.refTarget
-import com.shlok.ezer.core.screen.uistate.session
+import com.shlok.ezer.core.engine.screen.session.action
+import com.shlok.ezer.core.engine.screen.session.lastOrSnapshot
+import com.shlok.ezer.core.engine.screen.tools.refTarget
+import com.shlok.ezer.core.engine.screen.session.session
 import com.shlok.ezer.core.screen.uistate.toPx
 import com.shlok.ezer.core.screen.uistate.withPortRef
 import com.shlok.ezer.core.tool.ArgError

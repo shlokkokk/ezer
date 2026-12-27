@@ -7,7 +7,7 @@ import com.shlok.ezer.core.safety.gate.Irreversible
 import com.shlok.ezer.core.safety.gate.IrreversibleDetector
 import com.shlok.ezer.core.safety.gate.Permit
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
-import com.shlok.ezer.core.screen.uistate.interfaces
+import com.shlok.ezer.core.engine.screen.session.interfaces
 import com.shlok.ezer.core.tool.ToolDispatcher
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive

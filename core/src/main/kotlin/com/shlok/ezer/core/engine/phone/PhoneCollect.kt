@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.phone
 
 import com.shlok.ezer.core.screen.observation.Untrusted
-import com.shlok.ezer.core.screen.uistate.session
+import com.shlok.ezer.core.engine.screen.session.session
 import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext

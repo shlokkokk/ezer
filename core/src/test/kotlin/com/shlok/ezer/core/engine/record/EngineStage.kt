@@ -20,7 +20,7 @@ import com.shlok.ezer.core.model.StreamingChatModel
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.run.ChildRunHost
 import com.shlok.ezer.core.run.RunSpec
-import com.shlok.ezer.core.screen.uistate.Interfaces
+import com.shlok.ezer.core.engine.screen.session.Interfaces
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.testing.FakeChatModel
 import com.shlok.ezer.core.testing.FakeScript

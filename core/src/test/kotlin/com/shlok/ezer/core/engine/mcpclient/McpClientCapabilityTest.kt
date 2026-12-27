@@ -18,7 +18,7 @@ import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.safety.guard.OperationGuards
-import com.shlok.ezer.core.screen.uistate.Interfaces
+import com.shlok.ezer.core.engine.screen.session.Interfaces
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.FakeScreen

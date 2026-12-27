@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.phone
 
-import com.shlok.ezer.core.screen.uistate.screen
+import com.shlok.ezer.core.engine.screen.session.screen
 import com.shlok.ezer.core.screen.uistate.withPortRef
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.tool.ArgError

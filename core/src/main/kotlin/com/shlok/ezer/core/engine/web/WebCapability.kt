@@ -13,7 +13,7 @@ import com.shlok.ezer.core.screen.uistate.IdleScroll
 import com.shlok.ezer.core.screen.uistate.PlacePace
 import com.shlok.ezer.core.screen.uistate.ScreenFamily
 import com.shlok.ezer.core.screen.uistate.Surface
-import com.shlok.ezer.core.screen.uistate.sessions
+import com.shlok.ezer.core.engine.screen.session.sessions
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.observation.Place
 import com.shlok.ezer.core.screen.observation.Trust

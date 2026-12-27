@@ -2,7 +2,7 @@ package com.shlok.ezer.core.engine.phone
 
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiTreeNode
-import com.shlok.ezer.core.screen.uistate.session
+import com.shlok.ezer.core.engine.screen.session.session
 import com.shlok.ezer.core.tool.ArgError
 import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.Risk

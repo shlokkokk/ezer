@@ -26,7 +26,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.screen.uistate.interfaces
+import com.shlok.ezer.core.engine.screen.session.interfaces
 
 private class ScriptedScreen(private vararg val screens: List<String>) : ScreenPort by FakeScreen() {
     val calls = mutableListOf<String>()

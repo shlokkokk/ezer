@@ -8,7 +8,7 @@ import com.shlok.ezer.core.screen.observation.Trust
 import com.shlok.ezer.core.screen.uistate.DwellStop
 import com.shlok.ezer.core.screen.uistate.ScreenFamily
 import com.shlok.ezer.core.screen.uistate.dwellStopped
-import com.shlok.ezer.core.screen.uistate.session
+import com.shlok.ezer.core.engine.screen.session.session
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.ArgError
 import com.shlok.ezer.core.tool.Args

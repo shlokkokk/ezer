@@ -12,7 +12,7 @@ import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolConfig
 import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.NoSurfaces
-import com.shlok.ezer.core.screen.uistate.Interfaces
+import com.shlok.ezer.core.engine.screen.session.Interfaces
 
 internal interface CapabilityProvider {
     val id: String

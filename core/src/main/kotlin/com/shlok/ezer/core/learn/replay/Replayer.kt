@@ -13,7 +13,7 @@ import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.safety.gate.TargetAppRestoreFailed
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
-import com.shlok.ezer.core.screen.uistate.interfaces
+import com.shlok.ezer.core.engine.screen.session.interfaces
 import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.screen.map.ScreenGraph
 import com.shlok.ezer.core.screen.map.ScreenMapRender

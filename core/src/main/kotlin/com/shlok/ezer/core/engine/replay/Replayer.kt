@@ -16,7 +16,7 @@ import com.shlok.ezer.core.screen.map.ScreenMapRender
 import com.shlok.ezer.core.screen.map.ScreenRecognizer
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
-import com.shlok.ezer.core.screen.uistate.interfaces
+import com.shlok.ezer.core.engine.screen.session.interfaces
 import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.Verb
 import kotlinx.coroutines.CancellationException

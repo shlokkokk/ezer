@@ -6,8 +6,8 @@ import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.SystemAction
 import com.shlok.ezer.core.screen.uistate.SystemActionResult
-import com.shlok.ezer.core.screen.uistate.action
-import com.shlok.ezer.core.screen.uistate.screen
+import com.shlok.ezer.core.engine.screen.session.action
+import com.shlok.ezer.core.engine.screen.session.screen
 import com.shlok.ezer.core.tool.ArgError
 import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.Entry
