@@ -1,12 +1,16 @@
 package com.shlok.ezer.core.engine.remote
 
 import com.shlok.ezer.core.calls.PhoneCallPort
+import com.shlok.ezer.core.calls.PhoneCallScene
 import com.shlok.ezer.core.calls.PhoneCallTask
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 
 class CallTools(private val calls: PhoneCallPort) {
     val tools: List<RemoteTool> = listOf(
@@ -44,14 +48,48 @@ class CallTools(private val calls: PhoneCallPort) {
             }
             val task = if ("task" in args) {
                 val obj = args["task"] as? JsonObject ?: throw RemoteToolError("task must be an object")
-                val goal = (obj["goal"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+                val taskExtra = obj.keys - setOf("goal", "questions", "context", "constraints", "scene")
+                if (taskExtra.isNotEmpty()) {
+                    throw RemoteToolError("Unexpected task arguments: ${taskExtra.joinToString(", ")}")
+                }
+                val goal = (obj["goal"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()
+                    ?.takeIf { it.isNotEmpty() && it.length <= 500 }
                     ?: throw RemoteToolError("task.goal is required")
-                val questions = (obj["questions"] as? JsonArray)?.mapNotNull {
-                    (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content
-                }.orEmpty()
-                val context = (obj["context"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: ""
-                val constraints = (obj["constraints"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: ""
-                PhoneCallTask(goal = goal, questions = questions, context = context, constraints = constraints)
+                val questions = if ("questions" in obj) {
+                    val arr = obj["questions"] as? JsonArray ?: throw RemoteToolError("task.questions must be an array")
+                    if (arr.size > 8) throw RemoteToolError("task.questions has more than 8 items")
+                    arr.map { el ->
+                        (el as? JsonPrimitive)?.takeIf { p -> p.isString }?.content
+                            ?: throw RemoteToolError("task.questions items must be strings")
+                    }
+                } else {
+                    emptyList()
+                }
+                val context = if ("context" in obj) {
+                    val s = (obj["context"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+                        ?: throw RemoteToolError("task.context must be a string")
+                    if (s.length > 1000) throw RemoteToolError("task.context is too long")
+                    s
+                } else {
+                    ""
+                }
+                val constraints = if ("constraints" in obj) {
+                    val s = (obj["constraints"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+                        ?: throw RemoteToolError("task.constraints must be a string")
+                    if (s.length > 1000) throw RemoteToolError("task.constraints is too long")
+                    s
+                } else {
+                    ""
+                }
+                val scene = if ("scene" in obj) {
+                    val s = (obj["scene"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+                        ?: throw RemoteToolError("task.scene must be a string")
+                    PhoneCallScene.entries.firstOrNull { it.id == s }
+                        ?: throw RemoteToolError("Invalid task.scene")
+                } else {
+                    null
+                }
+                PhoneCallTask(goal = goal, questions = questions, context = context, constraints = constraints, scene = scene)
             } else {
                 null
             }
@@ -91,7 +129,33 @@ class CallTools(private val calls: PhoneCallPort) {
     private fun schema(props: Set<String>, required: List<String> = emptyList()): JsonObject = buildJsonObject {
         put("type", "object")
         put("properties", buildJsonObject {
-            for (p in props) put(p, buildJsonObject { put("type", if (p == "task") "object" else "string") })
+            for (p in props) {
+                if (p == "task") {
+                    putJsonObject("task") {
+                        put("type", "object")
+                        putJsonObject("properties") {
+                            putJsonObject("goal") { put("type", "string") }
+                            putJsonObject("questions") {
+                                put("type", "array")
+                                put("maxItems", 8)
+                                putJsonObject("items") { put("type", "string") }
+                            }
+                            putJsonObject("context") { put("type", "string"); put("maxLength", 1000) }
+                            putJsonObject("constraints") { put("type", "string"); put("maxLength", 1000) }
+                            putJsonObject("scene") {
+                                put("type", "string")
+                                putJsonArray("enum") {
+                                    for (s in PhoneCallScene.entries) add(JsonPrimitive(s.id))
+                                }
+                            }
+                        }
+                        putJsonArray("required") { add(JsonPrimitive("goal")) }
+                        put("additionalProperties", false)
+                    }
+                } else {
+                    put(p, buildJsonObject { put("type", "string") })
+                }
+            }
         })
         if (required.isNotEmpty()) {
             put("required", JsonArray(required.map { JsonPrimitive(it) }))
