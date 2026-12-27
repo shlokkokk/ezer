@@ -227,9 +227,10 @@ class SkillDrafter(private val model: ChatModel) {
             markdown = md,
             status = SkillStatus.pending,
             learnedFrom = input.runId,
-            replacesDraftOf = replacesPending,
+            replacesDraftOf = if (existingSkill != null) updates else replacesPending,
             createdAt = 0L,
             outcomes = emptyList(),
+            baseHash = existingSkill?.let { PersonalSkills.fingerprint(it.markdown) },
         )
         return DraftResult.Draft(skill = skill, isUpdateOf = isUpdateOf, replacesPending = replacesPending)
     }
@@ -276,7 +277,13 @@ class SkillDrafter(private val model: ChatModel) {
             return DraftResult.Dropped("unchanged")
         }
         return DraftResult.Draft(
-            skill = skill.copy(markdown = repaired, status = SkillStatus.pending, learnedFrom = input.runId),
+            skill = skill.copy(
+                markdown = repaired,
+                status = SkillStatus.pending,
+                learnedFrom = input.runId,
+                replacesDraftOf = skill.name,
+                baseHash = PersonalSkills.fingerprint(skill.markdown),
+            ),
             isUpdateOf = skill.name,
             replacesPending = null,
         )

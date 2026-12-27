@@ -272,7 +272,7 @@ class RelayClient(
                 sendRaw(webSocket, id, 502, """{"error":"response_too_large"}""")
                 return
             }
-            val filtered = resp.headers.filterKeys { it.lowercase() in RESPONSE_HEADERS }
+            val filtered = resp.headers.mapKeys { it.key.lowercase() }.filterKeys { it in RESPONSE_HEADERS }
             val out = RelayFrame(
                 type = "response",
                 id = id,
