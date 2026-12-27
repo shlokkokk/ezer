@@ -107,9 +107,12 @@ private fun ToolExecution.pointedAt(target: String?, unverified: Boolean): ToolE
 /** The pixel of something found by sight, null when the screen looks different by now. */
 internal suspend fun locatedPixel(ctx: ToolContext, ref: String, snapshotId: String): Pair<Int, Int>? {
     val (at, look) = ctx.session.located.get(ref, snapshotId) ?: return null
-    val now = ctx.session.lookOf() ?: return null
-    if (hamming(now.first, look) > LOCATE_SCREEN_CHANGE) return null
-    return toPx(at.x, now.second.width) to toPx(at.y, now.second.height)
+    val screen = ctx.screen
+    val png = if (screen.isProtected()) null else screen.screenshotPng()
+    val ops = ctx.config.vision?.ops ?: return null
+    if (png == null || hamming(ops.aHash(png), look) > LOCATE_SCREEN_CHANGE) return null
+    val s = ctx.session.peek() ?: ctx.lastOrSnapshot()
+    return toPx(at.x, s.width) to toPx(at.y, s.height)
 }
 
 /** What an action by ref was done on, for the log of the task. */
