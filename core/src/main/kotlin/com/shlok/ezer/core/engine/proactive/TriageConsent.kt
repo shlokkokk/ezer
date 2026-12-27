@@ -11,8 +11,8 @@ data class TriageTarget(
 enum class ProactiveCall(val long: Boolean) {
     Triage(false),
     Learn(false),
-    Notes(false),
-    Day(false),
+    Notes(true),
+    Day(true),
     Span(true),
 }
 
