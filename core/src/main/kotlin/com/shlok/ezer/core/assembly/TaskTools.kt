@@ -125,7 +125,7 @@ fun toolDispatcher(
     
     personalSkills: PersonalSkills? = null,
     
-    selfConfig: com.shlok.ezer.core.engine.self.SelfConfig? = null,
+    selfConfig: com.shlok.ezer.core.self.SelfConfig? = null,
     
     runRecords: RunRecords? = null,
     
@@ -165,9 +165,9 @@ fun toolDispatcher(
     
     webFetch: com.shlok.ezer.core.search.WebFetch? = null,
     
-    self: com.shlok.ezer.core.engine.self.SelfPort? = null,
+    self: com.shlok.ezer.core.self.SelfPort? = null,
     
-    selfOperate: com.shlok.ezer.core.engine.self.SelfPort? = null,
+    selfOperate: com.shlok.ezer.core.self.SelfPort? = null,
     phoneCalls: com.shlok.ezer.core.calls.PhoneCallPort? = null,
     
     phoneData: com.shlok.ezer.core.cap.phonedata.PhoneDataPort? = null,

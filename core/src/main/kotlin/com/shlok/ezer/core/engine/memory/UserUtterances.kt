@@ -23,6 +23,9 @@ class UserUtterances {
     @Synchronized
     fun getBefore(): List<String> = earlier.toList()
 
+    val all: List<String> get() = getAll()
+    val before: List<String> get() = getBefore()
+
     @Synchronized
     fun addPreviousConfirmation(confirmation: String, proposal: String, proposalStatus: String) {
         previousConfirmation = null

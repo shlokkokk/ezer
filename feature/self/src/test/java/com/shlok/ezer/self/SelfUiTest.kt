@@ -1,6 +1,6 @@
 package com.shlok.ezer.self
 
-import com.shlok.ezer.core.engine.self.SelfScreen
+import com.shlok.ezer.core.self.SelfScreen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

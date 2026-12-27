@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.tool
 
-import com.shlok.ezer.core.engine.self.UserLinks
+import com.shlok.ezer.core.self.UserLinks
 import com.shlok.ezer.core.self.SelfUrlPolicy
 import com.shlok.ezer.core.tool.LinkPolicy
 import kotlinx.coroutines.async

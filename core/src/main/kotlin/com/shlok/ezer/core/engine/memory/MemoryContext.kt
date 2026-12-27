@@ -29,7 +29,7 @@ object MemoryContext {
     fun build(
         items: List<MemoryItem>,
         goal: String,
-        lastUserTurn: String,
+        lastUserTurn: String?,
         rewrite: (String) -> String = { it },
         mode: Mode = Mode.Relevant,
         contextTokens: Int? = null,
@@ -45,10 +45,10 @@ object MemoryContext {
                 if (renderedAll != null && TokenEstimate.of(renderedAll) <= budget) {
                     MemoryBlock(renderedAll, orderedAll.map { it.id })
                 } else {
-                    buildRelevant(active, goal, lastUserTurn, rewrite)
+                    buildRelevant(active, goal, lastUserTurn.orEmpty(), rewrite)
                 }
             }
-            Mode.Relevant -> buildRelevant(active, goal, lastUserTurn, rewrite)
+            Mode.Relevant -> buildRelevant(active, goal, lastUserTurn.orEmpty(), rewrite)
         }
     }
 
@@ -78,7 +78,7 @@ object MemoryContext {
     private fun buildRelevant(
         active: List<MemoryItem>,
         goal: String,
-        lastUserTurn: String,
+        lastUserTurn: String?,
         rewrite: (String) -> String,
     ): MemoryBlock {
         val query = "$goal\n$lastUserTurn"

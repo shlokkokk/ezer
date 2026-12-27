@@ -41,15 +41,15 @@ internal class ToolConfig(
     
     val personalSkills: com.shlok.ezer.core.engine.skills.PersonalSkills? = null,
     
-    val selfConfig: com.shlok.ezer.core.engine.self.SelfConfig? = null,
+    val selfConfig: com.shlok.ezer.core.self.SelfConfig? = null,
     
     val runRecords: com.shlok.ezer.core.run.record.RunRecords? = null,
     
     val webSearch: com.shlok.ezer.core.search.WebSearch? = null,
     
-    val self: com.shlok.ezer.core.engine.self.SelfPort? = null,
+    val self: com.shlok.ezer.core.self.SelfPort? = null,
     
-    val selfOperate: com.shlok.ezer.core.engine.self.SelfPort? = null,
+    val selfOperate: com.shlok.ezer.core.self.SelfPort? = null,
     /** Save a captured PNG in this task's workspace; screen tools do not depend on the sandbox capability. */
     val saveScreenshot: (suspend (String, ByteArray) -> String)? = null,
     
