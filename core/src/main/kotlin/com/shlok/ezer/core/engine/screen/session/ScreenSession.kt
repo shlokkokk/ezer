@@ -247,7 +247,7 @@ internal class ScreenSession(val surface: Surface, stableRefs: Boolean, private 
 
     /** Why the screen is not what the model may expect, and what to do about it. */
     private fun JsonObjectBuilder.state(s: ScreenSnapshot, read: TreeRead, after: Boolean = false) {
-        val unreadable = s.unreadableApp != null && read.lines.isEmpty()
+        val unreadable = s.unreadableApp != null && s.elements.none { it.meaningful } && read.lines.isEmpty()
         s.captureError?.let { put("captureError", it) }
         if (s.protected) put("protected", true)
         if (unreadable) put("readable", false)
@@ -258,7 +258,7 @@ internal class ScreenSession(val surface: Surface, stableRefs: Boolean, private 
                 val app = "app" to s.unreadableApp
                 if (!read.check.poor) Feedback.format("unreadable_window", app) else Feedback.format("unreadable_window.fallback", app, "fallback" to treeHint(read))
             }
-            !s.hasWindow -> if (!after) Feedback[surface.family.emptyHint] else null
+            s.packageName == null && s.elements.isEmpty() && !s.hasWindow -> if (!after) Feedback[surface.family.emptyHint] else null
             read.check.poor -> treeHint(read)
             else -> null
         }

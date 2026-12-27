@@ -35,7 +35,7 @@ private val WEEKDAYS = listOf("SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT")
 
 /** What an app was asked for, with who took it. [hint]: what to do next, unless the app opened a screen instead of doing it. */
 private fun ToolContext.told(res: SystemActionResult, silent: Boolean, hint: String?, requested: JsonObject?, more: JsonObjectBuilder.() -> Unit = {}): ToolExecution {
-    val done = action(res.result, reportsEffect = res.result is ActionResult.Ok && res.result.hint != null)
+    val done = action(res.result)
     if (res.result !is ActionResult.Ok) return done
     val opened = silent && res.showing
     if (!silent || opened) appOpened = true
