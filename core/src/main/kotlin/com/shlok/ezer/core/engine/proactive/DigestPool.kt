@@ -171,7 +171,7 @@ class DigestPool(
             partial = partial,
             noteCount = given.size,
             leftOut = (totalNotes - validGiven.size).coerceAtLeast(0),
-            brief = if (keepBrief && lines.size == signals.size && lines.isNotEmpty()) brief else null,
+            brief = if (keepBrief && lines.size == signals.size && lines.isNotEmpty()) brief else "",
             briefApps = if (keepBrief && lines.size == signals.size && lines.isNotEmpty()) briefApps else emptyList(),
             removed = false,
         )
@@ -215,7 +215,7 @@ class DigestPool(
         canTry: (Long) -> Boolean,
     ): Long? {
         val thisMonth = monthOf(today)
-        val known = (daysMap.keys.asSequence() + notesMap.values.asSequence().map { it.day }).map(::weekOf).distinct().toList()
+        val known = (weeksMap.keys.asSequence() + (daysMap.keys.asSequence() + notesMap.values.asSequence().map { it.day }).map(::weekOf)).distinct().toList()
         return weeksMap.keys.asSequence().map(::monthOfWeek).distinct().sorted().firstOrNull { m ->
             m < thisMonth && needsSpan(SpanKind.Month, m) && canTry(m) &&
                 known.none { w -> monthOfWeek(w) == m && weekReady(w, weekOwed(w)) }
@@ -237,10 +237,9 @@ class DigestPool(
     }
 
     fun todayStale(today: Long): Boolean {
-        val existing = daysMap[today] ?: return false
-        if (existing.removed) return false
-        val currentCount = notesMap.values.count { it.day == today }
-        return currentCount != existing.noteCount
+        val d = daysMap[today]
+        if (d?.removed == true) return false
+        return notesMap.values.any { it.day == today && (d == null || it.madeAtMs > d.madeAtMs) }
     }
 
     fun spanInput(kind: SpanKind, start: Long, withPartial: Boolean): List<SpanInput> {
@@ -333,7 +332,7 @@ class DigestPool(
             partial = partial,
             inputCount = given.size,
             leftOut = (totalLines - given.size).coerceAtLeast(0),
-            brief = if (keepBrief && lines.size == signals.size && lines.isNotEmpty()) brief else null,
+            brief = if (keepBrief && lines.size == signals.size && lines.isNotEmpty()) brief else "",
             briefApps = if (keepBrief && lines.size == signals.size && lines.isNotEmpty()) allApps.toList() else emptyList(),
             removed = false,
         )
