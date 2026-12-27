@@ -28,7 +28,7 @@ import com.shlok.ezer.core.engine.general.WaitTool
 import com.shlok.ezer.core.engine.general.WantedPayment
 import com.shlok.ezer.core.engine.general.WebFetchTool
 import com.shlok.ezer.core.engine.general.WebSearchTool
-import com.shlok.ezer.core.self.SelfTools
+import com.shlok.ezer.core.engine.self.SelfTools
 import com.shlok.ezer.core.engine.tool.EngineTool
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import com.shlok.ezer.core.engine.memory.ProfileStore
