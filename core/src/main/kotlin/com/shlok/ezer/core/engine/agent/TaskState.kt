@@ -2,6 +2,7 @@ package com.shlok.ezer.core.engine.agent
 
 import com.shlok.ezer.core.action.ConfirmChoice
 import com.shlok.ezer.core.engine.safety.gate.ConfirmationRequest
+import com.shlok.ezer.core.safety.verify.AnswerSource
 
 enum class FailKind {
     GaveUp,
@@ -120,9 +121,9 @@ sealed interface TaskState {
         val answer: String,
         val verified: Boolean = true,
         val note: String? = null,
-        val sources: List<String> = emptyList(),
+        val sources: List<AnswerSource> = emptyList(),
         val unconfirmed: List<String> = emptyList(),
-        val reviewed: Boolean = false,
+        val reviewed: Boolean = true,
     ) : Terminal {
         val doubtful: Boolean get() = reviewed && !verified
         val wireOutcome: String get() = if (doubtful) "unverified" else "succeeded"
