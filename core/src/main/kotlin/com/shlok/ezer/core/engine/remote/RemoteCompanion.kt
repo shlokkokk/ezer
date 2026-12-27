@@ -109,8 +109,22 @@ object RemoteRunningView {
                 truncated = truncated || cq.truncated
                 options = state.options.orEmpty()
             }
-            is TaskState.WaitingTakeover, is TaskState.WaitingConfirmation -> {
+            is TaskState.WaitingTakeover -> {
                 needsYou = true
+                if (state.message.isNotBlank()) {
+                    val cp = RemoteText.clip(state.message, RemoteCompanion.MAX_PROGRESS)
+                    progress = cp.text
+                    truncated = truncated || cp.truncated
+                }
+            }
+            is TaskState.WaitingConfirmation -> {
+                needsYou = true
+                val app = state.request.app
+                if (app.isNotBlank()) {
+                    val cp = RemoteText.clip(app, RemoteCompanion.MAX_PROGRESS)
+                    progress = cp.text
+                    truncated = truncated || cp.truncated
+                }
             }
             is TaskState.Held -> {
                 needsYou = state.reason.needsYou

@@ -195,12 +195,15 @@ class RemoteTaskService(
         if (RemoteStatus.finished(initialStatus) || timeoutS == 0) {
             return RemoteWait(start, changed = false)
         }
-        val deadline = monotonicMs() + timeoutS * 1000L
+        var waited = 0L
+        val limit = timeoutS * 1000L
         var last = start
         while (true) {
-            val remaining = deadline - monotonicMs()
+            val remaining = limit - waited
             if (remaining <= 0L) return RemoteWait(last, changed = false)
-            delay(minOf(pollMs, remaining))
+            val step = minOf(pollMs, remaining)
+            delay(step)
+            waited += step
             val cur = tasks.get(id) ?: return RemoteWait(last, changed = false)
             val curStatus = RemoteStatus.of(cur.state)
             if (curStatus != initialStatus || RemoteStatus.finished(curStatus)) {
