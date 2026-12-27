@@ -13,6 +13,7 @@ import com.shlok.ezer.core.screen.uistate.Surface
 import com.shlok.ezer.core.screen.uistate.SurfaceFocus
 import com.shlok.ezer.core.tool.FAILURE_MESSAGES
 import com.shlok.ezer.core.tool.HINT_NOT_SETTLED
+import com.shlok.ezer.core.tool.HINT_TAP_UNCHANGED
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.ToolExecution
@@ -44,7 +45,7 @@ internal val ToolContext.locator: Locator? get() = session.locator
 internal fun ToolContext.clearLocated() = session.clearLocated()
 
 /** The result of an action, as the model gets it. */
-internal fun ToolContext.action(r: ActionResult): ToolExecution = when (r) {
+internal fun ToolContext.action(r: ActionResult, reportsEffect: Boolean = false): ToolExecution = when (r) {
     is ActionResult.Failed -> when {
         r.reason == "ref_expired" -> refExpired(Feedback["ref_expired"], "element_lost")
         else -> {
@@ -55,17 +56,18 @@ internal fun ToolContext.action(r: ActionResult): ToolExecution = when (r) {
     }
     is ActionResult.Ok -> {
         if (r.appSwitched != null && !r.switchedByTarget) refusedPay = null
-        ToolExecution(done(r), changed = r.changed)
+        ToolExecution(done(r, reportsEffect), changed = r.changed)
     }
 }
 
-private fun done(r: ActionResult.Ok): JsonObject {
+private fun done(r: ActionResult.Ok, reportsEffect: Boolean): JsonObject {
     val copyMissed = when {
         r.requestedUser == null || r.profileUser == null || r.requestedUser == r.profileUser -> null
         r.inProfile == OpenedElsewhere.MAIN_PROFILE -> Feedback["profile.main_not_requested"]
         else -> Feedback.format("profile.copy_not_requested", "user" to r.profileUser, "wanted" to r.requestedUser)
     }
     val hint = listOfNotNull(
+        HINT_TAP_UNCHANGED.takeIf { r.changed == false && !reportsEffect && r.opened == null },
         HINT_NOT_SETTLED.takeIf { r.settled == false },
         r.coveredBy?.let { Feedback.format("covered_by", "pkg" to it) },
         r.opened?.let(::openedHint),
