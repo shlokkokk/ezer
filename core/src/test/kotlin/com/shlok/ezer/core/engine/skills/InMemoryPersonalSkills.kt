@@ -3,6 +3,7 @@ package com.shlok.ezer.core.engine.skills
 class InMemoryPersonalSkills(vararg skills: PersonalSkill) : PersonalSkills {
     private val active = linkedMapOf<String, PersonalSkill>().apply { skills.forEach { put(it.name, it) } }
     private val drafts = linkedMapOf<String, PersonalSkill>()
+    private val importedFiles = linkedMapOf<String, Map<String, ByteArray>>()
 
     override fun list() = active.values.toList()
     override fun get(name: String) = active[name]
@@ -21,6 +22,12 @@ class InMemoryPersonalSkills(vararg skills: PersonalSkill) : PersonalSkills {
         return s
     }
     override fun reject(id: String) { drafts.remove(id) }
+    override fun files(name: String): Map<String, ByteArray> = importedFiles[name].orEmpty()
+    override fun putImported(s: PersonalSkill, files: Map<String, ByteArray>, pendingId: String?) {
+        if (pendingId != null) drafts.remove(pendingId)
+        active[s.name] = s
+        importedFiles[s.name] = files
+    }
 }
 
 fun personalSkill(

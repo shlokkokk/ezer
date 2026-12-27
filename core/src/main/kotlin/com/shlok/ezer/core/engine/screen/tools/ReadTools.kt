@@ -163,7 +163,7 @@ internal class Diagnose(f: ScreenFamily) : ScreenTool(f, "diagnose", Verb.Diagno
         val state = check.state.wire
         val usable = state == ScreenState.NORMAL.wire && !check.needsHuman
         val hint = when {
-            check.cause == ScreenDiagnosis.UNSUPPORTED_BROWSER -> Feedback["unsupported_browser"]
+            check.cause == ScreenDiagnosis.UNSUPPORTED_BROWSER || check.takeoverReason == ScreenDiagnosis.UNSUPPORTED_BROWSER -> Feedback["unsupported_browser"]
             check.cause == ScreenDiagnosis.DISPLAY_CAPTURE -> Feedback["display_capture_unavailable"]
             check.cause == ScreenDiagnosis.NO_WINDOW -> Feedback[family.emptyHint]
             check.cause == ScreenDiagnosis.UNREADABLE_WINDOW -> Feedback.format("unreadable_window", "app" to check.currentApp)

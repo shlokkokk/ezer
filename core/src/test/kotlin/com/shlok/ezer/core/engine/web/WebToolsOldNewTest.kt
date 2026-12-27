@@ -243,7 +243,10 @@ class WebToolsOldNewTest {
             val config = ToolConfig(false, null, false, null, false, false, null, null, null, null, null)
             return ToolDispatcher(
                 capabilities, GeneralGroup.tools + web.tools(), listOf(CoreSections) + capabilities, config,
-                { ctx -> capabilities.mapNotNull { it.surface }.takeIf { it.isNotEmpty() }?.let { OldInterfaces.attach(ctx, it, stable) } ?: NoSurfaces },
+                { ctx -> capabilities.mapNotNull { it.surface }.takeIf { it.isNotEmpty() }?.let {
+                    com.shlok.ezer.core.engine.screen.session.Interfaces.attach(ctx, it, stable, null)
+                    OldInterfaces.attach(ctx, it, stable)
+                } ?: NoSurfaces },
                 emptyMap(), emptyMap(), emptyMap(), emptyMap(),
                 dynamicCapabilities = capabilities.filter { it.dynamicAvailability }.map { it.id }.toSet(),
             )
