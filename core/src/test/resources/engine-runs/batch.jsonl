@@ -13,7 +13,7 @@
 {"type":"result","call":4,"value":{"snapshotId":"s1","packageName":"com.x","elements":[{"ref":"@e1","role":"edit","name":"Search products","x":540,"y":240,"bounds":[0,60,999,140],"clickable":true,"editable":true,"hint":true},{"ref":"@e2","role":"button","name":"Search","x":540,"y":480,"bounds":[0,160,999,240],"clickable":true}],"width":1080,"height":2400}}
 {"type":"port","call":5,"in":3,"port":"phone","name":"readVisibleText","args":{}}
 {"type":"result","call":5,"value":null}
-{"type":"result","call":3,"content":{"ok":true,"currentApp":"com.x","snapshotId":"s1","screenshotId":1,"screenChangedDuringRead":false,"viewport":{"width":1080,"height":2400},"elements":[{"ref":"@e1","role":"edit","name":"Search products","center":{"x":500,"y":100},"size":[999,80],"hint":true,"editable":true},{"ref":"@e2","role":"button","name":"Search","center":{"x":500,"y":200},"size":[999,80]}],"truncated":false},"observations":[{"kind":"read","text":"Current app: com.x\nSearch products\nSearch","source":"phone","place":{"kind":"app","name":"com.x"},"inputs":[]}]}
+{"type":"result","call":3,"content":{"ok":true,"currentApp":"com.x","snapshotId":"s1","screenshotId":1,"screenChangedDuringRead":false,"viewport":{"width":1080,"height":2400},"elements":[{"ref":"@e1","role":"edit","name":"Search products","center":{"x":500,"y":100},"size":[999,80],"hint":true,"editable":true},{"ref":"@e2","role":"button","name":"Search","center":{"x":500,"y":200},"size":[999,80]}],"truncated":false},"place":{"kind":"app","name":"com.x"},"observations":[{"kind":"read","text":"Current app: com.x\nSearch products\nSearch","source":"phone","place":{"kind":"app","name":"com.x"},"inputs":[]}]}
 {"type":"clock","reads":[[1761300005000,1]]}
 {"type":"port","call":6,"port":"phone","name":"checkAppAccess","args":{}}
 {"type":"result","call":6,"value":null}
@@ -74,7 +74,7 @@
 {"type":"result","call":29,"value":{"snapshotId":"s2","packageName":"com.x","elements":[{"ref":"@e1","role":"text","name":"Coffee beans $89","x":540,"y":720,"bounds":[0,260,999,340]}],"width":1080,"height":2400}}
 {"type":"port","call":30,"in":28,"port":"phone","name":"readVisibleText","args":{}}
 {"type":"result","call":30,"value":null}
-{"type":"result","call":28,"content":{"ok":true,"currentApp":"com.x","snapshotId":"s2","screenshotId":2,"screenChangedDuringRead":false,"viewport":{"width":1080,"height":2400},"elements":[{"ref":"@e1","role":"text","name":"Coffee beans $89","center":{"x":500,"y":300},"size":[999,80]}],"truncated":false},"observations":[{"kind":"read","text":"Current app: com.x\nCoffee beans $89","source":"phone","place":{"kind":"app","name":"com.x"},"inputs":[]}]}
+{"type":"result","call":28,"content":{"ok":true,"currentApp":"com.x","snapshotId":"s2","screenshotId":2,"screenChangedDuringRead":false,"viewport":{"width":1080,"height":2400},"elements":[{"ref":"@e1","role":"text","name":"Coffee beans $89","center":{"x":500,"y":300},"size":[999,80]}],"truncated":false},"place":{"kind":"app","name":"com.x"},"observations":[{"kind":"read","text":"Current app: com.x\nCoffee beans $89","source":"phone","place":{"kind":"app","name":"com.x"},"inputs":[]}]}
 {"type":"clock","reads":[[1761300013000,1]]}
 {"type":"port","call":31,"port":"phone","name":"checkAppAccess","args":{}}
 {"type":"result","call":31,"value":null}

@@ -13,7 +13,7 @@
 {"type":"result","call":4,"value":{"snapshotId":"snap1","packageName":"com.x","elements":[{"ref":"@e1","role":"button","name":"Search","x":540,"y":120,"bounds":[0,0,999,100],"id":"a:id/s","clickable":true}],"width":1080,"height":2400}}
 {"type":"port","call":5,"in":3,"port":"phone","name":"readVisibleText","args":{}}
 {"type":"result","call":5,"value":null}
-{"type":"result","call":3,"content":{"ok":true,"currentApp":"com.x","snapshotId":"snap1","screenshotId":1,"screenChangedDuringRead":false,"viewport":{"width":1080,"height":2400},"elements":[{"ref":"@e1","role":"button","name":"Search","center":{"x":500,"y":50},"size":[999,100],"resourceId":"a:id/s"}],"truncated":false},"observations":[{"kind":"read","text":"Current app: com.x\nSearch","source":"phone","place":{"kind":"app","name":"com.x"},"inputs":[]}]}
+{"type":"result","call":3,"content":{"ok":true,"currentApp":"com.x","snapshotId":"snap1","screenshotId":1,"screenChangedDuringRead":false,"viewport":{"width":1080,"height":2400},"elements":[{"ref":"@e1","role":"button","name":"Search","center":{"x":500,"y":50},"size":[999,100],"resourceId":"a:id/s"}],"truncated":false},"place":{"kind":"app","name":"com.x"},"observations":[{"kind":"read","text":"Current app: com.x\nSearch","source":"phone","place":{"kind":"app","name":"com.x"},"inputs":[]}]}
 {"type":"clock","reads":[[1761300005000,1]]}
 {"type":"port","call":6,"port":"phone","name":"checkAppAccess","args":{}}
 {"type":"result","call":6,"value":null}

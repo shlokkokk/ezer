@@ -19,7 +19,7 @@
 {"type":"result","call":5,"value":{"snapshotId":"s1","packageName":"com.android.settings","elements":[{"ref":"@e1","role":"text","name":"Bluetooth","x":540,"y":192,"bounds":[0,40,999,120]},{"ref":"@e2","role":"text","name":"On","x":540,"y":720,"bounds":[0,260,999,340]}],"width":1080,"height":2400}}
 {"type":"port","call":6,"in":4,"port":"phone","name":"readVisibleText","args":{}}
 {"type":"result","call":6,"value":null}
-{"type":"result","call":4,"content":{"ok":true,"currentApp":"com.android.settings","snapshotId":"s1","screenshotId":1,"screenChangedDuringRead":false,"viewport":{"width":1080,"height":2400},"elements":[{"ref":"@e1","role":"text","name":"Bluetooth","center":{"x":500,"y":80},"size":[999,80]},{"ref":"@e2","role":"text","name":"On","center":{"x":500,"y":300},"size":[999,80]}],"truncated":false},"observations":[{"kind":"read","text":"Current app: com.android.settings\nBluetooth\nOn","source":"phone","place":{"kind":"app","name":"com.android.settings"},"inputs":[]}]}
+{"type":"result","call":4,"content":{"ok":true,"currentApp":"com.android.settings","snapshotId":"s1","screenshotId":1,"screenChangedDuringRead":false,"viewport":{"width":1080,"height":2400},"elements":[{"ref":"@e1","role":"text","name":"Bluetooth","center":{"x":500,"y":80},"size":[999,80]},{"ref":"@e2","role":"text","name":"On","center":{"x":500,"y":300},"size":[999,80]}],"truncated":false},"place":{"kind":"app","name":"com.android.settings"},"observations":[{"kind":"read","text":"Current app: com.android.settings\nBluetooth\nOn","source":"phone","place":{"kind":"app","name":"com.android.settings"},"inputs":[]}]}
 {"type":"clock","reads":[[1761300006500,1]]}
 {"type":"port","call":7,"port":"phone","name":"checkAppAccess","args":{}}
 {"type":"result","call":7,"value":null}
