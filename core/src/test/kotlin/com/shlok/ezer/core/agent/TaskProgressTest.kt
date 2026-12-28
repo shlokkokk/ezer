@@ -147,6 +147,14 @@ class TaskProgressTest {
         assertEquals(1, tracker.stale)
     }
 
+    @Test
+    fun stripsLeakedMetricBlockFromVisibleReply() {
+        val raw = "<metric>{\"items saved\":1}</metric>\n\nI scheduled a conditional task."
+        assertEquals("I scheduled a conditional task.", CompletionPlanBlock.visible(raw).trim())
+        val extracted = CompletionPlanBlock.extract(raw)
+        assertEquals("I scheduled a conditional task.", extracted.text)
+    }
+
     private fun exec(text: String) = ToolExecution(
         buildJsonObject { put("ok", true) },
         observations = listOf(Observation(ObsKind.Read, text, place = Place.app("example.app"))),
