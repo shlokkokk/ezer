@@ -256,13 +256,13 @@ private suspend fun TaskService.finish(run: TaskRun, store: ConversationOps, met
     val draft = if (end == TaskState.Cancelled) run.draftText() else null
     val stopRunId = run.runId.value?.takeIf { end == TaskState.Cancelled && !run.conditionCheck && run.hasStopMaterial(draft) }
     stopRunId?.let { id -> taskState._summarizing.update { it + id } }
-    val failNote = end is TaskState.Failed && !run.conditionCheck && run.runId.value != null
+    val failNote = end is TaskState.Failed && end.kind != FailKind.GaveUp && !run.conditionCheck && run.runId.value != null
     if (stopRunId != null || failNote) taskState._closing.update { it + run.conversationId }
     run.mcpExternalId?.let { RemoteTaskHub.of(service.application).ended(it, end, run.steers.value, run.runId.value, run.sharedFiles.value) }
     run.end(end)
     if (!run.conditionCheck) recordTurn(store, run, end, run.runId.value, run.sharedFiles.value, run.audios.value, run.photos.value, run.videos.value, run.joinedSteers(), run.usedGroups, run.joinedInterrupted(), run.joinedFinished())
     stopRunId?.let { summarizeStop(run, it, draft, store) }
-    if (end is TaskState.Failed && !run.conditionCheck) run.runId.value?.let { summarizeFailure(run, it, end.reason, store) }
+    if (failNote) run.runId.value?.let { summarizeFailure(run, it, (end as TaskState.Failed).reason, store) }
     if (run.conditionCheck) {
         val outcome = if (end is TaskState.Succeeded) ConditionOutcome.parse(end.answer)
             else ConditionOutcome.Error((end as? TaskState.Failed)?.reason ?: S.taskEngine.conditionInterrupted)
