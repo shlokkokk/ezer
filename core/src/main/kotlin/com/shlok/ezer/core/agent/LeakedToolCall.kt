@@ -25,7 +25,10 @@ internal object LeakedToolCall {
     }
 
     /** A complete call of a tool that does not exist. The model has to hear that, and the user must not get the raw call as an answer. */
-    fun unknown(answer: String): String? = LeakedToolMarkup.scan(answer).calls.firstOrNull()?.name
+    fun unknown(answer: String): String? =
+        LeakedToolMarkup.scan(answer).calls.firstOrNull()?.name
+            ?: DEFAULT_API_TAG.find(MarkdownCode.without(answer))?.groupValues?.get(1)
 
+    private val DEFAULT_API_TAG = Regex("<default_api:([A-Za-z0-9_.-]+)")
     private fun wholeWord(name: String) = Regex("(?<![A-Za-z0-9_])" + Regex.escape(name) + "(?![A-Za-z0-9_])")
 }

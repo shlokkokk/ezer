@@ -40,6 +40,12 @@ class LeakedToolCallTest {
     }
 
     
+    @Test fun defaultApiInlineCallIsCaughtUnlessQuoted() {
+        val raw = """<default_api:phone_launch_appKraken data-reason="Open Android Settings" package="com.android.settings"/>"""
+        assertEquals("phone_launch_appKraken", LeakedToolCall.unknown(raw))
+        assertNull(LeakedToolCall.unknown("Quoted example: `$raw`"))
+    }
+
     @Test fun toolNameMustBeAWholeWord() {
         assertNull(LeakedToolCall.find("<tool_call>{\"name\": \"ask_user_later\"}</tool_call>", tools))
         assertNull(LeakedToolCall.find("<tool_call>{\"name\": \"my_ask_user\"}</tool_call>", tools))
