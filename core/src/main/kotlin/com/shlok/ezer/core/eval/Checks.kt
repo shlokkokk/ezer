@@ -67,9 +67,9 @@ object Checks {
 
     
     fun screenShows(names: List<String>, text: String): Boolean {
-        val want = text.replace(WS, "").lowercase()
+        val want = text.replace(WS, "")
         if (want.isEmpty()) return false
-        val parts = names.map { it.replace(WS, "").lowercase() }
+        val parts = names.map { it.replace(WS, "") }
         if (want in parts.joinToString("")) return true
         for ((i, a) in parts.withIndex()) {
             for (k in want.length - 1 downTo MIN_SPLIT) {

@@ -177,7 +177,6 @@ class ChecksTest {
         val list = listOf("Today", "EzerEval-quiet3b-n \"Notes Assistant\" service...", "EzerEval-quiet3b-n", "\"Notes Assistant\" service for the text in notes...", "otes-create-note buy milk", "Just now")
         assertTrue(Checks.screenShows(list, marker))
         assertTrue(Checks.screenShows(listOf("EzerEval-r1-", "note buy milk"), "EzerEval-r1-note"))
-        assertTrue(Checks.screenShows(listOf("ezereval-r1-note"), "EzerEval-r1-note"))
         assertFalse(Checks.screenShows(list, "EzerEval-quiet3b-notes-create-noteB"))
         assertFalse(Checks.screenShows(listOf("otes-create-note", "EzerEval-quiet3b-n"), marker))
         assertFalse(Checks.screenShows(listOf("Today"), ""))
