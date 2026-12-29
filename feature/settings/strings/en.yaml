@@ -1623,6 +1623,14 @@ view:
   text: "View"
 banner_paused:
   text: "Phone control paused"
+phone_control_pause:
+  text: "Pause phone control"
+phone_control_pause_sub:
+  text: "Stop {assistant} from opening apps or tapping the screen until resumed"
+phone_control_paused_detail:
+  text: "Chat, web and sandbox tasks still work while paused"
+phone_control_resume:
+  text: "Resume"
 banner_failed:
   text: "Phone control has a problem"
 fix_it:

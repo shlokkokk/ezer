@@ -115,6 +115,7 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.shlok.e
     val resources = a.resources
     val side = a.side
     if (Build.VERSION.SDK_INT < Prerequisites.MIN_SDK) throw PhoneUnavailable(TaskService.TOO_OLD)
+    if (FeatureFlags.get(service).phoneControlPaused()) throw PhoneUnavailable(S.taskEngine.phoneControlPaused)
     takePhoneSeat()
     val conn = connection ?: phoneServices.sharedShell.acquire().also { connection = it }
     val shell = withTimeoutOrNull(SHELL_WAIT_MS) { conn.shell.filterNotNull().first() }

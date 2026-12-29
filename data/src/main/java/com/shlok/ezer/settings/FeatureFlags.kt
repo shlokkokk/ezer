@@ -60,6 +60,10 @@ class FeatureFlags(internal val prefs: SharedPreferences) {
     fun persona(): Boolean = phone.persona()
     fun setPersona(on: Boolean) = phone.setPersona(on)
 
+    fun phoneControlPaused(): Boolean = phone.phoneControlPaused()
+    fun setPhoneControlPaused(on: Boolean) = phone.setPhoneControlPaused(on)
+    fun phoneControlPausedChanges(): Flow<Boolean> = phone.phoneControlPausedChanges()
+
     /** Ids of the settings last opened from the search in the settings, the newest first. */
     fun settingsFound(): List<String> = prefs.getString(SETTINGS_FOUND, null)?.split(',')?.filter { it.isNotEmpty() }.orEmpty()
     fun addSettingFound(id: String) =

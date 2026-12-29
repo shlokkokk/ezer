@@ -202,6 +202,7 @@ fun SettingsScreen(
     val searchWrites = remember { Dispatchers.IO.limitedParallelism(1) }
     val flags = remember { FeatureFlags.get(context) }
     var splashSkip by remember { mutableStateOf(flags.splashSkip()) }
+    var phoneControlPaused by remember { mutableStateOf(flags.phoneControlPaused()) }
     var operatingPace by remember { mutableStateOf(flags.operatingPace()) }
     var language by remember { mutableStateOf(AppLanguage.tag(context)) }
     var speed by remember { mutableStateOf(flags.speedFlags()) }
@@ -352,6 +353,8 @@ fun SettingsScreen(
                 onOpenRoot = { open(SettingsPage.Root) },
                 splashSkip = splashSkip,
                 onSplashSkip = { flags.setSplashSkip(it); splashSkip = it },
+                phoneControlPaused = phoneControlPaused,
+                onPhoneControlPaused = { flags.setPhoneControlPaused(it); phoneControlPaused = it },
                 folders = folderRoots,
                 onOpenFolders = { open(SettingsPage.DeviceDirectories) },
                 permissions = permissionsSummary(status), onOpenPermissions = { open(SettingsPage.Permissions) },

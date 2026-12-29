@@ -72,6 +72,8 @@ fun PhoneOpsScreen(
     
     splashSkip: Boolean = true,
     onSplashSkip: ((Boolean) -> Unit)? = null,
+    phoneControlPaused: Boolean = false,
+    onPhoneControlPaused: ((Boolean) -> Unit)? = null,
     
     folders: List<String>? = null,
     onOpenFolders: () -> Unit = {},
@@ -100,7 +102,18 @@ fun PhoneOpsScreen(
     val check = Prerequisites.check(status, hasMainModel = true)
     PageScaffold(S.device.settingsPhoneOps, onBack, scrollState = scrollState) {
         val modern = status.sdkInt >= Prerequisites.MIN_SDK
-        PhoneOpsStatusCard(status, check.problems, onProblem)
+        PhoneOpsStatusCard(status, check.problems, onProblem, phoneControlPaused, onPhoneControlPaused)
+        if (modern && onPhoneControlPaused != null) {
+            GroupCard(Modifier.padding(top = 12.dp)) {
+                val label = S.settings.phoneControlPause
+                ListRow(
+                    EzerIcons.Shield, label, S.settings.phoneControlPauseSub, first = true,
+                    modifier = Modifier.focusHighlightTarget(SettingsFocusKey.PHONE_CONTROL_PAUSED).testTag("phone-control-pause"),
+                ) {
+                    EzerSwitch(phoneControlPaused, onPhoneControlPaused, Modifier.semantics { contentDescription = label })
+                }
+            }
+        }
         if (modern) {
             Spacer(Modifier.height(12.dp))
             ConnectionRows(status, rootPresent, usbCommand, onCopyUsbCommand, wirelessActions, shizukuActions, onOpenRoot)
@@ -264,7 +277,25 @@ private fun ConnectionRows(
 }
 
 @Composable
-private fun PhoneOpsStatusCard(status: SystemStatus, problems: List<Problem>, onProblem: (Problem) -> Unit) {
+private fun PhoneOpsStatusCard(
+    status: SystemStatus,
+    problems: List<Problem>,
+    onProblem: (Problem) -> Unit,
+    phoneControlPaused: Boolean = false,
+    onPhoneControlPaused: ((Boolean) -> Unit)? = null,
+) {
+    if (phoneControlPaused) {
+        StateCard(
+            EzerIcons.Shield, S.settings.bannerPaused,
+            S.settings.phoneControlPausedDetail, TileTone.Neutral,
+            Modifier.testTag("phone-ops-status").focusHighlightTarget(SettingsFocusKey.ACCESSIBILITY),
+        ) {
+            onPhoneControlPaused?.let { change ->
+                EzerButton(S.settings.phoneControlResume, { change(false) }, kind = ButtonKind.Tonal, size = ButtonSize.Small)
+            }
+        }
+        return
+    }
     val problem = problems.firstOrNull { it is Problem.SystemTooOld || it is Problem.PhoneHelper || it is Problem.Accessibility }
         ?: problems.firstOrNull { it == Problem.FocusMayLeak }
     if (problem == null) {

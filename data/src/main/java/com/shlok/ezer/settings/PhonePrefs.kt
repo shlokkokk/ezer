@@ -55,11 +55,21 @@ class PhonePrefs(private val prefs: SharedPreferences) {
         prefs.edit().putBoolean(PERSONA, on).commit()
     }
 
+    fun phoneControlPaused(): Boolean = prefs.getBoolean(PHONE_CONTROL_PAUSED, false)
+
+    fun setPhoneControlPaused(on: Boolean) {
+        prefs.edit().putBoolean(PHONE_CONTROL_PAUSED, on).commit()
+    }
+
+    fun phoneControlPausedChanges(): Flow<Boolean> =
+        prefs.changesFlow(setOf(PHONE_CONTROL_PAUSED), ::phoneControlPaused)
+
     companion object {
         private const val OPERATING_PACE = "operating_pace"
         private const val APP_PACE_OVERRIDES = "app_pace_overrides"
         private const val PROACTIVE = "proactive"
         private const val PERSONA = "persona"
+        private const val PHONE_CONTROL_PAUSED = "phone_control_paused"
 
         fun get(context: Context) = PhonePrefs(FeatureFlags.sharedPrefs(context))
     }
