@@ -35,7 +35,7 @@ class SandboxSmokeTest {
 
     private fun execInRootfs(vararg command: String): Result = exec(
         listOf(
-            lib("__KEEP_LIBEZERRUN_SO__"), "--",
+            lib("libezerrun.so"), "--",
             lib("libproot.so"), "--kill-on-exit", "--link2symlink", "-0",
             "-r", rootfs.absolutePath,
         ) + ProotDevices.bindArgs() + listOf("-b", "/proc", "-b", "/sys", "-w", "/") + command,
