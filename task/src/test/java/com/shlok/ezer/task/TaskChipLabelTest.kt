@@ -36,6 +36,13 @@ class TaskChipLabelTest {
         assertEquals("Thinking", chipDetail(running))
     }
 
+    @Test fun aTaskOfOneStageIsNotCounted() {
+        val only = TaskStage(1, 1, "buy", "Rail · buy tickets")
+        assertEquals("buy", taskChip(RunOrigin.Ui, running, only))
+        assertEquals("Running", taskChip(RunOrigin.Ui, running, only.copy(label = "")))
+        assertEquals("Rail · buy tickets", chipDetail(running, only))
+    }
+
     @Test fun personalDetailsNeverBecomeWaitingLabels() {
         val request = ConfirmationRequest(IrrevAction.order, "private recipient", "private content", null, "app")
         assertEquals("Waiting for your OK", label(TaskState.WaitingConfirmation(request)))

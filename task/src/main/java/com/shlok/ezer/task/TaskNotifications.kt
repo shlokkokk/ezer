@@ -84,7 +84,7 @@ internal fun TaskService.progressNotification(run: TaskRun, state: TaskState): N
     val stop = action(run, S.taskEngine.chatStop, ACTION_CANCEL, 2)
     val b = Notification.Builder(this, CHANNEL_PROGRESS)
         .setSmallIcon(DesignR.drawable.ic_notification)
-        .setContentTitle(S.taskEngine.notifTitle(task = TaskUiCopy.plainGoal(run.shownGoal)))
+        .setContentTitle(TaskUiCopy.plainGoal(run.shownGoal))
         .setContentText(text + warning)
         .setStyle(Notification.BigTextStyle().bigText(text + warning))
         .showCount(count, longText = warning.isNotEmpty())

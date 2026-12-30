@@ -17,7 +17,8 @@ private const val MAX_PIECES = 12
  * style, which cannot be combined with the pieces, so then the plain bar is used too.
  */
 internal fun Notification.Builder.showCount(count: ProgressCount?, longText: Boolean): Notification.Builder {
-    if (count == null) return this
+    // One piece is no progress: its line would stay empty until the task is over.
+    if (count == null || count.total < 2) return this
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && !longText) return setStyle(pieces(count))
     return setProgress(count.total, count.done, false)
 }

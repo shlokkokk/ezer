@@ -211,9 +211,6 @@ check_unfinished:
   args: { reason: text }
 may_make_sound:
   text: "This app may make sound"
-notif_title:
-  text: "{assistant}: {task}"
-  args: { task: text }
 active:
   text: "{active, plural, one {# task running} other {# tasks running}}"
 behind:
