@@ -67,7 +67,7 @@ class TaskListOldNewTest {
             taskMemory = tasks.takeIf { all }, runRecords = records.takeIf { all }, notices = notices.takeIf { all }, webSearch = search.takeIf { all }, webFetch = page.takeIf { all }, scheduleTrigger = if (all) { _ -> Scheduled(true) } else null,
             scheduleAdmin = admin.takeIf { all }, childHost = children.takeIf { all }, selfConfig = config.takeIf { all }, self = self, selfOperate = self.takeIf { all }).withFormerGeneral()
         val parts = GeneralParts(run, OneScreen, said, { emptySet() }, library = library, ownSkills = own.takeIf { all }, skillFetch = fetch.takeIf { all }, memory = if (all) MemoryDesk(memory, said, "chat", "Ui") {} else null, profile = profile.takeIf { all },
-            tasks = tasks.takeIf { all }, records = records.takeIf { all }, notices = notices.takeIf { all }, webSearch = search.takeIf { all }, webFetch = page.takeIf { all }, plans = PlanDesk("chat", if (all) { _ -> Scheduled(true) } else null, admin, { null }, { false }),
+            tasks = tasks.takeIf { all }, records = records.takeIf { all }, notices = notices.takeIf { all }, webSearch = search.takeIf { all }, webFetch = page.takeIf { all }, plans = PlanDesk("chat", if (all) { _ -> Scheduled(true) } else null, admin.takeIf { all }, { null }, { false }),
             helpers = children.takeIf { all }, settings = config.takeIf { all }, self = self, selfOperate = self.takeIf { all })
         val before = old.definitions().map { it.name }.filter { !it.startsWith("phone_") && it !in screenTools }
         assertEquals("$run all=$all", before.joinToString("\n"), parts.tools().joinToString("\n") { it.name })

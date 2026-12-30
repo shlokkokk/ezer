@@ -72,8 +72,8 @@ internal class GeneralTools(private val spec: RunSpec, private val config: ToolC
 /** One this task does not have. It is never listed and cannot be called. */
 private class AbsentTool(override val name: String, override val verb: Verb) : AgentTool {
     override val def = ToolDef(name, "", emptyMap())
-    override val risk = Risk.External
-    override val offScreen = true
+    override val risk = if (KnownVerbs.acts(name)) Risk.Write else Risk.Read
+    override val offScreen = KnownVerbs.acts(name)
     override fun available(ctx: ToolContext) = false
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution = error("$name is not here")
 }

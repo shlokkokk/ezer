@@ -63,5 +63,13 @@ internal object KnownVerbs {
         "ezer_login_site" to Verb.SelfLogin, "ezer_confirm_login" to Verb.SelfConfirmLogin, "ezer_favorites" to Verb.SelfFavorites,
     )
 
+    /** Those that do something. The others only look or talk, and many of them may run at once. */
+    private val acting = setOf(
+        "hand_to_user", "schedule_task", "spawn_agent", "settings_set", "web_search", "web_fetch", "ezer_open_screen", "ezer_open_file", "ezer_notify", "ezer_copy",
+        "ezer_open_in_browser", "ezer_search_in_browser", "ezer_login_site", "ezer_confirm_login", "ezer_favorites",
+    )
+
+    fun acts(name: String): Boolean = name in acting
+
     fun without(names: Set<String>): Map<String, Verb> = table - names
 }

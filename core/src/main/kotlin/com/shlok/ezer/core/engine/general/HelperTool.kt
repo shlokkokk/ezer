@@ -16,6 +16,7 @@ import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.observation.Trust
+import com.shlok.ezer.core.run.record.Redactor
 import com.shlok.ezer.core.screen.observation.Untrusted
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolExecution
@@ -45,7 +46,7 @@ internal class HelperTool(private val task: RunSpec, private val host: ChildRunH
         about = Prompts.tool("spawn_agent", "steps" to STEPS, "chars" to CHARS, "maxSteps" to MOST_STEPS, "maxChars" to MOST_CHARS),
     )
 
-    private class Done(val goal: String, val id: String?, val phase: ChildPhase, val text: String, val full: Int) {
+    private class Done(val goal: String, val id: String?, val phase: ChildPhase, val text: String, val full: Int, val broke: Boolean = false) {
         val ok get() = phase == ChildPhase.Completed
     }
 
@@ -71,6 +72,7 @@ internal class HelperTool(private val task: RunSpec, private val host: ChildRunH
         d.id?.let { put("childRunId", it) }
         put("status", d.phase.name.lowercase())
         put("maxSteps", steps)
+        if (d.broke) put("error", Untrusted.wrap(d.text))
         if (withText) put("result", Untrusted.wrap(d.text))
         cut(d)
     }
@@ -82,8 +84,8 @@ internal class HelperTool(private val task: RunSpec, private val host: ChildRunH
         val r = host.spawn(spec(goal, steps, alone), format)
         Done(goal, r.id.value, r.phase, r.text.takeWhole(most), r.text.length)
     } catch (e: CancellationException) { throw e } catch (e: Exception) {
-        val why = (e.message ?: e::class.simpleName).orEmpty()
-        Done(goal, null, ChildPhase.Failed, why.takeWhole(most), why.length)
+        val why = Redactor.text("Subtask failed to start: ${e.message ?: e::class.simpleName}")
+        Done(goal, null, ChildPhase.Failed, why.takeWhole(most), why.length, broke = true)
     }
 
     /** Several at once would fight for the one phone. */
@@ -92,6 +94,7 @@ internal class HelperTool(private val task: RunSpec, private val host: ChildRunH
         provenance = RunProvenance(RunOrigin.Child, Attendance.Unattended, task.provenance.groupChat, ownerParent = task.provenance.ownerTask),
         capabilities = PARTS.filter { (task.capabilities == null || it in task.capabilities) && (alone || it != "phone") }.toSet(),
         readOnly = task.readOnly, parent = task.id, stepBudget = steps, parallelChild = !alone, guest = task.guest,
+        miniappScope = task.miniappScope,
     )
 
     private companion object {

@@ -59,7 +59,7 @@ internal open class WantedPayment {
     fun take(): ConfirmationRequest? = last.also { last = null }
 }
 
-internal class RequestConfirmationTool(private val screens: ScreenChoice, private val wanted: WantedPayment) :
+internal class RequestConfirmationTool(private val screens: ScreenChoice, private val wanted: WantedPayment, private val appOf: (String) -> String) :
     GeneralTool("request_confirmation", Verb.RequestConfirmation, Risk.Read, Leaves.Task, "Ask for your approval") {
     override val sheet = sheet(
         "action" to textField("Kind of action that pays the money (order for placing an order or checking out).", KINDS),
@@ -83,9 +83,11 @@ internal class RequestConfirmationTool(private val screens: ScreenChoice, privat
         if (request.amount!!.none(Char::isDigit)) throw ArgProblem("amount", "required: the total the user will pay, as shown on screen. " +
             "An action that pays no money (a free booking or sign-up, a cancellation, a refund) needs no approval: do it directly")
         val site = (surface ?: screens.current) == "web"
-        if (!PACKAGE.matches(request.app) && !(site && SITE.matches(request.app)))
+        // The name under which the approval is looked for when the step comes.
+        val app = appOf(request.app)
+        if (!PACKAGE.matches(app) && !(site && SITE.matches(app)))
             throw ArgProblem("app", if (site) "must be an Android package name or a site host" else "must be an Android package name")
-        return ToolExecution(buildJsonObject { put("ok", true); put("asked", true) }, outcome = Outcome.Confirm(request, screens.inFront(surface)))
+        return ToolExecution(buildJsonObject { put("ok", true); put("asked", true) }, outcome = Outcome.Confirm(request.copy(app = app), screens.inFront(surface)))
     }
 
     private companion object {

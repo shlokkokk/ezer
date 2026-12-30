@@ -69,7 +69,7 @@ internal class GeneralParts(
         val all = buildList {
             add(WaitTool())
             addAll(pictures)
-            add(AskUserTool()); add(RequestConfirmationTool(screens, wanted)); add(AskForListTool(appOf)); add(HandToUserTool(screens, wanted)); add(HandleObstacleTool(screens)); add(EndNotDoneTool())
+            add(AskUserTool()); add(RequestConfirmationTool(screens, wanted, appOf)); add(AskForListTool(appOf)); add(HandToUserTool(screens, wanted)); add(HandleObstacleTool(screens)); add(EndNotDoneTool())
             library?.let {
                 add(ShelfSearch.knowledge(it)); add(ShelfRead.knowledge(it, scripts)); add(ShelfSearch.skills(it)); add(ShelfRead.skills(it, ownSkills, scripts))
                 if (ownSkills != null) {
@@ -83,7 +83,7 @@ internal class GeneralParts(
             notices?.let { add(NoticesTool(it)) }
             webSearch?.let { add(WebSearchTool(it)) }
             webFetch?.let { add(WebFetchTool(it)) }
-            plans?.takeIf { it.make != null }?.let { add(ScheduleTool(it)) }
+            plans?.takeIf { it.make != null || it.admin != null }?.let { add(ScheduleTool(it)) }
             if (run != null && helpers != null) add(HelperTool(run, helpers, newId))
             tasks?.let { add(PastTaskSearch(it)); add(PastTaskTimeline(it)); add(PastTaskStep(it)) }
             settings?.let { addAll(SelfTools.settings(it)) }

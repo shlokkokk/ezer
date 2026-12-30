@@ -53,7 +53,7 @@ class TalkAndWebOldNewTest {
         val old = toolDispatcher(FakeScreen(), web = if ("web" in screens) FakeWebPort() else null, webFetch = fetch, webSearch = search, childHost = host, runSpec = run)
         val choice = Screens(screens)
         val wanted = WantedPayment()
-        return OldNew(old, listOf(WaitTool(), AskUserTool(), RequestConfirmationTool(choice, wanted), HandToUserTool(choice, wanted), HandleObstacleTool(choice), EndNotDoneTool(),
+        return OldNew(old, listOf(WaitTool(), AskUserTool(), RequestConfirmationTool(choice, wanted, { it }), HandToUserTool(choice, wanted), HandleObstacleTool(choice), EndNotDoneTool(),
             WebSearchTool(search), WebFetchTool(fetch), HelperTool(run, host) { "child" }))
     }
 
@@ -124,6 +124,6 @@ class TalkAndWebOldNewTest {
         val r = tool.run(com.shlok.ezer.core.engine.tool.ToolArgs("spawn_agent", sheet, com.shlok.ezer.core.engine.tool.ToolArgs.parse("""{"tasks":["bad","good"]}""")),
             com.shlok.ezer.core.engine.tool.RunningCall("c", 1, com.shlok.ezer.core.model.Part.ToolCall("c", "spawn_agent", "{}")))
         assertEquals(JsonPrimitive(false), r.content["ok"])
-        assertEquals(listOf("broken", "fine"), r.observations.map { it.text })
+        assertEquals(listOf("Subtask failed to start: broken", "fine"), r.observations.map { it.text })
     }
 }
