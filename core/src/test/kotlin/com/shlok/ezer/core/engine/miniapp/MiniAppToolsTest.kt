@@ -271,7 +271,7 @@ class MiniAppToolsTest {
         assertFalse(isOk(badDelete))
         assertEquals("miniapp_invalid", (badDelete.content["error"] as JsonPrimitive).content)
 
-        val badExpect = MiniAppSave.execute(
+        val badExpect = runCatching { MiniAppSave.execute(
             Args(
                 MiniAppSave.def,
                 buildJsonObject {
@@ -301,9 +301,8 @@ class MiniAppToolsTest {
                 },
             ),
             ctx,
-        )
-        assertFalse(isOk(badExpect))
-        assertEquals("miniapp_invalid", (badExpect.content["error"] as JsonPrimitive).content)
+        ) }.exceptionOrNull()
+        assertEquals("files", (badExpect as com.shlok.ezer.core.tool.ArgError).field)
         store.closeAll()
     }
 }

@@ -16,56 +16,18 @@ import kotlinx.serialization.json.put
 const val QUERY_MAX_ROWS = 50
 const val QUERY_MAX_TOKENS = 2_000
 
-/** Maps mini app results and rejection codes to tool JSON objects. */
+/** What a mini app answered, in the words the model gets. */
 object MiniAppResults {
-    val REJECTIONS: Map<String, String> = mapOf(
-        "no_action" to "miniapp.no_action",
-        "bad_params" to "miniapp.bad_params",
-        "not_write" to "miniapp.not_write",
-        "not_query" to "miniapp.not_query",
-        "no_row" to "miniapp.no_row",
-        "no_batch" to "miniapp.no_batch",
-        "already_undone" to "miniapp.already_undone",
-        "nothing_to_undo" to "miniapp.nothing_to_undo",
-        "bad_manifest" to "miniapp.bad_manifest",
-        "sql_error" to "miniapp.sql_error",
-        "timeout" to "miniapp.timeout",
-        "multiple_statements" to "miniapp.multiple_statements",
-        "not_select" to "miniapp.not_select",
-        "forbidden_keyword" to "miniapp.forbidden_keyword",
-        "internal_table" to "miniapp.internal_table",
-        "not_declared" to "miniapp.not_declared",
-        "ask_from_ezer" to "miniapp.ask_from_ezer",
-        "needs_gesture" to "miniapp.needs_gesture",
-        "busy" to "miniapp.busy",
-        "ai_timeout" to "miniapp.ai_timeout",
-        "ask_failed" to "miniapp.ask_failed",
-        "ai_failed" to "miniapp.ai_failed",
-        "ai_bad_output" to "miniapp.ai_bad_output",
-        "no_sandbox" to "miniapp.no_sandbox",
-        "script_failed" to "miniapp.script_failed",
-        "script_bad_output" to "miniapp.script_bad_output",
-        "script_undeclared_write" to "miniapp.script_undeclared_write",
+    /** Refusals with a text of their own. Any other code gets the general one. */
+    val REJECTIONS: Set<String> = setOf(
+        "no_app", "no_action", "bad_params", "not_write", "not_query", "no_row", "no_batch", "already_undone", "nothing_to_undo", "bad_manifest",
+        "sql_error", "timeout", "multiple_statements", "not_select", "forbidden_keyword", "internal_table", "not_declared", "ask_from_ezer",
+        "needs_gesture", "busy", "ask_failed", "ai_failed", "ai_timeout", "ai_bad_output", "no_sandbox", "script_failed", "script_bad_output",
+        "script_undeclared_write",
     )
 
-    // Kept locally instead of editing prompts/feedback/tools.md.
-    val EXTRA_MESSAGES: Map<String, String> = mapOf(
-        "miniapp.not_declared" to "Not run: {detail}. Declare the required capability under uses in app.json.",
-        "miniapp.needs_gesture" to "Not run: {detail}. Call this action directly from a user tap.",
-        "miniapp.busy" to "Not run: {detail}. Wait for the running call to finish and try again.",
-        "miniapp.ai_timeout" to "Stopped: {detail}.",
-    )
-
-    fun messageFor(id: String, r: ActionResult.Rejected): String {
-        val key = REJECTIONS[r.code]
-        return when {
-            key != null && Feedback.has(key) -> Feedback.format(key, "id" to id, "detail" to r.message)
-            key != null && key in EXTRA_MESSAGES -> EXTRA_MESSAGES.getValue(key).replace("{detail}", r.message)
-            else -> Feedback.format("miniapp.rejected", "id" to id, "detail" to r.message)
-        }
-    }
-
-    fun messageFor(r: ActionResult.Rejected): String = messageFor("", r)
+    fun messageFor(id: String, r: ActionResult.Rejected): String =
+        Feedback.format(if (r.code in REJECTIONS) "miniapp.${r.code}" else "miniapp.rejected", "id" to id, "detail" to r.message)
 
     fun outcome(
         id: String,
@@ -83,7 +45,7 @@ object MiniAppResults {
         }
         is ActionResult.Rows -> rows(r, name(), mark)
         is ActionResult.Rejected -> rejected(id, r)
-        is ActionResult.Deferred -> fail("miniapp_deferred", "action \"${r.action}\" is deferred").content
+        is ActionResult.Deferred -> error("deferred action ${r.action} was not carried out")
     }
 
     fun rows(

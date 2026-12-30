@@ -793,6 +793,18 @@ The script's output could not be used: {{detail}}. Nothing was written.
 ## miniapp.script_undeclared_write
 The script tried a write it does not declare: {{detail}}.
 
+## miniapp.not_declared
+Not run: {{detail}}. Declare the required capability under uses in app.json.
+
+## miniapp.needs_gesture
+Not run: {{detail}}. Call this action directly from a user tap.
+
+## miniapp.busy
+Not run: {{detail}}. Wait for the running call to finish and try again.
+
+## miniapp.ai_timeout
+Stopped: {{detail}}.
+
 ## miniapp.rejected
 The mini app refused this: {{detail}}.
 

@@ -38,10 +38,9 @@ internal class MiniAppCapability(
 
     override fun preload(task: String): Boolean {
         if (spec.miniappScope != null) return true
-        if (port.boundTo(spec.threadId) != null) return true
-        val apps = port.list()
-        remember(apps)
-        return apps.any { it.name.isNotBlank() && (mentioned(it.name) || task.contains(it.name, ignoreCase = true)) }
+        // Damaged app data must not keep a task from starting. The tools report it when they are used.
+        return runCatching { port.boundTo(spec.threadId) != null || port.list().also(::remember).any { it.name.isNotBlank() && mentioned(it.name) } }
+            .getOrDefault(false)
     }
 
     override fun onTaskStart(ctx: ToolContext) {
@@ -49,22 +48,19 @@ internal class MiniAppCapability(
     }
 
     override fun onTaskEnd(ctx: ToolContext) {
-        if (spec.provenance.origin !in USER_PRESENT) return
         val snapshot = synchronized(this) {
             val copy = signalBuf.mapValues { it.value.toSet() }
             signalBuf.clear()
             copy
         }
-        snapshot.forEach { (appId, signals) ->
-            if (signals.isNotEmpty()) port.signals(appId, signals)
-        }
+        // What nobody watched says nothing about how well the app serves the user.
+        if (spec.provenance.origin !in USER_PRESENT) return
+        snapshot.forEach { (app, signals) -> runCatching { port.signals(app, signals) } }
     }
 
     @Synchronized
     fun note(appId: String, signal: String) {
-        if (signal.isNotBlank()) {
-            signalBuf.getOrPut(appId) { LinkedHashSet() }.add(signal)
-        }
+        signalBuf.getOrPut(appId) { LinkedHashSet() }.add(signal)
     }
 
     @Synchronized

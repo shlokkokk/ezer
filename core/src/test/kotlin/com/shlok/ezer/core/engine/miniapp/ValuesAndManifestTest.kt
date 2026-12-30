@@ -89,7 +89,7 @@ class ValuesAndManifestTest {
     fun miniAppResultsMapsAllFourPreviouslyMissingCodes() {
         for (code in listOf("not_declared", "needs_gesture", "busy", "ai_timeout")) {
             assertTrue("missing REJECTIONS entry for $code", code in MiniAppResults.REJECTIONS)
-            val msg = MiniAppResults.messageFor(ActionResult.Rejected(code, "detail-$code"))
+            val msg = MiniAppResults.messageFor("a", ActionResult.Rejected(code, "detail-$code"))
             assertTrue("message for $code should include detail: $msg", "detail-$code" in msg)
             assertFalse("message for $code should not fall back to generic: $msg", msg.startsWith("The mini app refused this:"))
         }
