@@ -10,7 +10,7 @@ import com.shlok.ezer.core.engine.channels.TelegramAccount
 import com.shlok.ezer.core.engine.channels.TelegramApi
 import com.shlok.ezer.core.engine.channels.TelegramMessage
 import com.shlok.ezer.core.engine.channels.TelegramUpdate
-import com.shlok.ezer.core.run.ChannelPairing
+import com.shlok.ezer.core.engine.run.ChannelPairing
 import com.shlok.ezer.core.run.Channel
 import com.shlok.ezer.core.run.ChannelInputSink
 import com.shlok.ezer.core.run.ChannelPeer
@@ -29,7 +29,7 @@ import java.io.IOException
  * Telegram Bot API channel adapter implementing [Channel]. Private chats accept only the paired owner;
  * groups accept messages that @mention (or reply to) the bot when the group switches allow it
  * ([TelegramStore.groups]). Supports image send/receive + quoted replies, and delegates routing
- * and task execution to the shared [com.shlok.ezer.core.run.ChannelGateway].
+ * and task execution to the shared [com.shlok.ezer.core.engine.run.ChannelGateway].
  */
 class TelegramChannel(
     private val store: TelegramStore,

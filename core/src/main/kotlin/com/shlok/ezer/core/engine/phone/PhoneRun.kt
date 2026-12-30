@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.phone
 
-import com.shlok.ezer.core.run.SKIPPED_FOR_NEW_MESSAGE
-import com.shlok.ezer.core.run.waitOrSteer
+import com.shlok.ezer.core.engine.run.SKIPPED_FOR_NEW_MESSAGE
+import com.shlok.ezer.core.engine.run.waitOrSteer
 import com.shlok.ezer.core.engine.screen.session.screen
 import com.shlok.ezer.core.engine.screen.session.session
 import com.shlok.ezer.core.tool.ArgError

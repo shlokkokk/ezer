@@ -4,7 +4,7 @@ import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.DeliveryRecord
 import com.shlok.ezer.core.run.DeliveryState
-import com.shlok.ezer.core.run.Outbox
+import com.shlok.ezer.core.engine.run.Outbox
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

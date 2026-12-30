@@ -16,7 +16,7 @@ import com.shlok.ezer.DeviceTaskState
 import com.shlok.ezer.EzerApp
 import com.shlok.ezer.cap.phone.a11y.FieldsTestActivity
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport
-import com.shlok.ezer.core.run.ManualControl
+import com.shlok.ezer.core.engine.run.ManualControl
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.task.ScriptedModel
 import com.shlok.ezer.task.TaskEnvironment

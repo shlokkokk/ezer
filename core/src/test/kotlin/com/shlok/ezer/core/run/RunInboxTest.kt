@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.run
 
+import com.shlok.ezer.core.engine.run.RunInbox
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

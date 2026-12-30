@@ -9,7 +9,7 @@ import com.shlok.ezer.core.agent.AttachmentLines
 import com.shlok.ezer.core.engine.channels.SLACK_MENTION
 import com.shlok.ezer.core.engine.channels.SlackApi
 import com.shlok.ezer.core.engine.channels.SlackMessage
-import com.shlok.ezer.core.run.ChannelPairing
+import com.shlok.ezer.core.engine.run.ChannelPairing
 import com.shlok.ezer.core.run.Channel
 import com.shlok.ezer.core.run.ChannelInputSink
 import com.shlok.ezer.core.run.ChannelPeer

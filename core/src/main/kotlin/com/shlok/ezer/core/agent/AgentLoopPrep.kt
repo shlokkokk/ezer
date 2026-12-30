@@ -18,7 +18,7 @@ import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.engine.proactive.ObservedContext
 import com.shlok.ezer.core.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.run.RunInbox
+import com.shlok.ezer.core.engine.run.RunInbox
 import com.shlok.ezer.core.learn.replay.RouteAnchors
 import com.shlok.ezer.core.screen.map.ScreenMapRender
 import com.shlok.ezer.core.engine.screen.session.interfaces

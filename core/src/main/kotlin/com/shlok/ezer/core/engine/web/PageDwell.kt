@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.web
 
-import com.shlok.ezer.core.run.waitOrSteer
+import com.shlok.ezer.core.engine.run.waitOrSteer
 import com.shlok.ezer.core.screen.uistate.DwellInterrupted
 import com.shlok.ezer.core.screen.uistate.IdleScroll
 import com.shlok.ezer.core.screen.uistate.PageLimitReached

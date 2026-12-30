@@ -14,7 +14,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
-import com.shlok.ezer.core.run.ManualControl
+import com.shlok.ezer.core.engine.run.ManualControl
 import com.shlok.ezer.contracts.ScreenControl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

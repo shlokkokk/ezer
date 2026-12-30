@@ -13,7 +13,7 @@ import com.shlok.ezer.core.cap.web.PageText
 import com.shlok.ezer.core.run.ChildAgentRunner
 import com.shlok.ezer.core.run.MemoryChildRunStore
 import com.shlok.ezer.core.run.RunId
-import com.shlok.ezer.core.run.RunInbox
+import com.shlok.ezer.core.engine.run.RunInbox
 import com.shlok.ezer.core.run.RunInput
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.screen.uistate.ActionResult

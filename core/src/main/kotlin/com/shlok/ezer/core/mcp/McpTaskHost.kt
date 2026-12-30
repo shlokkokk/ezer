@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.mcp
 
-import com.shlok.ezer.core.run.RunEventBus
+import com.shlok.ezer.core.engine.run.RunEventBus
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunSpec
 

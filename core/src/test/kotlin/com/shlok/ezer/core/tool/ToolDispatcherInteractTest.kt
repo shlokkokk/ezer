@@ -199,7 +199,7 @@ class ToolDispatcherInteractTest {
             com.shlok.ezer.core.run.RunSpec(com.shlok.ezer.core.run.RunId("r"), "Do it", "th",
                 provenance = com.shlok.ezer.core.run.RunProvenance(com.shlok.ezer.core.run.RunOrigin.Channel,
                     com.shlok.ezer.core.run.Attendance.Reachable, groupChat = true)),
-            com.shlok.ezer.core.run.RunInbox())
+            com.shlok.ezer.core.engine.run.RunInbox())
         return m.result(3)
     }
 

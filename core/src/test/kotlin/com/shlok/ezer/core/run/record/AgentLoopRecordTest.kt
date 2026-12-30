@@ -74,7 +74,7 @@ class AgentLoopRecordTest {
                 provenance = com.shlok.ezer.core.run.RunProvenance(origin, com.shlok.ezer.core.run.Attendance.Reachable))
             kotlinx.coroutines.runBlocking {
                 AgentLoop(FakeModel(com.shlok.ezer.core.testing.answerReply("80%")), toolDispatcher(FakeScreen(), runSpec = spec), "BASE", sink = sink)
-                    .run(spec, com.shlok.ezer.core.run.RunInbox())
+                    .run(spec, com.shlok.ezer.core.engine.run.RunInbox())
             }
             return sink.events.first() as RunEvent.TaskStarted
         }

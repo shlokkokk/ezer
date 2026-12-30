@@ -13,7 +13,7 @@ import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.DeliveryState
 import com.shlok.ezer.core.run.Interaction
 import com.shlok.ezer.core.run.RunId
-import com.shlok.ezer.core.run.RunInbox
+import com.shlok.ezer.core.engine.run.RunInbox
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.RunSpec

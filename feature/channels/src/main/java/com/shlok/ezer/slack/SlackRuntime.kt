@@ -10,7 +10,7 @@ import com.shlok.ezer.core.engine.channels.SlackBotIdentity
 import com.shlok.ezer.core.engine.channels.SlackMessage
 import com.shlok.ezer.core.engine.channels.SlackSocket
 import com.shlok.ezer.core.engine.channels.SlackSocketDisabledException
-import com.shlok.ezer.core.run.ChannelPairing
+import com.shlok.ezer.core.engine.run.ChannelPairing
 import com.shlok.ezer.core.engine.net.NetProxy
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.contracts.AttachmentRules

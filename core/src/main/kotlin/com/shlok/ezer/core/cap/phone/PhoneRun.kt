@@ -2,8 +2,8 @@ package com.shlok.ezer.core.cap.phone
 
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.prompt.Prompts
-import com.shlok.ezer.core.run.SKIPPED_FOR_NEW_MESSAGE
-import com.shlok.ezer.core.run.waitOrSteer
+import com.shlok.ezer.core.engine.run.SKIPPED_FOR_NEW_MESSAGE
+import com.shlok.ezer.core.engine.run.waitOrSteer
 import com.shlok.ezer.core.tool.failCode
 import com.shlok.ezer.core.tool.ArgError
 import com.shlok.ezer.core.tool.Args

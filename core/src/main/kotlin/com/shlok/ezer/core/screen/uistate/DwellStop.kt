@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.screen.uistate
 
-import com.shlok.ezer.core.run.SKIPPED_FOR_NEW_MESSAGE
+import com.shlok.ezer.core.engine.run.SKIPPED_FOR_NEW_MESSAGE
 import com.shlok.ezer.core.tool.FAILURE_MESSAGES
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.fail

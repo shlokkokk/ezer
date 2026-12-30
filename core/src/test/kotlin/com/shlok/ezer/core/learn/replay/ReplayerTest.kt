@@ -266,20 +266,20 @@ class ReplayerTest {
 
     @Test fun manualTakeoverIsBlockedNotACrash() = kotlinx.coroutines.runBlocking {
         val s = Notes.screen().apply { page = "home"; pkg = "com.notes" }
-        val control = com.shlok.ezer.core.run.ManualControl()
+        val control = com.shlok.ezer.core.engine.run.ManualControl()
         var reads = 0
         val taken = object : ScreenPort by s {
             override suspend fun snapshot(): ScreenSnapshot = s.snapshot().also {
                 if (++reads == 1) {
                     kotlin.concurrent.thread { kotlinx.coroutines.runBlocking { control.begin(); control.end() } }
-                    while (control.state.value == com.shlok.ezer.core.run.ManualControl.State.Automatic) Thread.sleep(5)
+                    while (control.state.value == com.shlok.ezer.core.engine.run.ManualControl.State.Automatic) Thread.sleep(5)
                 }
             }
         }
         val d = toolDispatcher(taken).also { it.captureTargets = true; it.manualControl = control }
         val out = replayerOn(d, Events()).run(RouteChoice(Notes.route(listOf(Notes.steps[1])), emptyList())) as ReplayOutcome.Diverged
         assertEquals(0, out.done)
-        assertEquals(com.shlok.ezer.core.run.ManualControl.CHANGED, out.error)
+        assertEquals(com.shlok.ezer.core.engine.run.ManualControl.CHANGED, out.error)
         assertTrue(out.blocked)
         assertTrue(s.taps.isEmpty())
     }

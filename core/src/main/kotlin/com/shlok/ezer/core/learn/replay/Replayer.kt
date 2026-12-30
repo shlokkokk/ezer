@@ -5,8 +5,8 @@ import com.shlok.ezer.core.action.ActionExecutor
 import com.shlok.ezer.core.action.ActionOutcome
 import com.shlok.ezer.core.action.Origin
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.run.ManualControl
-import com.shlok.ezer.core.run.SKIPPED_FOR_NEW_MESSAGE
+import com.shlok.ezer.core.engine.run.ManualControl
+import com.shlok.ezer.core.engine.run.SKIPPED_FOR_NEW_MESSAGE
 import com.shlok.ezer.core.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink

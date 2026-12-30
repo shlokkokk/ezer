@@ -82,7 +82,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.chat.ui.PipPhysics.Corner
 import com.shlok.ezer.cap.phone.display.PipInput
-import com.shlok.ezer.core.run.ManualControl
+import com.shlok.ezer.core.engine.run.ManualControl
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

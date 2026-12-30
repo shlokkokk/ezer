@@ -11,7 +11,7 @@ import com.shlok.ezer.core.run.ChannelInputSink
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.MemoryRunStore
-import com.shlok.ezer.core.run.Outbox
+import com.shlok.ezer.core.engine.run.Outbox
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunPhase
 import com.shlok.ezer.core.run.SendOutcome

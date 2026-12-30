@@ -6,7 +6,7 @@ import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.InputReceipt
-import com.shlok.ezer.core.run.RunInbox
+import com.shlok.ezer.core.engine.run.RunInbox
 import java.util.UUID
 
 internal class SteerCoordinator(

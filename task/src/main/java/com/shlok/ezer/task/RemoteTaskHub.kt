@@ -21,7 +21,7 @@ import com.shlok.ezer.core.engine.remote.RunRecordExport
 import com.shlok.ezer.core.engine.remote.StartOutcome
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.Attendance
-import com.shlok.ezer.core.run.RunEventBus
+import com.shlok.ezer.core.engine.run.RunEventBus
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunSpec

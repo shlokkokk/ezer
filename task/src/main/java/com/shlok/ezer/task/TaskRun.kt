@@ -38,11 +38,11 @@ import com.shlok.ezer.core.run.ChildAgentRunner
 import com.shlok.ezer.core.model.ModelSession
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
-import com.shlok.ezer.core.run.ResourceScope
+import com.shlok.ezer.core.engine.run.ResourceScope
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
-import com.shlok.ezer.core.run.ManualControl
-import com.shlok.ezer.core.run.RunInbox
+import com.shlok.ezer.core.engine.run.ManualControl
+import com.shlok.ezer.core.engine.run.RunInbox
 import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.model.usage.PriceBook
 import com.shlok.ezer.core.model.usage.RunUsageTally
@@ -364,13 +364,13 @@ class TaskRun(
 
     fun cancel() {
         runControl.cancel()
-        if (manualControl.state.value != com.shlok.ezer.core.run.ManualControl.State.Automatic) {
+        if (manualControl.state.value != com.shlok.ezer.core.engine.run.ManualControl.State.Automatic) {
             scope.launch { manualControl.close() }
         }
     }
 
     fun resume() {
-        if (manualControl.state.value == com.shlok.ezer.core.run.ManualControl.State.Manual) {
+        if (manualControl.state.value == com.shlok.ezer.core.engine.run.ManualControl.State.Manual) {
             scope.launch { continueAfterScreenControl() }
             return
         }
@@ -654,7 +654,7 @@ class TaskRun(
     internal fun publish(state: TaskState) {
         if (!TaskService.loopMayPublish(state)) return
         val shown = when {
-            state is TaskState.Running && manualControl.state.value in setOf(com.shlok.ezer.core.run.ManualControl.State.Requesting, com.shlok.ezer.core.run.ManualControl.State.Manual) ->
+            state is TaskState.Running && manualControl.state.value in setOf(com.shlok.ezer.core.engine.run.ManualControl.State.Requesting, com.shlok.ezer.core.engine.run.ManualControl.State.Manual) ->
                 TaskState.Held(TaskGate.paused(S.taskEngine.gateUserOnPage))
             state is TaskState.Running && gate?.movedAwayPending == true -> TaskState.Held(TaskGate.paused(TaskGate.MOVED_AWAY))
             state is TaskState.Running && gate?.userOnPagePending == true -> TaskState.Held(TaskGate.paused(TaskGate.USER_ON_PAGE))

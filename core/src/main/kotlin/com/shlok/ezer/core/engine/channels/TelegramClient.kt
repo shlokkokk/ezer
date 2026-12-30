@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.engine.channels
 
 import com.shlok.ezer.core.model.takeWhole
-import com.shlok.ezer.core.run.ChannelMarkup
-import com.shlok.ezer.core.run.ChannelText
+import com.shlok.ezer.core.engine.run.ChannelMarkup
+import com.shlok.ezer.core.engine.run.ChannelText
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay

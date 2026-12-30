@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.cap.web
 
 import com.shlok.ezer.core.net.UrlHost
-import com.shlok.ezer.core.run.waitOrSteer
+import com.shlok.ezer.core.engine.run.waitOrSteer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import com.shlok.ezer.core.screen.uistate.DwellInterrupted

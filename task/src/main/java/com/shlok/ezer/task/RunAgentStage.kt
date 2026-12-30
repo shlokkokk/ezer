@@ -225,7 +225,7 @@ internal suspend fun TaskRun.assembleTakeover(a: RunAssembly, agent: AgentLoop, 
     side.launch {
         agent.state.collect {
             if (it == TaskState.Idle) return@collect
-            if (it is TaskState.Running && it.preview != null && (gate?.movedAwayPending == true || gate?.userOnPagePending == true || manualControl.state.value != com.shlok.ezer.core.run.ManualControl.State.Automatic)) return@collect
+            if (it is TaskState.Running && it.preview != null && (gate?.movedAwayPending == true || gate?.userOnPagePending == true || manualControl.state.value != com.shlok.ezer.core.engine.run.ManualControl.State.Automatic)) return@collect
             val previous = runState._state.value as? TaskState.Running
             if (it is TaskState.Running && previous != null && previous.preview != it.preview &&
                 previous.copy(preview = it.preview) == it) {

@@ -13,7 +13,7 @@ import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.run.RunInbox
+import com.shlok.ezer.core.engine.run.RunInbox
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin

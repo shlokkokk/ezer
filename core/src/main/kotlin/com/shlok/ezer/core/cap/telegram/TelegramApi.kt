@@ -2,8 +2,8 @@ package com.shlok.ezer.core.cap.telegram
 
 import com.shlok.ezer.core.net.awaitBody
 import com.shlok.ezer.core.net.sendingOnce
-import com.shlok.ezer.core.run.ChannelMarkup
-import com.shlok.ezer.core.run.ChannelText
+import com.shlok.ezer.core.engine.run.ChannelMarkup
+import com.shlok.ezer.core.engine.run.ChannelText
 import kotlinx.coroutines.delay
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

@@ -8,7 +8,7 @@ import com.shlok.ezer.core.cap.web.WebUrlPolicy
 import android.os.SystemClock
 import android.util.Log
 import androidx.webkit.WebViewAssetLoader
-import com.shlok.ezer.core.run.ResourceScope
+import com.shlok.ezer.core.engine.run.ResourceScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

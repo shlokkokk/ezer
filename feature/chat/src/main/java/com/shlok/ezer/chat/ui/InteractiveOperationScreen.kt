@@ -31,7 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.core.run.ManualControl
+import com.shlok.ezer.core.engine.run.ManualControl
 import com.shlok.ezer.contracts.ScreenControl
 import com.shlok.ezer.ui.components.keepsKeyboard
 import com.shlok.ezer.ui.theme.EzerType

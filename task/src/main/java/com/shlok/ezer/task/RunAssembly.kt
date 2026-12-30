@@ -20,7 +20,7 @@ import com.shlok.ezer.core.engine.memory.TaskMemoryStore
 import com.shlok.ezer.core.engine.memory.UserUtterances
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.run.record.RunSink
-import com.shlok.ezer.core.run.ResourceScope
+import com.shlok.ezer.core.engine.run.ResourceScope
 import com.shlok.ezer.core.run.trace.RunTrace
 import com.shlok.ezer.core.model.usage.RunUsageTally
 import com.shlok.ezer.core.model.usage.RunCost

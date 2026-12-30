@@ -9,7 +9,7 @@ import com.shlok.ezer.core.engine.mcpclient.McpPreset
 import com.shlok.ezer.core.engine.mcpclient.McpPresetField
 import com.shlok.ezer.core.engine.mcpclient.McpStdioLauncher
 import com.shlok.ezer.core.engine.mcpclient.McpStdioProcess
-import com.shlok.ezer.core.run.ResourceScope
+import com.shlok.ezer.core.engine.run.ResourceScope
 import com.shlok.ezer.core.workspace.SandboxTree
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin

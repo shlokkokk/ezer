@@ -1,6 +1,6 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.core.run.ManualControl
+import com.shlok.ezer.core.engine.run.ManualControl
 import android.os.SystemClock
 import com.shlok.ezer.core.device.DeviceAccess
 import com.shlok.ezer.core.cap.phone.AppPacePlan

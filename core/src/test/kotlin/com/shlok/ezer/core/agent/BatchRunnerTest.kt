@@ -104,7 +104,7 @@ class BatchRunnerTest {
 
     @Test fun steerCuttingAWaitStepSkipsItAndTheRest() = runTest {
         val s = BatchScreen(home)
-        val inbox = com.shlok.ezer.core.run.RunInbox()
+        val inbox = com.shlok.ezer.core.engine.run.RunInbox()
         launch { delay(1_000); inbox.send(com.shlok.ezer.core.run.RunInput.Steer("m1", "Hold on")) }
         val r = withContext(inbox.signal) {
             runner(toolDispatcher(s)).run(steps(st("phone_back"), st("wait", """{"seconds":10}"""), st("phone_back")), "c1").content

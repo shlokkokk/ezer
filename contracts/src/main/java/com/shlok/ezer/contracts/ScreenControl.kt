@@ -1,6 +1,6 @@
 package com.shlok.ezer.contracts
 
-import com.shlok.ezer.core.run.ManualControl
+import com.shlok.ezer.core.engine.run.ManualControl
 
 interface ScreenControl {
     val key: String

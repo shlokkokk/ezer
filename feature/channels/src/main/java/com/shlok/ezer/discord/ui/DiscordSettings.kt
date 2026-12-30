@@ -1,7 +1,7 @@
 package com.shlok.ezer.discord.ui
 
 import android.content.Intent
-import com.shlok.ezer.core.run.ChannelPairing
+import com.shlok.ezer.core.engine.run.ChannelPairing
 import com.shlok.ezer.ui.components.EzerTextField
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement

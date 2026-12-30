@@ -47,7 +47,7 @@ class Made(val tool: EngineTool, val call: Part.ToolCall, val args: JsonObject, 
 /** The screens of the task. Off-screen tools never reach these, except for [access], which knows them itself. */
 interface ScreenDesk {
     /**
-     * Waits until the user does not work the screen by hand. Throws [com.shlok.ezer.core.run.ManualControl.Interrupted] when they did since
+     * Waits until the user does not work the screen by hand. Throws [com.shlok.ezer.core.engine.run.ManualControl.Interrupted] when they did since
      * the last look, unless [tool] is such a look or needs no screen.
      */
     suspend fun handsOff(tool: EngineTool)

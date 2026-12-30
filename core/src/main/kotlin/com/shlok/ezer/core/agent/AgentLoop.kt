@@ -41,8 +41,8 @@ import com.shlok.ezer.core.engine.proactive.ObservedContext
 import com.shlok.ezer.core.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
-import com.shlok.ezer.core.run.RunEventBus
-import com.shlok.ezer.core.run.RunInbox
+import com.shlok.ezer.core.engine.run.RunEventBus
+import com.shlok.ezer.core.engine.run.RunInbox
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.RunOrigin
@@ -704,7 +704,7 @@ class AgentLoop(
                         recordReply(Redactor.args(tools.verb(first.name), first.argsJson, secretField = true))
                         return StopRules.guard(it)
                     }
-                    if (AppAccessDenied.isAppAccessCode(action.code) || action.code == com.shlok.ezer.core.run.ManualControl.CHANGED) {
+                    if (AppAccessDenied.isAppAccessCode(action.code) || action.code == com.shlok.ezer.core.engine.run.ManualControl.CHANGED) {
                         track.after(tools.verb(first.name), ok = false, guard = false, changed = null, recovery = false, app = null)
                         return null
                     }

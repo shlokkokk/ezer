@@ -3,7 +3,7 @@ package com.shlok.ezer.core.engine.action
 import com.shlok.ezer.core.action.ApprovalMode
 import com.shlok.ezer.core.action.ConfirmChoice
 import com.shlok.ezer.core.run.Attendance
-import com.shlok.ezer.core.run.ManualControl
+import com.shlok.ezer.core.engine.run.ManualControl
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.safety.gate.ScreenRecoveryRequired

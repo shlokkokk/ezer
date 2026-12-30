@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.run
 
+import com.shlok.ezer.core.engine.run.ResourceScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers

@@ -8,7 +8,7 @@ import com.shlok.ezer.core.engine.channels.DiscordAuthException
 import com.shlok.ezer.core.engine.channels.DiscordBotIdentity
 import com.shlok.ezer.core.engine.channels.DiscordGateway
 import com.shlok.ezer.core.engine.channels.DiscordMessage
-import com.shlok.ezer.core.run.ChannelPairing
+import com.shlok.ezer.core.engine.run.ChannelPairing
 import com.shlok.ezer.core.engine.net.NetProxy
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.contracts.AttachmentRules

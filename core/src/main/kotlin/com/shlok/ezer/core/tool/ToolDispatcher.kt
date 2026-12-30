@@ -20,8 +20,8 @@ import com.shlok.ezer.core.person.PersonGuard
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.safety.gate.SecretText
 import com.shlok.ezer.core.safety.gate.GateTarget
-import com.shlok.ezer.core.run.SKIPPED_FOR_NEW_MESSAGE
-import com.shlok.ezer.core.run.waitOrSteer
+import com.shlok.ezer.core.engine.run.SKIPPED_FOR_NEW_MESSAGE
+import com.shlok.ezer.core.engine.run.waitOrSteer
 import com.shlok.ezer.core.safety.verify.Evidence
 import com.shlok.ezer.core.screen.vision.ImageOps
 import com.shlok.ezer.core.screen.vision.ModelImage
@@ -237,14 +237,14 @@ class ToolDispatcher internal constructor(
     private var executed = 0
 
     
-    var manualControl: com.shlok.ezer.core.run.ManualControl? = null
-    private val manualObserver = com.shlok.ezer.core.run.ManualControl.Observer()
+    var manualControl: com.shlok.ezer.core.engine.run.ManualControl? = null
+    private val manualObserver = com.shlok.ezer.core.engine.run.ManualControl.Observer()
 
     private suspend fun dispatch(call: Part.ToolCall, step: Int?, sub: SubActions?): ToolExecution {
         return try { withScreenControl(call.name, successful = { it: ToolExecution -> it.content["ok"] != JsonPrimitive(false) }) {
             dispatchAutomatic(call, step, sub)
-        } } catch (e: com.shlok.ezer.core.run.ManualControl.Interrupted) {
-            fail(com.shlok.ezer.core.run.ManualControl.CHANGED, e.message.orEmpty(), recoverable = true)
+        } } catch (e: com.shlok.ezer.core.engine.run.ManualControl.Interrupted) {
+            fail(com.shlok.ezer.core.engine.run.ManualControl.CHANGED, e.message.orEmpty(), recoverable = true)
         }
     }
 

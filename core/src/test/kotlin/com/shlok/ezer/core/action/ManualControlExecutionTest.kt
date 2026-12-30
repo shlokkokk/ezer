@@ -4,7 +4,7 @@ import com.shlok.ezer.core.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.safety.guard.OperationGuards
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.run.ManualControl
+import com.shlok.ezer.core.engine.run.ManualControl
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.execute
 import com.shlok.ezer.core.screen.uistate.ActionResult

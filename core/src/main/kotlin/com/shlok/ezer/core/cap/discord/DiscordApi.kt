@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.cap.discord
 
 import com.shlok.ezer.core.net.sendingOnce
-import com.shlok.ezer.core.run.ChannelMarkup
-import com.shlok.ezer.core.run.ChannelText
+import com.shlok.ezer.core.engine.run.ChannelMarkup
+import com.shlok.ezer.core.engine.run.ChannelText
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.coroutines.Dispatchers

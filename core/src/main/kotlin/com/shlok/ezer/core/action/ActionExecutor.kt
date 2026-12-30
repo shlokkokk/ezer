@@ -42,8 +42,8 @@ import kotlinx.serialization.json.put
 import com.shlok.ezer.core.tool.SubActions
 import com.shlok.ezer.core.safety.guard.OffScreenGuard
 import com.shlok.ezer.core.run.RunProvenance
-import com.shlok.ezer.core.run.SKIPPED_FOR_NEW_MESSAGE
-import com.shlok.ezer.core.run.waitOrSteer
+import com.shlok.ezer.core.engine.run.SKIPPED_FOR_NEW_MESSAGE
+import com.shlok.ezer.core.engine.run.waitOrSteer
 import com.shlok.ezer.core.tool.failCode
 import com.shlok.ezer.core.capability.Paced
 
@@ -79,14 +79,14 @@ class ActionExecutor(
     private suspend fun run(call: Part.ToolCall, origin: Origin, followUp: FollowUp, reads: GuardScope?): ActionOutcome {
         val control = tools.manualControl ?: return runAutomatic(call, origin, followUp, reads)
         return try { control.plan(tools) { runAutomatic(call, origin, followUp, reads) } }
-        catch (e: com.shlok.ezer.core.run.ManualControl.Interrupted) {
+        catch (e: com.shlok.ezer.core.engine.run.ManualControl.Interrupted) {
             val content = buildJsonObject {
-                put("ok", false); put("error", com.shlok.ezer.core.run.ManualControl.CHANGED)
+                put("ok", false); put("error", com.shlok.ezer.core.engine.run.ManualControl.CHANGED)
                 put("message", e.message); put("executed", false)
             }
             if (origin.policy.recordsRefusal) followUp.refused(content)
             recorder.result(origin.step, call.name, tools.verb(call.name), content, content, null, null, 0, origin.policy.source, call.id)
-            ActionOutcome.Refused(com.shlok.ezer.core.run.ManualControl.CHANGED, content, emptyList())
+            ActionOutcome.Refused(com.shlok.ezer.core.engine.run.ManualControl.CHANGED, content, emptyList())
         }
     }
 

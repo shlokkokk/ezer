@@ -2,8 +2,8 @@ package com.shlok.ezer.core.engine.action
 
 import com.shlok.ezer.core.device.access.AppAccessDenied
 import com.shlok.ezer.core.prompt.Feedback
-import com.shlok.ezer.core.run.ManualControl
-import com.shlok.ezer.core.run.SKIPPED_FOR_NEW_MESSAGE
+import com.shlok.ezer.core.engine.run.ManualControl
+import com.shlok.ezer.core.engine.run.SKIPPED_FOR_NEW_MESSAGE
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.safety.gate.Irreversible
 import kotlinx.serialization.json.JsonNull

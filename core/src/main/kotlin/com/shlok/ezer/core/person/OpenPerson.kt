@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.person
 
-import com.shlok.ezer.core.run.ChannelCommands
+import com.shlok.ezer.core.engine.run.ChannelCommands
 import kotlinx.serialization.Serializable
 
 /**

@@ -8,7 +8,7 @@ import com.shlok.ezer.core.run.ChannelInputSink
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.DeliveryState
-import com.shlok.ezer.core.run.Outbox
+import com.shlok.ezer.core.engine.run.Outbox
 import com.shlok.ezer.core.run.SendOutcome
 import com.shlok.ezer.strings.EnglishStrings
 import kotlinx.coroutines.test.runTest

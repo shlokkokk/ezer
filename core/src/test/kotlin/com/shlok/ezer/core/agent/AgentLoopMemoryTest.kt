@@ -15,7 +15,7 @@ import com.shlok.ezer.core.engine.proactive.ObservedContext
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.run.RunId
-import com.shlok.ezer.core.run.RunInbox
+import com.shlok.ezer.core.engine.run.RunInbox
 import com.shlok.ezer.core.run.RunInput
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.tool.FakeScreen

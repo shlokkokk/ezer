@@ -1,7 +1,7 @@
 package com.shlok.ezer.task
 
 import android.content.Context
-import com.shlok.ezer.core.run.Outbox
+import com.shlok.ezer.core.engine.run.Outbox
 import com.shlok.ezer.core.run.RunStore
 
 interface OutboxOwner {
