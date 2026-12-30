@@ -39,6 +39,7 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
     private val shownTask = vm.shownTask
     private val activeConversations = vm.activeConversations
     private val runGoal = vm.runGoal
+    private val runChecks = vm.runChecks
     private val runState = vm.runState
     private val runNotes = vm.runNotes
     private val sharedFiles = vm.sharedFiles
@@ -51,6 +52,10 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
     private val steers = vm.steers
     private val clock = vm.clock
     private val autoRead = vm.autoRead
+
+    /** Counts up whenever saved turns are taken over, so a slow read can tell that it is out of date. */
+    var syncs = 0
+        private set
 
     
     internal fun maybeAutoRead(ex: Exchange) {
@@ -77,7 +82,7 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
                     if (s != TaskState.Idle) { parked.remove(id); parkedJobs.remove(id)?.cancel() }
                     return@collect
                 }
-                parked[id]?.let { p -> parked[id] = Parked(reduce(p.exchange, s, appLabel, toolLabels::label), p.screenSeen, p.pipClosed) }
+                parked[id]?.let { p -> parked[id] = Parked(reduce(p.exchange, s, appLabel, toolLabels::label).withoutCheckText(), p.screenSeen, p.pipClosed) }
             }
         }
     }
@@ -195,7 +200,8 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
     fun follow(conversationId: String, p: Parked? = null) {
         val fresh = liveIndex < 0
         if (fresh) {
-            val live = p?.exchange ?: Exchange(runGoal(conversationId).orEmpty(), emptyList(), ExchangeStatus.Working, live = true, startedAt = clock())
+            val live = p?.exchange ?: Exchange(runGoal(conversationId).orEmpty(), emptyList(), ExchangeStatus.Working, live = true, startedAt = clock(),
+                checking = runChecks(conversationId))
             screenSeen = p?.screenSeen ?: false
             pipClosed = p?.pipClosed ?: false
             _ui.update {
@@ -232,6 +238,7 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
 
     
     fun syncSaved(conversationId: String, stored: List<Exchange>) {
+        syncs++
         _ui.update { ui ->
             if (ui.conversationId != conversationId) return@update ui
             val live = ui.exchanges.getOrNull(liveIndex)
@@ -244,12 +251,40 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
                 val k = if (s.keptPage != null) m.copy(keptPage = s.keptPage, keptPageClosed = s.keptPageClosed) else m
                 if (k.goal.isEmpty()) k.copy(goal = s.goal) else k
             }.asReversed()
-            val exchanges = merged + tracked + listOfNotNull(live)
+            val exchanges = withUnsaved(merged, ui.exchanges, tracked, live) + listOfNotNull(live)
             if (exchanges == ui.exchanges) return@update ui
             liveIndex = if (live != null) exchanges.lastIndex else -1
             ui.copy(exchanges = exchanges)
         }
     }
+
+    /**
+     * A turn that is not saved keeps the place it had. Put at the end, it would stay below everything said after it.
+     */
+    private fun withUnsaved(saved: List<Exchange>, shown: List<Exchange>, unsaved: List<Exchange>, live: Exchange?): List<Exchange> {
+        if (unsaved.isEmpty()) return saved
+        val out = saved.toMutableList()
+        var place = 0
+        for (ex in shown) {
+            if (ex === live) continue
+            if (unsaved.any { it === ex }) out.add(place.coerceAtMost(out.size), ex)
+            place++
+        }
+        return out
+    }
+
+    /** What a check found is for the schedule and no answer to anybody, so nothing of it stays in the chat. */
+    private fun endCheck() {
+        val at = liveIndex
+        liveIndex = -1
+        _ui.update { ui ->
+            ui.copy(exchanges = ui.exchanges.filterIndexed { i, _ -> i != at }, composer = ComposerMode.Idle,
+                pip = ui.pip.copy(visible = false, expanded = false))
+        }
+        _ui.value.conversationId?.let(::syncSaved)
+    }
+
+    private fun Exchange.withoutCheckText(): Exchange = if (checking && draft != null) copy(draft = null) else this
 
     fun onState(s: TaskState) {
         if (liveIndex < 0) {
@@ -265,14 +300,15 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
                 val videos = if (session.ownTask()) generatedVideos.value else emptyList()
                 val miniapps = if (session.ownTask()) generatedMiniApps.value else emptyList()
                 val ex = Exchange(goal, emptyList(), ExchangeStatus.Working, live = true, files = files, audios = audios, photos = photos, videos = videos,
-                    miniapps = miniapps, startedAt = clock())
+                    miniapps = miniapps, startedAt = clock(), checking = it.conversationId?.let(runChecks) == true)
                 it.copy(exchanges = it.exchanges + ex,
                     queued = it.queued.filterNot { q -> q.text == goal })
             }
         }
+        if (!s.active() && _ui.value.exchanges[liveIndex].checking) return endCheck()
         _ui.update { ui ->
             val old = ui.exchanges[liveIndex]
-            val ex = reduce(withGoal(old, ui.conversationId), s, appLabel, toolLabels::label).let {
+            val ex = reduce(withGoal(old, ui.conversationId), s, appLabel, toolLabels::label).withoutCheckText().let {
                 if (it.status.active() || !old.status.active()) {
                     val live = if (it.status.active() && it.runId == null) ui.conversationId?.let(liveRunId) else null
                     if (live != null) it.copy(runId = live) else it

@@ -115,6 +115,9 @@ data class Exchange(
     val atMs: Long? = null,
     
     val via: String? = null,
+
+    /** Only looks whether a scheduled task may start. It is shown while it runs and is never part of the chat. */
+    val checking: Boolean = false,
 )
 
 enum class FollowUpMode { Steer, Queue }

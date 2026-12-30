@@ -88,6 +88,9 @@ class ChatViewModel(
     internal val activeConversations: StateFlow<List<String>> = MutableStateFlow(emptyList()),
     
     internal val runGoal: (String) -> String? = { null },
+
+    /** Whether the task of this chat only looks whether a scheduled task may start. */
+    internal val runChecks: (String) -> Boolean = { false },
     
     internal val runState: (String) -> StateFlow<TaskState>? = { null },
     
@@ -375,9 +378,15 @@ class ChatViewModel(
         scope.launch {
             store.changes.collect { id ->
                 if (id == _ui.value.conversationId) {
-                    val records = kotlinx.coroutines.withContext(io) { session.savedRecords(id) }
+                    var seen: Int
+                    // What was shown while this was read is newer, so it is read again.
+                    do {
+                        seen = live.syncs
+                        val read = kotlinx.coroutines.withContext(io) { session.savedRecords(id) }
+                        if (seen == live.syncs && id == _ui.value.conversationId) live.syncSaved(id, session.saved(read))
+                        else seen = -1
+                    } while (seen < 0 && id == _ui.value.conversationId)
                     if (id == _ui.value.conversationId) {
-                        live.syncSaved(id, session.saved(records))
                         refreshMainModel()
                     }
                 }

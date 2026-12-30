@@ -239,6 +239,7 @@ class TaskRun(
     @Volatile internal var resultReadyAtMs = 0L
         private set
     internal val conditionCheck get() = triggerActionGoal != null
+    val checksOnly: Boolean get() = conditionCheck
     @Volatile internal var children: ChildAgentRunner? = null
     
     @Volatile internal var mcpConnections: com.shlok.ezer.settings.McpConnections? = null

@@ -66,6 +66,7 @@ internal fun chatViewModel(app: EzerApp): ChatViewModel = with(app) {
             shownTask = taskState.shownTask,
             activeConversations = taskState.activeConversations,
             runGoal = { taskState.run(it)?.shownGoal },
+            runChecks = { taskState.run(it)?.checksOnly == true },
             runState = { taskState.run(it)?.state },
             runStage = { taskState.run(it)?.takeoverStage },
             runActivities = { taskState.run(it)?.activities },
