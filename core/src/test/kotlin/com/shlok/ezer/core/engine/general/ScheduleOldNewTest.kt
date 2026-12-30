@@ -68,7 +68,7 @@ class ScheduleOldNewTest {
         var made: TriggerDefinition? = null; var madeNow: TriggerDefinition? = null
         private val old = toolDispatcher(FakeScreen(), conversationId = thread, scheduleTrigger = if (can) { p -> made = p; Scheduled(onTime, told) } else null, scheduleAdmin = before, utterances = UserUtterances(), people = Contacts)
         val guard get() = old.ctx.persons
-        val both = OldNew(old, listOf(ScheduleTool(PlanDesk(thread, if (can) { p -> madeNow = p; Scheduled(onTime, told) } else null, now, old.ctx.persons, { false }))), ::same)
+        val both = OldNew(old, listOf(ScheduleTool(PlanDesk(thread, if (can) { p -> madeNow = p; Scheduled(onTime, told) } else null, now, { old.ctx.persons }, { false }))), ::same)
 
         /** An id is new each time. Moments that depend on the clock of the test may differ by seconds. A refusal now also says so in the usual way. */
         private fun same(r: ToolExecution): ToolExecution {
@@ -131,7 +131,7 @@ class ScheduleOldNewTest {
     @Test fun `nobody is asked about people for a plan that cannot be`() = runTest {
         var asked = 0
         val guard = Pair2(null).guard
-        val tool = ScheduleTool(PlanDesk("chat", { Scheduled(true) }, Admin(plain), guard, { asked++; false }))
+        val tool = ScheduleTool(PlanDesk("chat", { Scheduled(true) }, Admin(plain), { guard }, { asked++; false }))
         val both = OldNew(toolDispatcher(FakeScreen()), listOf(tool))
         both.new("schedule_task", "{\"goal\":\"g\",\"at\":\"2000-01-01T08:00:00Z\",\"to\":[\"max\"]}")
         both.new("schedule_task", "{\"op\":\"edit\",\"triggerId\":\"p\",\"executionWindow\":\"zz\",\"to\":[\"max\"]}")

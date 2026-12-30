@@ -24,7 +24,7 @@ class SkillsOldNewTest {
         val library = GuideCatalog.withPersonal(bundled, own)
         for (store in listOf(own, null)) {
             val b = OldNew(toolDispatcher(FakeScreen(), skills = library, utterances = UserUtterances(), personalSkills = store),
-                listOf(ShelfSearch.knowledge(library), ShelfRead.knowledge(library) { false }, ShelfSearch.skills(library), ShelfRead.skills(library, store) { false }))
+                listOf(ShelfSearch.knowledge(library), ShelfRead.knowledge(library) { null }, ShelfSearch.skills(library), ShelfRead.skills(library, store) { null }))
             b.sheets()
             for (q in listOf("coffee", "whatsapp", "document", "mail", " maps ", "zz", "a", "", " ", "q".repeat(201))) for (tool in listOf("knowledge_search", "skill_search")) for (kind in listOf(null, "app", "site", "zz"))
                 b.call(tool, """{"query":"$q"${kind?.let { ",\"kind\":\"$it\"" } ?: ""}}""")

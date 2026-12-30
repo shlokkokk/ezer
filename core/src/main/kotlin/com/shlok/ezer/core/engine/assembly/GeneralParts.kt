@@ -30,6 +30,7 @@ import com.shlok.ezer.core.engine.general.WebFetchTool
 import com.shlok.ezer.core.engine.general.WebSearchTool
 import com.shlok.ezer.core.engine.self.SelfTools
 import com.shlok.ezer.core.engine.tool.EngineTool
+import com.shlok.ezer.core.engine.knowledge.BundledScripts
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import com.shlok.ezer.core.engine.memory.ProfileStore
 import com.shlok.ezer.core.engine.memory.TaskMemoryStore
@@ -53,10 +54,11 @@ internal class GeneralParts(
     val appOf: (String) -> String = { it },
     /** The tools that look at screens again. They stand right behind waiting. */
     val pictures: List<EngineTool> = emptyList(),
-    val library: GuideCatalog? = null, val ownSkills: PersonalSkills? = null, val skillFetch: SkillFetch? = null, val sandbox: () -> Boolean = { false },
+    val library: GuideCatalog? = null, val ownSkills: PersonalSkills? = null, val skillFetch: SkillFetch? = null, val scripts: () -> BundledScripts? = { null },
     val memory: MemoryDesk? = null, val profile: ProfileStore? = null, val tasks: TaskMemoryStore? = null,
     val records: RunRecords? = null, val notices: NoticeSource? = null, val webSearch: WebSearch? = null, val webFetch: WebFetch? = null,
     val plans: PlanDesk? = null, val helpers: ChildRunHost? = null, val newId: () -> String = { java.util.UUID.randomUUID().toString() },
+    val wanted: WantedPayment = WantedPayment(),
     val settings: SelfConfig? = null, val self: SelfPort? = null, val selfOperate: SelfPort? = null,
 ) {
     /**
@@ -64,13 +66,12 @@ internal class GeneralParts(
      * paid for again in every turn.
      */
     fun tools(): List<EngineTool> {
-        val wanted = WantedPayment()
         val all = buildList {
             add(WaitTool())
             addAll(pictures)
             add(AskUserTool()); add(RequestConfirmationTool(screens, wanted)); add(AskForListTool(appOf)); add(HandToUserTool(screens, wanted)); add(HandleObstacleTool(screens)); add(EndNotDoneTool())
             library?.let {
-                add(ShelfSearch.knowledge(it)); add(ShelfRead.knowledge(it, sandbox)); add(ShelfSearch.skills(it)); add(ShelfRead.skills(it, ownSkills, sandbox))
+                add(ShelfSearch.knowledge(it)); add(ShelfRead.knowledge(it, scripts)); add(ShelfSearch.skills(it)); add(ShelfRead.skills(it, ownSkills, scripts))
                 if (ownSkills != null) {
                     add(SkillSaveTool(ownSkills, it, said, toolNames))
                     if (skillFetch != null) add(SkillImportTool(ownSkills, it, skillFetch, said, toolNames))

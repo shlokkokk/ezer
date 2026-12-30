@@ -50,7 +50,7 @@ class MemoryOldNewTest {
         val both = OldNew(old, listOf(MemorySearchTool(desk), MemorySaveTool(desk), MemoryEditTool(desk), ProfileTool(now.profile, now.said)))
         calls(both)
         assertEquals(was.store.items.value, now.store.items.value)
-        assertEquals(old.savedChanges, changes)
+        assertEquals(both.old.savedChanges, changes)
         assertEquals(was.entries, now.entries)
         return both
     }

@@ -16,7 +16,6 @@ import com.shlok.ezer.core.tool.Verb
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import java.util.concurrent.atomic.AtomicReference
 
 /** What a task has in front of it. */
 interface ScreenChoice {
@@ -52,12 +51,12 @@ internal class AskUserTool : GeneralTool("ask_user", Verb.AskUser, Risk.Read, Le
 }
 
 /** The purchase the model wanted to ask about last, although a payment is not asked about. The hand-over for it shows the same words. */
-internal class WantedPayment {
-    private val last = AtomicReference<ConfirmationRequest?>()
-    fun remember(request: ConfirmationRequest) = last.set(request)
+internal open class WantedPayment {
+    @Volatile protected open var last: ConfirmationRequest? = null
+    fun remember(request: ConfirmationRequest) { last = request }
 
     /** Only once: the next purchase is another one. */
-    fun take(): ConfirmationRequest? = last.getAndSet(null)
+    fun take(): ConfirmationRequest? = last.also { last = null }
 }
 
 internal class RequestConfirmationTool(private val screens: ScreenChoice, private val wanted: WantedPayment) :

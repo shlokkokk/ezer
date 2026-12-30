@@ -43,3 +43,25 @@ internal class TaskRules(private val run: RunSpec) {
         val NOT_FOR_HELPERS = setOf(Verb.SpawnAgent, Verb.MemorySave)
     }
 }
+
+/**
+ * What every tool a task can have is for, also when this task does not have it. A model may call one that it remembers from another task, and
+ * then the texts in the call are hidden and the step is judged like those of the real tool.
+ */
+internal object KnownVerbs {
+    private val table: Map<String, Verb> = mapOf(
+        "wait" to Verb.Wait, "ask_user" to Verb.AskUser, "request_confirmation" to Verb.RequestConfirmation, "ask_for_list" to Verb.AskForList,
+        "hand_to_user" to Verb.HandToUser, "handle_obstacle" to Verb.HandleObstacle, "end_not_done" to Verb.EndNotDone,
+        "knowledge_search" to Verb.KnowledgeSearch, "knowledge_read" to Verb.KnowledgeRead, "skill_search" to Verb.SkillSearch, "skill_read" to Verb.SkillRead,
+        "skill_save" to Verb.SkillSave, "skill_import" to Verb.SkillImport, "memory_search" to Verb.MemorySearch, "memory_save" to Verb.MemorySave,
+        "memory_edit" to Verb.MemoryEdit, "profile_edit" to Verb.ProfileEdit, "history_read" to Verb.HistoryRead, "notices_read" to Verb.NoticesRead,
+        "web_search" to Verb.WebSearch, "web_fetch" to Verb.WebFetch, "schedule_task" to Verb.ScheduleTask, "spawn_agent" to Verb.SpawnAgent,
+        "task_memory_search" to Verb.TaskMemorySearch, "task_memory_timeline" to Verb.TaskMemoryTimeline, "task_memory_step" to Verb.TaskMemoryStep,
+        "settings_list" to Verb.SettingsList, "settings_set" to Verb.SettingsSet, "ezer_status" to Verb.SelfStatus, "ezer_open_screen" to Verb.SelfOpenScreen,
+        "ezer_open_file" to Verb.SelfOpenFile, "ezer_notify" to Verb.SelfNotify, "ezer_copy" to Verb.SelfCopy, "ezer_sites" to Verb.SelfSites,
+        "ezer_user_page" to Verb.SelfUserPage, "ezer_open_in_browser" to Verb.SelfOpenBrowser, "ezer_search_in_browser" to Verb.SelfSearch,
+        "ezer_login_site" to Verb.SelfLogin, "ezer_confirm_login" to Verb.SelfConfirmLogin, "ezer_favorites" to Verb.SelfFavorites,
+    )
+
+    fun without(names: Set<String>): Map<String, Verb> = table - names
+}

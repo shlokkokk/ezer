@@ -104,6 +104,9 @@ interface EngineTool : ToolInfo {
 
     /** The words for the owner, when a mode asks about this call. */
     fun card(args: JsonObject): ConfirmationRequest? = null
+    /** Its use counts as a step in the evidence log, and [logTarget] is what the step was about. */
+    val logged: Boolean get() = false
+    fun logTarget(args: JsonObject): String? = null
     fun destination(args: JsonObject): Destination? = null
 
     suspend fun run(args: ToolArgs, call: RunningCall): ToolExecution

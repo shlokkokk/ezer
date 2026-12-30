@@ -4,6 +4,7 @@ import com.shlok.ezer.core.engine.tool.Leaves
 import com.shlok.ezer.core.engine.tool.RunningCall
 import com.shlok.ezer.core.engine.tool.ToolArgs
 import com.shlok.ezer.core.engine.tool.failed
+import com.shlok.ezer.core.engine.knowledge.BundledScripts
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import com.shlok.ezer.core.engine.knowledge.GuideView
 import com.shlok.ezer.core.engine.knowledge.KNOWLEDGE_KINDS
@@ -56,29 +57,36 @@ internal class ShelfSearch(private val shelf: Shelf, private val library: GuideC
 }
 
 internal class ShelfRead(
-    private val shelf: Shelf, private val library: GuideCatalog, private val own: PersonalSkills?, private val sandbox: () -> Boolean,
+    private val shelf: Shelf, private val library: GuideCatalog, private val own: PersonalSkills?, private val scripts: () -> BundledScripts?,
     label: String, verb: Verb, name: String,
 ) : GeneralTool(shelf.read, verb, Risk.Read, Leaves.Nothing, label) {
     override val sheet = sheet("name" to textField(name), "file_path" to ATTACHMENT, required = listOf("name"))
 
     override suspend fun run(args: ToolArgs, call: RunningCall): ToolExecution {
         val name = args.text("name")!!
-        val found = when (val view = library.view(name, args.text("file_path"), toolsNote(sandbox()), shelf.kinds)) {
+        val runner = scripts()
+        val found = when (val view = library.view(name, args.text("file_path"), toolsNote(runner?.offered() == true), shelf.kinds)) {
             is GuideView.Failed -> return failed(view.error, view.message)
             is GuideView.Found -> view
         }
         val mine = if (found.info.kind == PERSONAL_KIND) own?.get(found.info.name) else null
+        val source = library.scriptSource(found.info)
+        val shipped = if (source.isNotEmpty() && runner?.ready() == true) runner.scripts(source) else emptyList()
         return answer {
             put("name", found.info.name); put("kind", found.info.kind); put("file", found.file); put("content", found.content); put("truncated", found.truncated)
             put("files", JsonArray(found.info.files.map(::JsonPrimitive)))
             mine?.let { put("version", PersonalSkills.version(it.markdown)) }
+            if (shipped.isNotEmpty()) {
+                put("scriptSource", source)
+                putJsonArray("scripts") { shipped.forEach { s -> addJsonObject { put("file", s.file); put("runnable", s.runnable); s.reason?.let { put("reason", it) } } } }
+            }
         }
     }
 
     companion object {
-        fun knowledge(library: GuideCatalog, sandbox: () -> Boolean) = ShelfRead(Shelf.Knowledge, library, null, sandbox, "Read app/site knowledge", Verb.KnowledgeRead,
+        fun knowledge(library: GuideCatalog, scripts: () -> BundledScripts?) = ShelfRead(Shelf.Knowledge, library, null, scripts, "Read app/site knowledge", Verb.KnowledgeRead,
             "Name from knowledge_search or from the knowledge given to you, optionally as app:<name> or site:<domain>.")
-        fun skills(library: GuideCatalog, own: PersonalSkills?, sandbox: () -> Boolean) = ShelfRead(Shelf.Skills, library, own, sandbox, "Read skill", Verb.SkillRead,
+        fun skills(library: GuideCatalog, own: PersonalSkills?, scripts: () -> BundledScripts?) = ShelfRead(Shelf.Skills, library, own, scripts, "Read skill", Verb.SkillRead,
             "Skill name from skill_search or from a skill list given to you, optionally as skill:<name> or personal:<name>.")
     }
 }

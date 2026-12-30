@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.engine.self
 
+import com.shlok.ezer.core.action.AskWords
 import com.shlok.ezer.core.engine.general.GeneralTool
 import com.shlok.ezer.core.engine.general.answer
 import com.shlok.ezer.core.engine.general.choice
@@ -8,6 +9,8 @@ import com.shlok.ezer.core.engine.tool.Leaves
 import com.shlok.ezer.core.engine.tool.RunningCall
 import com.shlok.ezer.core.engine.tool.ToolArgs
 import com.shlok.ezer.core.engine.tool.failed
+import com.shlok.ezer.core.safety.gate.ConfirmationRequest
+import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.self.SelfConfig
 import com.shlok.ezer.core.self.SelfPort
 import com.shlok.ezer.core.self.SelfResult
@@ -15,11 +18,12 @@ import com.shlok.ezer.core.self.SelfScreen
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.Verb
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
-import java.util.concurrent.atomic.AtomicInteger
 
 /** Tools for Ezer's own app: its settings, pages and notifications, and the browser the user looks at. */
 internal object SelfTools {
@@ -46,8 +50,13 @@ private class SettingsListTool(private val config: SelfConfig) : GeneralTool("se
     }
 }
 
+private const val SETTINGS_APP = "ezer:settings"
+
 private class SettingsSetTool(private val config: SelfConfig) : GeneralTool("settings_set", Verb.SettingsSet, Risk.Write, Leaves.Phone, "Change a setting", offScreen = true) {
     override val sheet = sheet("key" to textField("The setting key from settings_list."), "value" to textField("The new value, one of that setting's choices."), required = listOf("key", "value"))
+
+    /** Asked about in "ask first", with what will be set. */
+    override fun card(args: JsonObject) = ConfirmationRequest(IrrevAction.other, "", AskWords.lines("Change a setting", args), null, SETTINGS_APP)
 
     override suspend fun run(args: ToolArgs, call: RunningCall): ToolExecution {
         val key = args.text("key")!!.trim()

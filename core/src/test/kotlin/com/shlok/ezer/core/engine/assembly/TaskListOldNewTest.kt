@@ -7,6 +7,7 @@ import com.shlok.ezer.core.engine.general.MemoryDesk
 import com.shlok.ezer.core.engine.general.OldNew
 import com.shlok.ezer.core.engine.general.PlanDesk
 import com.shlok.ezer.core.engine.general.ScreenChoice
+import com.shlok.ezer.core.engine.general.withFormerGeneral
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import com.shlok.ezer.core.engine.memory.MemoryPersistence
 import com.shlok.ezer.core.engine.memory.MemoryStore
@@ -64,9 +65,9 @@ class TaskListOldNewTest {
     private fun compare(run: RunSpec, all: Boolean) {
         val old = toolDispatcher(FakeScreen(), runSpec = run, conversationId = "chat", utterances = said, skills = library, personalSkills = own.takeIf { all }, skillFetch = fetch.takeIf { all }, memory = memory.takeIf { all }, profile = profile.takeIf { all },
             taskMemory = tasks.takeIf { all }, runRecords = records.takeIf { all }, notices = notices.takeIf { all }, webSearch = search.takeIf { all }, webFetch = page.takeIf { all }, scheduleTrigger = if (all) { _ -> Scheduled(true) } else null,
-            scheduleAdmin = admin.takeIf { all }, childHost = children.takeIf { all }, selfConfig = config.takeIf { all }, self = self, selfOperate = self.takeIf { all })
+            scheduleAdmin = admin.takeIf { all }, childHost = children.takeIf { all }, selfConfig = config.takeIf { all }, self = self, selfOperate = self.takeIf { all }).withFormerGeneral()
         val parts = GeneralParts(run, OneScreen, said, { emptySet() }, library = library, ownSkills = own.takeIf { all }, skillFetch = fetch.takeIf { all }, memory = if (all) MemoryDesk(memory, said, "chat", "Ui") {} else null, profile = profile.takeIf { all },
-            tasks = tasks.takeIf { all }, records = records.takeIf { all }, notices = notices.takeIf { all }, webSearch = search.takeIf { all }, webFetch = page.takeIf { all }, plans = PlanDesk("chat", if (all) { _ -> Scheduled(true) } else null, admin, null, { false }),
+            tasks = tasks.takeIf { all }, records = records.takeIf { all }, notices = notices.takeIf { all }, webSearch = search.takeIf { all }, webFetch = page.takeIf { all }, plans = PlanDesk("chat", if (all) { _ -> Scheduled(true) } else null, admin, { null }, { false }),
             helpers = children.takeIf { all }, settings = config.takeIf { all }, self = self, selfOperate = self.takeIf { all })
         val before = old.definitions().map { it.name }.filter { !it.startsWith("phone_") && it !in screenTools }
         assertEquals("$run all=$all", before.joinToString("\n"), parts.tools().joinToString("\n") { it.name })
@@ -95,7 +96,7 @@ class TaskListOldNewTest {
         assertEquals(DeskToolIndex.knownCapabilities(), DeskList.GROUPS.keys)
         for ((id, words) in DeskList.GROUPS) assertEquals(DeskToolIndex.label(id), words)
         val general = GeneralParts(null, OneScreen, said, { emptySet() }, library = library, ownSkills = own, skillFetch = fetch, memory = MemoryDesk(memory, said, "chat", "Ui") {}, profile = profile, tasks = tasks, records = records, notices = notices, webSearch = search, webFetch = page,
-            plans = PlanDesk("chat", { Scheduled(true) }, admin, null, { false }), helpers = children, settings = config, self = self, selfOperate = self).tools().map { it.name }
+            plans = PlanDesk("chat", { Scheduled(true) }, admin, { null }, { false }), helpers = children, settings = config, self = self, selfOperate = self).tools().map { it.name }
         val now = DeskList.text(GeneralParts(null, OneScreen, said, { emptySet() }, library = library, self = self).tools())
         assertEquals(DeskToolIndex.text.lines().take(3), now.lines().take(3))
         val before = DeskToolIndex.text.split("\n\n")[1].lines().drop(1).map { it.removePrefix("- ") }.filter { it !in screenTools && it != "history_read" && it != "spawn_agent" }

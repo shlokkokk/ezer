@@ -1,9 +1,12 @@
 package com.shlok.ezer.core.engine.general
 
+import com.shlok.ezer.core.action.ActionRisk
+import com.shlok.ezer.core.action.Risk as StepRisk
 import com.shlok.ezer.core.engine.tool.Leaves
 import com.shlok.ezer.core.engine.tool.RunningCall
 import com.shlok.ezer.core.engine.tool.ToolArgs
 import com.shlok.ezer.core.engine.tool.failed
+import com.shlok.ezer.core.engine.tool.textAt
 import com.shlok.ezer.core.engine.trigger.hasReadableTime
 import com.shlok.ezer.core.engine.trigger.toPlanDraft
 import com.shlok.ezer.core.engine.trigger.upcoming
@@ -29,11 +32,16 @@ import java.time.Instant
 
 /** The plans of one conversation: making a new one, and looking after those that are there. */
 internal class PlanDesk(
-    val threadId: String?, val make: ((TriggerDefinition) -> Scheduled)?, val admin: ScheduleAdmin?, val people: PersonGuard?, val asksFirst: () -> Boolean, val now: () -> Long = System::currentTimeMillis,
+    val threadId: String?, val make: ((TriggerDefinition) -> Scheduled)?, val admin: ScheduleAdmin?, val people: () -> PersonGuard?, val asksFirst: () -> Boolean, val now: () -> Long = System::currentTimeMillis,
 )
 
 internal class ScheduleTool(private val desk: PlanDesk) : GeneralTool("schedule_task", Verb.ScheduleTask, Risk.External, Leaves.Phone, null, offScreen = true) {
     override val sheet = sheet(*FIELDS)
+
+    override val logged get() = true
+
+    /** Only taking a plan away needs a question of its own. */
+    override fun judged(args: JsonObject) = StepRisk(ActionRisk.External, quiet = args.textAt("op")?.trim() != "delete")
 
     override suspend fun run(args: ToolArgs, call: RunningCall): ToolExecution {
         val op = args.text("op")?.trim() ?: CREATE
@@ -99,7 +107,7 @@ internal class ScheduleTool(private val desk: PlanDesk) : GeneralTool("schedule_
         catch (e: PlanRefused) { refused("changed", e.reason) }
     }
 
-    private suspend fun settle(words: PlanWords) = PlanPeople.settle(words.people, desk.people, desk.asksFirst())
+    private suspend fun settle(words: PlanWords) = PlanPeople.settle(words.people, desk.people(), desk.asksFirst())
 
     private fun done(op: String, worked: Boolean, plan: TriggerDefinition?, after: () -> TriggerDefinition? = { null }): ToolExecution {
         if (!worked) return refused("changed", when {

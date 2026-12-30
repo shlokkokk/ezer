@@ -13,6 +13,7 @@ import kotlinx.serialization.json.put
 internal class WaitTool : GeneralTool("wait", Verb.Wait, Risk.Read, Leaves.Nothing, "Wait") {
     override val batchable get() = true
     override val yields get() = true
+    override val logged get() = true
     override val sheet = sheet("seconds" to buildJsonObject {
         put("type", "number"); put("description", "0.2-10 seconds."); put("minimum", 0.2); put("maximum", 10)
     }, required = listOf("seconds"))

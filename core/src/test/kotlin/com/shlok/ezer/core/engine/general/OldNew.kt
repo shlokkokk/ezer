@@ -16,8 +16,9 @@ import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 
 /** The present tools and the new ones, given the same calls. Every difference is collected, and only the named ones may be there. */
-internal class OldNew(private val old: ToolDispatcher, tools: List<EngineTool>, private val shape: (ToolExecution) -> ToolExecution = { it }) {
+internal class OldNew(task: ToolDispatcher, tools: List<EngineTool>, private val shape: (ToolExecution) -> ToolExecution = { it }) {
     val book = ToolBook(tools, emptyList()) { error(it) }
+    val old = task.withFormerGeneral()
     private val runner = ToolRunner(book, FormerNames(emptyList()), SecretText())
     val differences = ArrayList<String>()
 
