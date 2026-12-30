@@ -1,6 +1,6 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.chat.SharedDraftStore
 import org.junit.Assert.assertEquals
 import org.junit.Test

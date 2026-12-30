@@ -64,7 +64,7 @@ class ChatCopyTest {
         assertEquals(ScreenCopy.TAG, ChatCopy.plainTitle("[[screen:s1]]"))
         val paged = com.shlok.ezer.core.agent.AttachedPage.compose(com.shlok.ezer.core.agent.AttachedPage.Page("https://a.example/", "page no."), "pick one\nsecond line")
         assertEquals("pick one", ChatCopy.plainTitle(paged))
-        val asked = "check up " + com.shlok.ezer.core.miniapp.PageValues.mark("milk") + " price"
+        val asked = "check up " + com.shlok.ezer.core.engine.miniapp.PageValues.mark("milk") + " price"
         assertEquals("check up milk price", ChatCopy.plainTitle(asked))
         assertEquals("check up milk price", ScreenCopy.plain(asked))
     }

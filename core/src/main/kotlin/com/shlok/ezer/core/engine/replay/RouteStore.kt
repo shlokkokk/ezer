@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.replay
 
-import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.core.engine.miniapp.PageValues
 
 const val ROUTE_DISABLED_STATE: String = "route_disabled"
 

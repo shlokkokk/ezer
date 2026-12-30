@@ -3,7 +3,7 @@ package com.shlok.ezer.chat
 import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.agent.AttachmentLines
 import com.shlok.ezer.core.agent.QuoteMessage
-import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.i18n.TaskUiCopy
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.data

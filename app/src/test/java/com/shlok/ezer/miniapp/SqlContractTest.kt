@@ -3,7 +3,7 @@ package com.shlok.ezer.miniapp
 import com.shlok.ezer.core.miniapp.JdbcOpener
 import com.shlok.ezer.core.miniapp.JdbcSqlDb
 import com.shlok.ezer.core.miniapp.SqlDb
-import com.shlok.ezer.core.miniapp.SqlDbChecks
+import com.shlok.ezer.core.engine.miniapp.SqlDbChecks
 import com.shlok.ezer.core.miniapp.SqlDbContract
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

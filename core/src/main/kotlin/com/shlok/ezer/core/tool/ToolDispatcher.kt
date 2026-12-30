@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.tool
 
 import com.shlok.ezer.core.engine.knowledge.Link
-import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
 import com.shlok.ezer.core.screen.observation.CORE_SOURCE
 import com.shlok.ezer.core.screen.observation.ObsKind

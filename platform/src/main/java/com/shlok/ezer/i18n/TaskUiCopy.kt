@@ -4,7 +4,7 @@ import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.agent.GateReason
 import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.cap.root.ROOT_CONFIRM_APP
-import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.core.model.takeWhole
 import com.shlok.ezer.core.model.usage.TaskCost
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest

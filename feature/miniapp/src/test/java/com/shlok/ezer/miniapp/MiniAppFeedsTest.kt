@@ -8,8 +8,8 @@ import com.shlok.ezer.core.miniapp.JdbcOpener
 import com.shlok.ezer.core.miniapp.MiniAppJson
 import com.shlok.ezer.core.miniapp.MiniAppManifest
 import com.shlok.ezer.core.miniapp.MiniAppSamples
-import com.shlok.ezer.core.miniapp.MiniAppSaver
-import com.shlok.ezer.core.miniapp.MiniAppStore
+import com.shlok.ezer.core.engine.miniapp.MiniAppSaver
+import com.shlok.ezer.core.engine.miniapp.MiniAppStore
 import com.shlok.ezer.core.miniapp.SaveOutcome
 import com.shlok.ezer.core.miniapp.SaveRequest
 import com.shlok.ezer.core.miniapp.ScheduleOn

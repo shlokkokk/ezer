@@ -4,7 +4,7 @@ import com.shlok.ezer.core.miniapp.ActionResult
 import com.shlok.ezer.core.miniapp.FileChange
 import com.shlok.ezer.core.miniapp.InstallResult
 import com.shlok.ezer.core.miniapp.MiniAppJson
-import com.shlok.ezer.core.miniapp.MiniAppPackage
+import com.shlok.ezer.core.engine.miniapp.MiniAppPackage
 import com.shlok.ezer.core.miniapp.MiniAppPort
 import com.shlok.ezer.core.miniapp.MiniAppResults
 import com.shlok.ezer.core.miniapp.PackageContent

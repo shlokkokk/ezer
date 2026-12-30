@@ -1,5 +1,5 @@
 package com.shlok.ezer.chat.ui
-import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.chat.RetryAttachmentStatus
 import com.shlok.ezer.chat.CurrentChat
 import com.shlok.ezer.chat.ConversationStore

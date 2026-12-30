@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.memory
 
-import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.core.engine.miniapp.PageValues
 
 class TaskMemoryIndex(private val items: List<TaskMemory>) {
     data class Hit(

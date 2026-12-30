@@ -91,7 +91,7 @@ class ChatBranchTest {
         assertEquals("", retryText("[[screen:s1]]"))
         val page = AttachedPage.compose(AttachedPage.Page("https://a.example/", "page no.", "selected words"), "edit this for me")
         assertEquals("edit this for me", retryText(page))
-        assertEquals("check up milk", retryText("check up " + com.shlok.ezer.core.miniapp.PageValues.mark("milk")))
+        assertEquals("check up milk", retryText("check up " + com.shlok.ezer.core.engine.miniapp.PageValues.mark("milk")))
         assertFalse(needsReattach(page))
         assertTrue(needsReattach("[[screen:s1]]\ntake a look for me"))
         assertTrue(needsReattach("look at this\nAttachment:/workspace/inbox/a.pdf(1 KB)"))

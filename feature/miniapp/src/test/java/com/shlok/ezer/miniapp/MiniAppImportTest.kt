@@ -7,10 +7,10 @@ import com.shlok.ezer.core.miniapp.FeedOn
 import com.shlok.ezer.core.miniapp.ImportedDataException
 import com.shlok.ezer.core.miniapp.JdbcOpener
 import com.shlok.ezer.core.miniapp.MiniAppManifest
-import com.shlok.ezer.core.miniapp.MiniAppPackage
+import com.shlok.ezer.core.engine.miniapp.MiniAppPackage
 import com.shlok.ezer.core.miniapp.MiniAppSamples
-import com.shlok.ezer.core.miniapp.MiniAppSaver
-import com.shlok.ezer.core.miniapp.MiniAppStore
+import com.shlok.ezer.core.engine.miniapp.MiniAppSaver
+import com.shlok.ezer.core.engine.miniapp.MiniAppStore
 import com.shlok.ezer.core.miniapp.PackageContent
 import com.shlok.ezer.core.miniapp.PackageMeta
 import com.shlok.ezer.core.miniapp.SaveOutcome

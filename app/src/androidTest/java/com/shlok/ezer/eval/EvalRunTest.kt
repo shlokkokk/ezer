@@ -29,7 +29,7 @@ import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunMetrics
 import com.shlok.ezer.core.run.record.RunMetricsStore
 import com.shlok.ezer.core.safety.gate.IrrevAction
-import com.shlok.ezer.core.miniapp.SchemaSql
+import com.shlok.ezer.core.engine.miniapp.SchemaSql
 import com.shlok.ezer.memory.MemoryRuntime
 import com.shlok.ezer.miniapp.MiniAppFeeds
 import com.shlok.ezer.miniapp.MiniApps

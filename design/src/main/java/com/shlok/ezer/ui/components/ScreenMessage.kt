@@ -1,6 +1,6 @@
 package com.shlok.ezer.ui.components
 
-import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.core.engine.miniapp.PageValues
 import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

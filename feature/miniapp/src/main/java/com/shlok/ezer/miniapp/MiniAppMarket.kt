@@ -1,7 +1,7 @@
 package com.shlok.ezer.miniapp
 
 import android.content.Context
-import com.shlok.ezer.core.miniapp.MiniAppPackage
+import com.shlok.ezer.core.engine.miniapp.MiniAppPackage
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl

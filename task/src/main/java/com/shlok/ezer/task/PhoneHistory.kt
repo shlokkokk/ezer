@@ -1,6 +1,6 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.contracts.ConversationBrief
 import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.core.agent.Conversation

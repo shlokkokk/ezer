@@ -10,7 +10,7 @@ import com.shlok.ezer.core.engine.knowledge.ChannelAdvisor
 import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
 import com.shlok.ezer.core.engine.memory.MemoryContext
 import com.shlok.ezer.core.engine.memory.ProfileContext
-import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.core.engine.knowledge.toolsNote
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part

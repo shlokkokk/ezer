@@ -3,7 +3,7 @@ package com.shlok.ezer.core.engine.export
 import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.agent.AttachmentLines
 import com.shlok.ezer.core.agent.QuoteMessage
-import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.core.screen.user.UserScreenMessage
 
 /** A stored message taken apart: what the user wrote, and what the app put around it. */

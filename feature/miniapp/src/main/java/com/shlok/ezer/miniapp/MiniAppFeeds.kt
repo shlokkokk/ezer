@@ -1,9 +1,9 @@
 package com.shlok.ezer.miniapp
 
 import android.content.Context
+import com.shlok.ezer.core.engine.miniapp.Feeds
+import com.shlok.ezer.core.engine.miniapp.MiniAppStore
 import com.shlok.ezer.core.miniapp.FeedState
-import com.shlok.ezer.core.miniapp.Feeds
-import com.shlok.ezer.core.miniapp.MiniAppStore
 import com.shlok.ezer.core.trigger.TriggerDefinition
 import com.shlok.ezer.task.TriggerRuntime
 import java.time.ZoneId

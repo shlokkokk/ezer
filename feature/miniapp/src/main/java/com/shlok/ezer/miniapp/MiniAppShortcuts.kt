@@ -12,7 +12,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.drawable.Icon
 import com.shlok.ezer.core.miniapp.MiniAppEntry
-import com.shlok.ezer.core.miniapp.MiniAppStore
+import com.shlok.ezer.core.engine.miniapp.MiniAppStore
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.miniapp

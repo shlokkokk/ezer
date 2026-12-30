@@ -233,7 +233,7 @@ class PhoneHistoryTest {
 
     
     @Test fun remoteHistoryGoalDropsPageValueMarks() {
-        conversations().append("mini", Turn("check up " + com.shlok.ezer.core.miniapp.PageValues.mark("milk"), "ready", "succeeded"))
+        conversations().append("mini", Turn("check up " + com.shlok.ezer.core.engine.miniapp.PageValues.mark("milk"), "ready", "succeeded"))
         val turns = history().turns("mini", 0, 20)!!.getValue("turns").jsonArray
         assertEquals("check up milk", turns.single().jsonObject.getValue("goal").jsonPrimitive.content)
     }

@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.memory
 
-import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.core.engine.miniapp.PageValues
 import java.text.Normalizer
 
 internal object NumberText {

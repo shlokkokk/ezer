@@ -18,7 +18,7 @@ import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.ModelSession
 import com.shlok.ezer.core.model.OpenAiCompatModel
 import com.shlok.ezer.core.model.ResponsesModel
-import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.core.model.usage.UsagePurpose
 import com.shlok.ezer.core.model.usage.UsageSource
 import com.shlok.ezer.core.model.usage.metered

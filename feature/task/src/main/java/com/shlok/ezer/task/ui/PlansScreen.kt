@@ -406,7 +406,7 @@ private fun feedPlanTitles(context: Context, plans: List<TriggerDefinition>): Ma
         ?.miniAppsAccess ?: return emptyMap()
     val manifests = feedPlans.mapNotNull { it.miniappId }.distinct().associateWith { id -> access.manifestOf(id) }
     return feedPlans.mapNotNull { plan ->
-        com.shlok.ezer.core.miniapp.Feeds.planTitle(plan, manifests[plan.miniappId])?.let { plan.id to it }
+        com.shlok.ezer.core.engine.miniapp.Feeds.planTitle(plan, manifests[plan.miniappId])?.let { plan.id to it }
     }.toMap()
 }
 

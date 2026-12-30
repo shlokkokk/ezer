@@ -9,7 +9,7 @@ import kotlinx.serialization.json.buildJsonArray
 import android.content.Context
 import com.shlok.ezer.core.model.decision.DecisionConfig
 import com.shlok.ezer.core.model.decision.DecisionModel
-import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.core.model.KeyPoolManager
 import com.shlok.ezer.core.model.decision.DecisionProtocol
 import com.shlok.ezer.core.model.decision.GoogleDecisionModel

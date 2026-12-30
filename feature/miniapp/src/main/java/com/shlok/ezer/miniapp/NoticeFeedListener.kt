@@ -5,7 +5,7 @@ import android.content.Context
 import android.os.Build
 import android.service.notification.NotificationListenerService
 import android.util.Log
-import com.shlok.ezer.core.miniapp.MiniAppStore
+import com.shlok.ezer.core.engine.miniapp.MiniAppStore
 import com.shlok.ezer.platform.ListenerComponent
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.contracts.NoticeListenerAccess

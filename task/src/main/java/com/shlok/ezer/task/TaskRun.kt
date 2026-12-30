@@ -33,7 +33,7 @@ import com.shlok.ezer.core.agent.TaskStages
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.core.run.ChildAgentRunner
 import com.shlok.ezer.core.model.ModelSession
 import com.shlok.ezer.core.run.record.RunEvent

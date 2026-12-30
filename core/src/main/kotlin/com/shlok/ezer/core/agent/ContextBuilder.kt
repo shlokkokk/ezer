@@ -3,7 +3,7 @@ package com.shlok.ezer.core.agent
 import com.shlok.ezer.core.model.takeWhole
 import com.shlok.ezer.core.engine.memory.MemoryContext
 import com.shlok.ezer.core.miniapp.IndexApp
-import com.shlok.ezer.core.miniapp.MiniAppIndex
+import com.shlok.ezer.core.engine.miniapp.MiniAppIndex
 import com.shlok.ezer.core.model.TokenEstimate
 import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
 import com.shlok.ezer.core.engine.knowledge.SiteCommandFile
@@ -272,7 +272,7 @@ class ContextBuilder(
 
         
         fun miniAppIndex(apps: List<IndexApp>, task: String, nowMs: Long, bound: String? = null): String? =
-            MiniAppIndex.render(apps, task, nowMs, bound = bound, wrap = { envelope(ContextKind.MiniApps, MINIAPPS_SOURCE, it) })
+            MiniAppIndex.render(apps, task, nowMs, wrap = { envelope(ContextKind.MiniApps, MINIAPPS_SOURCE, it) })
 
         
         fun envelope(kind: ContextKind, source: String, body: String): String =

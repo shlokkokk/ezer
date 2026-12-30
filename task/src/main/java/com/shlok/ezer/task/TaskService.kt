@@ -4,7 +4,7 @@ import com.shlok.ezer.contracts.QueuedFollowUp
 import com.shlok.ezer.contracts.QueuedSource
 import com.shlok.ezer.contracts.TaskNotificationChannels
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.core.engine.miniapp.PageValues
 import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -148,7 +148,7 @@ class TaskService : Service() {
         when (intent?.action) {
             ACTION_START -> begin(intent.getStringExtra(EXTRA_GOAL).orEmpty(), intent.getStringExtra(EXTRA_CONVERSATION),
                 messageId = intent.getStringExtra(EXTRA_MESSAGE_ID), brief = intent.getStringExtra(EXTRA_BRIEF))
-            ReplyToResult.ACTION -> ReplyToResult.take(this, intent)?.let { begin(com.shlok.ezer.core.miniapp.PageValues.plain(it.text), it.threadId) }
+            ReplyToResult.ACTION -> ReplyToResult.take(this, intent)?.let { begin(com.shlok.ezer.core.engine.miniapp.PageValues.plain(it.text), it.threadId) }
             ACTION_ENQUEUE_FOLLOWUP -> {
                 val thread = intent.getStringExtra(EXTRA_CONVERSATION)
                 val text = intent.getStringExtra(EXTRA_GOAL).orEmpty()

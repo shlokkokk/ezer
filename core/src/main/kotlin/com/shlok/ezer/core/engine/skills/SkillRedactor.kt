@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.skills
 
 import com.shlok.ezer.core.engine.memory.NumberText
-import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.core.engine.miniapp.PageValues
 
 /** Takes names, amounts and numbers of one task out of what is learned from it. */
 object SkillRedactor {
