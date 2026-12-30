@@ -12,7 +12,7 @@ data class DiscordUser(
     @SerialName("global_name") val globalName: String? = null,
     val bot: Boolean = false,
 ) {
-    fun displayLabel(): String = globalName?.takeIf { it.isNotBlank() } ?: username
+    fun displayLabel(): String = globalName?.takeIf { it.isNotBlank() } ?: "@$username"
 }
 
 @Serializable

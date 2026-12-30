@@ -5,7 +5,6 @@ import com.shlok.ezer.core.engine.net.newCallSentOnce
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
-import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -15,25 +14,17 @@ import java.io.InputStream
 import java.net.URI
 
 /**
- * Shared HTTP safety helpers for all messaging channels:
- * - mutating calls disable OkHttp retries and use [newCallSentOnce] (fixes F1)
- * - body reads run via [awaitBody] so dropped streams fail cleanly and cancel promptly (fixes F2)
- * - downloads enforce byte limits before and during streaming
+ * What the clients of all chat services share. A send goes out once and is never repeated by the network code, see
+ * [newCallSentOnce]. The body is read before a call counts as done, so a cut answer fails instead of hanging.
  */
 internal object ChannelHttp {
-
-    fun sendOnceClient(base: OkHttpClient): OkHttpClient =
-        base.newBuilder().retryOnConnectionFailure(false).build()
-
-    fun newSendOnceCall(base: OkHttpClient, request: Request): Call =
-        sendOnceClient(base).newCallSentOnce(request)
 
     suspend fun <T> executeSendOnce(
         client: OkHttpClient,
         request: Request,
         timeoutSec: Int? = null,
         read: (Response) -> T,
-    ): T = newSendOnceCall(client, request).awaitBody(timeoutSec, read)
+    ): T = client.newCallSentOnce(request).awaitBody(timeoutSec, read)
 
     suspend fun <T> executeRead(
         client: OkHttpClient,

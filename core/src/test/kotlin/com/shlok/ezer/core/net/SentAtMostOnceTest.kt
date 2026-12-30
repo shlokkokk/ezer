@@ -23,6 +23,9 @@ import okhttp3.Dns
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Request
+import com.shlok.ezer.core.engine.channels.DiscordApi as NewDiscord
+import com.shlok.ezer.core.engine.channels.SlackApi as NewSlack
+import com.shlok.ezer.core.engine.channels.TelegramApi as NewTelegram
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -94,6 +97,11 @@ class SentAtMostOnceTest {
         "discord text" to { DiscordApi(http, base).sendMessage("t", "c", "hi") },
         "discord photo" to { DiscordApi(http, base).sendPhoto("t", "c", byteArrayOf(1), "a.png") },
         "slack text" to { SlackApi(http, base).postMessage(token, "c", "hi") },
+        "new telegram text" to { NewTelegram(http, base).sendMessage("1:a", 1, "hi") },
+        "new telegram photo" to { NewTelegram(http, base).sendPhoto("1:a", 1, byteArrayOf(1), "a.png") },
+        "new discord text" to { NewDiscord(http, base).sendMessage("t", "c", "hi") },
+        "new discord photo" to { NewDiscord(http, base).sendPhoto("t", "c", byteArrayOf(1), "a.png") },
+        "new slack text" to { NewSlack(http, base).postMessage(token, "c", "hi") },
     )
 
     private fun pictures(): Map<String, ImageModel> = ImageCapabilities(supportsEdit = false).let { caps ->

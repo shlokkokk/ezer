@@ -1,7 +1,9 @@
 package com.shlok.ezer.core.engine.channels
 
+import com.shlok.ezer.core.model.takeWhole
 import com.shlok.ezer.core.run.ChannelMarkup
 import com.shlok.ezer.core.run.ChannelText
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -25,13 +27,10 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
-import java.io.IOException
 
 /**
- * Pure JVM Telegram Bot API client.
- * Fixes F1 (send-once mutations), F2 (awaitBody prevents hanging on dropped response bodies),
- * B6.9 (non-JSON 200 throws TelegramHttpException so outcome is Uncertain),
- * passes over single malformed updates, and scrubs the bot token from every error message.
+ * Talks to the Telegram Bot API. The token is part of every address there, so no error text leaves here with it.
+ * An answer nobody can read is a [TelegramHttpException]: the message may have arrived.
  */
 class TelegramApi(
     private val http: OkHttpClient,
@@ -39,7 +38,6 @@ class TelegramApi(
 ) {
     private val base = baseUrl.trimEnd('/')
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
-    private val sendOnceHttp = ChannelHttp.sendOnceClient(http)
 
     suspend fun getMe(botToken: String): TelegramBotInfo = withContext(Dispatchers.IO) {
         val token = sanitizeToken(botToken)
@@ -48,7 +46,7 @@ class TelegramApi(
         json.decodeFromJsonElement(TelegramBotInfo.serializer(), result)
     }
 
-    suspend fun deleteWebhook(botToken: String) = withContext(Dispatchers.IO) {
+    suspend fun deleteWebhook(botToken: String): Unit = withContext(Dispatchers.IO) {
         val token = sanitizeToken(botToken)
         val payload = buildJsonObject { put("drop_pending_updates", false) }.toString()
         val req = Request.Builder()
@@ -113,7 +111,7 @@ class TelegramApi(
         botToken: String,
         chatId: Long,
         messageId: Long,
-    ) = withContext(Dispatchers.IO) {
+    ): Unit = withContext(Dispatchers.IO) {
         val token = sanitizeToken(botToken)
         val payload = buildJsonObject {
             put("chat_id", chatId)
@@ -130,7 +128,7 @@ class TelegramApi(
         botToken: String,
         chatId: Long,
         action: String = "typing",
-    ) = withContext(Dispatchers.IO) {
+    ): Unit = withContext(Dispatchers.IO) {
         val token = sanitizeToken(botToken)
         val payload = buildJsonObject {
             put("chat_id", chatId)
@@ -149,7 +147,7 @@ class TelegramApi(
         bytes: ByteArray,
         filename: String,
         caption: String? = null,
-    ) = withContext(Dispatchers.IO) {
+    ): Unit = withContext(Dispatchers.IO) {
         val token = sanitizeToken(botToken)
         val safeName = filename.trim().ifEmpty { "image.jpg" }
         val bodyBuilder = MultipartBody.Builder()
@@ -157,7 +155,7 @@ class TelegramApi(
             .addFormDataPart("chat_id", chatId.toString())
             .addFormDataPart("photo", safeName, bytes.toRequestBody(ChannelHttp.imageContentType(safeName).toMediaType()))
         if (!caption.isNullOrBlank()) {
-            val plain = ChannelText.format(caption, ChannelMarkup.Plain).take(MAX_CAPTION_CHARS)
+            val plain = ChannelText.format(caption, ChannelMarkup.Plain).takeWhole(MAX_CAPTION_CHARS)
             if (plain.isNotBlank()) bodyBuilder.addFormDataPart("caption", plain)
         }
         val req = Request.Builder()
@@ -209,10 +207,9 @@ class TelegramApi(
         var attempt = 0
         while (true) {
             val pair = try {
-                val client = if (readOnly) http else sendOnceHttp
                 val exec: suspend (OkHttpClient, Request, Int?, (Response) -> Pair<Int, String>) -> Pair<Int, String> =
                     if (readOnly) ChannelHttp::executeRead else ChannelHttp::executeSendOnce
-                exec(client, req, null) { resp ->
+                exec(http, req, null) { resp ->
                     resp.code to (resp.body?.string().orEmpty())
                 }
             } catch (e: IOException) {

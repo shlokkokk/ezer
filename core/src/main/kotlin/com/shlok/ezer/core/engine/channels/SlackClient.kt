@@ -1,7 +1,9 @@
 package com.shlok.ezer.core.engine.channels
 
+import com.shlok.ezer.core.model.takeWhole
 import com.shlok.ezer.core.run.ChannelMarkup
 import com.shlok.ezer.core.run.ChannelText
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -24,22 +26,16 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
-import java.io.IOException
-import java.net.URI
 
 /**
- * Pure JVM Slack Web API client.
- * Fixes F1 (send-once mutations), strict download host allowlist (never leaks bot token),
- * and rejects HTML responses returned with 200 on private file downloads.
+ * Talks to the Slack Web API. The bot token goes to Slack alone: a file may carry the address of another service.
  */
 class SlackApi(
     private val http: OkHttpClient,
     baseUrl: String = DEFAULT_BASE_URL,
 ) {
     private val base = baseUrl.trimEnd('/')
-    private val baseHost = runCatching { URI(base).host?.lowercase() }.getOrNull()
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
-    private val sendOnceHttp = ChannelHttp.sendOnceClient(http)
 
     suspend fun authTest(rawBotToken: String): SlackBotIdentity = withContext(Dispatchers.IO) {
         val token = sanitizeToken(rawBotToken)
@@ -100,7 +96,6 @@ class SlackApi(
             val url = "$base/conversations.history".toHttpUrl().newBuilder()
                 .addQueryParameter("channel", channelId)
                 .addQueryParameter("oldest", oldestTs)
-                .addQueryParameter("inclusive", "false")
                 .addQueryParameter("limit", pageSize.toString())
                 .apply { latest?.let { addQueryParameter("latest", it) } }
                 .build()
@@ -123,7 +118,7 @@ class SlackApi(
         rawBotToken: String,
         channelId: String,
         ts: String,
-    ) = withContext(Dispatchers.IO) {
+    ): Unit = withContext(Dispatchers.IO) {
         val token = sanitizeToken(rawBotToken)
         val payload = buildJsonObject {
             put("channel", channelId)
@@ -142,7 +137,7 @@ class SlackApi(
         fileName: String,
         caption: String = "",
         threadTs: String? = null,
-    ) = withContext(Dispatchers.IO) {
+    ): Unit = withContext(Dispatchers.IO) {
         val token = sanitizeToken(rawBotToken)
         val safeName = fileName.trim().ifEmpty { "image.jpg" }
         val getUrlForm = FormBody.Builder()
@@ -163,7 +158,7 @@ class SlackApi(
             .url(uploadUrl)
             .post(bytes.toRequestBody(ChannelHttp.imageContentType(safeName).toMediaType()))
             .build()
-        ChannelHttp.executeSendOnce(sendOnceHttp, putReq) { resp ->
+        ChannelHttp.executeSendOnce(http, putReq) { resp ->
             if (!resp.isSuccessful) throw IOException("Slack file upload HTTP ${resp.code}")
         }
 
@@ -181,7 +176,7 @@ class SlackApi(
             )
             put("channel_id", channelId)
             if (!threadTs.isNullOrBlank()) put("thread_ts", threadTs)
-            if (caption.isNotBlank()) put("initial_comment", ChannelText.format(caption, ChannelMarkup.SlackMrkdwn).take(MAX_MESSAGE_CHARS))
+            if (caption.isNotBlank()) put("initial_comment", ChannelText.format(caption, ChannelMarkup.SlackMrkdwn).takeWhole(MAX_MESSAGE_CHARS))
         }.toString()
         val completeReq = authRequest("$base/files.completeUploadExternal", token)
             .post(completePayload.toRequestBody(JSON_MEDIA_TYPE))
@@ -210,24 +205,19 @@ class SlackApi(
     }
 
     internal fun isAllowedDownloadUrl(rawUrl: String): Boolean {
-        val parsed = rawUrl.toHttpUrlOrNull() ?: return false
-        val host = parsed.host.lowercase()
-        val scheme = parsed.scheme.lowercase()
-        if (baseHost != null && host == baseHost) {
-            return scheme == "https" || scheme == "http"
-        }
-        if (scheme != "https") return false
-        return host == "slack.com" || host.endsWith(".slack.com")
+        val url = rawUrl.toHttpUrlOrNull() ?: return false
+        val own = base.toHttpUrlOrNull()
+        return url.isHttps && (url.host == "slack.com" || url.host.endsWith(".slack.com")) ||
+            own != null && url.scheme == own.scheme && url.host == own.host && url.port == own.port
     }
 
     private suspend fun callJson(readOnly: Boolean, req: Request, token: String): JsonObject {
         var attempt = 0
         while (true) {
             val pair = try {
-                val client = if (readOnly) http else sendOnceHttp
                 val exec: suspend (OkHttpClient, Request, Int?, (Response) -> Pair<Int, Pair<String?, String>>) -> Pair<Int, Pair<String?, String>> =
                     if (readOnly) ChannelHttp::executeRead else ChannelHttp::executeSendOnce
-                exec(client, req, null) { resp ->
+                exec(http, req, null) { resp ->
                     resp.code to (resp.header("Retry-After") to resp.body?.string().orEmpty())
                 }
             } catch (e: IOException) {
@@ -253,7 +243,8 @@ class SlackApi(
             val obj = try {
                 json.parseToJsonElement(body).jsonObject
             } catch (e: Exception) {
-                throw SlackApiException("invalid_json", "Slack returned unreadable JSON")
+                // No refusal: the message may have arrived.
+                throw IOException("Slack returned unreadable JSON")
             }
             val ok = obj["ok"]?.jsonPrimitive?.booleanOrNull == true
             if (!ok) {

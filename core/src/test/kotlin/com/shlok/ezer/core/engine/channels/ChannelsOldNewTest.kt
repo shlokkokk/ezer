@@ -3,6 +3,7 @@ package com.shlok.ezer.core.engine.channels
 import com.shlok.ezer.core.cap.discord.DiscordApi as OldDiscordApi
 import com.shlok.ezer.core.cap.slack.SlackApi as OldSlackApi
 import com.shlok.ezer.core.cap.slack.slackTsAfter as oldSlackTsAfter
+import com.shlok.ezer.core.cap.telegram.TelegramAccount as OldTelegramAccount
 import com.shlok.ezer.core.cap.telegram.TelegramApi as OldTelegramApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -122,5 +123,14 @@ class ChannelsOldNewTest {
             assertEquals(oldJson["chat_id"]!!.jsonPrimitive.content, newJson["chat_id"]!!.jsonPrimitive.content)
             assertEquals(oldJson["text"], newJson["text"])
         }
+    }
+
+    @Test
+    fun aSavedTelegramLinkIsReadByBoth() {
+        val old = OldTelegramAccount("1:t", 1, "bot", "Bot", 2, 3, "me", null)
+        val new = TelegramAccount("1:t", 1, "bot", "Bot", 2, 3, "me", null)
+        assertEquals(Json.encodeToString(OldTelegramAccount.serializer(), old), Json.encodeToString(TelegramAccount.serializer(), new))
+        assertEquals(new, Json.decodeFromString(TelegramAccount.serializer(), Json.encodeToString(OldTelegramAccount.serializer(), old)))
+        assertEquals(old, Json.decodeFromString(OldTelegramAccount.serializer(), Json.encodeToString(TelegramAccount.serializer(), new)))
     }
 }

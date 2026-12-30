@@ -1,7 +1,9 @@
 package com.shlok.ezer.core.engine.channels
 
+import com.shlok.ezer.core.model.takeWhole
 import com.shlok.ezer.core.run.ChannelMarkup
 import com.shlok.ezer.core.run.ChannelText
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -23,11 +25,10 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
-import java.io.IOException
 
 /**
- * Pure JVM Discord REST API v10 client.
- * Fixes F1 (send-once mutations) and F5 (allowed_mentions with empty parse list).
+ * Talks to the Discord REST API v10. People in a text are notified, `@everyone`, `@here` and roles are not.
+ * A server error after a send is no refusal: the message may have arrived.
  */
 class DiscordApi(
     private val http: OkHttpClient,
@@ -35,7 +36,6 @@ class DiscordApi(
 ) {
     private val base = baseUrl.trimEnd('/')
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
-    private val sendOnceHttp = ChannelHttp.sendOnceClient(http)
 
     suspend fun verifyBot(rawToken: String): DiscordBotIdentity = withContext(Dispatchers.IO) {
         val token = sanitizeToken(rawToken)
@@ -54,7 +54,7 @@ class DiscordApi(
 
     suspend fun getCurrentApplication(rawToken: String): DiscordApplication = withContext(Dispatchers.IO) {
         val token = sanitizeToken(rawToken)
-        val req = requestBuilder("$base/applications/@me", token).get().build()
+        val req = requestBuilder("$base/oauth2/applications/@me", token).get().build()
         val body = ChannelHttp.executeRead(http, req) { resp -> readChecked(resp, token, retryOn5xxUncertain = false) }
         json.decodeFromString(DiscordApplication.serializer(), body)
     }
@@ -85,7 +85,8 @@ class DiscordApi(
             val arr = json.parseToJsonElement(body) as? JsonArray ?: break
             for (el in arr) {
                 val m = runCatching { json.decodeFromJsonElement(DiscordMessage.serializer(), el) }.getOrNull() ?: continue
-                collected.putIfAbsent(m.id, m)
+                // One that was already seen would run its task again.
+                if (ID_ORDER.compare(m.id, afterId) > 0) collected.putIfAbsent(m.id, m)
             }
             // Counted and moved on by what came, not by what could be read, or one odd message would end the search.
             val newest = arr.mapNotNull { ((it as? JsonObject)?.get("id") as? JsonPrimitive)?.contentOrNull }.maxWithOrNull(ID_ORDER)
@@ -95,13 +96,13 @@ class DiscordApi(
         collected.values.sortedWith(SNOWFLAKE_ORDER)
     }
 
-    suspend fun sendTyping(rawToken: String, channelId: String) = withContext(Dispatchers.IO) {
+    suspend fun sendTyping(rawToken: String, channelId: String): Unit = withContext(Dispatchers.IO) {
         val token = sanitizeToken(rawToken)
         val req = requestBuilder("$base/channels/$channelId/typing", token)
             .post(ByteArray(0).toRequestBody(null))
             .build()
         try {
-            ChannelHttp.executeSendOnce(sendOnceHttp, req) { resp ->
+            ChannelHttp.executeSendOnce(http, req) { resp ->
                 resp.body?.close()
             }
         } catch (e: IOException) {
@@ -151,7 +152,7 @@ class DiscordApi(
         rawToken: String,
         channelId: String,
         messageId: String,
-    ) = withContext(Dispatchers.IO) {
+    ): Unit = withContext(Dispatchers.IO) {
         val token = sanitizeToken(rawToken)
         val req = requestBuilder("$base/channels/$channelId/messages/$messageId", token)
             .delete()
@@ -172,7 +173,7 @@ class DiscordApi(
         val contentType = ChannelHttp.imageContentType(safeName)
         val payload = buildJsonObject {
             if (caption.isNotBlank()) {
-                put("content", caption.take(MAX_MESSAGE_CHARS))
+                put("content", caption.takeWhole(MAX_MESSAGE_CHARS))
             }
             put("allowed_mentions", ALLOWED_MENTIONS_SAFE)
             if (!replyToMessageId.isNullOrBlank()) {
@@ -223,8 +224,7 @@ class DiscordApi(
             val result = try {
                 val exec: suspend (OkHttpClient, Request, Int?, (Response) -> Pair<Int, String>) -> Pair<Int, String> =
                     if (readOnly) ChannelHttp::executeRead else ChannelHttp::executeSendOnce
-                val client = if (readOnly) http else sendOnceHttp
-                exec(client, req, null) { resp ->
+                exec(http, req, null) { resp ->
                     resp.code to (resp.body?.string().orEmpty())
                 }
             } catch (e: IOException) {
@@ -254,7 +254,7 @@ class DiscordApi(
         retryOn5xxUncertain: Boolean,
     ): String {
         if (code in 200..299) return body
-        val safeSnippet = ChannelHttp.scrubToken(body.take(200), token)
+        val safeSnippet = ChannelHttp.scrubToken(body, token).takeWhole(200)
         if (code == 401) {
             throw DiscordAuthException("Discord authentication failed (HTTP 401)")
         }
@@ -315,9 +315,9 @@ class DiscordApi(
         }
 
         fun botInviteUrl(applicationId: String): String =
-            "https://discord.com/oauth2/authorize?client_id=$applicationId&scope=bot"
+            "https://discord.com/oauth2/authorize?client_id=${applicationId.trim()}&scope=bot"
 
         fun dmProfileUrl(botUserId: String): String =
-            "https://discord.com/users/$botUserId"
+            "https://discord.com/users/${botUserId.trim()}"
     }
 }

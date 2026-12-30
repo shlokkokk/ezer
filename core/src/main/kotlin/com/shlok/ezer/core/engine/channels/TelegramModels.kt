@@ -120,4 +120,11 @@ class TelegramApiException(
 
 class TelegramHttpException(val httpCode: Int) : IOException("Telegram HTTP $httpCode")
 
-fun Throwable.isRevokedToken(): Boolean = this is TelegramApiException && (code == 401 || code == 404)
+/** The status alone is enough: a refusal does not always come with a readable answer. */
+fun Throwable.isRevokedToken(): Boolean = when (this) {
+    is TelegramApiException -> code in TOKEN_GONE
+    is TelegramHttpException -> httpCode in TOKEN_GONE
+    else -> false
+}
+
+private val TOKEN_GONE = setOf(401, 404)
