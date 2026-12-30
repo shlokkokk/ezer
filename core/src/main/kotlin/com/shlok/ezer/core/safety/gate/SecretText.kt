@@ -104,7 +104,8 @@ class SecretText {
         /** Not a part of "3.1500" or "1500.00" either. */
         private const val DIGITS = "(?<!\\.)${CodeNumbers.CODE}(?![.,][0-9])"
         val OTP = Regex("(?<![a-z])OTP(?![a-z])[^\\n\\[]{0,40}?$DIGITS|$DIGITS[^0-9\\n\\[]{0,24}?(?<![a-z])OTP(?![a-z])", RegexOption.IGNORE_CASE)
-        val SOME_CODE = Regex("(?<![\\p{L}\\p{N}\\[])(?:[A-Za-z]{1,3}-)?${CodeNumbers.CODE}(?!\\p{N})", RegexOption.IGNORE_CASE)
+        private const val CODE_ALONE = "(?<![\\p{L}\\p{N}\\[])(?:[A-Za-z]{1,3}-)?${CodeNumbers.CODE}(?!\\p{N})"
+        val SOME_CODE = Regex(CODE_ALONE, RegexOption.IGNORE_CASE)
 
         /** "PIN 560001" is an Indian postal code. */
         private val POSTAL = Regex("(?<![a-z])pin(?:\\s*code)?\\s*[:=-]?\\s*[1-9][0-9]{5}(?!\\d)", RegexOption.IGNORE_CASE)
