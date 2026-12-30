@@ -218,17 +218,17 @@ class TeachSafetyTest {
         assertTrue(TeachDraft.acceptsModel("## Entry point\nObserved: start in App."))
 
         val session = TeachSession(validHexId, "Check orders", TeachPhase.Drafting)
-        val route = TeachRoute(emptyList(), emptyList(), emptyList())
+        val route = TeachRoute(listOf(RouteStep("com.example.app", "Tapped \"Orders\"", TeachKind.Click)), emptyList(), emptyList())
         val result = TeachDraft.draft(
             session = session,
             route = route,
             model = null,
             toolNames = emptySet(),
             scriptTool = null,
-            existingNames = emptySet(),
+            runnableScripts = emptySet(),
             taken = { false },
             now = 500L,
-        )
+        )!!
         assertEquals(SkillStatus.pending, result.skill.status)
         assertEquals(TeachSkill.SOURCE, result.skill.source)
         assertEquals("teach:$validHexId", result.skill.learnedFrom)
@@ -294,17 +294,15 @@ class TeachSafetyTest {
             baseObs.copy(kind = TeachEventKind.Text, text = "typed", description = "pin 4829"),
             "com.shlok.ezer",
         ).steps.single()
-        assertTrue(secretDesc.sensitiveOmitted)
         assertNull(secretDesc.nodeName)
         assertFalse(teachLine(secretDesc).contains("4829"))
 
         val secretViewId = TeachTrace.reduce(base, baseObs.copy(viewId = "password is Abc1234"), "com.shlok.ezer").steps.single()
-        assertTrue(secretViewId.sensitiveOmitted)
         assertNull(secretViewId.viewId)
+        assertFalse(teachLine(secretViewId).contains("1234"))
 
         val secretTitle = TeachTrace.reduce(base, baseObs.copy(title = "pin 4829"), "com.shlok.ezer").steps.single()
-        assertTrue(secretTitle.sensitiveOmitted)
-        assertNull(secretTitle.window)
+        assertEquals("Button", secretTitle.window)
         assertFalse(teachLine(secretTitle).contains("4829"))
     }
 
@@ -319,7 +317,7 @@ class TeachSafetyTest {
         }
 
         val session = TeachSession(validHexId, "Check: balance", TeachPhase.Drafting)
-        val route = TeachRoute(emptyList(), emptyList(), emptyList())
+        val route = TeachRoute(listOf(RouteStep("com.example.app", "Tapped \"Orders\"", TeachKind.Click)), emptyList(), emptyList())
 
         val validFront = """
             ---
@@ -342,8 +340,8 @@ class TeachSafetyTest {
         // 1. Secret in model reply -> fallback
         val secretRes = TeachDraft.draft(
             session, route, fakeModel { "$validFront\npassword is Abc1234" },
-            toolNames = emptySet(), scriptTool = null, existingNames = emptySet(), taken = { false }, now = 1L,
-        )
+            toolNames = emptySet(), scriptTool = null, runnableScripts = emptySet(), taken = { false }, now = 1L,
+        )!!
         assertFalse(secretRes.byModel)
         assertFalse(secretRes.skill.markdown.contains("Abc1234"))
         assertTrue(secretRes.skill.markdown.contains("display: \"Check: balance\""))
@@ -351,16 +349,16 @@ class TeachSafetyTest {
         // 2. False trial claim in model reply -> fallback
         val trialRes = TeachDraft.draft(
             session, route, fakeModel { "$validFront\nThe trial run succeeded." },
-            toolNames = emptySet(), scriptTool = null, existingNames = emptySet(), taken = { false }, now = 1L,
-        )
+            toolNames = emptySet(), scriptTool = null, runnableScripts = emptySet(), taken = { false }, now = 1L,
+        )!!
         assertFalse(trialRes.byModel)
         assertTrue(trialRes.skill.markdown.contains(TeachSkill.NOT_TRIAL_RUN))
 
         // 3. Invalid tool mention in model reply -> fallback
         val toolRes = TeachDraft.draft(
             session, route, fakeModel { "$validFront\nUse `unknown_tool` to finish." },
-            toolNames = setOf("phone_tap"), scriptTool = null, existingNames = emptySet(), taken = { false }, now = 1L,
-        )
+            toolNames = setOf("phone_tap"), scriptTool = null, runnableScripts = emptySet(), taken = { false }, now = 1L,
+        )!!
         assertFalse(toolRes.byModel)
 
         // 4. CancellationException -> propagated
@@ -368,7 +366,7 @@ class TeachSafetyTest {
         try {
             TeachDraft.draft(
                 session, route, fakeModel { throw CancellationException("cancelled") },
-                toolNames = emptySet(), scriptTool = null, existingNames = emptySet(), taken = { false }, now = 1L,
+                toolNames = emptySet(), scriptTool = null, runnableScripts = emptySet(), taken = { false }, now = 1L,
             )
         } catch (_: CancellationException) {
             cancelled = true

@@ -40,11 +40,11 @@ object TeachSummary {
         } catch (_: Exception) {
             return if (current()) Outcome.Failed else Outcome.Abandoned
         }
-        if (!current()) return Outcome.Abandoned
-        return if (stored) {
-            Outcome.Drafted(draftId, built.skill, built.byModel)
-        } else {
-            Outcome.Failed
+        // Once stored it is there, whatever happened meanwhile: the caller must know its id.
+        return when {
+            stored -> Outcome.Drafted(draftId, built.skill, built.byModel)
+            current() -> Outcome.Failed
+            else -> Outcome.Abandoned
         }
     }
 }
