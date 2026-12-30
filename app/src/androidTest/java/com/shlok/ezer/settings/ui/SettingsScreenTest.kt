@@ -440,8 +440,7 @@ class SettingsScreenTest {
         for (gone in listOf("Accessibility service", "Phone data", "Advanced settings", "Stay online", "Disconnect and revoke access", "Ready")) {
             compose.onAllNodesWithText(gone).assertCountEquals(0)
         }
-        compose.onAllNodesWithTag("phone-wireless").assertCountEquals(0)
-        compose.onNodeWithTag("phone-connection").performScrollTo().performClick()
+        compose.onAllNodesWithTag("wireless-pair-again").assertCountEquals(0)
         compose.onNodeWithTag("phone-wireless").performScrollTo().performClick()
         compose.onNodeWithTag("wireless-pair-again").performScrollTo().performClick()
         compose.onNodeWithTag("phone-shizuku-status").performScrollTo().performClick()
