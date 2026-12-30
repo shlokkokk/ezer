@@ -74,16 +74,16 @@ internal class Tap(f: ScreenFamily) : ActingTool(
             if (x == null) throw ArgError("x", "required with y when no ref is given")
             if (y == null) throw ArgError("y", "required with x when no ref is given")
             val s = ctx.lastOrSnapshot()
-            return ctx.action(at(toPx(x, s.width), toPx(y, s.height)), reportsEffect = true)
+            return ctx.action(at(toPx(x, s.width), toPx(y, s.height)))
         }
         if (x != null || y != null) throw ArgError("x", "give either ref+snapshotId or x+y, not both")
         if (LOCATED_REF.matches(ref.first)) {
             val (px, py) = locatedPixel(ctx, ref.first, ref.second) ?: return refExpired(Feedback["located_stale"], "located_stale")
             val info = ctx.session.locatedInfo[ref.first]
-            return ctx.action(at(px, py), reportsEffect = true).pointedAt(info?.target, info?.unverified == true)
+            return ctx.action(at(px, py)).pointedAt(info?.target, info?.unverified == true)
         }
         return ctx.withPortRef(ref) { (r, s) ->
-            ctx.action(if (hold != null) screen.longPressRef(r, s, hold) else if (twice) screen.doubleTapRef(r, s) else screen.tapRef(r, s), reportsEffect = true)
+            ctx.action(if (hold != null) screen.longPressRef(r, s, hold) else if (twice) screen.doubleTapRef(r, s) else screen.tapRef(r, s))
         }
     }
 
@@ -154,7 +154,7 @@ internal class Scroll(f: ScreenFamily) : ActingTool(
             val (cx, cy) = (x ?: 500) to (y ?: 500)
             if (along) swipeNormalized(ctx, end(cx, 0.0), end(cy, -way), end(cx, 0.0), end(cy, way), SCROLL_MS) else swipeNormalized(ctx, end(cx, -way), end(cy, 0.0), end(cx, way), end(cy, 0.0), SCROLL_MS)
         }
-        val done = ctx.action(r, reportsEffect = true)
+        val done = ctx.action(r)
         if (done.content["ok"] != JsonPrimitive(true)) return done
         val finger = when (direction) { "up" -> "down"; "down" -> "up"; "left" -> "right"; else -> "left" }
         return done.with(JsonObject(done.content + mapOf("direction" to JsonPrimitive(direction), "fingerMoved" to JsonPrimitive(finger))))
@@ -176,7 +176,7 @@ internal class Swipe(f: ScreenFamily) : ActingTool(
     override val gateTarget: GateTarget get() = GateTarget.Swipe
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution =
-        ctx.action(swipeNormalized(ctx, a.coord("startX")!!, a.coord("startY")!!, a.coord("endX")!!, a.coord("endY")!!, (a.int("durationMs", 50, 5000) ?: 400).toLong()), reportsEffect = true)
+        ctx.action(swipeNormalized(ctx, a.coord("startX")!!, a.coord("startY")!!, a.coord("endX")!!, a.coord("endY")!!, (a.int("durationMs", 50, 5000) ?: 400).toLong()))
 }
 
 private sealed interface FieldAim {
@@ -264,15 +264,15 @@ internal class TypeText(f: ScreenFamily) : ActingTool(
 internal class ClearText(f: ScreenFamily) : ActingTool(f, "clear_text", Verb.ClearText, Risk.Write, "Clear field", REF_FIELDS + POINT_FIELDS) {
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution = when (val at = aim(a, ctx)) {
         FieldAim.Stale -> refExpired(Feedback["located_stale"], "located_stale")
-        is FieldAim.Point -> ctx.action(ctx.screen.clearAt(at.x, at.y), reportsEffect = true).pointedAt(at.located, at.unverified)
-        is FieldAim.Ref -> ctx.withPortRef(at.at) { r -> ctx.action(ctx.screen.clearText(r?.first, r?.second), reportsEffect = true) }
+        is FieldAim.Point -> ctx.action(ctx.screen.clearAt(at.x, at.y)).pointedAt(at.located, at.unverified)
+        is FieldAim.Ref -> ctx.withPortRef(at.at) { r -> ctx.action(ctx.screen.clearText(r?.first, r?.second)) }
     }
 
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? = refTarget(o, r, ctx.session.lastSnapshot) ?: at(o).takeIf { "x" in o }
 }
 
 internal class Back(f: ScreenFamily) : ActingTool(f, "back", Verb.Back, Risk.Write, "Back") {
-    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution = ctx.action(ctx.screen.back(), reportsEffect = true)
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution = ctx.action(ctx.screen.back())
 }
 
 internal class PressKey(f: ScreenFamily) : ActingTool(
@@ -285,7 +285,7 @@ internal class PressKey(f: ScreenFamily) : ActingTool(
         val key = a.str("key")!!
         val code = PressKeys.resolve(key) ?: throw ArgError("key", "key '$key' is not allowed; allowed keys: ${keyNames(family).joinToString(", ")}")
         if (family.keys != null && code !in family.keys) throw ArgError("key", family.keysHint ?: "not allowed here")
-        return ctx.action(ctx.screen.pressKey(code), reportsEffect = true)
+        return ctx.action(ctx.screen.pressKey(code))
     }
 
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? = o.argStr("key")

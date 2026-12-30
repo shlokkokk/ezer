@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.engine.screen
 
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
@@ -7,6 +8,7 @@ import com.shlok.ezer.core.screen.uistate.UiStates
 import com.shlok.ezer.core.tool.Verb
 import kotlin.math.hypot
 import kotlin.math.max
+import kotlin.math.roundToInt
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -64,7 +66,8 @@ data class InterfaceDiff(val added: Int, val removed: Int, val moved: Int, val e
 
         private fun content(e: UiElement) = listOf(e.role, e.name, e.resourceId.orEmpty(), e.hint)
 
-        private fun near(a: UiElement, b: UiElement) = distance(a, b) <= EffectTuning.NEAR
+            /** Without a place on the screen the id has to do. */
+        private fun near(a: UiElement, b: UiElement) = if (a.bounds.size != 4 || b.bounds.size != 4) a.resourceId != null else distance(a, b) <= EffectTuning.NEAR
     }
 }
 
@@ -88,14 +91,15 @@ data class ActionEffect(
             for ((name, count) in listOf("added" to d.added, "removed" to d.removed, "moved" to d.moved, "edited" to d.edited, "toggled" to d.toggled)) if (count > 0) put(name, count)
             if (d.focusMoved) put("focusMoved", true)
         }
-        frame?.let { put("frameChanged", it.whole) }
-        readback?.let { put("readback", if (it.secret) HIDDEN else it.text.orEmpty()); put("readbackMatches", it.matches) }
+        frame?.let { put("frameChanged", (it.whole * 100).roundToInt() / 100.0) }
+        readback?.let { put("readback", if (it.secret) HIDDEN else it.text.orEmpty().takeWhole(READBACK_CHARS)); put("readbackMatches", it.matches) }
         if (loading) put("mayStillBeLoading", true)
         if (treeBlind) put("treeBlind", true)
     }
 
     companion object {
         const val HIDDEN: String = "(hidden)"
+        private const val READBACK_CHARS = 200
         private val BLIND_VERBS = setOf(Verb.Tap, Verb.PhoneGesture)
 
         /** Whether the elements of [before] could not show what the action did. [region]: where it was done. */
@@ -139,7 +143,7 @@ data class ActionEffect(
             port.onUserScreen?.let { return NewPlace(it, "app", buildJsonObject { put("package", it); put("onUserScreen", true) }) }
             val (was, web) = before?.web to after?.web
             if (was != null || web != null) {
-                if (was == null || web == null || page(was.url) == page(web.url)) return null
+                if (was == null || web == null || was.tabId == web.tabId && page(was.url) == page(web.url)) return null
                 return NewPlace(after?.packageName ?: web.url, "web", buildJsonObject { put("url", web.url); put("title", web.title); put("tabId", web.tabId) })
             }
             val pkg = after?.packageName
@@ -165,7 +169,7 @@ data class ActionEffect(
 }
 
 private fun distance(a: UiElement, b: UiElement): Int {
-    if (a.bounds.size != 4 || b.bounds.size != 4) return Int.MAX_VALUE
+    if (a.bounds.size != 4 || b.bounds.size != 4) return 0
     fun apart(i: Int) = (a.bounds[i] + a.bounds[i + 2] - b.bounds[i] - b.bounds[i + 2]) / 2.0
     return hypot(apart(0), apart(1)).toInt()
 }

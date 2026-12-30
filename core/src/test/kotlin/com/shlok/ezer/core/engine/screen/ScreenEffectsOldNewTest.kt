@@ -52,10 +52,10 @@ class ScreenEffectsOldNewTest {
     private fun short(s: ScreenSnapshot?) = s?.run { "$packageName ${web?.url} $changedDuringRead " + elements.joinToString("\n  ", "\n  ") { "${it.role}|${it.name}|${it.resourceId}|${it.bounds}|${it.centerX},${it.centerY} ${if (it.editable) "E" else ""}${if (it.focused) "F" else ""}${if (it.hint) "H" else ""}${if (it.secret) "S" else ""} ${it.states}" } }
 
     private fun pair(): Pair<ScreenSnapshot, ScreenSnapshot> {
-        val s = made.screen(false).let { a -> a.copy(elements = a.elements.filter { it.bounds.size == 4 }) }.let { a -> if (r.nextBoolean()) a else a.copy(elements = a.elements.take(r.nextInt(4))) }
+        val s = made.screen(false).let { a -> a.copy(elements = a.elements.map { if (r.nextInt(12) == 0) it.copy(name = it.name + "long ".repeat(50)) else it }) }.let { a -> if (r.nextBoolean()) a else a.copy(elements = a.elements.take(r.nextInt(4))) }
         fun shifted(a: ScreenSnapshot) = a.copy(elements = a.elements.map { e -> r.nextInt(-150, 150).let { d -> if (e.bounds.size == 4 && r.nextInt(5) == 0) e.copy(bounds = e.bounds.map { it + d }) else e } })
         val later = shifted(if (r.nextInt(5) == 0) s else made.later(s))
-        fun web(a: ScreenSnapshot) = a.copy(web = WebInfo(listOf("https://a.b/x", "https://a.b/x#y", "https://a.b/x?q", "https://www.c.d:8/z", "about:blank", "").random(r), listOf("T", "").random(r), "1", 200))
+        fun web(a: ScreenSnapshot) = a.copy(web = WebInfo(listOf("https://a.b/x", "https://a.b/x#y", "https://a.b/x?q", "https://www.c.d:8/z", "about:blank", "").random(r), listOf("T", "").random(r), listOf("1", "1", "1", "2").random(r), 200))
         return when (r.nextInt(5)) { 0 -> web(s) to web(later); 1 -> s to web(later); 2 -> web(s) to later; else -> s to later }
     }
 
@@ -69,7 +69,7 @@ class ScreenEffectsOldNewTest {
             val (a, b) = pair(); val before = a.takeIf { r.nextInt(8) > 0 }; val after = b.takeIf { r.nextInt(12) > 0 }
             val verb = verbs.random(r); val target = a.elements.filter { it.editable || r.nextInt(3) == 0 }.randomOrNull(r)
             val f = PortFacts(listOf(null, null, true, false).random(r), listOf(null, null, null, "s.w").random(r), r.nextInt(6) == 0, r.nextInt(8) == 0, if (r.nextInt(12) == 0) "u.s" else null)
-            val frame = if (r.nextBoolean()) null else FrameChange(listOf(0.0, 0.02, 0.6).random(r), listOf(null, 0.0, 0.5).random(r))
+            val frame = if (r.nextBoolean()) null else FrameChange(listOf(0.0, 0.02, 0.6, r.nextDouble()).random(r), listOf(null, 0.0, 0.5, r.nextDouble()).random(r))
             val typed = listOf(null, "Send", "S end", "3", "", "send").random(r); val (enter, secret) = (r.nextInt(5) == 0) to (r.nextInt(6) == 0)
             val was = OldEffect.classify(verb, before, after, OldFacts(f.changed, f.switchedTo, f.verified, f.loading, f.onUserScreen), frame?.let { OldChange(it.whole, it.region) }, target, typed, enter, secret)
             val now = ActionEffect.classify(verb, before, after, f, frame, target, typed, enter, secret)

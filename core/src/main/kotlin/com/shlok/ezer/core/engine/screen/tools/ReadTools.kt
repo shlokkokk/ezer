@@ -1,8 +1,6 @@
 package com.shlok.ezer.core.engine.screen.tools
 
 import com.shlok.ezer.core.device.access.AppAccessDenied
-import com.shlok.ezer.core.engine.screen.ScreenDiagnosis
-import com.shlok.ezer.core.engine.screen.ScreenState
 import com.shlok.ezer.core.engine.screen.session.Located
 import com.shlok.ezer.core.engine.screen.session.locator
 import com.shlok.ezer.core.engine.screen.session.screen
@@ -10,7 +8,11 @@ import com.shlok.ezer.core.engine.screen.session.session
 import com.shlok.ezer.core.engine.screen.sight.LocateResult
 import com.shlok.ezer.core.engine.screen.sight.ScreenUnavailable
 import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.screen.uistate.ScreenCheck
+import com.shlok.ezer.core.screen.uistate.ScreenDiagnosis
 import com.shlok.ezer.core.screen.uistate.ScreenFamily
+import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
+import com.shlok.ezer.core.screen.uistate.ScreenState
 import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext
@@ -151,37 +153,39 @@ internal class FindVisually(f: ScreenFamily) : ScreenTool(
 /** Says what is wrong with a screen that does not react. */
 internal class Diagnose(f: ScreenFamily) : ScreenTool(f, "diagnose", Verb.Diagnose, Risk.Write, "Check screen") {
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
-        val check = ctx.screen.checkScreen()
-        if (check == null) {
-            val s = ctx.session.snapshot()
-            val usable = s.elements.any { it.meaningful }
-            return ok { 
-                put(family.placeKey, s.packageName ?: s.unreadableApp); put("usable", usable); put("needsHuman", false)
-                if (s.unreadableApp != null) put("hint", Feedback.format("unreadable_window", "app" to s.unreadableApp)) else if (!usable) put("hint", Feedback["screen.no_elements"])
-             }
-        }
-        val state = check.state.wire
-        val usable = state == ScreenState.NORMAL.wire && !check.needsHuman
-        val hint = when {
-            check.cause == ScreenDiagnosis.UNSUPPORTED_BROWSER || check.takeoverReason == ScreenDiagnosis.UNSUPPORTED_BROWSER -> Feedback["unsupported_browser"]
-            check.cause == ScreenDiagnosis.DISPLAY_CAPTURE || check.takeoverReason == ScreenDiagnosis.DISPLAY_CAPTURE -> Feedback["display_capture_unavailable"]
-            check.cause == ScreenDiagnosis.NO_WINDOW -> Feedback[family.emptyHint]
-            check.cause == ScreenDiagnosis.UNREADABLE_WINDOW -> Feedback.format("unreadable_window", "app" to check.currentApp)
-            state == ScreenState.PROTECTED.wire -> Feedback["protected"]
-            check.takeoverReason == "access_blocked" -> Feedback["barrier.access_blocked"]
-            check.needsHuman -> Feedback.format("screen.needs_human", "reason" to check.takeoverReason)
-            state == ScreenState.BLANK.wire -> Feedback["screen.blank"]
-            state == ScreenState.LOADING.wire -> Feedback["screen.loading"]
-            else -> null
-        }
+        val check = ctx.screen.checkScreen() ?: return fromElements(ctx.session.snapshot())
         return ok {
             put(family.placeKey, check.currentApp)
-            put("state", state)
-            put("usable", usable)
+            put("state", check.state.wire)
+            put("usable", check.state == ScreenState.NORMAL)
             put("needsHuman", check.needsHuman)
             check.takeoverReason?.let { put("takeoverReason", it) }
             check.cause?.let { put("cause", it) }
-            hint?.let { put("hint", it) }
+            advice(check)?.let { put("hint", it) }
+        }
+    }
+
+    /** For a surface that does not check itself: with one element that says something the screen can be used. */
+    private fun fromElements(s: ScreenSnapshot): ToolExecution {
+        val usable = s.elements.any { it.meaningful }
+        return ok {
+            put(family.placeKey, s.packageName ?: s.unreadableApp)
+            put("usable", usable)
+            put("needsHuman", false)
+            if (!usable) put("hint", if (s.unreadableApp == null) Feedback["screen.no_elements"] else Feedback.format("unreadable_window", "app" to s.unreadableApp))
+        }
+    }
+
+    private fun advice(check: ScreenCheck): String? = when (check.state) {
+        ScreenState.NORMAL -> Feedback["unsupported_browser"].takeIf { check.takeoverReason == ScreenDiagnosis.UNSUPPORTED_BROWSER }
+        ScreenState.LOADING -> Feedback["screen.loading"]
+        ScreenState.PROTECTED -> Feedback["protected"]
+        ScreenState.CAPTURE_UNAVAILABLE -> Feedback["display_capture_unavailable"]
+        ScreenState.NEEDS_HUMAN -> if (check.takeoverReason == "access_blocked") Feedback["barrier.access_blocked"] else Feedback.format("screen.needs_human", "reason" to check.takeoverReason)
+        ScreenState.BLANK -> when {
+            check.currentApp == null && check.cause == ScreenDiagnosis.NO_WINDOW -> Feedback[family.emptyHint]
+            check.currentApp != null && check.cause == ScreenDiagnosis.UNREADABLE_WINDOW -> Feedback.format("unreadable_window", "app" to check.currentApp)
+            else -> Feedback["screen.blank"]
         }
     }
 }

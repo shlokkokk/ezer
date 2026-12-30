@@ -246,14 +246,15 @@ internal class Interfaces(surfaces: List<Surface>, stableRefs: Boolean, private 
 
     override suspend fun imageNow(): Pair<ByteArray, Int>? = if (config.visionEnabled) session.currentFrame() else null
 
-    override suspend fun viewNow(): ToolDispatcher.Glance? = if (config.visionEnabled && session.peek()?.hasWindow == true) session.currentView(rechecked = !config.adaptiveVision) else null
+    override suspend fun viewNow(): ToolDispatcher.Glance? = if (config.visionEnabled && session.somethingOpen()) session.currentView(rechecked = !config.adaptiveVision) else null
 
     override fun setVisible(ids: Set<String>) = sessions.values.forEach { it.visible = ids }
 
     override suspend fun mode(): String? = focus.current.mode?.invoke()
 
     companion object {
-        private const val LOOK_MS = 1_500L
+        /** A busy phone may need long for one look. Without it a risky action is not checked against the screen. */
+        private const val LOOK_MS = 20_000L
         private const val LISTED = 6
         private const val BUTTON = "Button"
         private val CONFLICTS = listOf("ref", "snapshotId", "x", "y")

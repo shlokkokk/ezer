@@ -14,6 +14,9 @@ import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.OpenedElsewhere
 import com.shlok.ezer.core.screen.uistate.PageDialog
+import com.shlok.ezer.core.screen.uistate.ScreenCheck
+import com.shlok.ezer.core.screen.uistate.ScreenDiagnosis
+import com.shlok.ezer.core.screen.uistate.ScreenState
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.Surface
@@ -55,6 +58,7 @@ class ScreenOldNewTest {
     private class World(seed: Int, val now: () -> Long, val log: MutableList<String>, val web: Boolean, name: String) {
         val r = Random(seed)
         private val tag = name
+        private val sluggish = seed % 5 == 0
         var shown = screen()
         private var picture = FRAME_A
         private var count = 0
@@ -76,11 +80,14 @@ class ScreenOldNewTest {
             val pkg = if (web) "a.example" else listOf("com.a", "com.a", "com.b").random(r)
             val s = ScreenSnapshot("x", pkg, List(listOf(0, 1, 2, 3, 6, 8, 12).random(r), ::element), 1080, 2400, changedDuringRead = r.nextInt(8) == 0)
             if (web) return s.copy(web = WebInfo("https://a.example/${r.nextInt(3)}", listOf("Title", "", "Two\nlines").random(r), "t1", 200, dialog = if (r.nextInt(12) == 0) PageDialog("prompt", "Your\nname?", "x") else null).let { w -> listOf(0, 0, 0, 4).random(r).let { w.copy(truncated = it > 0, omitted = it) } })
-            return when (r.nextInt(16)) {
+            return when (r.nextInt(20)) {
                 0 -> s.copy(protected = true)
                 1 -> s.copy(hasWindow = false, packageName = null, elements = emptyList())
                 2 -> s.copy(unreadableApp = "com.b", packageName = null, elements = emptyList())
                 3 -> s.copy(captureError = "display_capture_unavailable")
+                5 -> s.copy(unreadableApp = "com.b")
+                6 -> s.copy(unreadableApp = "com.b", captureError = "display_capture_unavailable", elements = emptyList())
+                7 -> s.copy(hasWindow = false, packageName = s.packageName.takeIf { r.nextBoolean() })
                 4 -> s.copy(opened = OpenedElsewhere("com.c", "C", pulledBack = r.nextBoolean()))
                 else -> s
             }
@@ -107,6 +114,7 @@ class ScreenOldNewTest {
 
         private suspend fun act(what: String): ActionResult { say(what); return outcome().also { if (it is ActionResult.Ok) step() } }
         private fun say(what: String) { log += "$tag ${now()} $what" }
+        private suspend fun slow() { if (sluggish && r.nextInt(6) == 0) delay(r.nextLong(200, 4_000)) }
         private fun fails(what: String) { say(what); if (r.nextInt(60) == 0) error("broken") }
         private fun ScreenSnapshot.told() = "$packageName $unreadableApp $protected $captureError ${elements.map { "${it.role}:${it.name}" + if (it.secret) "*" else "" }}"
 
@@ -114,10 +122,18 @@ class ScreenOldNewTest {
             override val appAccess = AppAccessPolicy { access }
             override suspend fun checkAppAccess() { say("access"); if (r.nextInt(80) == 0) throw AppAccessDenied("app_blocked", "com.b") }
             override suspend fun snapshot(): ScreenSnapshot { fails("snapshot ${shown.told()}"); return shown.copy(snapshotId = "port${++count}") }
-            override suspend fun peek(): ScreenSnapshot { fails("peek ${shown.told()}"); return shown.copy(snapshotId = "peek${++count}") }
+            override suspend fun peek(): ScreenSnapshot { fails("peek ${shown.told()}"); slow(); return shown.copy(snapshotId = "peek${++count}") }
             override suspend fun screenshotPng(): ByteArray? { say("png"); return picture.takeIf { r.nextInt(15) > 0 } }
             override suspend fun isProtected(): Boolean { say("isProtected"); return shown.protected || r.nextInt(30) == 0 }
-            override suspend fun frameGrid(): FrameGrid? { say("grid"); return if (r.nextInt(3) == 0) null else FrameGrid(24, 48, IntArray(24 * 48) { shown.elements.size * 9 }) }
+            override suspend fun checkScreen(): ScreenCheck? {
+                say("check")
+                if (r.nextInt(3) == 0) return null
+                return ScreenCheck(
+                    ScreenState.entries.random(r), listOf(null, "com.a").random(r), r.nextBoolean(), listOf(null, "access_blocked", "captcha", ScreenDiagnosis.UNSUPPORTED_BROWSER).random(r),
+                    listOf(null, ScreenDiagnosis.NO_WINDOW, ScreenDiagnosis.UNREADABLE_WINDOW, ScreenDiagnosis.DISPLAY_CAPTURE).random(r),
+                )
+            }
+            override suspend fun frameGrid(): FrameGrid? { say("grid"); slow(); return if (r.nextInt(3) == 0) null else FrameGrid(24, 48, IntArray(24 * 48) { shown.elements.size * 9 }) }
             override suspend fun readVisibleText(): List<VisibleTextLine>? {
                 fails("ocr")
                 if (r.nextInt(10) == 0) delay(6_000)
@@ -147,7 +163,7 @@ class ScreenOldNewTest {
     private class Side(
         val tools: List<AgentTool>, val layer: (ToolContext, List<Surface>, Boolean) -> SurfaceLayer, val vision: OldVisionService?,
         val described: suspend SurfaceLayer.(AgentTool, JsonObject) -> Pair<JsonObject, String>, val report: suspend SurfaceLayer.(AgentTool, JsonObject) -> String, val access: suspend SurfaceLayer.(AgentTool, Boolean) -> Unit,
-        val aside: suspend SurfaceLayer.(Int) -> String,
+        val aside: suspend SurfaceLayer.(Int) -> String, val textOnly: suspend SurfaceLayer.(suspend () -> ToolExecution) -> ToolExecution,
     )
 
     private fun replies(seed: Int): FakeModel {
@@ -200,7 +216,9 @@ class ScreenOldNewTest {
                 d.misaimed(tool.def.name, args)?.let { log += "misaimed ${it.content}"; return@repeat }
                 log += "target ${side.report(layer, tool, args)}"
                 d.aim(tool.def.name, args)
-                val t = d.execute(Part.ToolCall("c$i", tool.def.name, args.toString()))
+                val act = suspend { d.execute(Part.ToolCall("c$i", tool.def.name, args.toString())) }
+                // The steps of phone_run and phone_do_each run like this.
+                val t = if (r.nextInt(4) == 0) side.textOnly(layer) { log += "text only"; act() } else act()
                 d.release(t.content["ok"].toString() == "true")
                 log += show(t)
                 log += "last ${side.report(layer, tool, args)} ${d.portRecord(tool.def.name, args)}"
@@ -226,7 +244,7 @@ class ScreenOldNewTest {
             "describe" -> """{"task":"look","reason":"why"}"""
             "find_visually" -> pick("""{"target":"the ${WORDS.random(r)} button"}""", """{"target":"it","text":"${WORDS.random(r).ifBlank { "Send" }}"}""")
             "tap" -> pick("{$byRef}", "{$byRef}", "{$point}", """{$point,"target":"Thing"}""", "{$words}", "{$words}", """{$byRef,"clicks":2}""", """{$point,"holdMs":600}""", """{"x":5}""", "{}", """{$byRef,$point}""", """{$byRef,"holdMs":700}""", """{"role":"button"}""", """{$words,$point}""")
-            "scroll" -> pick("""{"direction":"down"}""", """{"direction":"up","amount":2}""", """{"direction":"left"}""", """{"direction":"right","amount":9,$point}""", """{"direction":"down",$point}""", """{"direction":"over"}""", """{"direction":"down","x":4}""")
+            "scroll" -> pick("""{"direction":"down"}""", """{"direction":"up","amount":2}""", """{"direction":"left"}""", """{"direction":"down","amount":3}""", """{"direction":"right","amount":9,$point}""", """{"direction":"down",$point}""", """{"direction":"over"}""", """{"direction":"down","x":4}""")
             "swipe" -> """{"startX":${r.nextInt(1000)},"startY":10,"endX":500,"endY":${r.nextInt(1000)}}"""
             "type_text" -> pick("""{"text":"Hello"}""", """{"text":"Send","pressEnter":true}""", """{"text":"Hello",$byRef}""", """{"text":"Hello","pressEnter":true,$byRef}""", """{"text":"Hello",$point}""", """{"text":"Hello",$words}""", """{"text":"Hello",$words}""", """{"text":""}""", """{"text":" "}""")
             "clear_text" -> pick("{}", "{$byRef}", "{$point}")
@@ -259,6 +277,7 @@ class ScreenOldNewTest {
                 else -> session.movedByEzer().toString() + session.stale + session.reads
             }
         },
+        { act -> (this as OldInterfaces).session.textOnly { act() } },
     )
 
     private fun new(seed: Int): Side = VisionService(listOf(replies(seed)), JvmTestImageOps).let { sight ->
@@ -286,6 +305,7 @@ class ScreenOldNewTest {
                     else -> session.movedByEzer().toString() + session.stale + session.reads
                 }
             },
+            { act -> (this as Interfaces).session.textOnly { act() } },
         )
     }
 
@@ -313,6 +333,8 @@ class ScreenOldNewTest {
                 now.startsWith("step ") && "(@" in now -> hidden++
                 // What a password field shows stays hidden, also once the app no longer marks it as one.
                 "\"readback\":\"(hidden)\"" in now -> hidden++
+                // So it is not known either whether it was cleared, and one more look is taken.
+                before.last { it.startsWith("==") }.let { "clear_text" in it || "type_text" in it } && " peek " in now && old.getOrNull(at).orEmpty().contains("\"readbackMatches\":true") -> hidden++
                 // The text next to look-alikes is never taken from a password field any more.
                 "element_ambiguous" in now && "*" in before.last { "snapshot " in it } -> hidden++
                 else -> assertEquals("seed $seed\n" + before.takeLast(14).joinToString("\n") { it.take(300) }, old.getOrNull(at).toString(), now)

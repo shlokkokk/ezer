@@ -45,7 +45,7 @@ internal val ToolContext.locator: Locator? get() = session.locator
 internal fun ToolContext.clearLocated() = session.clearLocated()
 
 /** The result of an action, as the model gets it. */
-internal fun ToolContext.action(r: ActionResult, reportsEffect: Boolean = false): ToolExecution = when (r) {
+internal fun ToolContext.action(r: ActionResult): ToolExecution = when (r) {
     is ActionResult.Failed -> when {
         r.reason == "ref_expired" -> refExpired(Feedback["ref_expired"], "element_lost")
         else -> {

@@ -172,6 +172,11 @@ internal class ScreenSession(val surface: Surface, stableRefs: Boolean, private 
 
     private var current: ModelSnapshot? = null
 
+    private val ScreenSnapshot.nothingOpen: Boolean get() = packageName == null && elements.isEmpty() && !hasWindow
+
+    /** Whether there is anything to show. */
+    suspend fun somethingOpen(): Boolean = peek()?.nothingOpen == false
+
     /** A window without anything in it, which an app shows while it opens. */
     private fun blank(s: ScreenSnapshot) = s.hasWindow && !s.protected && s.unreadableApp == null && s.elements.size <= 1 && s.elements.none { it.name.isNotBlank() }
 
@@ -248,8 +253,7 @@ internal class ScreenSession(val surface: Surface, stableRefs: Boolean, private 
     /** Why the screen is not what the model may expect, and what to do about it. */
     private fun JsonObjectBuilder.state(s: ScreenSnapshot, read: TreeRead, after: Boolean = false) {
         val unreadable = !s.protected && s.captureError == null && s.unreadableApp != null && s.elements.none { it.meaningful } && read.lines.isEmpty()
-        s.captureError?.let { put("captureError", it) }
-        if (s.protected) put("protected", true)
+        if (s.protected) put("protected", true) else s.captureError?.let { put("captureError", it) }
         if (unreadable) put("readable", false)
         val hint = when {
             s.protected -> Feedback["protected"]
@@ -258,7 +262,7 @@ internal class ScreenSession(val surface: Surface, stableRefs: Boolean, private 
                 val app = "app" to s.unreadableApp
                 if (!read.check.poor) Feedback.format("unreadable_window", app) else Feedback.format("unreadable_window.fallback", app, "fallback" to treeHint(read))
             }
-            s.packageName == null && s.elements.isEmpty() && !s.hasWindow -> if (!after) Feedback[surface.family.emptyHint] else null
+            s.nothingOpen -> if (!after) Feedback[surface.family.emptyHint] else null
             read.check.poor -> treeHint(read)
             else -> null
         }
@@ -330,7 +334,7 @@ internal class ScreenSession(val surface: Surface, stableRefs: Boolean, private 
     /** The picture of the screen now, and the number the model can look it up by. */
     suspend fun currentFrame(): Pair<ByteArray, Int>? {
         val s = peek() ?: return null
-        if (s.protected || !s.hasWindow || s.captureError != null || attempt { screen.isProtected() } != false) return null
+        if (s.protected || s.nothingOpen || s.captureError != null || attempt { screen.isProtected() } != false) return null
         val png = picture(s) ?: return null
         return png to remember(s, png, emptyList())
     }
@@ -343,8 +347,9 @@ internal class ScreenSession(val surface: Surface, stableRefs: Boolean, private 
 
     /** [r] with the screen and its picture. */
     suspend fun withFrame(r: ToolExecution): ToolExecution {
-        if (textOnlyDepth > 0 || peek()?.hasWindow != true) return r
-        val seen = attempt { observe(withImage = true, recordFrame = false, rechecked = true) } ?: return r
+        if (!somethingOpen()) return r
+        val pictured = textOnlyDepth == 0
+        val seen = attempt { observe(withImage = pictured, recordFrame = false, rechecked = pictured) } ?: return r
         prime(lastSnapshot!!)
         val content = buildJsonObject {
             r.content.forEach { (k, v) -> put(k, v) }
@@ -356,7 +361,6 @@ internal class ScreenSession(val surface: Surface, stableRefs: Boolean, private 
 
     /** [r] with what is different on the screen from what the model was shown. Null when it cannot be read. */
     suspend fun withScreen(r: ToolExecution): ToolExecution? {
-        if (textOnlyDepth > 0) return r
         settle(INLINE_SETTLE_MS)
         val s = attempt { snapshot() } ?: return null
         prime(s)
@@ -364,7 +368,7 @@ internal class ScreenSession(val surface: Surface, stableRefs: Boolean, private 
         val read = readTree(s)
         val reason = if (pictures.adaptive) reason(s, read) else null
         val always = pictures.seen && !pictures.adaptive
-        val png = if (pictures.recorded || always || reason != null) picture(s) else null
+        val png = if (textOnlyDepth == 0 && (pictures.recorded || always || reason != null)) picture(s) else null
         val given = png?.takeIf { always || reason != null }
         val id = remember(s, png, read.lines)
         val whole = ScreenJson.elements(s, elementsLimit).first
@@ -421,12 +425,12 @@ internal class ScreenSession(val surface: Surface, stableRefs: Boolean, private 
         val p = pendingProbe ?: return
         stale = true
         withTimeoutOrNull(EffectTuning.PROBE_MS) {
-            peek()?.let { p.before = it }
-            grid()?.let { p.frame = it }
+            p.before = peek()
+            p.frame = grid()
         }
     }
 
-    private suspend fun grid(): FrameGrid? = if (textOnlyDepth > 0) null else attempt { screen.frameGrid() }?.let { FrameGrid(it.cols, it.rows, it.luma) }
+    private suspend fun grid(): FrameGrid? = attempt { screen.frameGrid() }?.let { FrameGrid(it.cols, it.rows, it.luma) }
 
     private suspend fun settle(ms: Long) = StepTimer.settle { attempt { screen.waitStable(ms) } }
 
@@ -441,16 +445,20 @@ internal class ScreenSession(val surface: Surface, stableRefs: Boolean, private 
         fun judge(frame: FrameGrid?) = ActionEffect.classify(
             verb, probe.before, after, port, FrameDiff.compare(probe.frame, frame, region), target, typed, word("pressedEnter")?.booleanOrNull == true, target?.secret == true || word("secret")?.booleanOrNull == true,
         )
-        var effect: ActionEffect? = null
+        // When the phone is too slow to be looked at, what the phone itself said has to do.
+        var effect = judge(null)
+        var limit: String? = null
         withTimeoutOrNull(EffectTuning.BUDGET_MS) {
             after = primed?.second ?: run {
-                if (r.changed == null) settle(EffectTuning.SETTLE_MS)
+                if (r.changed == null && "settled" !in r.content) settle(EffectTuning.SETTLE_MS)
                 peek()
             }
+            limit = LimitNotice.find(probe.before, after)
             effect = judge(grid())
             if (effect?.kind == EffectKind.NoEffect) {
                 StepTimer.settle { delay(EffectTuning.RECHECK_MS) }
                 after = peek()
+                limit = limit ?: LimitNotice.find(probe.before, after)
                 effect = judge(grid())
             }
         }
@@ -460,7 +468,6 @@ internal class ScreenSession(val surface: Surface, stableRefs: Boolean, private 
         val changed = e.kind != EffectKind.NoEffect
         if (changed && !read) stale = true
         val old = stale && !read
-        val limit = LimitNotice.find(probe.before, after)
         val hint = listOfNotNull(
             limit?.let { Feedback.format("effect.limit_reached", "text" to it) },
             if (e.kind == EffectKind.PlaceChanged && "opened" in r.content) null else EffectFeedback.hint(e, verb, port.switchedTo != null),
@@ -480,7 +487,7 @@ internal class ScreenSession(val surface: Surface, stableRefs: Boolean, private 
     }
 
     /** Whether the elements of [s] leave out much of what is on the screen. */
-    fun treeBlind(s: ScreenSnapshot): Boolean = (lastTree?.takeIf { s === lastSnapshot } ?: TreeAdequacy.ofTree(s)).poor
+    fun treeBlind(s: ScreenSnapshot): Boolean = surface.id == PHONE && (TreeAdequacy.ofTree(s).takeIf { it.quality != null } ?: lastTree)?.poor == true
 
     /** One more look before the task is called done. [readPage]: more of the page than is in sight. */
     suspend fun freshLook(withImage: Boolean, readPage: suspend () -> Observation? = { null }): Look {

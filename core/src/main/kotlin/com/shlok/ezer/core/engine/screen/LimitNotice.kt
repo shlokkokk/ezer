@@ -4,7 +4,7 @@ import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 
 /** Finds what an app says when one has done something too often. */
 object LimitNotice {
-    /** Longer ones explain, they do not announce. */
+    /** Longer ones explain, they do not announce. Counted without spaces. */
     private const val MAX_CHARS = 120
 
     /** Without spaces. */
@@ -14,17 +14,17 @@ object LimitNotice {
     )
     private val REACHED = Regex("(reached|exceeded|hit)[^,.!?]{0,16}(limit|quota|cap)")
 
-    /** The notice on [after] that was not there [before]. */
+    /** The notice on [after] that was not there [before], no longer than a line. */
     fun find(before: ScreenSnapshot?, after: ScreenSnapshot?): String? {
         if (after == null) return null
-        val old = before?.let(::texts).orEmpty().toSet()
-        return texts(after).firstOrNull { it !in old && it.length <= MAX_CHARS && says(it) }
+        val old = before?.let(::texts).orEmpty().mapTo(HashSet(), ::plain)
+        return texts(after).firstOrNull { text -> plain(text).let { it.length <= MAX_CHARS && it !in old && says(it) } }?.trim()?.take(MAX_CHARS)
     }
 
-    private fun says(text: String): Boolean {
-        val plain = text.lowercase().filterNot(Char::isWhitespace)
-        return WORDS.any { it in plain } || REACHED.containsMatchIn(plain)
-    }
+    private fun says(plain: String): Boolean = WORDS.any { it in plain } || REACHED.containsMatchIn(plain)
 
-    private fun texts(s: ScreenSnapshot): List<String> = (s.elements.filter { !it.editable && !it.secret }.map { it.name } + listOfNotNull(s.web?.dialog?.message)).map { it.trim() }.filter { it.isNotEmpty() }
+    private fun plain(text: String): String = text.lowercase().filterNot(Char::isWhitespace)
+
+    /** Neither what somebody typed nor what a field asks for. */
+    private fun texts(s: ScreenSnapshot): List<String> = s.elements.filter { !it.editable && !it.hint && !it.secret }.map { it.name } + listOfNotNull(s.web?.dialog?.message)
 }

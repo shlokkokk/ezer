@@ -36,13 +36,13 @@ class ScreenWordsOldNewTest {
 
     @Test fun limitsAreFoundAsBefore() {
         assertEquals(OldNotice.WORDS, LimitNotice.WORDS)
-        val bits = listOf("You have", "reached", "exceeded", "hit", "the", "your", "daily", "limit", "quota", "cap", "capital", "today's", ",", "!", "Too many", "attempts", "requests", "Try again", "tomorrow", "later", "come back", "out of", "used up", "no more", "-", "  ", "\n", "White", "x".repeat(60))
+        val bits = listOf("You have", "reached", "exceeded", "hit", "the", "your", "daily", "limit", "quota", "cap", "capital", "today's", ",", "!", "Too many", "attempts", "requests", "Try again", "tomorrow", "later", "come back", "out of", "used up", "no more", "-", "  ", "\n", "White", "x".repeat(60), "x".repeat(20), "Limit", "REACHED")
         repeat(20_000) {
             fun text() = List(r.nextInt(1, 8)) { bits.random(r) }.joinToString(if (r.nextInt(5) == 0) "" else " ")
-            fun screen(kept: List<UiElement>) = ScreenSnapshot("s", "a", kept + List(r.nextInt(4)) { el(text(), editable = r.nextInt(6) == 0) }, 100, 100, web = if (r.nextInt(3) == 0) WebInfo("u", "t", "1", 200, dialog = PageDialog("alert", text())) else null)
+            fun screen(kept: List<UiElement>) = ScreenSnapshot("s", "a", kept + List(r.nextInt(4)) { el(text(), editable = r.nextInt(6) == 0).let { e -> if (r.nextInt(8) == 0) e.copy(hint = true) else e } }, 100, 100, web = if (r.nextInt(3) == 0) WebInfo("u", "t", "1", 200, dialog = PageDialog("alert", text())) else null)
             val before = if (r.nextInt(5) == 0) null else screen(emptyList())
-            val after = screen(before?.elements.orEmpty().filter { r.nextBoolean() })
-            assertEquals("$before $after", OldNotice.find(before, after), LimitNotice.find(before, after))
+            val after = screen(before?.elements.orEmpty().filter { r.nextBoolean() }.map { if (r.nextInt(4) == 0) it.copy(name = it.name.uppercase()) else it })
+            assertEquals("$before $after", OldNotice.find(before, after)?.take(120), LimitNotice.find(before, after))
         }
     }
 
