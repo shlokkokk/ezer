@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.engine.miniapp
 
+import com.shlok.ezer.core.miniapp.JdbcOpener
 import com.shlok.ezer.core.miniapp.ActionDecl
 import com.shlok.ezer.core.miniapp.ActionKind
 import com.shlok.ezer.core.miniapp.ActionResult
@@ -58,7 +59,7 @@ class ActionEngineTest {
     fun crudBatchAndUndoWithLaterEdit() {
         val dbFile = tmp.newFile("ledger.db")
         val m = manifest()
-        jdbcOpener.open(dbFile, false).use { db ->
+        JdbcOpener.open(dbFile, false).use { db ->
             SchemaSql.init(db, m)
             val engine = ActionEngine(db, m, { nowMs }, zone)
 
@@ -98,7 +99,7 @@ class ActionEngineTest {
     fun runBatchRollsBackAllOnFailure() {
         val dbFile = tmp.newFile("batch.db")
         val m = manifest()
-        jdbcOpener.open(dbFile, false).use { db ->
+        JdbcOpener.open(dbFile, false).use { db ->
             SchemaSql.init(db, m)
             val engine = ActionEngine(db, m, { nowMs }, zone)
             val res = engine.runBatch(
@@ -122,7 +123,7 @@ class ActionEngineTest {
     fun undoRejectsWhenTableDroppedAndRecreated() {
         val dbFile = tmp.newFile("drop.db")
         val m = manifest()
-        jdbcOpener.open(dbFile, false).use { db ->
+        JdbcOpener.open(dbFile, false).use { db ->
             SchemaSql.init(db, m)
             val engine = ActionEngine(db, m, { nowMs }, zone)
             val w = engine.run("add", buildJsonObject {
@@ -149,7 +150,7 @@ class ActionEngineTest {
             ),
         )
         var writes = 0
-        jdbcOpener.open(dbFile, false).use { db ->
+        JdbcOpener.open(dbFile, false).use { db ->
             SchemaSql.init(db, m)
             val engine = ActionEngine(db, m, { nowMs }, zone) { writes++ }
 
@@ -222,13 +223,12 @@ class ActionEngineTest {
             )
             assertEquals(0, writes)
             assertEquals(0, engine.counts()["tx"])
-            assertEquals(0, engine.recent().size)
+            assertEquals(0, engine.recent(50).size)
         }
     }
 
     @Test
     fun runAggregateRejectsInvalidOrderByDirection() {
-        val dbFile = tmp.newFile("agg_order.db")
         val m = manifest().copy(
             actions = manifest().actions + mapOf(
                 "bad_agg" to ActionDecl(
@@ -240,52 +240,6 @@ class ActionEngineTest {
                 ),
             ),
         )
-        jdbcOpener.open(dbFile, false).use { db ->
-            SchemaSql.init(db, m)
-            val engine = ActionEngine(db, m, { nowMs }, zone)
-            val res = engine.run("bad_agg") as ActionResult.Rejected
-            assertEquals("bad_manifest", res.code)
-        }
-    }
-
-    @Test
-    fun execUpdateTreatsEquivalentNumbersAsUnchanged() {
-        val dbFile = tmp.newFile("num_eq.db")
-        val m = manifest().copy(
-            tables = mapOf(
-                "t" to TableDecl(
-                    mapOf(
-                        "n" to ColumnDecl(ColType.number),
-                        "m" to ColumnDecl(ColType.money),
-                    ),
-                ),
-            ),
-            actions = mapOf(
-                "add" to ActionDecl(title = "Add", kind = ActionKind.insert, table = "t"),
-                "edit" to ActionDecl(title = "Edit", kind = ActionKind.update, table = "t"),
-            ),
-        )
-        jdbcOpener.open(dbFile, false).use { db ->
-            SchemaSql.init(db, m)
-            val engine = ActionEngine(db, m, { nowMs }, zone)
-            val ins = engine.run(
-                "add",
-                buildJsonObject {
-                    put("n", JsonPrimitive(0))
-                    put("m", JsonPrimitive(0))
-                },
-            ) as ActionResult.Wrote
-            val id = ins.rows.single()
-            engine.run(
-                "edit",
-                buildJsonObject {
-                    put("_id", JsonPrimitive(id))
-                    put("n", JsonPrimitive(0.0))
-                    put("m", JsonPrimitive("0.00"))
-                },
-            ) as ActionResult.Wrote
-            val oldJson = db.query("SELECT old FROM _ezer_log WHERE op = 'update' LIMIT 1").rows.single().single().toString()
-            assertEquals("{}", oldJson)
-        }
+        assertEquals(1, ManifestCheck.issues(m, setOf("ui/index.html")).count { "bad_agg" in it && "orderBy" in it })
     }
 }

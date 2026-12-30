@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.engine.miniapp
 
+import com.shlok.ezer.core.engine.screen.Untrusted
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
@@ -13,251 +14,157 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-/** Tracks values coming from mini app pages using invisible boundary markers. */
+/**
+ * A page of a mini app can put its values into a goal, and they are not the words of the user.
+ * Two characters nobody sees stand around each of them, so that every later step still knows.
+ */
 object PageValues {
-    const val OPEN = '\u2064'
-    const val CLOSE = '\u2062'
-    const val SOURCE = "miniapp page"
+    const val OPEN: Char = '\u2064'
+    const val CLOSE: Char = '\u2062'
+    const val SOURCE: String = "miniapp page"
+    private val BLOCK = Regex("<untrusted(?: source=\"[^\"]*\")?>[\\s\\S]*?</untrusted>")
 
-    fun mark(value: String): String = "$OPEN${plain(value)}$CLOSE"
+    private enum class Kind { Words, Value, Block }
 
-    fun plain(text: String): String = text.filter { it != OPEN && it != CLOSE }
+    private class Piece(val kind: Kind, val text: String)
 
+    private fun isMarked(text: String) = text.any { it == OPEN || it == CLOSE }
+
+    fun mark(value: String): String = plain(value).let { if (it.isEmpty()) it else "$OPEN$it$CLOSE" }
+
+    fun plain(text: String): String = if (isMarked(text)) text.filter { it != OPEN && it != CLOSE } else text
+
+    /**
+     * [text] in pieces. A mark without its partner makes everything on its side a value: a text that
+     * was cut must not turn one into words of the user. A block that is marked as untrusted already stays whole.
+     */
+    private fun pieces(text: String): List<Piece> {
+        val out = ArrayList<Piece>()
+        var from = 0
+        var at = 0
+        fun words() { if (at > from) out += Piece(Kind.Words, text.substring(from, at)) }
+        while (at < text.length) {
+            val block = if (text[at] == '<') BLOCK.matchAt(text, at) else null
+            when {
+                block != null -> { words(); out += Piece(Kind.Block, plain(block.value)); from = block.range.last + 1; at = from }
+                text[at] == CLOSE -> { out.clear(); out += Piece(Kind.Value, plain(text.substring(0, at))); from = ++at }
+                text[at] == OPEN -> {
+                    words()
+                    val next = (at + 1 until text.length).firstOrNull { text[it] == OPEN || text[it] == CLOSE }
+                    if (next == null || text[next] == OPEN) return out.apply { add(Piece(Kind.Value, plain(text.substring(at)))) }
+                    out += Piece(Kind.Value, text.substring(at + 1, next))
+                    from = next + 1
+                    at = from
+                }
+                else -> at++
+            }
+        }
+        words()
+        return out
+    }
+
+    /** The plain text, and for each character whether a page wrote it. */
+    private class Origins(val text: String, val fromPage: BooleanArray)
+
+    private fun origins(text: String): Origins {
+        val pieces = pieces(text)
+        val plain = pieces.joinToString("") { it.text }
+        val fromPage = BooleanArray(plain.length)
+        pieces.fold(0) { at, piece -> (at + piece.text.length).also { if (piece.kind == Kind.Value) fromPage.fill(true, at, it) } }
+        return Origins(plain, fromPage)
+    }
+
+    /** Puts text together again with marks where they belong. */
+    private class Marked {
+        private val out = StringBuilder()
+        private var open = false
+
+        fun add(c: Char, fromPage: Boolean) {
+            if (fromPage != open) out.append(if (fromPage) OPEN else CLOSE)
+            open = fromPage
+            out.append(c)
+        }
+
+        fun done(): String = (if (open) out.append(CLOSE) else out).toString()
+    }
+
+    /**
+     * Puts new text in place of [spans], which count in the plain text. The new text counts as from the
+     * page when anything it stands for was, unless it is one of [ours], like a stand-in for a secret.
+     */
     fun replaceSpans(text: String, spans: List<Pair<IntRange, String>>, ours: Boolean = false): String {
         if (spans.isEmpty()) return text
-        val sorted = spans.sortedBy { it.first.first }
-        val out = StringBuilder(text.length)
-        var cursor = 0
-        for ((range, replacement) in sorted) {
-            if (range.first < cursor || range.first > text.length) continue
-            out.append(text, cursor, range.first)
-            val end = (range.last + 1).coerceAtMost(text.length)
-            if (ours) {
-                val slice = text.substring(range.first, end)
-                val marked = OPEN in slice || CLOSE in slice
-                out.append(if (marked) plain(replacement) else replacement)
-            } else {
-                out.append(replacement)
-            }
-            cursor = end
+        val inOrder = spans.filterNot { it.first.isEmpty() }.sortedBy { it.first.first }
+        if (!isMarked(text)) return StringBuilder(text).apply { for ((range, new) in inOrder.asReversed()) replace(range.first, range.last + 1, new) }.toString()
+        val old = origins(text)
+        val out = Marked()
+        var at = 0
+        for ((range, new) in inOrder) {
+            while (at < range.first) out.add(old.text[at], old.fromPage[at++])
+            val fromPage = !ours && range.any { old.fromPage[it] }
+            for (c in new) out.add(c, fromPage)
+            at = range.last + 1
         }
-        if (cursor < text.length) out.append(text, cursor, text.length)
-        return out.toString()
+        while (at < old.text.length) out.add(old.text[at], old.fromPage[at++])
+        return out.done()
     }
 
-    fun replace(
-        text: String,
-        regex: Regex,
-        ours: Boolean = false,
-        transform: (MatchResult) -> String,
-    ): String {
-        if (OPEN !in text && CLOSE !in text) return regex.replace(text, transform)
-        val out = StringBuilder(text.length)
-        var i = 0
-        val n = text.length
-        while (i < n) {
-            val openIdx = text.indexOf(OPEN, i)
-            val closeIdx = text.indexOf(CLOSE, i)
-            when {
-                closeIdx >= 0 && (openIdx < 0 || closeIdx < openIdx) -> {
-                    val span = text.substring(i, closeIdx)
-                    if (ours) {
-                        out.append(OPEN).append(plain(span)).append(CLOSE)
-                    } else {
-                        out.append(OPEN).append(regex.replace(plain(span), transform)).append(CLOSE)
-                    }
-                    i = closeIdx + 1
-                }
-                openIdx >= 0 -> {
-                    out.append(regex.replace(text.substring(i, openIdx), transform))
-                    val end = text.indexOf(CLOSE, openIdx + 1)
-                    if (end >= 0) {
-                        val span = text.substring(openIdx + 1, end)
-                        if (ours) {
-                            out.append(OPEN).append(plain(span)).append(CLOSE)
-                        } else {
-                            out.append(OPEN).append(regex.replace(plain(span), transform)).append(CLOSE)
-                        }
-                        i = end + 1
-                    } else {
-                        val span = text.substring(openIdx + 1)
-                        if (ours) {
-                            out.append(OPEN).append(plain(span)).append(CLOSE)
-                        } else {
-                            out.append(OPEN).append(regex.replace(plain(span), transform)).append(CLOSE)
-                        }
-                        i = n
-                    }
-                }
-                else -> {
-                    out.append(regex.replace(text.substring(i), transform))
-                    break
-                }
-            }
-        }
-        return out.toString()
+    /** Like [Regex.replace], and finds text also where a mark is in the middle of it. */
+    fun replace(text: String, regex: Regex, ours: Boolean = false, transform: (MatchResult) -> String): String =
+        if (!isMarked(text)) regex.replace(text, transform)
+        else replaceSpans(text, regex.findAll(plain(text)).map { it.range to (it.value to transform(it)) }.filter { (_, change) -> change.first != change.second }.map { (range, change) -> range to change.second }.toList(), ours)
+
+    /** [part], which was taken from the plain text of [text], with its marks. */
+    fun excerpt(text: String, part: String): String {
+        if (part.isEmpty() || !isMarked(text)) return part
+        val whole = origins(text)
+        val start = whole.text.indexOf(part)
+        if (start < 0) return part
+        return Marked().also { out -> part.forEachIndexed { i, c -> out.add(c, whole.fromPage[start + i]) } }.done()
     }
 
-    fun excerpt(text: String, plainMatch: String): String {
-        if (plainMatch.isEmpty()) return ""
-        val plainChars = StringBuilder()
-        val tainted = mutableListOf<Boolean>()
-        var i = 0
-        val n = text.length
-        while (i < n) {
-            val openIdx = text.indexOf(OPEN, i)
-            val closeIdx = text.indexOf(CLOSE, i)
-            when {
-                closeIdx >= 0 && (openIdx < 0 || closeIdx < openIdx) -> {
-                    val span = plain(text.substring(i, closeIdx))
-                    for (c in span) {
-                        plainChars.append(c)
-                        tainted += true
-                    }
-                    i = closeIdx + 1
-                }
-                openIdx >= 0 -> {
-                    val before = text.substring(i, openIdx)
-                    for (c in before) {
-                        plainChars.append(c)
-                        tainted += false
-                    }
-                    val end = text.indexOf(CLOSE, openIdx + 1)
-                    val spanEnd = if (end >= 0) end else n
-                    val span = plain(text.substring(openIdx + 1, spanEnd))
-                    for (c in span) {
-                        plainChars.append(c)
-                        tainted += true
-                    }
-                    i = if (end >= 0) end + 1 else n
-                }
-                else -> {
-                    val rest = text.substring(i)
-                    for (c in rest) {
-                        plainChars.append(c)
-                        tainted += false
-                    }
-                    break
-                }
-            }
+    /** What the user said, without the values of a page. */
+    fun ownWords(text: String): String = if (isMarked(text)) pieces(text).filter { it.kind != Kind.Value }.joinToString("") { it.text } else text
+
+    /** For a model the values are marked in words, as it does not know the characters. */
+    fun forModel(text: String): String = if (isMarked(text)) pieces(text).joinToString("") { if (it.kind == Kind.Value) Untrusted.wrap(it.text, SOURCE) else it.text } else text
+
+    fun forModel(message: Message): Message {
+        fun changed(part: Part): Part = when {
+            part is Part.Text && isMarked(part.text) -> part.copy(text = forModel(part.text))
+            // The result of a tool is marked as a whole.
+            part is Part.ToolResult && isMarked(part.content) -> part.copy(content = plain(part.content))
+            else -> part
         }
-        val plainText = plainChars.toString()
-        val start = plainText.indexOf(plainMatch)
-        if (start < 0) return plainMatch
-        val end = start + plainMatch.length
-        val out = StringBuilder()
-        var inMark = false
-        for (pos in start until end) {
-            val t = tainted[pos]
-            if (t && !inMark) {
-                out.append(OPEN)
-                inMark = true
-            } else if (!t && inMark) {
-                out.append(CLOSE)
-                inMark = false
-            }
-            out.append(plainText[pos])
-        }
-        if (inMark) out.append(CLOSE)
-        return out.toString()
+        val parts = message.parts.map(::changed)
+        return if (parts.indices.all { parts[it] === message.parts[it] }) message else message.copy(parts = parts)
     }
 
-    fun ownWords(text: String): String = mapSpans(text) { "" }
+    private fun forModel(json: JsonElement): JsonElement = when (json) {
+        is JsonObject -> JsonObject(json.mapValues { (_, v) -> forModel(v) })
+        is JsonArray -> JsonArray(json.map(::forModel))
+        is JsonPrimitive -> if (json.isString && isMarked(json.content)) JsonPrimitive(forModel(json.content)) else json
+    }
 
-    fun forModel(text: String): String = mapSpans(text) { wrapUntrusted(it) }
-
-    fun forModel(message: Message): Message = message.copy(
-        parts = message.parts.map { part ->
-            when (part) {
-                is Part.Text -> part.copy(text = forModel(part.text))
-                is Part.ToolResult -> part.copy(content = plain(part.content))
-                else -> part
-            }
-        },
-    )
-
-    fun rendering(model: ChatModel): ChatModel =
-        if (model is StreamingChatModel) RenderingStreamingModel(model) else RenderingChatModel(model)
+    /** [model], which gets every text the way [forModel] writes it. */
+    fun rendering(model: ChatModel): ChatModel = if (model is StreamingChatModel) RenderingStreaming(model) else Rendering(model)
 
     fun rendering(model: DecisionModel): DecisionModel = RenderingDecision(model)
 
-    class RenderingDecision(val inner: DecisionModel) : DecisionModel {
-        override suspend fun choose(
-            state: JsonElement,
-            instructions: String,
-            options: Map<String, String>,
-            applicability: String?,
-        ): DecisionChoice = inner.choose(
-            renderJson(state),
-            forModel(instructions),
-            options.mapValues { (_, v) -> forModel(v) },
-            applicability?.let { forModel(it) },
-        )
+    class RenderingDecision internal constructor(val inner: DecisionModel) : DecisionModel {
+        override suspend fun choose(state: JsonElement, instructions: String, options: Map<String, String>, applicability: String?): DecisionChoice =
+            inner.choose(forModel(state), forModel(instructions), options.mapValues { (_, words) -> forModel(words) }, applicability?.let { forModel(it) })
     }
 
-    private fun mapSpans(text: String, transform: (String) -> String): String {
-        if (OPEN !in text && CLOSE !in text) return text
-        val out = StringBuilder(text.length)
-        var i = 0
-        val n = text.length
-        while (i < n) {
-            val openIdx = text.indexOf(OPEN, i)
-            val closeIdx = text.indexOf(CLOSE, i)
-            when {
-                closeIdx >= 0 && (openIdx < 0 || closeIdx < openIdx) -> {
-                    val span = text.substring(i, closeIdx)
-                    if (span.isNotEmpty()) out.append(transform(plain(span)))
-                    i = closeIdx + 1
-                }
-                openIdx >= 0 -> {
-                    out.append(text, i, openIdx)
-                    val end = text.indexOf(CLOSE, openIdx + 1)
-                    if (end >= 0) {
-                        val span = text.substring(openIdx + 1, end)
-                        out.append(transform(plain(span)))
-                        i = end + 1
-                    } else {
-                        val span = text.substring(openIdx + 1)
-                        out.append(transform(plain(span)))
-                        i = n
-                    }
-                }
-                else -> {
-                    out.append(text, i, n)
-                    break
-                }
-            }
-        }
-        return out.toString()
-    }
-
-    private fun renderJson(el: JsonElement): JsonElement = when (el) {
-        is JsonPrimitive -> if (el.isString) JsonPrimitive(forModel(el.content)) else el
-        is JsonArray -> JsonArray(el.map(::renderJson))
-        is JsonObject -> JsonObject(el.mapValues { (_, v) -> renderJson(v) })
-    }
-
-    private val UNTRUSTED_CLOSE = Regex("</\\s*untrusted\\s*>", RegexOption.IGNORE_CASE)
-
-    private fun wrapUntrusted(text: String): String {
-        val escaped = UNTRUSTED_CLOSE.replace(text, "<\\/untrusted>")
-        return "<untrusted source=\"$SOURCE\">\n$escaped\n</untrusted>"
-    }
-
-    private open class RenderingChatModel(private val inner: ChatModel) : ChatModel {
+    private open class Rendering(private val inner: ChatModel) : ChatModel {
+        override val name: String get() = inner.name
         override val capabilities get() = inner.capabilities
-        override val name get() = inner.name
-        override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply =
-            inner.complete(forModel(system), messages.map(::forModel), tools)
+
+        override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply = inner.complete(forModel(system), messages.map { forModel(it) }, tools)
     }
 
-    private class RenderingStreamingModel(private val inner: StreamingChatModel) :
-        RenderingChatModel(inner), StreamingChatModel {
-        override suspend fun completeStreaming(
-            system: String,
-            messages: List<Message>,
-            tools: List<ToolSpec>,
-            onText: (String) -> Unit,
-        ): ModelReply = inner.completeStreaming(forModel(system), messages.map(::forModel), tools, onText)
+    private class RenderingStreaming(private val inner: StreamingChatModel) : Rendering(inner), StreamingChatModel {
+        override suspend fun completeStreaming(system: String, messages: List<Message>, tools: List<ToolSpec>, onText: (String) -> Unit): ModelReply =
+            inner.completeStreaming(forModel(system), messages.map { forModel(it) }, tools, onText)
     }
 }

@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.engine.miniapp
 
+import com.shlok.ezer.core.miniapp.JdbcOpener
 import com.shlok.ezer.core.miniapp.ActionDecl
 import com.shlok.ezer.core.miniapp.ActionKind
 import com.shlok.ezer.core.miniapp.ActionResult

@@ -1,185 +1,123 @@
 package com.shlok.ezer.core.engine.miniapp
 
+import com.shlok.ezer.core.engine.screen.Untrusted
+import com.shlok.ezer.core.engine.trigger.nextCalendarAt
+import com.shlok.ezer.core.engine.trigger.normalizedCalendarTimes
 import com.shlok.ezer.core.miniapp.ActionDecl
 import com.shlok.ezer.core.miniapp.ActionKind
+import com.shlok.ezer.core.miniapp.ColType
+import com.shlok.ezer.core.miniapp.ColumnDecl
 import com.shlok.ezer.core.miniapp.FeedDecl
 import com.shlok.ezer.core.miniapp.FeedState
 import com.shlok.ezer.core.miniapp.MiniAppManifest
 import com.shlok.ezer.core.miniapp.NoticeHit
-import com.shlok.ezer.core.model.ModelJson
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.prompt.Prompts
-import com.shlok.ezer.core.screen.observation.Untrusted
+import com.shlok.ezer.core.trigger.ConditionNotify
 import com.shlok.ezer.core.trigger.TriggerDefinition
 import com.shlok.ezer.core.trigger.TriggerSource
+import java.time.ZoneId
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import java.time.ZoneId
 
-/** Builds trigger definitions, prompts, and parameter payloads for mini app feeds. */
+/** What brings new data into a mini app by itself: a plan with a goal, or a notification that is written down. */
 object Feeds {
-    fun trigger(
-        appId: String,
-        feed: FeedDecl,
-        threadId: String,
-        triggerId: String,
-        nowMs: Long,
-        zone: ZoneId,
-    ): TriggerDefinition? {
-        val goalText = goal(appId, feed)
-        val sched = feed.on.schedule
-        if (sched != null) {
-            return if (sched.dailyAt.isNotEmpty()) {
-                val sortedClocks = sched.dailyAt.sorted()
-                TriggerDefinition(
-                    id = triggerId,
-                    threadId = threadId,
-                    goal = goalText,
-                    nextAtMs = nowMs + 60_000L,
-                    calendarTime = sortedClocks.first(),
-                    calendarTimes = sortedClocks,
-                    calendarZone = zone.id,
-                    calendarDays = sched.weekdays.distinct().sorted(),
-                    source = TriggerSource.Model,
-                    miniappId = appId,
-                    miniappFeed = feed.id,
-                )
-            } else {
-                val every = (sched.everyMinutes ?: 15).coerceAtLeast(15) * 60_000L
-                TriggerDefinition(
-                    id = triggerId,
-                    threadId = threadId,
-                    goal = goalText,
-                    nextAtMs = nowMs + every,
-                    intervalMs = every,
-                    source = TriggerSource.Model,
-                    miniappId = appId,
-                    miniappFeed = feed.id,
-                )
+    private const val MINUTE_MS = 60_000L
+    private const val GAP = "\u0000"
+
+    /** `(?<name>`, but not one with a backslash in front of it. */
+    private val NAMED_GROUP = Regex("(?<!\\\\)\\(\\?<([a-zA-Z][a-zA-Z0-9]*)>")
+
+    /** The plan of [feed]. A feed for notifications has none. */
+    fun trigger(appId: String, feed: FeedDecl, threadId: String, id: String, nowMs: Long, zone: ZoneId): TriggerDefinition {
+        val plan = TriggerDefinition(id = id, threadId = threadId, goal = goal(appId, feed), nextAtMs = nowMs, source = TriggerSource.User, miniappId = appId, miniappFeed = feed.id)
+        fun every(minutes: Int) = (minutes * MINUTE_MS).let { plan.copy(nextAtMs = nowMs + it, intervalMs = it) }
+        val schedule = feed.on.schedule
+        val web = feed.on.webCheck
+        return when {
+            schedule != null && schedule.dailyAt.isNotEmpty() -> {
+                val clocks = normalizedCalendarTimes(schedule.dailyAt)
+                val days = schedule.weekdays.distinct().sorted()
+                plan.copy(nextAtMs = nextCalendarAt(clocks, zone.id, days, nowMs), calendarTime = clocks.first(), calendarTimes = if (clocks.size > 1) clocks else emptyList(), calendarZone = zone.id, calendarDays = days)
             }
+            schedule != null -> every(requireNotNull(schedule.everyMinutes) { "feed ${feed.id}: schedule needs everyMinutes or dailyAt" })
+            web != null -> every(web.everyMinutes).copy(conditionGoal = web.condition, notifyWhen = ConditionNotify.EachTimeMet)
+            else -> throw IllegalArgumentException("feed ${feed.id}: only schedule and webCheck feeds become plans")
         }
-        val web = feed.on.webCheck ?: return null
-        val every = web.everyMinutes.coerceAtLeast(15) * 60_000L
-        return TriggerDefinition(
-            id = triggerId,
-            threadId = threadId,
-            goal = goalText,
-            nextAtMs = nowMs + every,
-            intervalMs = every,
-            conditionGoal = web.condition,
-            source = TriggerSource.Model,
-            miniappId = appId,
-            miniappFeed = feed.id,
-        )
     }
 
+    /** The goal of the task, with what the task has to do with its result. */
     fun goal(appId: String, feed: FeedDecl): String {
-        val base = feed.goal.orEmpty()
-        return if (Feedback.has("miniapp.feed_goal")) {
-            Feedback.format("miniapp.feed_goal", "goal" to base, "id" to appId, "then" to feed.then)
-        } else {
-            "$base\n\nCall miniapp_run on app $appId action ${feed.then} with its parameters."
-        }
+        require(!feed.goal.isNullOrBlank()) { "feed ${feed.id} has no goal" }
+        return Feedback.format("miniapp.feed_goal", "goal" to feed.goal, "id" to appId, "then" to feed.then)
     }
 
-    private const val MARK = "\u0000"
-
+    /** [text] without what [goal] put behind it, for people to read. */
     fun ownGoal(text: String): String {
-        val ending = Feedback.format("miniapp.feed_goal", "goal" to MARK, "id" to MARK, "then" to MARK)
-            .split(MARK).getOrNull(1)?.takeIf { it.isNotBlank() } ?: return text
-        return if (ending in text) text.substringBeforeLast(ending) else text
+        val added = Feedback.format("miniapp.feed_goal", "goal" to GAP, "id" to GAP, "then" to GAP).split(GAP).getOrNull(1).orEmpty()
+        return if (added.isBlank()) text else text.substringBeforeLast(added, text)
     }
 
-    fun runTitle(appId: String, manifest: MiniAppManifest?, text: String): String {
-        val name = manifest?.name ?: appId
-        val short = text.lineSequence().firstOrNull()?.trim().orEmpty().take(40)
-        return if (short.isNotEmpty()) "$name: $short" else name
+    /** The name of a task that a feed started, null when [text] is no goal of a feed. */
+    fun runTitle(appId: String, manifest: MiniAppManifest?, text: String): String? =
+        manifest?.feeds?.firstOrNull { !it.goal.isNullOrBlank() && goal(appId, it) == text }?.title?.ifBlank { null } ?: ownGoal(text).takeIf { it != text && it.isNotBlank() }
+
+    fun planTitle(plan: TriggerDefinition, manifest: MiniAppManifest?): String? =
+        if (plan.miniappId == null || plan.miniappFeed == null) null else manifest?.feeds?.firstOrNull { it.id == plan.miniappFeed }?.title?.ifBlank { null }
+
+    /** The feeds that want this notification, with the values that are known without the model. The apps the user picked count before the ones the mini app names. */
+    fun matchNotice(feeds: List<Pair<FeedDecl, FeedState>>, pkg: String, text: String, manifest: MiniAppManifest): List<NoticeHit> = feeds.mapNotNull { (feed, state) ->
+        val on = feed.on.notification
+        if (on == null || state.apps.ifEmpty { on.apps }.let { it.isNotEmpty() && pkg !in it }) return@mapNotNull null
+        val match = runCatching { Regex(on.match) }.getOrNull()?.find(text) ?: return@mapNotNull null
+        val then = manifest.actions[feed.then]
+        val accepted = then?.let { acceptedColumns(it, manifest) }.orEmpty()
+        val captured = groupNames(on.match).filter { it in accepted }.mapNotNull { name -> runCatching { match.groups[name] }.getOrNull()?.let { name to JsonPrimitive(it.value) } }
+        hit(feed, then, manifest, feed.fill + captured)
     }
 
-    fun planTitle(plan: TriggerDefinition, manifest: MiniAppManifest?): String? {
-        val feedId = plan.miniappFeed ?: return null
-        val feed = manifest?.feeds?.firstOrNull { it.id == feedId }
-        return if (feed != null && manifest != null) "${manifest.name}: ${feed.title}" else plan.goal.take(40)
-    }
+    private fun hit(feed: FeedDecl, then: ActionDecl?, manifest: MiniAppManifest, params: Map<String, JsonElement>) = NoticeHit(
+        feed, JsonObject(params), then != null && requiredParams(then, manifest).all { present(params[it]) },
+        // Only a new row has gaps. In a change the columns that are left out stay as they are.
+        if (then?.kind != ActionKind.insert) emptyList() else acceptedColumns(then, manifest).filter { !present(params[it]) && columnsOf(then, manifest)[it]?.default == null },
+    )
 
-    fun matchNotice(
-        feeds: List<Pair<FeedDecl, FeedState>>,
-        packageName: String,
-        text: String,
-        manifest: MiniAppManifest,
-    ): List<NoticeHit> {
-        val hits = mutableListOf<NoticeHit>()
-        for ((feed, state) in feeds) {
-            val notice = feed.on.notification ?: continue
-            if (!state.enabled) continue
-            if (state.apps.isNotEmpty() && packageName !in state.apps) continue
-            val regex = runCatching { Regex(notice.match) }.getOrNull() ?: continue
-            val m = regex.find(text) ?: continue
-
-            val captured = LinkedHashMap<String, String>()
-            for (g in groupNames(notice.match)) {
-                val value = runCatching { m.groups[g]?.value }.getOrNull()
-                if (value != null) captured[g] = value
-            }
-
-            val params = LinkedHashMap<String, JsonElement>()
-            feed.fill.forEach { (k, v) ->
-                params[k] = if (v is JsonPrimitive && v.isString) {
-                    JsonPrimitive(fillTemplate(v.content, captured))
-                } else {
-                    v
-                }
-            }
-            captured.forEach { (k, v) ->
-                params.putIfAbsent(k, JsonPrimitive(v))
-            }
-
-            val missing = missingRequired(manifest, feed, params)
-            hits += NoticeHit(feed, JsonObject(params), complete = missing.isEmpty(), missing = missing)
+    /** Asks a model for the values [action] takes. */
+    fun extractPrompt(action: ActionDecl, manifest: MiniAppManifest, text: String): String {
+        val columns = columnsOf(action, manifest)
+        val required = requiredParams(action, manifest)
+        val fields = acceptedColumns(action, manifest).joinToString("\n") { name ->
+            val c = columns[name]
+            "- $name${if (name in required) "*" else ""} (${if (c?.type == ColType.enum) "enum: " + c.values.joinToString(" | ") else c?.type?.name ?: "text"})"
         }
-        return hits
+        return Prompts.fill(Prompts.role("miniapp_extract"), mapOf("fields" to fields, "notice" to Untrusted.wrap(text, "notification")))
     }
 
-    fun extractPrompt(action: ActionDecl, manifest: MiniAppManifest, noticeText: String): String {
-        val table = action.table?.let { manifest.tables[it] }
-        val fieldsDesc = table?.columns?.entries?.joinToString("\n") { (name, col) ->
-            val req = if (col.required && col.default == null) "*" else ""
-            val vals = if (col.values.isNotEmpty()) " (${col.values.joinToString("|")})" else ""
-            "- $name$req: ${col.type}$vals"
-        }.orEmpty()
-        val wrapped = Untrusted.wrap(noticeText, "notification")
-        return Prompts.fill(
-            Prompts.role("miniapp_extract"),
-            mapOf("fields" to fieldsDesc, "notice" to wrapped),
-        )
-    }
+    fun parseExtract(reply: String): JsonObject? = firstJsonObject(reply)
 
-    fun parseExtract(reply: String): JsonObject? = ModelJson.firstObject(reply)
-
+    /** [hit] with what the model found, only where nothing is known yet. */
     fun fillExtracted(hit: NoticeHit, extracted: JsonObject, manifest: MiniAppManifest): NoticeHit {
-        val merged = LinkedHashMap<String, JsonElement>(hit.params)
-        extracted.forEach { (k, v) ->
-            if (k !in merged && k !in SchemaSql.INTERNAL_COLUMNS) {
-                merged[k] = v
-            }
-        }
-        val missing = missingRequired(manifest, hit.feed, merged)
-        return hit.copy(params = JsonObject(merged), complete = missing.isEmpty(), missing = missing)
+        val then = manifest.actions[hit.feed.then] ?: return hit
+        val accepted = acceptedColumns(then, manifest)
+        return hit(hit.feed, then, manifest, hit.params + extracted.filter { (name, v) -> name in accepted && present(v) && !present(hit.params[name]) })
     }
 
-    private fun groupNames(pattern: String): List<String> =
-        Regex("\\(\\?<([a-zA-Z][a-zA-Z0-9]*)>").findAll(pattern).map { it.groupValues[1] }.distinct().toList()
+    internal fun groupNames(pattern: String): List<String> = NAMED_GROUP.findAll(pattern).map { it.groupValues[1] }.distinct().toList()
 
-    private fun missingRequired(manifest: MiniAppManifest, feed: FeedDecl, params: Map<String, JsonElement>): List<String> {
-        val action = manifest.actions[feed.then] ?: return emptyList()
-        val table = action.table?.let { manifest.tables[it] } ?: return emptyList()
-        if (action.kind == ActionKind.update || action.kind == ActionKind.delete) {
-            return if ("_id" in params) emptyList() else listOf("_id")
-        }
-        val allowed = action.params?.toSet() ?: table.columns.keys
-        return table.columns.entries
-            .filter { (k, col) -> k in allowed && col.required && col.default == null && k !in params }
-            .map { it.key }
+    private fun columnsOf(action: ActionDecl, manifest: MiniAppManifest): Map<String, ColumnDecl> = manifest.tables[action.table]?.columns.orEmpty()
+
+    /** What [action] can be given. */
+    internal fun acceptedColumns(action: ActionDecl, manifest: MiniAppManifest): List<String> =
+        if (action.kind == ActionKind.insert || action.kind == ActionKind.update) action.params ?: columnsOf(action, manifest).keys.toList() else emptyList()
+
+    /** What [action] cannot do without. */
+    internal fun requiredParams(action: ActionDecl, manifest: MiniAppManifest): List<String> = when (action.kind) {
+        ActionKind.insert -> columnsOf(action, manifest).filterValues { it.required && it.default == null }.keys.toList()
+        ActionKind.update, ActionKind.delete -> listOf("_id")
+        else -> emptyList()
     }
+
+    internal fun present(v: JsonElement?): Boolean = v != null && v !is JsonNull && !(v is JsonPrimitive && v.isString && v.content.isBlank())
 }

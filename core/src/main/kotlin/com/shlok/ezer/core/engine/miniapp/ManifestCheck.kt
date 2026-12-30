@@ -3,239 +3,171 @@ package com.shlok.ezer.core.engine.miniapp
 import com.shlok.ezer.core.miniapp.ActionDecl
 import com.shlok.ezer.core.miniapp.ActionKind
 import com.shlok.ezer.core.miniapp.ColType
+import com.shlok.ezer.core.miniapp.ColumnDecl
 import com.shlok.ezer.core.miniapp.ComponentLib
 import com.shlok.ezer.core.miniapp.FeedDecl
 import com.shlok.ezer.core.miniapp.KNOWN_USES
 import com.shlok.ezer.core.miniapp.MiniAppManifest
-import kotlinx.serialization.json.JsonPrimitive
+import com.shlok.ezer.core.miniapp.ScheduleOn
+import com.shlok.ezer.core.miniapp.TableDecl
+import com.shlok.ezer.core.miniapp.templateParams
 import java.time.ZoneOffset
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
 
-/** Validates mini app manifests against schema, action, feed, and file constraints. */
+/** Everything that is wrong with the description of a mini app, so that the model can repair it before the app is saved. Each line starts with the place in the file. */
 object ManifestCheck {
-    val ID = Regex("^[a-z][a-z0-9_]{0,39}$")
-    val KIND_USES: Map<ActionKind, String> = mapOf(
-        ActionKind.ai to "ai",
-        ActionKind.ask_ezer to "task",
-        ActionKind.script to "script",
-    )
-    private val FILTER_OPS = setOf("=", "!=", "<", "<=", ">", ">=", "like")
-    private val TIME_HH_MM = Regex("^([01]\\d|2[0-3]):[0-5]\\d$")
-    private val NAMED_GROUP = Regex("\\(\\?<([a-zA-Z][a-zA-Z0-9]*)>")
-    private val WRITE_KINDS = setOf(ActionKind.insert, ActionKind.update, ActionKind.delete)
+    private const val SCHEMA = 1
+    private const val SHORTEST_INTERVAL_MIN = 15
+    private const val MOST_ROWS = 1000
+    private const val OPERATORS = "= != < <= > >= like"
+    private val NAME = Regex("[a-z][a-z0-9_]{0,39}")
+    private val CLOCK = Regex("(?:[01][0-9]|2[0-3]):[0-5][0-9]")
+    private val GAP = Regex("\\s+")
+    private val WRITES = setOf(ActionKind.insert, ActionKind.update, ActionKind.delete)
+    private val ON_A_TABLE = WRITES + ActionKind.query + ActionKind.aggregate
 
-    fun issues(m: MiniAppManifest, files: Set<String>): List<String> {
-        val out = mutableListOf<String>()
-        if (m.schema != 1) out += "schema must be 1"
-        if (m.lib != ComponentLib.VERSION) out += "lib must be ${ComponentLib.VERSION}"
-        if (m.name.isBlank()) out += "name must not be blank"
-        m.uses.forEach { if (it !in KNOWN_USES) out += "unknown use \"$it\"" }
-        if (m.ui !in files) out += "ui file \"${m.ui}\" is missing"
+    /** What an app has to declare before it may have actions of a kind. */
+    internal val KIND_USES: Map<ActionKind, String> = mapOf(ActionKind.ai to "ai", ActionKind.ask_ezer to "task", ActionKind.script to "script")
 
-        m.tables.forEach { (tableName, table) ->
-            if (!ID.matches(tableName)) out += "bad table name \"$tableName\""
-            if (table.columns.isEmpty()) out += "table \"$tableName\" has no columns"
-            table.columns.forEach { (colName, col) ->
-                if (!ID.matches(colName)) out += "table \"$tableName\": bad column name \"$colName\""
-                if (col.type == ColType.ref) {
-                    val target = col.ref
-                    if (target == null || target !in m.tables) {
-                        out += "table \"$tableName\", column \"$colName\": ref \"$target\" does not exist"
-                    }
-                }
-                if (col.type == ColType.enum) {
-                    if (col.values.isEmpty()) {
-                        out += "table \"$tableName\", column \"$colName\": enum needs values"
-                    } else if (col.default != null) {
-                        val def = col.default
-                        if (def !is JsonPrimitive || !def.isString || def.content !in col.values) {
-                            out += "table \"$tableName\", column \"$colName\": default must be one of ${col.values}"
-                        }
-                    }
-                }
+    fun issues(m: MiniAppManifest, files: Set<String>): List<String> = Check(m, files).run()
+
+    private class Check(private val m: MiniAppManifest, private val files: Set<String>) {
+        private val found = ArrayList<String>()
+
+        private fun wrong(at: String, what: String) { found += "$at: $what" }
+
+        fun run(): List<String> {
+            if (m.schema != SCHEMA) wrong("schema", "unsupported ${m.schema}")
+            if (m.name.isBlank()) wrong("name", "empty")
+            if (m.lib != ComponentLib.VERSION) wrong("lib", "unsupported ${m.lib}")
+            for (use in m.uses - KNOWN_USES) wrong("uses", "unknown \"$use\"")
+            if (m.ui !in files) wrong("ui", "missing ${m.ui}")
+            for ((name, t) in m.tables) table("tables.$name", name, t)
+            for ((name, a) in m.actions) action("actions.$name", name, a)
+            val seen = HashSet<String>()
+            for (f in m.feeds) {
+                feed("feeds.${f.id}", f)
+                if (!seen.add(f.id)) wrong("feeds.${f.id}.id", "duplicate")
+            }
+            return found
+        }
+
+        private fun table(at: String, name: String, t: TableDecl) {
+            if (!NAME.matches(name)) wrong(at, "bad name")
+            if (t.columns.isEmpty()) wrong("$at.columns", "no columns")
+            for ((name, c) in t.columns) column("$at.columns.$name", name, c)
+        }
+
+        private fun column(at: String, name: String, c: ColumnDecl) {
+            if (!NAME.matches(name)) wrong(at, "bad name")
+            when (c.type) {
+                ColType.ref -> if (c.ref == null) wrong("$at.ref", "required for ref") else if (c.ref !in m.tables) wrong("$at.ref", "no table \"${c.ref}\"")
+                ColType.enum -> if (c.values.isEmpty()) wrong("$at.values", "enum needs values")
+                    else if (c.default != null && (c.default as? JsonPrimitive)?.takeIf { it.isString }?.content !in c.values) wrong("$at.default", "not one of values")
+                else -> Unit
             }
         }
 
-        m.actions.forEach { (actionName, action) ->
-            checkAction(m, actionName, action, files, out)
+        private fun tableOf(a: ActionDecl): TableDecl? = m.tables[a.table]
+
+        private fun action(at: String, name: String, a: ActionDecl) {
+            if (!NAME.matches(name)) wrong(at, "bad name")
+            KIND_USES[a.kind]?.let { if (it !in m.uses) wrong("$at.kind", "needs uses \"$it\"") }
+            if (a.kind in ON_A_TABLE) {
+                val t = tableOf(a)
+                if (a.table == null) wrong("$at.table", "required for ${a.kind}")
+                else if (t == null) wrong("$at.table", "no table \"${a.table}\"")
+                else columnsOf(at, a, t.columns.keys + SchemaSql.INTERNAL_COLUMNS)
+            }
+            val given = a.params
+            if (a.kind == ActionKind.insert && given != null) for ((column, c) in tableOf(a)?.columns.orEmpty()) {
+                if (c.required && c.default == null && column !in given) wrong("$at.params", "required column \"$column\" has no default and is not a param")
+            }
+            if (a.kind == ActionKind.aggregate && !a.count && listOf(a.groupBy, a.sum, a.avg, a.min, a.max).all { it.isEmpty() }) wrong(at, "aggregate needs count, groupBy, sum, avg, min or max")
+            if (a.limit != null && a.limit !in 1..MOST_ROWS) wrong("$at.limit", "must be 1..$MOST_ROWS")
+            if (a.kind == ActionKind.ask_ezer) text("$at.goal", name, a, a.goal)
+            if (a.kind == ActionKind.ai) text("$at.prompt", name, a, a.prompt)
+            a.then?.let { notAWrite(it) }?.let { wrong("$at.then", it) }
+            if (a.kind == ActionKind.script) if (a.file == null) wrong("$at.file", "required for script") else if (a.file !in files) wrong("$at.file", "missing ${a.file}")
+            for (target in a.writes) if (notAWrite(target) != null) wrong("$at.writes", "\"$target\" is not a write action")
         }
 
-        val seenFeeds = mutableSetOf<String>()
-        m.feeds.forEach { feed ->
-            if (!seenFeeds.add(feed.id)) out += "duplicate feed id \"${feed.id}\""
-            checkFeed(m, feed, out)
+        /** A text for Ezer or the model, with the params it names. */
+        private fun text(at: String, name: String, a: ActionDecl, words: String?) {
+            if (words.isNullOrBlank()) wrong(at, "required for ${a.kind}")
+            for (param in templateParams(words.orEmpty())) if (param !in a.params.orEmpty()) wrong(at, "placeholder {{$param}} is not a declared param of $name")
         }
-        return out
+
+        private fun columnsOf(at: String, a: ActionDecl, known: Set<String>) {
+            fun named(field: String, columns: List<String>) { for (c in columns) if (c !in known) wrong("$at.$field", "no column \"$c\"") }
+            named("params", a.params.orEmpty())
+            for ((param, filter) in a.filters) {
+                val parts = filter.trim().split(GAP)
+                if (parts.size != 2 || parts[1].lowercase() !in OPERATORS.split(' ')) wrong("$at.filters.$param", "expected \"<column> <op>\" with op one of $OPERATORS")
+                else named("filters.$param", parts.take(1))
+            }
+            a.orderBy?.let { order ->
+                val parts = order.trim().split(GAP)
+                if (parts.size > 2 || parts.size == 2 && parts[1].lowercase() !in setOf("asc", "desc")) wrong("$at.orderBy", "expected \"<column> [asc|desc]\"")
+                else named("orderBy", parts.take(1))
+            }
+            named("groupBy", a.groupBy); named("sum", a.sum); named("avg", a.avg); named("min", a.min); named("max", a.max)
+        }
+
+        private fun notAWrite(action: String): String? = m.actions[action].let { if (it == null) "no action \"$action\"" else if (it.kind !in WRITES) "not a write action" else null }
+
+        private fun feed(at: String, f: FeedDecl) {
+            if (!NAME.matches(f.id)) wrong("$at.id", "bad name")
+            val (schedule, web, notice) = f.on
+            if (listOfNotNull(schedule, web, notice).size != 1) wrong("$at.on", "needs exactly one of schedule, webCheck, notification")
+            if (schedule != null) times("$at.on.schedule", schedule)
+            if (web != null && web.everyMinutes < SHORTEST_INTERVAL_MIN) wrong("$at.on.webCheck.everyMinutes", "must be at least $SHORTEST_INTERVAL_MIN")
+            if (notice != null && runCatching { Regex(notice.match) }.isFailure) wrong("$at.on.notification.match", "bad regex")
+            for (kind in listOfNotNull("schedule".takeIf { schedule != null }, "webCheck".takeIf { web != null })) if (f.goal.isNullOrBlank()) wrong("$at.goal", "required for $kind")
+            val issue = notAWrite(f.then)
+            if (issue != null) wrong("$at.then", issue) else values("$at.fill", f, m.actions.getValue(f.then))
+            if (f.ai && "ai" !in m.uses) wrong("$at.ai", "needs uses \"ai\"")
+        }
+
+        private fun times(at: String, s: ScheduleOn) {
+            if (s.everyMinutes == null && s.dailyAt.isEmpty()) wrong(at, "needs everyMinutes or dailyAt")
+            if (s.everyMinutes != null && s.everyMinutes < SHORTEST_INTERVAL_MIN) wrong("$at.everyMinutes", "must be at least $SHORTEST_INTERVAL_MIN")
+            for (clock in s.dailyAt) if (!CLOCK.matches(clock)) wrong("$at.dailyAt", "\"$clock\" is not HH:mm")
+            for (day in s.weekdays) if (day !in 1..7) wrong("$at.weekdays", "$day is not 1..7")
+        }
+
+        /** What a feed writes: the fixed values have to fit, and for a notification each needed one has to come from somewhere. */
+        private fun values(at: String, f: FeedDecl, then: ActionDecl) {
+            val captured = f.on.notification?.let { Feeds.groupNames(it.match).toSet() }
+            val accepted = Feeds.acceptedColumns(then, m).toSet()
+            tableOf(then)?.let { t ->
+                for ((key, value) in f.fill) {
+                    val leftToModel = f.ai && key in accepted && !Feeds.present(value)
+                    val issue = notFilled(f.then, then, t, key) ?: if (captured == null || key in captured || leftToModel) null else notFitting(t, key, value)
+                    issue?.let { wrong(at, it) }
+                }
+            }
+            if (captured != null) for (param in Feeds.requiredParams(then, m)) {
+                val fromNotice = param in accepted && (param in captured || f.ai)
+                if (param in f.fill || fromNotice || param !in accepted && then.kind == ActionKind.insert) continue
+                wrong(at, if (param == ROW) "${then.kind} action \"${f.then}\" needs \"$ROW\" in fill: a notification can only ${then.kind} one fixed row; to record each notification, use an insert action"
+                    else "required param \"$param\" of ${f.then} has no source: put it in fill, capture it with a named group (?<$param>…) in match, or set \"ai\": true")
+            }
+        }
+
+        private fun notFilled(name: String, then: ActionDecl, t: TableDecl, key: String): String? = when {
+            key == ROW && then.kind != ActionKind.insert -> null
+            key in SchemaSql.INTERNAL_COLUMNS -> "\"$key\" is filled in automatically"
+            key !in t.columns -> "no column \"$key\""
+            then.kind == ActionKind.delete || key !in (then.params ?: t.columns.keys) -> "\"$key\" is not a param of $name"
+            else -> null
+        }
+
+        private fun notFitting(t: TableDecl, key: String, value: JsonElement): String? =
+            if (key == ROW) "$ROW: expected an integer row id".takeIf { (value as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toLongOrNull() == null }
+            else Values.toDb(key, t.columns.getValue(key), value, 0L, ZoneOffset.UTC).exceptionOrNull()?.message
     }
 
-    private fun checkAction(
-        m: MiniAppManifest,
-        name: String,
-        a: ActionDecl,
-        files: Set<String>,
-        out: MutableList<String>,
-    ) {
-        if (!ID.matches(name)) out += "bad action name \"$name\""
-        KIND_USES[a.kind]?.let { use ->
-            if (use !in m.uses) out += "action \"$name\" (${a.kind}) requires uses \"$use\""
-        }
-        a.limit?.let { if (it !in 1..1000) out += "action \"$name\": limit must be 1..1000" }
-
-        when (a.kind) {
-            ActionKind.insert, ActionKind.update, ActionKind.delete, ActionKind.query, ActionKind.aggregate -> {
-                val tName = a.table
-                val table = tName?.let { m.tables[it] }
-                if (table == null) {
-                    out += "action \"$name\": missing table \"$tName\""
-                    return
-                }
-                if (a.kind == ActionKind.insert && a.params != null) {
-                    table.columns.forEach { (colName, col) ->
-                        if (col.required && col.default == null && colName !in a.params!!) {
-                            out += "action \"$name\": required column \"$colName\" missing from params"
-                        }
-                    }
-                }
-                if (a.kind == ActionKind.aggregate) {
-                    val hasOutput = a.groupBy.isNotEmpty() || a.count ||
-                        a.sum.isNotEmpty() || a.avg.isNotEmpty() || a.min.isNotEmpty() || a.max.isNotEmpty()
-                    if (!hasOutput) {
-                        out += "action \"$name\": aggregate has nothing to compute"
-                    }
-                }
-                a.filters.forEach { (param, expr) ->
-                    val parts = expr.trim().split(Regex("\\s+"))
-                    val op = parts.getOrNull(1)?.lowercase()
-                    if (parts.size != 2 || op !in FILTER_OPS) {
-                        out += "action \"$name\": filter \"$param\" has bad expression \"$expr\""
-                    }
-                }
-                a.orderBy?.let { ob ->
-                    val parts = ob.trim().split(Regex("\\s+"))
-                    val dir = parts.getOrNull(1)?.lowercase()
-                    if (parts.size !in 1..2 || (dir != null && dir != "asc" && dir != "desc")) {
-                        out += "action \"$name\": bad orderBy \"$ob\""
-                    }
-                }
-            }
-            ActionKind.ask_ezer -> {
-                val goal = a.goal
-                if (goal.isNullOrBlank()) {
-                    out += "action \"$name\": ask_ezer needs a goal"
-                } else {
-                    val declared = a.params?.toSet() ?: emptySet()
-                    templateParams(goal).forEach { p ->
-                        if (p !in declared) out += "action \"$name\": placeholder {{$p}} not in params"
-                    }
-                }
-            }
-            ActionKind.ai -> {
-                val prompt = a.prompt
-                if (prompt.isNullOrBlank()) {
-                    out += "action \"$name\": ai needs a prompt"
-                } else {
-                    val declared = a.params?.toSet() ?: emptySet()
-                    templateParams(prompt).forEach { p ->
-                        if (p !in declared) out += "action \"$name\": placeholder {{$p}} not in params"
-                    }
-                }
-                a.then?.let { checkWriteRef(m, name, "then", it, out) }
-            }
-            ActionKind.script -> {
-                val f = a.file
-                if (f.isNullOrBlank() || f !in files) {
-                    out += "action \"$name\": script file \"$f\" is missing"
-                }
-                a.writes.forEach { checkWriteRef(m, name, "writes", it, out) }
-            }
-        }
-    }
-
-    private fun checkWriteRef(m: MiniAppManifest, owner: String, field: String, target: String, out: MutableList<String>) {
-        val decl = m.actions[target]
-        if (decl == null || decl.kind !in WRITE_KINDS) {
-            out += "action \"$owner\": $field \"$target\" must name a write action"
-        }
-    }
-
-    private fun checkFeed(m: MiniAppManifest, feed: FeedDecl, out: MutableList<String>) {
-        if (!ID.matches(feed.id)) out += "bad feed id \"${feed.id}\""
-        val kinds = listOfNotNull(feed.on.schedule, feed.on.webCheck, feed.on.notification)
-        if (kinds.size != 1) {
-            out += "feed \"${feed.id}\": must specify exactly one of schedule, webCheck, notification"
-            return
-        }
-        val thenAction = m.actions[feed.then]
-        if (thenAction == null || thenAction.kind !in WRITE_KINDS) {
-            out += "feed \"${feed.id}\": then \"${feed.then}\" must name a write action"
-        }
-
-        feed.on.schedule?.let { s ->
-            val hasEvery = s.everyMinutes != null
-            val hasDaily = s.dailyAt.isNotEmpty()
-            if (!hasEvery && !hasDaily) out += "feed \"${feed.id}\": schedule needs everyMinutes or dailyAt"
-            s.everyMinutes?.let { if (it < 15) out += "feed \"${feed.id}\": everyMinutes must be >= 15" }
-            s.dailyAt.forEach { t ->
-                if (!TIME_HH_MM.matches(t)) out += "feed \"${feed.id}\": bad dailyAt \"$t\""
-            }
-            s.weekdays.forEach { d ->
-                if (d !in 1..7) out += "feed \"${feed.id}\": weekday $d must be 1..7"
-            }
-            if (feed.goal.isNullOrBlank()) out += "feed \"${feed.id}\": needs a goal"
-        }
-
-        feed.on.webCheck?.let { w ->
-            if (w.everyMinutes < 15) out += "feed \"${feed.id}\": webCheck everyMinutes must be >= 15"
-            if (feed.goal.isNullOrBlank()) out += "feed \"${feed.id}\": needs a goal"
-        }
-
-        val notice = feed.on.notification
-        val capturedGroups = if (notice != null) {
-            val compiled = runCatching { Regex(notice.match) }.getOrNull()
-            if (compiled == null) {
-                out += "feed \"${feed.id}\": invalid notification regex"
-                emptySet()
-            } else {
-                NAMED_GROUP.findAll(notice.match).map { it.groupValues[1] }.toSet()
-            }
-        } else {
-            emptySet()
-        }
-
-        if (notice != null && feed.ai && "ai" !in m.uses) {
-            out += "feed \"${feed.id}\": ai requires uses \"ai\""
-        }
-
-        val table = thenAction?.table?.let { m.tables[it] }
-        feed.fill.forEach { (k, v) ->
-            if (k in SchemaSql.INTERNAL_COLUMNS) {
-                if (!(k == "_id" && (thenAction?.kind == ActionKind.update || thenAction?.kind == ActionKind.delete))) {
-                    out += "feed \"${feed.id}\": fill cannot set internal column \"$k\""
-                }
-                return@forEach
-            }
-            val col = table?.columns?.get(k) ?: return@forEach
-            val isTemplate = v is JsonPrimitive && v.isString && templateParams(v.content).isNotEmpty()
-            if (!isTemplate && k !in capturedGroups && !(notice != null && feed.ai)) {
-                runCatching { Values.toDb(k, col, v, 0L, ZoneOffset.UTC) }.onFailure { e ->
-                    out += "feed \"${feed.id}\": fill \"$k\": ${e.message}"
-                }
-            }
-        }
-
-        if (notice != null && thenAction != null) {
-            if ((thenAction.kind == ActionKind.update || thenAction.kind == ActionKind.delete) && "_id" !in feed.fill) {
-                out += "feed \"${feed.id}\": ${thenAction.kind} feed requires _id in fill"
-            }
-            if (table != null && thenAction.kind == ActionKind.insert) {
-                val allowed = thenAction.params?.toSet() ?: table.columns.keys
-                table.columns.forEach { (colName, col) ->
-                    if (colName in allowed && col.required && col.default == null &&
-                        colName !in feed.fill && colName !in capturedGroups && !feed.ai
-                    ) {
-                        out += "feed \"${feed.id}\": required param \"$colName\" missing"
-                    }
-                }
-            }
-        }
-    }
+    private const val ROW = "_id"
 }

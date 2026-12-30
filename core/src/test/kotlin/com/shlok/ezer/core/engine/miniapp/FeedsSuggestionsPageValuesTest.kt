@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.engine.miniapp
 
+import com.shlok.ezer.core.miniapp.JdbcOpener
 import com.shlok.ezer.core.miniapp.AppOrigin
 import com.shlok.ezer.core.miniapp.ColType
 import com.shlok.ezer.core.miniapp.ColumnDecl
@@ -59,6 +60,7 @@ class FeedsSuggestionsPageValuesTest {
     fun feedsMatchNoticeExtractsNamedGroups() {
         val m = MiniAppManifest(
             name = "Parcels",
+            actions = mapOf("add" to com.shlok.ezer.core.miniapp.ActionDecl("Add", com.shlok.ezer.core.miniapp.ActionKind.insert, "p")),
             tables = mapOf("p" to TableDecl(mapOf("code" to ColumnDecl(ColType.text, required = true)))),
             feeds = listOf(
                 FeedDecl(
@@ -81,7 +83,7 @@ class FeedsSuggestionsPageValuesTest {
             IndexApp("a-0001", "Weather", "Check rain", mapOf("days" to 3), usedMs = 1000L, updatedMs = 1000L, foreign = false),
             IndexApp("b-0002", "Ledger", "Track expenses", mapOf("tx" to 12), usedMs = 500L, updatedMs = 500L, foreign = false),
         )
-        val idx = MiniAppIndex.render(apps, "open ledger please", nowMs = 2000L)
+        val idx = MiniAppIndex.render(apps, "open ledger please", nowMs = 2000L)!!
         assertTrue(idx.indexOf("Ledger") < idx.indexOf("Weather"))
         val desk = MiniAppIndex.desk(apps, "", 2000L)!!
         assertFalse("b-0002" in desk)
@@ -90,7 +92,7 @@ class FeedsSuggestionsPageValuesTest {
 
     @Test
     fun sqlDbChecksAllPass() {
-        assertEquals(emptyList<String>(), SqlDbChecks.run(jdbcOpener, tmp.newFolder("checks")))
+        assertEquals(emptyList<String>(), SqlDbChecks.run(JdbcOpener, tmp.newFolder("checks")))
     }
 
     @Test
@@ -116,7 +118,7 @@ class FeedsSuggestionsPageValuesTest {
     @Test
     fun deskAppsCacheInvalidatesWhenUpdatedMsAndDataVersionChangeTogether() {
         var now = 1L shl 16
-        val store = MiniAppStore(tmp.newFolder("desk_cache"), jdbcOpener, { now })
+        val store = MiniAppStore(tmp.newFolder("desk_cache"), JdbcOpener, { now })
         val desk = DeskApps(store)
         val ui = mapOf("ui/index.html" to "<p>ok</p>".toByteArray())
         val m1 = MiniAppManifest(

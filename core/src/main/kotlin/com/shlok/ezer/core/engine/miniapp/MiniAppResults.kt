@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.miniapp
 
+import com.shlok.ezer.core.engine.miniapp.MiniAppCard
 import com.shlok.ezer.core.miniapp.ActionResult
-import com.shlok.ezer.core.miniapp.MiniAppCard
 import com.shlok.ezer.core.miniapp.MiniAppPort
 import com.shlok.ezer.core.miniapp.SaveOutcome
 import com.shlok.ezer.core.miniapp.parseManifest

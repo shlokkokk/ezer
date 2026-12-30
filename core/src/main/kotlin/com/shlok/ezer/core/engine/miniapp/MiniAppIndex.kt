@@ -1,132 +1,71 @@
 package com.shlok.ezer.core.engine.miniapp
 
+import com.shlok.ezer.core.engine.screen.Untrusted
 import com.shlok.ezer.core.miniapp.AppOrigin
 import com.shlok.ezer.core.miniapp.IndexApp
 import com.shlok.ezer.core.model.TokenEstimate
-import com.shlok.ezer.core.model.takeWhole
-import java.time.ZoneId
+import com.shlok.ezer.core.prompt.Feedback
 import java.util.concurrent.ConcurrentHashMap
 
-/** Ranks and renders compact mini app indexes for agent and desk prompts. */
+/** The mini apps there are, one line each, for the prompt. The ones that matter now come first, and what does not fit is counted. */
 object MiniAppIndex {
-    const val BUDGET_TOKENS = 600
-    const val DESK_BUDGET_TOKENS = 300
-    const val FOR_EZER_CHARS = 60
-    private const val RECENT_MS = 7L * 24 * 60 * 60 * 1000L
+    const val BUDGET_TOKENS: Int = 600
+    const val DESK_BUDGET_TOKENS: Int = 300
+    const val FOR_EZER_CHARS: Int = 60
+    private const val RECENT_MS = 7L * 24 * 60 * 60 * 1000
+    private val SPACE = Regex("\\s+")
 
-    fun render(
-        apps: List<IndexApp>,
-        taskText: String,
-        nowMs: Long,
-        budgetTokens: Int = BUDGET_TOKENS,
-        bound: String? = null,
-        wrap: (String) -> String = { it },
-    ): String {
-        if (apps.isEmpty()) return ""
-        val ranked = rank(apps, taskText, nowMs, bound)
-        val own = ranked.filter { !it.foreign }
-        val foreign = ranked.filter { it.foreign }
+    /** For a task. [wrap] is what the prompt puts around it, which counts too. */
+    fun render(apps: List<IndexApp>, task: String, nowMs: Long, budgetTokens: Int = BUDGET_TOKENS, wrap: (String) -> String = { it }): String? =
+        fitting(apps, task, nowMs, budgetTokens, wrap, "miniapp.index_more") { listOf(it.id, words(it.name), note(it), it.tables.map { (table, rows) -> "$table $rows" }.joinToString(", ")) }
 
-        val lines = mutableListOf<String>()
-        for (a in own) {
-            val tables = a.tables.entries.joinToString(", ") { "${it.key}:${it.value}" }
-            val desc = a.forEzer.trim().let { if (it.length > FOR_EZER_CHARS) it.takeWhole(FOR_EZER_CHARS) + "…" else it }
-            val line = buildString {
-                append("- ${a.name} (${a.id})")
-                if (desc.isNotEmpty()) append(" · $desc")
-                if (tables.isNotEmpty()) append(" [$tables]")
-            }
-            val candidate = (lines + line).joinToString("\n")
-            if (lines.isNotEmpty() && TokenEstimate.of(candidate) > budgetTokens) break
-            lines += line
-        }
+    /** For the chat, which has no use for ids and tables. */
+    fun desk(apps: List<IndexApp>, said: String, nowMs: Long, budgetTokens: Int = DESK_BUDGET_TOKENS): String? =
+        fitting(apps, said, nowMs, budgetTokens, { it }, "miniapp.desk_index_more") { listOf(words(it.name), note(it)) }
 
-        if (foreign.isNotEmpty()) {
-            val foreignLines = mutableListOf<String>()
-            for (a in foreign) {
-                val desc = a.forEzer.trim().let { if (it.length > FOR_EZER_CHARS) it.takeWhole(FOR_EZER_CHARS) + "…" else it }
-                val line = "- ${a.name} (${a.id})" + if (desc.isNotEmpty()) " · $desc" else ""
-                val candidate = (lines + foreignLines + line).joinToString("\n")
-                if (TokenEstimate.of(candidate) > budgetTokens) break
-                foreignLines += line
-            }
-            if (foreignLines.isNotEmpty()) {
-                lines += wrap(foreignLines.joinToString("\n"))
-            }
-        }
-        return lines.joinToString("\n")
-    }
-
-    fun desk(
-        apps: List<IndexApp>,
-        taskText: String,
-        nowMs: Long,
-        budgetTokens: Int = DESK_BUDGET_TOKENS,
-    ): String? {
+    private fun fitting(apps: List<IndexApp>, said: String, nowMs: Long, budget: Int, wrap: (String) -> String, moreKey: String, fields: (IndexApp) -> List<String>): String? {
         if (apps.isEmpty()) return null
-        val ranked = rank(apps, taskText, nowMs, bound = null)
-        val lines = mutableListOf<String>()
-        for (a in ranked) {
-            val desc = a.forEzer.trim().let { if (it.length > FOR_EZER_CHARS) it.takeWhole(FOR_EZER_CHARS) + "…" else it }
-            val line = if (desc.isNotEmpty()) "${a.name} · $desc" else a.name
-            val candidate = (lines + line).joinToString("\n")
-            if (lines.isNotEmpty() && TokenEstimate.of(candidate) > budgetTokens) break
-            lines += line
+        val lines = sorted(apps, said, nowMs).map { it.foreign to fields(it).filter(String::isNotEmpty).joinToString(" · ") }
+        fun first(count: Int): String {
+            val (foreign, own) = lines.take(count).partition { it.first }
+            val out = own.mapTo(ArrayList()) { it.second }
+            // Someone else named and described these, so they are not Ezer's own words.
+            if (foreign.isNotEmpty()) out += listOf(Feedback["miniapp.index_foreign"], Untrusted.wrap(foreign.joinToString("\n") { it.second }))
+            if (count < lines.size) out += Feedback.format(moreKey, "count" to lines.size - count)
+            return out.joinToString("\n")
         }
-        return lines.joinToString("\n").ifEmpty { null }
+        var count = 0
+        while (count < lines.size && TokenEstimate.of(wrap(first(count + 1))) <= budget) count++
+        return first(count)
     }
 
-    private fun rank(apps: List<IndexApp>, taskText: String, nowMs: Long, bound: String?): List<IndexApp> {
-        val plain = PageValues.plain(taskText)
-        return apps.sortedWith(
-            compareBy<IndexApp>(
-                { a ->
-                    when {
-                        bound != null && a.id == bound -> -1
-                        a.name.isNotBlank() && plain.contains(a.name.trim(), ignoreCase = true) -> 0
-                        nowMs - a.usedMs <= RECENT_MS -> 1
-                        else -> 2
-                    }
-                },
-                { a -> if (nowMs - a.usedMs <= RECENT_MS) -a.usedMs else -a.updatedMs },
-                { a -> a.id },
-            ),
-        )
+    /** Named in what the user said, then used within a week, then the rest. */
+    private fun sorted(apps: List<IndexApp>, said: String, nowMs: Long): List<IndexApp> {
+        val plain = PageValues.plain(said)
+        val (named, others) = apps.sortedBy { it.id }.partition { it.name.isNotBlank() && plain.contains(it.name.trim(), ignoreCase = true) }
+        val (used, rest) = others.partition { it.usedMs > 0 && nowMs - it.usedMs <= RECENT_MS }
+        return named + used.sortedByDescending { it.usedMs } + rest.sortedByDescending { it.updatedMs }
+    }
+
+    private fun words(text: String) = text.replace(SPACE, " ").trim()
+
+    private fun note(app: IndexApp): String {
+        val text = words(app.forEzer)
+        return if (text.codePointCount(0, text.length) <= FOR_EZER_CHARS) text else text.substring(0, text.offsetByCodePoints(0, FOR_EZER_CHARS)) + "…"
     }
 }
 
-/** Cached provider of IndexApp entries backed by MiniAppStore. */
-class DeskApps(
-    private val store: MiniAppStore,
-) {
-    private val cache = ConcurrentHashMap<String, Pair<Pair<Long, Long>, IndexApp>>()
-    private val zone: ZoneId = ZoneId.systemDefault()
+/** The mini apps for the chat. A version never changes, so its note is read once. */
+class DeskApps(private val store: MiniAppStore) {
+    private val notes = ConcurrentHashMap<Pair<String, Int>, String>()
 
     fun list(): List<IndexApp> {
-        val entries = store.list()
-        val liveIds = entries.map { it.id }.toSet()
-        cache.keys.removeIf { it !in liveIds }
-        return entries.map { entry ->
-            val dv = store.dataVersion(entry.id)
-            val stamp = entry.updatedMs to dv
-            val cached = cache[entry.id]
-            if (cached != null && cached.first == stamp) {
-                cached.second.copy(usedMs = entry.usedMs)
-            } else {
-                val m = store.manifest(entry.id)
-                val counts = if (m != null) runCatching { store.engine(entry.id, zone).counts() }.getOrDefault(emptyMap()) else emptyMap()
-                val idx = IndexApp(
-                    id = entry.id,
-                    name = entry.name,
-                    forEzer = m?.forEzer.orEmpty(),
-                    tables = counts,
-                    usedMs = entry.usedMs,
-                    updatedMs = entry.updatedMs,
-                    foreign = entry.origin != AppOrigin.Own,
-                )
-                cache[entry.id] = stamp to idx
-                idx
-            }
+        val apps = store.list()
+        notes.keys.retainAll(apps.mapTo(HashSet()) { it.id to it.version })
+        return apps.map { app ->
+            // One that cannot be read now is tried again next time.
+            val note = notes[app.id to app.version] ?: runCatching { store.manifest(app.id, app.version).forEzer }.getOrNull()?.also { notes[app.id to app.version] = it }
+            IndexApp(app.id, app.name, note.orEmpty(), emptyMap(), app.usedMs, app.updatedMs, foreign = app.origin != AppOrigin.Own)
         }
     }
 }

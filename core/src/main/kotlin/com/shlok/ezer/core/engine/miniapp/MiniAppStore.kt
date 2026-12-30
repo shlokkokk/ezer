@@ -1,657 +1,403 @@
 package com.shlok.ezer.core.engine.miniapp
 
+import com.shlok.ezer.core.miniapp.ActionResult
 import com.shlok.ezer.core.miniapp.AppOrigin
-import com.shlok.ezer.core.miniapp.ColType
+import com.shlok.ezer.core.miniapp.FeedDecl
 import com.shlok.ezer.core.miniapp.FeedState
 import com.shlok.ezer.core.miniapp.MiniAppEntry
 import com.shlok.ezer.core.miniapp.MiniAppJson
 import com.shlok.ezer.core.miniapp.MiniAppManifest
-import com.shlok.ezer.core.miniapp.Rename
 import com.shlok.ezer.core.miniapp.RollbackResult
 import com.shlok.ezer.core.miniapp.SchemaPlan
 import com.shlok.ezer.core.miniapp.SqlDb
 import com.shlok.ezer.core.miniapp.SqlOpener
 import com.shlok.ezer.core.miniapp.VersionInfo
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
+import com.shlok.ezer.core.miniapp.parseManifest
+import com.shlok.ezer.core.workspace.AtomicFiles
 import java.io.File
-import java.nio.file.AtomicMoveNotSupportedException
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
+import kotlinx.serialization.Serializable
 
-/** Persistent filesystem and SQLite store for mini apps, versions, and snapshots. */
+/** All mini apps: their versions, their data, and the list of them. What fails halfway leaves everything as it was. */
 class MiniAppStore(
     val root: File,
     private val opener: SqlOpener,
     val clock: () -> Long,
     private val random: Random = Random.Default,
+    private val restoreWaitMs: Long = RESTORE_WAIT_MS,
 ) {
-    private val lock = Any()
-    private val dbs = HashMap<String, SqlDb>()
-    private val readDbs = HashMap<String, SqlDb>()
-    private val dataVersions = ConcurrentHashMap<String, Long>()
-    @Volatile private var restoreGate: CountDownLatch? = null
-
-    private val indexJson = Json { ignoreUnknownKeys = true; encodeDefaults = false }
-    private val indexFile get() = File(root, "index.json")
-
-    @Serializable
-    private data class IndexDoc(val apps: List<MiniAppEntry> = emptyList())
-
-    @Serializable
-    private data class NoteDoc(val atMs: Long, val note: String)
-
+    /** Called with the id after the data or the version of an app changed. */
     var onChange: (String) -> Unit = {}
 
-    private fun notifyChanged(id: String) {
-        val cb = synchronized(lock) { onChange }
-        runCatching { cb(id) }
-    }
+    private val lock = Any()
+    private val open = HashMap<String, SqlDb>()
+    private val openToRead = HashMap<String, SqlDb>()
+    private val changes = ConcurrentHashMap<String, Long>()
 
-    fun list(): List<MiniAppEntry> = synchronized(lock) { loadIndex() }
+    /** The apps that were looked at after a start, see [finishCommit]. */
+    private val settled = HashSet<String>()
 
-    fun entry(id: String): MiniAppEntry? = synchronized(lock) { loadIndex().firstOrNull { it.id == id } }
+    /** There while a backup is put back. No database may be opened until it is done. */
+    @Volatile
+    private var restoring: CountDownLatch? = null
 
-    fun update(id: String, transform: (MiniAppEntry) -> MiniAppEntry) {
-        val changed = synchronized(lock) {
-            val apps = loadIndex().toMutableList()
-            val idx = apps.indexOfFirst { it.id == id }
-            if (idx < 0) return
-            apps[idx] = transform(apps[idx])
-            saveIndex(apps)
-            true
+    private fun folder(id: String): AppFolder = if (ID.matches(id)) AppFolder(root.resolve(id), id) else throw noApp(id)
+
+    private fun noApp(id: String) = NoSuchElementException("no mini app $id")
+
+    // The list
+
+    @Serializable
+    private data class Index(val apps: List<MiniAppEntry> = emptyList())
+
+    private val indexFile get() = root.resolve("index.json")
+
+    fun list(): List<MiniAppEntry> = synchronized(lock) {
+        val file = indexFile
+        if (!file.isFile) emptyList() else runCatching { AppFolder.JSON.decodeFromString(Index.serializer(), file.readText()).apps }.getOrElse {
+            AtomicFiles.quarantine(file, AtomicFiles.Quarantine.RenameCorrupt, clock())
+            foundOnDisk().also { apps -> if (apps.isNotEmpty()) save(apps) }
         }
-        if (changed) notifyChanged(id)
     }
 
-    /** Returns the id of the last app bound to [conversationId] in index.json. */
-    fun boundTo(conversationId: String): String? = synchronized(lock) {
-        loadIndex().lastOrNull { it.conversationId == conversationId }?.id
+    /** The apps without their list. An app whose origin is not known counts as made by someone else, and all feeds are off. */
+    private fun foundOnDisk(): List<MiniAppEntry> = root.list().orEmpty().filter { ID.matches(it) }.sorted().mapNotNull { id ->
+        runCatching {
+            val folder = folder(id)
+            val version = folder.current()
+            val saved = folder.note(version)
+            MiniAppEntry(id, folder.manifest(version).name, version, folder.note(folder.versions().first()).atMs, saved.atMs, saved.atMs, saved.origin ?: AppOrigin.Imported)
+        }.getOrNull()
+    }.sortedBy { it.createdMs }
+
+    private fun save(apps: List<MiniAppEntry>) {
+        root.mkdirs()
+        AtomicFiles.write(indexFile, AppFolder.JSON.encodeToString(Index.serializer(), Index(apps)), durable = true)
     }
 
-    fun newId(name: String): String {
-        val slug = name.lowercase()
-            .replace(Regex("[^a-z0-9]+"), "-")
-            .trim('-')
-            .take(32)
-            .trimEnd('-')
-            .ifEmpty { "app" }
-        val suffix = Integer.toHexString(random.nextInt(0x10000)).padStart(4, '0')
-        return "$slug-$suffix"
+    fun entry(id: String): MiniAppEntry? = if (ID.matches(id)) list().firstOrNull { it.id == id } else null
+
+    fun update(id: String, f: (MiniAppEntry) -> MiniAppEntry): Unit = synchronized(lock) {
+        val apps = list()
+        val old = apps.firstOrNull { it.id == id } ?: throw noApp(id)
+        val new = f(old)
+        require(new.id == id) { "update cannot change the id of $id" }
+        // The last one bound to a chat is the one the chat works on.
+        val bound = new.conversationId != null && new.conversationId != old.conversationId
+        save(if (bound) apps - old + new else apps.map { if (it === old) new else it })
     }
 
-    fun manifest(id: String, version: Int? = null): MiniAppManifest? = synchronized(lock) {
-        val v = version ?: currentVersion(id) ?: return null
-        val file = File(versionDir(id, v), "app.json")
-        if (!file.isFile) return null
-        parseManifest(file.readText(Charsets.UTF_8)).getOrNull()
+    fun boundTo(conversationId: String): String? = list().lastOrNull { it.conversationId == conversationId }?.id
+
+    fun newId(name: String): String = synchronized(lock) {
+        val words = name.lowercase().split(NOT_IN_ID).filter { it.isNotEmpty() }.joinToString("-").take(LONGEST_NAME_IN_ID).trimEnd('-').ifEmpty { "app" }
+        val taken = list().mapTo(HashSet()) { it.id }
+        generateSequence { "$words-" + random.nextInt(0x10000).toString(16).padStart(4, '0') }.first { it !in taken && !root.resolve(it).exists() }
     }
 
+    /** [m] with a number behind its name when another app has it already. */
+    private fun withOwnName(m: MiniAppManifest, id: String?): MiniAppManifest {
+        fun String.same() = trim().lowercase()
+        val taken = list().filter { it.id != id }.mapTo(HashSet()) { it.name.same() }
+        if (m.name.same() !in taken) return m
+        return m.copy(name = generateSequence(2) { it + 1 }.map { "${m.name.trim()} ($it)" }.first { it.same() !in taken })
+    }
+
+    // Reading a version
+
+    /** The name in the list counts for the current version, as it may have got a number later. */
+    private fun named(id: String, version: Int, m: MiniAppManifest): MiniAppManifest = entry(id)?.takeIf { it.version == version && it.name != m.name }?.let { m.copy(name = it.name) } ?: m
+
+    fun manifest(id: String, version: Int? = null): MiniAppManifest = synchronized(lock) {
+        val folder = folder(id)
+        if (version != null) folder.manifest(version) else folder.current().let { named(id, it, folder.manifest(it)) }
+    }
+
+    /** The files of a version with their sizes, without the ones Ezer writes. */
     fun files(id: String, version: Int? = null): Map<String, Long> = synchronized(lock) {
-        val v = version ?: currentVersion(id) ?: return emptyMap()
-        val dir = versionDir(id, v)
-        if (!dir.isDirectory) return emptyMap()
-        val out = LinkedHashMap<String, Long>()
-        dir.walkTopDown().filter { it.isFile }.forEach { f ->
-            val rel = f.relativeTo(dir).path.replace('\\', '/')
-            if (rel != "note.json") {
-                out[rel] = f.length()
-            }
+        val folder = folder(id)
+        val dir = folder.version(version ?: folder.current())
+        dir.walkTopDown().filter { it.isFile }.associateTo(sortedMapOf()) { it.relativeTo(dir).invariantSeparatorsPath to it.length() } - setOf(AppFolder.MANIFEST, AppFolder.NOTE)
+    }
+
+    fun read(id: String, path: String, version: Int? = null): ByteArray? {
+        if (!ID.matches(id) || path != AppFolder.MANIFEST && pathIssue(path) != null) return null
+        return synchronized(lock) {
+            val folder = folder(id)
+            val n = version ?: folder.current()
+            val bytes = folder.version(n).resolve(path).takeIf { it.isFile }?.readBytes()
+            val m = if (path == AppFolder.MANIFEST && version == null) bytes?.let { parseManifest(it.decodeToString()).getOrNull() } else null
+            val named = m?.let { named(id, n, it) }
+            if (named === m) bytes else MiniAppJson.encodeToString(MiniAppManifest.serializer(), named!!).toByteArray()
         }
-        out
     }
 
-    internal fun readAllFiles(id: String, version: Int? = null): Map<String, ByteArray> = synchronized(lock) {
-        val v = version ?: currentVersion(id) ?: return emptyMap()
-        val dir = versionDir(id, v)
-        if (!dir.isDirectory) return emptyMap()
-        val out = LinkedHashMap<String, ByteArray>()
-        dir.walkTopDown().filter { it.isFile }.forEach { f ->
-            val rel = f.relativeTo(dir).path.replace('\\', '/')
-            if (rel != "note.json") {
-                out[rel] = f.readBytes()
-            }
-        }
-        out
-    }
+    fun uiDir(id: String): File = folder(id).let { it.version(it.current()) }
 
-    fun read(id: String, path: String, version: Int? = null): ByteArray? = synchronized(lock) {
-        if (pathIssue(path) != null) return null
-        val v = version ?: currentVersion(id) ?: return null
-        val f = File(versionDir(id, v), path)
-        if (f.isFile) f.readBytes() else null
-    }
+    fun versions(id: String): List<VersionInfo> = synchronized(lock) { folder(id).let { folder -> folder.versions().map { n -> folder.note(n).let { VersionInfo(n, it.atMs, it.note) } } } }
 
-    fun uiDir(id: String): File? = synchronized(lock) {
-        val v = currentVersion(id) ?: return null
-        File(versionDir(id, v), "ui").takeIf { it.isDirectory }
-    }
+    // Saving
 
-    fun versions(id: String): List<VersionInfo> = synchronized(lock) {
-        val dir = File(appDir(id), "versions")
-        if (!dir.isDirectory) return emptyList()
-        dir.listFiles()?.mapNotNull { d ->
-            val v = d.name.toIntOrNull() ?: return@mapNotNull null
-            val noteFile = File(d, "note.json")
-            val noteDoc = if (noteFile.isFile) {
-                runCatching { indexJson.decodeFromString(NoteDoc.serializer(), noteFile.readText(Charsets.UTF_8)) }.getOrNull()
-            } else {
-                null
-            }
-            VersionInfo(v, noteDoc?.atMs ?: 0L, noteDoc?.note.orEmpty())
-        }?.sortedByDescending { it.version } ?: emptyList()
-    }
-
-    fun create(
-        manifest: MiniAppManifest,
-        files: Map<String, ByteArray>,
-        origin: AppOrigin,
-        note: String,
-        conversationId: String? = null,
-    ): MiniAppEntry {
-        val entry = synchronized(lock) {
-            root.mkdirs()
-            val apps = loadIndex().toMutableList()
-            val existingIds = apps.map { it.id }.toSet()
-            var id = newId(manifest.name)
-            while (id in existingIds || appDir(id).exists()) {
-                id = newId(manifest.name)
-            }
-            val uniqueName = uniqueName(manifest.name, apps, excludeId = null)
-            val savedManifest = if (uniqueName == manifest.name) manifest else manifest.copy(name = uniqueName)
+    fun create(requested: MiniAppManifest, files: Map<String, ByteArray>, origin: AppOrigin, conversationId: String?, note: String = ""): MiniAppEntry {
+        check(files)
+        return synchronized(lock) {
+            val m = withOwnName(requested, null)
+            val id = newId(m.name)
+            val folder = folder(id)
             val now = clock()
-            val vDir = versionDir(id, 1)
-            writeVersionDir(vDir, savedManifest, files, NoteDoc(now, note))
-            File(dataDir(id), "snapshots").mkdirs()
-            filesDir(id).mkdirs()
-            val dbFile = dbFile(id)
-            dbFile.parentFile?.mkdirs()
-            opener.open(dbFile, false).use { SchemaSql.init(it, savedManifest) }
-            atomicWriteText(File(appDir(id), "current"), "1")
-            val e = MiniAppEntry(
-                id = id,
-                name = uniqueName,
-                version = 1,
-                createdMs = now,
-                updatedMs = now,
-                usedMs = now,
-                origin = origin,
-                conversationId = conversationId,
-            )
-            apps += e
-            saveIndex(apps)
-            dataVersions[id] = 1L
-            e
-        }
-        notifyChanged(entry.id)
-        return entry
-    }
-
-    fun commit(
-        id: String,
-        manifest: MiniAppManifest,
-        files: Map<String, ByteArray>,
-        plan: SchemaPlan,
-        note: String,
-        zone: ZoneId = ZoneId.systemDefault(),
-    ): MiniAppEntry {
-        val entry = synchronized(lock) {
-            val apps = loadIndex().toMutableList()
-            val idx = apps.indexOfFirst { it.id == id }
-            check(idx >= 0) { "no mini app \"$id\"" }
-            val current = apps[idx]
-            val baseVersion = current.version
-
-            val nextVersion = baseVersion + 1
-            val now = clock()
-            val uniqueName = uniqueName(manifest.name, apps, excludeId = id)
-            val savedManifest = if (uniqueName == manifest.name) manifest else manifest.copy(name = uniqueName)
-
-            val stageDir = File(appDir(id), "versions/.stage-$nextVersion")
-            val targetDir = versionDir(id, nextVersion)
-            val snapStage = File(dataDir(id), "snapshots/.stage-$baseVersion.db")
-            val snapTarget = snapshotFile(id, baseVersion)
-            var snapCreated = false
-            var movedVersion = false
-            val oldIndex = apps.toList()
-            val oldCurrentText = File(appDir(id), "current").takeIf { it.isFile }?.readText(Charsets.UTF_8)
-
             try {
-                if (stageDir.exists()) stageDir.deleteRecursively()
-                writeVersionDir(stageDir, savedManifest, files, NoteDoc(now, note))
-
-                if (plan.steps.isNotEmpty()) {
-                    closeHandles(id)
-                    snapStage.parentFile?.mkdirs()
-                    if (snapStage.exists()) snapStage.delete()
-                    opener.open(dbFile(id), false).use { db ->
-                        db.checkpoint()
-                        db.vacuumInto(snapStage)
-                    }
-                    opener.open(snapStage, false).use { snapDb ->
-                        snapDb.query("PRAGMA journal_mode=DELETE")
-                        snapDb.exec(
-                            "INSERT OR REPLACE INTO ${SchemaSql.META_TABLE} (key, value) VALUES (?, ?)",
-                            listOf("snapshot_at", now.toString()),
-                        )
-                    }
-                    snapCreated = true
-                    opener.open(dbFile(id), false).use { db ->
-                        SchemaDiff.apply(db, plan, zone)
-                    }
-                }
-
-                moveAtomic(stageDir, targetDir)
-                movedVersion = true
-                if (snapCreated) {
-                    moveAtomic(snapStage, snapTarget)
-                    pruneSnapshots(id)
-                }
-                atomicWriteText(File(appDir(id), "current"), nextVersion.toString())
-
-                val updated = current.copy(
-                    name = uniqueName,
-                    version = nextVersion,
-                    updatedMs = now,
-                )
-                apps[idx] = updated
-                saveIndex(apps)
-                pruneVersions(id, nextVersion)
-                bumpDataVersion(id)
-                updated
+                AppFolder.write(folder.version(1), m, files, VersionNote(now, note, origin))
+                folder.makeCurrent(1)
+                SchemaSql.init(db(id), m)
+                MiniAppEntry(id, m.name, 1, now, now, now, origin, conversationId).also { save(list() + it) }
             } catch (e: Throwable) {
-                if (snapCreated && snapStage.isFile) {
-                    closeHandles(id)
-                    runCatching { copyFile(snapStage, dbFile(id)) }
-                } else if (snapCreated && snapTarget.isFile) {
-                    closeHandles(id)
-                    runCatching { copyFile(snapTarget, dbFile(id)) }
-                }
-                if (movedVersion) runCatching { targetDir.deleteRecursively() }
-                runCatching { stageDir.deleteRecursively() }
-                runCatching { snapStage.delete() }
-                oldCurrentText?.let { runCatching { atomicWriteText(File(appDir(id), "current"), it) } }
-                runCatching { saveIndex(oldIndex) }
+                close(id)
+                folder.delete()
                 throw e
             }
         }
-        notifyChanged(entry.id)
-        return entry
     }
 
-    fun rollback(id: String, targetVersion: Int, useSnapshot: Boolean): RollbackResult {
+    /** A new version. The data follows [plan], after a copy of it was made for the way back. */
+    fun commit(id: String, requested: MiniAppManifest, files: Map<String, ByteArray>, plan: SchemaPlan, note: String, zone: ZoneId = ZoneId.systemDefault()): MiniAppEntry {
+        val folder = folder(id)
+        check(files)
+        val saved = synchronized(lock) {
+            val m = withOwnName(requested, id)
+            val before = list()
+            val entry = before.firstOrNull { it.id == id } ?: throw noApp(id)
+            val old = folder.current()
+            val new = (folder.versions().maxOrNull() ?: 0) + 1
+            val now = clock()
+            val updated = entry.copy(name = m.name, version = new, updatedMs = now)
+            val changesData = plan.steps.isNotEmpty()
+            val snapshot = folder.snapshot(old)
+            val taken = folder.unfinishedSnapshot(old)
+            val replaced = File(snapshot.path + ".bak")
+            var migrated = false
+            try {
+                folder.unfinished(new).deleteRecursively()
+                AppFolder.write(folder.unfinished(new), m, files, VersionNote(now, note, entry.origin))
+                if (changesData) {
+                    takeSnapshot(id, taken, now)
+                    SchemaDiff.apply(db(id), plan, zone)
+                    migrated = true
+                }
+                AppFolder.move(folder.unfinished(new), folder.version(new))
+                folder.makeCurrent(new)
+                save(before.map { if (it.id == id) updated else it })
+                if (changesData) {
+                    if (snapshot.exists()) AppFolder.move(snapshot, replaced)
+                    // Last, as an unfinished copy tells the next start how far this got.
+                    AppFolder.move(taken, snapshot)
+                }
+            } catch (e: Throwable) {
+                runCatching {
+                    if (migrated) restore(id, folder, taken)
+                    if (replaced.exists()) AppFolder.move(replaced, snapshot)
+                    taken.delete()
+                    folder.unfinished(new).deleteRecursively()
+                    folder.version(new).deleteRecursively()
+                    folder.makeCurrent(old)
+                    save(before)
+                }.exceptionOrNull()?.let(e::addSuppressed)
+                throw e
+            }
+            replaced.delete()
+            folder.versions().dropLast(KEEP_VERSIONS).filter { it != new }.forEach { folder.version(it).deleteRecursively() }
+            folder.snapshots().sortedByDescending(::takenAt).drop(KEEP_SNAPSHOTS).forEach { (AppFolder.besides(it) + it).forEach(File::delete) }
+            updated
+        }
+        changed(id)
+        return saved
+    }
+
+    /** Back to [version]. The data stays when that version can work with it, and else comes from a copy, which [useSnapshot] has to allow. */
+    fun rollback(id: String, version: Int, useSnapshot: Boolean): RollbackResult {
         val result = synchronized(lock) {
-            val apps = loadIndex().toMutableList()
-            val idx = apps.indexOfFirst { it.id == id }
-            if (idx < 0) return RollbackResult.NoSnapshot
-            val current = apps[idx]
-            val targetManifest = manifest(id, targetVersion) ?: return RollbackResult.NoSnapshot
-            val currentManifest = manifest(id, current.version) ?: return RollbackResult.NoSnapshot
-
-            val compatible = isSubset(targetManifest, currentManifest)
-            if (compatible) {
-                val unique = uniqueName(targetManifest.name, apps, excludeId = id)
-                atomicWriteText(File(appDir(id), "current"), targetVersion.toString())
-                apps[idx] = current.copy(name = unique, version = targetVersion, updatedMs = clock())
-                saveIndex(apps)
-                bumpDataVersion(id)
-                return@synchronized RollbackResult.Done
+            val folder = folder(id)
+            require(version in folder.versions()) { "no version $version of $id" }
+            val target = folder.manifest(version)
+            if (!worksWithData(id, target)) {
+                val there = folder.versions()
+                val copy = folder.snapshots().filter { file -> folder.versionOf(file).let { it in there && folder.manifest(it!!).tables == target.tables } }
+                    .associateWith(::takenAt).maxByOrNull { it.value } ?: return@synchronized RollbackResult.NoSnapshot
+                if (!useSnapshot) return@synchronized RollbackResult.NeedsSnapshot(copy.value, newerRows(db(id), copy.value))
+                restore(id, folder, copy.key)
             }
-
-            val snap = findMatchingSnapshot(id, targetManifest) ?: return@synchronized RollbackResult.NoSnapshot
-            val (snapFile, snapAtMs) = snap
-            if (!useSnapshot) {
-                val newerRows = countRowsNewerThan(id, snapAtMs)
-                return@synchronized RollbackResult.NeedsSnapshot(snapAtMs, newerRows)
-            }
-
-            val batchHigh = readBatchHigh(id)
-            closeHandles(id)
-            copyFile(snapFile, dbFile(id))
-            opener.open(dbFile(id), false).use { db ->
-                val snapBatchHigh = db.query("SELECT value FROM ${SchemaSql.META_TABLE} WHERE key = ?", listOf("batch_high"))
-                    .rows.firstOrNull()?.firstOrNull()?.toString()?.toLongOrNull() ?: 0L
-                val keep = maxOf(batchHigh, snapBatchHigh)
-                db.exec(
-                    "INSERT OR REPLACE INTO ${SchemaSql.META_TABLE} (key, value) VALUES (?, ?)",
-                    listOf("batch_high", keep.toString()),
-                )
-            }
-            val unique = uniqueName(targetManifest.name, apps, excludeId = id)
-            atomicWriteText(File(appDir(id), "current"), targetVersion.toString())
-            apps[idx] = current.copy(name = unique, version = targetVersion, updatedMs = clock())
-            saveIndex(apps)
-            bumpDataVersion(id)
+            val name = withOwnName(target, id).name
+            val apps = list()
+            folder.makeCurrent(version)
+            save(apps.map { if (it.id == id) it.copy(name = name, version = version, updatedMs = clock()) else it })
             RollbackResult.Done
         }
-        if (result == RollbackResult.Done) notifyChanged(id)
+        if (result == RollbackResult.Done) changed(id)
         return result
     }
 
-    fun db(id: String): SqlDb {
-        while (true) {
-            awaitRestore()
-            synchronized(lock) {
-                if (restoreGate != null) return@synchronized
-                return dbs.getOrPut(id) {
-                    val f = dbFile(id)
-                    f.parentFile?.mkdirs()
-                    opener.open(f, false)
-                }
-            }
+    private fun worksWithData(id: String, target: MiniAppManifest): Boolean {
+        val now = manifest(id).tables
+        return target.tables.all { (table, t) ->
+            val there = db(id).columnTypes(table)
+            there.isNotEmpty() && t.columns.all { (name, c) -> there[name].equals(SchemaSql.sqlType(c.type), ignoreCase = true) && now[table]?.columns?.get(name).let { it == null || it.type == c.type } }
         }
     }
 
-    fun readDb(id: String): SqlDb {
-        while (true) {
-            awaitRestore()
-            synchronized(lock) {
-                if (restoreGate != null) return@synchronized
-                return readDbs.getOrPut(id) {
-                    opener.open(dbFile(id), true)
-                }
-            }
+    private fun newerRows(db: SqlDb, atMs: Long): Int = MiniAppPackage.tablesOfApp(db)
+        .sumOf { (db.query("SELECT count(*) FROM ${SchemaSql.quote(it)} WHERE _created > ? OR _updated > ?", listOf(atMs, atMs)).rows.single().single() as Long).toInt() }
+
+    // Copies of the data
+
+    private fun takeSnapshot(id: String, to: File, now: Long) {
+        to.parentFile.mkdirs()
+        to.delete()
+        db(id).vacuumInto(to)
+        opener.open(to, false).use {
+            it.exec("INSERT OR REPLACE INTO ${SchemaSql.META_TABLE} (key, value) VALUES (?, ?)", listOf(TAKEN_AT, now.toString()))
+            it.exec("PRAGMA journal_mode=DELETE")
+        }
+        AppFolder.besides(to).forEach(File::delete)
+    }
+
+    private fun takenAt(snapshot: File): Long = runCatching {
+        opener.open(snapshot, true).use { (it.query("SELECT value FROM ${SchemaSql.META_TABLE} WHERE key = ?", listOf(TAKEN_AT)).rows.single().single() as String).toLong() }
+    }.getOrElse { snapshot.lastModified() }
+
+    /** The data in use stays until the copy is complete, so stopping halfway never leaves an app without data. */
+    private fun restore(id: String, folder: AppFolder, from: File) {
+        val highest = ChangeLog(db(id)).highest()
+        close(id)
+        val copy = File(folder.database.path + ".restoring")
+        try {
+            from.copyTo(copy, overwrite = true)
+            AppFolder.besides(folder.database).forEach(File::delete)
+            AppFolder.move(copy, folder.database)
+        } finally {
+            copy.delete()
+        }
+        val db = db(id)
+        db.tx {
+            db.exec("DELETE FROM ${SchemaSql.META_TABLE} WHERE key = ?", listOf(TAKEN_AT))
+            // Numbers given since then stay used, or an old undo button would take back something new.
+            ChangeLog(db).run { keepHighest(maxOf(highest, highest())) }
         }
     }
 
-    fun engine(id: String, zone: ZoneId): ActionEngine {
-        val m = manifest(id) ?: error("no mini app \"$id\"")
-        return ActionEngine(db(id), m, clock, zone) { bumpDataVersion(id) }
+    /** The phone may have stopped in the middle of [commit]: then the data already is the new one, but the version is not. */
+    private fun finishCommit(id: String, folder: AppFolder) {
+        if (!settled.add(id)) return
+        for (copy in folder.unfinishedSnapshots()) {
+            val complete = runCatching { opener.open(copy, true).use { it.query("SELECT 1 FROM ${SchemaSql.META_TABLE} WHERE key = ?", listOf(TAKEN_AT)).rows.isNotEmpty() } }.getOrDefault(false)
+            val version = folder.versionOf(copy)
+            if (complete && version == folder.current()) restore(id, folder, copy)
+            if (complete && version != null && version != folder.current()) AppFolder.move(copy, folder.snapshot(version)) else (AppFolder.besides(copy) + copy).forEach(File::delete)
+        }
+        val current = folder.current()
+        val apps = list()
+        if (apps.any { it.id == id && it.version != current }) save(apps.map { if (it.id == id) it.copy(name = withOwnName(folder.manifest(current), id).name, version = current) else it })
     }
 
-    fun filesDir(id: String): File = File(dataDir(id), "files")
+    // Data
 
-    fun dataVersion(id: String): Long = dataVersions[id] ?: 0L
-
-    fun importData(id: String, sourceDb: File): Int {
-        val count = synchronized(lock) {
-            val m = manifest(id) ?: error("no mini app \"$id\"")
-            val n = ImportedData.copy(sourceDb, db(id), m, opener)
-            bumpDataVersion(id)
-            n
-        }
-        notifyChanged(id)
-        return count
+    fun db(id: String): SqlDb = synchronized(lock) {
+        val folder = folder(id)
+        waitForRestore()
+        finishCommit(id, folder)
+        open.getOrPut(id) { opener.open(folder.database.apply { parentFile.mkdirs() }, false) }
     }
 
-    /** Executes [block] under store lock only if the notice feed state and version still match. */
-    fun <T> runIfNoticeFeedCurrent(
-        id: String,
-        version: Int,
-        feedId: String,
-        expectedState: FeedState,
-        block: (MiniAppManifest) -> T,
-    ): T? {
-        while (true) {
-            awaitRestore()
-            synchronized(lock) {
-                if (restoreGate != null) return@synchronized
-                val e = loadIndex().firstOrNull { it.id == id } ?: return null
-                if (e.version != version) return null
-                val st = e.feeds[feedId] ?: return null
-                if (!st.enabled || st != expectedState) return null
-                val m = manifest(id, version) ?: return null
-                val feed = m.feeds.firstOrNull { it.id == feedId } ?: return null
-                if (feed.on.notification == null) return null
-                return block(m)
-            }
-        }
+    /** A second connection that cannot write. */
+    fun readDb(id: String): SqlDb = synchronized(lock) {
+        db(id)
+        openToRead.getOrPut(id) { opener.open(folder(id).database, true) }
     }
 
-    fun closeAll(wait: Boolean = false) {
-        synchronized(lock) {
-            dbs.values.forEach { db -> runCatching { db.close() } }
-            dbs.clear()
-            readDbs.values.forEach { db -> runCatching { db.close() } }
-            readDbs.clear()
-        }
+    fun engine(id: String, zone: ZoneId): ActionEngine = ActionEngine(db(id), manifest(id), clock, zone) { changed(id) }
+
+    /** Runs [write] only while [feed] is still on just like that. The user may have changed it while the model read the notification. */
+    internal fun runIfNoticeFeedCurrent(id: String, version: Int, feed: FeedDecl, state: FeedState, write: () -> ActionResult): ActionResult? = synchronized(lock) {
+        waitForRestore()
+        val now = entry(id)
+        val current = now != null && now.version == version && state.enabled && now.feeds[feed.id] == state && feed.on.notification != null && feed in manifest(id).feeds
+        if (current) write() else null
     }
 
-    fun beginRestore() {
-        synchronized(lock) {
-            if (restoreGate == null) restoreGate = CountDownLatch(1)
-            closeAll(wait = true)
-        }
+    fun filesDir(id: String): File = folder(id).ownFiles
+
+    /** Goes up with each change, so that a page can ask whether there is something new. */
+    fun dataVersion(id: String): Long = changes[id] ?: 0L
+
+    fun importData(id: String, source: File): Int = synchronized(lock) { ImportedData.copy(source, db(id), manifest(id), opener) }.also { changed(id) }
+
+    private fun changed(id: String) {
+        changes.merge(id, 1L, Long::plus)
+        onChange(id)
+    }
+
+    private fun close(id: String) { listOfNotNull(openToRead.remove(id), open.remove(id)).forEach { runCatching { it.close() } } }
+
+    private fun closeOpen() {
+        (open.keys + openToRead.keys).forEach(::close)
+        settled.clear()
+    }
+
+    /** [reopened]: other files are there now, so every page has to read again. */
+    fun closeAll(reopened: Boolean = false) {
+        synchronized(lock) { closeOpen(); if (reopened) list() else emptyList() }.forEach { changed(it.id) }
+    }
+
+    fun beginRestore(): Unit = synchronized(lock) {
+        restoring = CountDownLatch(1)
+        closeOpen()
     }
 
     fun endRestore() {
-        val gate = synchronized(lock) {
-            restoreGate.also { restoreGate = null }
-        }
-        gate?.countDown()
+        restoring?.countDown()
+        restoring = null
+        list().forEach { changed(it.id) }
     }
 
-    fun delete(id: String) {
-        synchronized(lock) {
-            closeHandles(id)
-            appDir(id).deleteRecursively()
-            val apps = loadIndex().filterNot { it.id == id }
-            saveIndex(apps)
-            dataVersions.remove(id)
-        }
-        notifyChanged(id)
+    private fun waitForRestore() {
+        check(restoring?.await(restoreWaitMs, TimeUnit.MILLISECONDS) ?: true) { "A backup restore is in progress, so the mini app database cannot be opened right now" }
     }
 
-    private fun awaitRestore() {
-        val gate = restoreGate ?: return
-        if (!gate.await(restoreWaitMs, TimeUnit.MILLISECONDS)) {
-            throw IllegalStateException("Timed out waiting for restore")
-        }
-    }
-
-    private fun closeHandles(id: String) {
-        dbs.remove(id)?.let { runCatching { it.close() } }
-        readDbs.remove(id)?.let { runCatching { it.close() } }
-    }
-
-    internal fun bumpDataVersion(id: String) {
-        dataVersions.compute(id) { _, v -> (v ?: 0L) + 1L }
-    }
-
-    private fun appDir(id: String) = File(root, id)
-    private fun dataDir(id: String) = File(appDir(id), "data")
-    private fun dbFile(id: String) = File(dataDir(id), "app.db")
-    private fun versionDir(id: String, v: Int) = File(appDir(id), "versions/$v")
-    private fun snapshotFile(id: String, v: Int) = File(dataDir(id), "snapshots/$v.db")
-
-    private fun currentVersion(id: String): Int? =
-        File(appDir(id), "current").takeIf { it.isFile }?.readText(Charsets.UTF_8)?.trim()?.toIntOrNull()
-
-    private fun loadIndex(): List<MiniAppEntry> {
-        val f = indexFile
-        if (!f.isFile) return emptyList()
-        return runCatching {
-            indexJson.decodeFromString(IndexDoc.serializer(), f.readText(Charsets.UTF_8)).apps
-        }.getOrElse {
-            val quarantine = File(root, "index.json.corrupt-${clock()}")
-            runCatching { f.renameTo(quarantine) }
-            emptyList()
-        }
-    }
-
-    private fun saveIndex(apps: List<MiniAppEntry>) {
-        root.mkdirs()
-        atomicWriteText(indexFile, indexJson.encodeToString(IndexDoc.serializer(), IndexDoc(apps)))
-    }
-
-    private fun uniqueName(desired: String, apps: List<MiniAppEntry>, excludeId: String?): String {
-        val existing = apps.filter { it.id != excludeId }.map { it.name.lowercase() }.toSet()
-        if (desired.lowercase() !in existing) return desired
-        var n = 2
-        while ("$desired ($n)".lowercase() in existing) n++
-        return "$desired ($n)"
-    }
-
-    private fun writeVersionDir(
-        dir: File,
-        manifest: MiniAppManifest,
-        files: Map<String, ByteArray>,
-        note: NoteDoc,
-    ) {
-        dir.mkdirs()
-        files.forEach { (path, bytes) ->
-            if (path == "app.json" || path == "note.json") return@forEach
-            require(pathIssue(path) == null) { "$path: ${pathIssue(path)}" }
-            val out = File(dir, path)
-            out.parentFile?.mkdirs()
-            writeDurableBytes(out, bytes)
-        }
-        writeDurableBytes(
-            File(dir, "app.json"),
-            MiniAppJson.encodeToString(MiniAppManifest.serializer(), manifest).toByteArray(Charsets.UTF_8),
-        )
-        writeDurableBytes(
-            File(dir, "note.json"),
-            indexJson.encodeToString(NoteDoc.serializer(), note).toByteArray(Charsets.UTF_8),
-        )
-    }
-
-    private fun writeDurableBytes(target: File, bytes: ByteArray) {
-        java.io.FileOutputStream(target).use { out ->
-            out.write(bytes)
-            out.flush()
-            out.fd.sync()
-        }
-    }
-
-    private fun isSubset(target: MiniAppManifest, current: MiniAppManifest): Boolean {
-        for ((tName, tTable) in target.tables) {
-            val cTable = current.tables[tName] ?: return false
-            for ((cName, cDecl) in tTable.columns) {
-                val curCol = cTable.columns[cName] ?: return false
-                if (curCol.type != cDecl.type) return false
-                if (curCol.required != cDecl.required) return false
-                if (cDecl.type == ColType.enum && !cDecl.values.containsAll(curCol.values)) return false
-            }
-        }
-        return true
-    }
-
-    private fun findMatchingSnapshot(id: String, target: MiniAppManifest): Pair<File, Long>? {
-        val dir = File(dataDir(id), "snapshots")
-        if (!dir.isDirectory) return null
-        val candidates = dir.listFiles { f -> f.isFile && f.name.endsWith(".db") && !f.name.startsWith('.') }
-            ?.sortedByDescending { it.nameWithoutExtension.toIntOrNull() ?: -1 }
-            ?: return null
-        for (f in candidates) {
-            val match = runCatching {
-                opener.open(f, true).use { db ->
-                    val tables = db.query("SELECT name FROM sqlite_master WHERE type='table'")
-                        .rows.mapNotNull { it.firstOrNull()?.toString() }.toSet()
-                    if (!target.tables.keys.all { it in tables }) return@use null
-                    for ((tName, tDecl) in target.tables) {
-                        val physCols = db.query("PRAGMA table_info(${SchemaSql.quote(tName)})")
-                            .rows.associate { row ->
-                                row[1].toString() to row[2].toString().uppercase()
-                            }
-                        for (internalCol in SchemaSql.INTERNAL_COLUMNS) {
-                            if (internalCol !in physCols) return@use null
-                        }
-                        for ((colName, colDecl) in tDecl.columns) {
-                            val physType = physCols[colName] ?: return@use null
-                            if (physType != SchemaSql.sqlType(colDecl.type)) return@use null
-                        }
-                    }
-                    val at = db.query("SELECT value FROM ${SchemaSql.META_TABLE} WHERE key = ?", listOf("snapshot_at"))
-                        .rows.firstOrNull()?.firstOrNull()?.toString()?.toLongOrNull() ?: f.lastModified()
-                    f to at
-                }
-            }.getOrNull()
-            if (match != null) return match
-        }
-        return null
-    }
-
-    private fun countRowsNewerThan(id: String, atMs: Long): Int = runCatching {
-        db(id).query("SELECT count(*) FROM ${SchemaSql.LOG_TABLE} WHERE at > ?", listOf(atMs))
-            .rows.firstOrNull()?.firstOrNull()?.let { (it as? Number)?.toInt() ?: it.toString().toIntOrNull() } ?: 0
-    }.getOrDefault(0)
-
-    private fun readBatchHigh(id: String): Long = runCatching {
-        db(id).query("SELECT value FROM ${SchemaSql.META_TABLE} WHERE key = ?", listOf("batch_high"))
-            .rows.firstOrNull()?.firstOrNull()?.toString()?.toLongOrNull() ?: 0L
-    }.getOrDefault(0L)
-
-    private fun pruneVersions(id: String, current: Int) {
-        val dir = File(appDir(id), "versions")
-        val all = dir.listFiles { f -> f.isDirectory && f.name.toIntOrNull() != null }
-            ?.sortedByDescending { it.name.toInt() } ?: return
-        var kept = 0
-        for (d in all) {
-            val v = d.name.toInt()
-            if (v == current || kept < KEEP_VERSIONS) {
-                kept++
-            } else {
-                d.deleteRecursively()
-            }
-        }
-    }
-
-    private fun pruneSnapshots(id: String) {
-        val dir = File(dataDir(id), "snapshots")
-        val all = dir.listFiles { f -> f.isFile && f.name.endsWith(".db") && !f.name.startsWith('.') }
-            ?.sortedByDescending { it.nameWithoutExtension.toIntOrNull() ?: -1 } ?: return
-        all.drop(KEEP_SNAPSHOTS).forEach { it.delete() }
-    }
-
-    private fun moveAtomic(from: File, to: File) {
-        to.parentFile?.mkdirs()
-        if (from.isDirectory && to.exists()) to.deleteRecursively()
-        try {
-            Files.move(from.toPath(), to.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-        } catch (_: AtomicMoveNotSupportedException) {
-            Files.move(from.toPath(), to.toPath(), StandardCopyOption.REPLACE_EXISTING)
-        }
-    }
-
-    private fun atomicWriteText(target: File, text: String) {
-        target.parentFile?.mkdirs()
-        val tmp = File(target.parentFile, ".${target.name}.tmp")
-        val bytes = text.toByteArray(Charsets.UTF_8)
-        java.io.FileOutputStream(tmp).use { out ->
-            out.write(bytes)
-            out.flush()
-            out.fd.sync()
-        }
-        moveAtomic(tmp, target)
-    }
-
-    private fun copyFile(from: File, to: File) {
-        to.parentFile?.mkdirs()
-        val tmp = File(to.parentFile, ".${to.name}.restore")
-        from.inputStream().use { input ->
-            java.io.FileOutputStream(tmp).use { out ->
-                input.copyTo(out)
-                out.flush()
-                out.fd.sync()
-            }
-        }
-        File(to.parentFile, "${to.name}-wal").delete()
-        File(to.parentFile, "${to.name}-shm").delete()
-        File(to.parentFile, "${to.name}-journal").delete()
-        moveAtomic(tmp, to)
+    fun delete(id: String): Unit = synchronized(lock) {
+        if (!ID.matches(id)) return
+        close(id)
+        folder(id).delete()
+        val apps = list()
+        if (apps.any { it.id == id }) save(apps.filter { it.id != id })
     }
 
     companion object {
-        const val KEEP_VERSIONS = 20
-        const val KEEP_SNAPSHOTS = 3
-        const val RESTORE_WAIT_MS = 30_000L
-        @Volatile internal var restoreWaitMs: Long = RESTORE_WAIT_MS
-        val ID = Regex("^[a-z0-9]+(-[a-z0-9]+)*-[0-9a-f]{4}$")
+        const val KEEP_VERSIONS: Int = 20
+        const val KEEP_SNAPSHOTS: Int = 3
+        val ID: Regex = Regex("^[a-z0-9]+(-[a-z0-9]+)*-[0-9a-f]{4}$")
+        private const val RESTORE_WAIT_MS = 30_000L
+        private const val TAKEN_AT = "snapshot_at"
+        private const val LONGEST_NAME_IN_ID = 32
+        private val NOT_IN_ID = Regex("[^a-z0-9]+")
+        private val PATH = Regex("[a-zA-Z0-9_\\-./]+")
 
+        /** Why a file cannot be saved at [path], null when it can. */
         fun pathIssue(path: String): String? {
-            if (path.isBlank()) return "path is blank"
-            if (path.startsWith('/') || '\\' in path) return "path must be relative with forward slashes"
             val parts = path.split('/')
-            if (parts.any { it.isEmpty() || it == "." || it == ".." }) {
-                return "path has invalid segment"
+            return when {
+                !PATH.matches(path) -> "only letters, digits, _ - . / are allowed"
+                path.startsWith("/") -> "must be relative"
+                ".." in parts -> "must not contain .."
+                parts.any { it.isEmpty() || it == "." } -> "empty or . segment"
+                path == AppFolder.MANIFEST || path == AppFolder.NOTE -> "$path is reserved"
+                else -> null
             }
-            return null
+        }
+
+        private fun check(files: Map<String, ByteArray>) {
+            for (path in files.keys) pathIssue(path)?.let { throw IllegalArgumentException("bad file path \"$path\": $it") }
         }
     }
 }

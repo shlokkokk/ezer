@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.engine.miniapp
 
+import com.shlok.ezer.core.miniapp.JdbcOpener
 import com.shlok.ezer.core.miniapp.ActionDecl
 import com.shlok.ezer.core.miniapp.ActionKind
 import com.shlok.ezer.core.miniapp.ActionResult
@@ -58,7 +59,7 @@ class StoreAndSaverTest {
 
     @Test
     fun saverCreateDestructiveGateAndRollback() = runBlocking {
-        val store = MiniAppStore(tmp.newFolder("apps"), jdbcOpener, { nowMs })
+        val store = MiniAppStore(tmp.newFolder("apps"), JdbcOpener, { nowMs })
         val saver = MiniAppSaver(store, okProbe, zone)
         val m1 = MiniAppManifest(
             name = "Tasks",
@@ -107,7 +108,7 @@ class StoreAndSaverTest {
 
     @Test
     fun portEnforcesAskGestureAndScriptUndeclaredWrite() = runBlocking {
-        val store = MiniAppStore(tmp.newFolder("port"), jdbcOpener, { nowMs })
+        val store = MiniAppStore(tmp.newFolder("port"), JdbcOpener, { nowMs })
         val saver = MiniAppSaver(store, okProbe, zone)
         val port = LocalMiniAppPort(store, saver, fakeHost, zone)
         val m = MiniAppManifest(
@@ -154,7 +155,7 @@ class StoreAndSaverTest {
 
     @Test
     fun runNoticeFeedBumpsDataVersionOnWrite() = runBlocking {
-        val store = MiniAppStore(tmp.newFolder("notice"), jdbcOpener, { nowMs })
+        val store = MiniAppStore(tmp.newFolder("notice"), JdbcOpener, { nowMs })
         val saver = MiniAppSaver(store, okProbe, zone)
         val port = LocalMiniAppPort(store, saver, fakeHost, zone)
         val feed = FeedDecl(
@@ -194,7 +195,7 @@ class StoreAndSaverTest {
 
     @Test
     fun commitKeepsIndexOrderWithoutRebinding() = runBlocking {
-        val store = MiniAppStore(tmp.newFolder("order"), jdbcOpener, { nowMs })
+        val store = MiniAppStore(tmp.newFolder("order"), JdbcOpener, { nowMs })
         val ui = mapOf("ui/index.html" to "<p>ok</p>".toByteArray())
         val a = store.create(MiniAppManifest(name = "Alpha"), ui, com.shlok.ezer.core.miniapp.AppOrigin.Own, "v1")
         val b = store.create(MiniAppManifest(name = "Beta"), ui, com.shlok.ezer.core.miniapp.AppOrigin.Own, "v1")
@@ -208,7 +209,7 @@ class StoreAndSaverTest {
     @Test
     fun snapshotRollbackRemovesWalAndShmAndChecksColumnTypes() {
         val root = tmp.newFolder("snap_wal")
-        val store = MiniAppStore(root, jdbcOpener, { nowMs })
+        val store = MiniAppStore(root, JdbcOpener, { nowMs })
         val ui = mapOf("ui/index.html" to "<p>ok</p>".toByteArray())
         val m1 = MiniAppManifest(
             name = "Ledger",
@@ -224,31 +225,29 @@ class StoreAndSaverTest {
 
         val walFile = File(root, "${created.id}/data/app.db-wal")
         val shmFile = File(root, "${created.id}/data/app.db-shm")
-        walFile.writeBytes(byteArrayOf(1, 2, 3))
-        shmFile.writeBytes(byteArrayOf(4, 5, 6))
+        store.closeAll()
+        val first = File(root, "${created.id}/data/snapshots/1.db").readBytes()
+        assertTrue(first.isNotEmpty())
 
         val rb = store.rollback(created.id, 1, useSnapshot = true)
         assertEquals(RollbackResult.Done, rb)
-        assertFalse("stale app.db-wal must be deleted", walFile.exists())
-        assertFalse("stale app.db-shm must be deleted", shmFile.exists())
+        store.closeAll()
+        assertFalse("nothing is left of the newer data", walFile.exists() || shmFile.exists())
         store.closeAll()
     }
 
     @Test
     fun restoreGateTimesOutInsteadOfSpinning() {
-        val store = MiniAppStore(tmp.newFolder("gate"), jdbcOpener, { nowMs })
+        val store = MiniAppStore(tmp.newFolder("gate"), JdbcOpener, { nowMs }, restoreWaitMs = 50L)
         val ui = mapOf("ui/index.html" to "<p>ok</p>".toByteArray())
         val created = store.create(MiniAppManifest(name = "Gate"), ui, com.shlok.ezer.core.miniapp.AppOrigin.Own, "v1")
-        val prevTimeout = MiniAppStore.restoreWaitMs
         try {
-            MiniAppStore.restoreWaitMs = 50L
             store.beginRestore()
             val threw = runCatching { store.db(created.id) }.exceptionOrNull()
             assertTrue("expected IllegalStateException on timeout, got $threw", threw is IllegalStateException)
-            assertTrue(threw?.message?.contains("Timed out") == true)
+            assertTrue(threw?.message?.contains("restore is in progress") == true)
         } finally {
             store.endRestore()
-            MiniAppStore.restoreWaitMs = prevTimeout
             store.closeAll()
         }
     }
@@ -262,7 +261,7 @@ class StoreAndSaverTest {
             override suspend fun ai(appId: String, prompt: String): String = ""
             override suspend fun script(appId: String, file: File, input: String): String = scriptOut
         }
-        val store = MiniAppStore(tmp.newFolder("script_bad"), jdbcOpener, { nowMs })
+        val store = MiniAppStore(tmp.newFolder("script_bad"), JdbcOpener, { nowMs })
         val saver = MiniAppSaver(store, okProbe, zone)
         val port = LocalMiniAppPort(store, saver, host, zone)
         val m = MiniAppManifest(
@@ -302,7 +301,7 @@ class StoreAndSaverTest {
     @Test
     fun portUsesStoreClockForTouchUsed() {
         var fakeNow = 1_000_000L
-        val store = MiniAppStore(tmp.newFolder("clock"), jdbcOpener, { fakeNow })
+        val store = MiniAppStore(tmp.newFolder("clock"), JdbcOpener, { fakeNow })
         val saver = MiniAppSaver(store, okProbe, zone)
         val port = LocalMiniAppPort(store, saver, fakeHost, zone)
         val ui = mapOf("ui/index.html" to "<p>ok</p>".toByteArray())

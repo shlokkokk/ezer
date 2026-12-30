@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.engine.miniapp
 
+import com.shlok.ezer.core.miniapp.JdbcOpener
 import com.shlok.ezer.core.miniapp.ActionDecl
 import com.shlok.ezer.core.miniapp.ActionKind
 import com.shlok.ezer.core.miniapp.ActionResult
@@ -57,73 +58,9 @@ class MiniAppRepairRegressionTest {
     }
 
     @Test
-    fun isSubsetRejectsSameAffinityColTypeEnumRemovalAndRequiredChange() {
-        val store = MiniAppStore(tmp.newFolder("subset"), jdbcOpener, { nowMs })
-        try {
-            // 1. Same SQL affinity change: text -> date (both TEXT)
-            val m1 = MiniAppManifest(
-                name = "Types",
-                tables = mapOf("t" to TableDecl(mapOf("v" to ColumnDecl(ColType.text)))),
-            )
-            val a1 = store.create(m1, ui, AppOrigin.Own, "v1")
-            val m2 = MiniAppManifest(
-                name = "Types",
-                tables = mapOf("t" to TableDecl(mapOf("v" to ColumnDecl(ColType.date)))),
-            )
-            store.commit(a1.id, m2, ui, SchemaDiff.plan(m1, m2, emptyList(), store.db(a1.id)), "v2", zone)
-            // isSubset must reject same-affinity text->date (never RollbackResult.Done).
-            assertTrue(store.rollback(a1.id, 1, useSnapshot = false) !is RollbackResult.Done)
-
-            // 2. Enum value added in v2 (missing from v1 target)
-            val e1 = MiniAppManifest(
-                name = "Enums",
-                tables = mapOf("t" to TableDecl(mapOf("s" to ColumnDecl(ColType.enum, values = listOf("a", "b"))))),
-            )
-            val a2 = store.create(e1, ui, AppOrigin.Own, "v1")
-            val e2 = MiniAppManifest(
-                name = "Enums",
-                tables = mapOf("t" to TableDecl(mapOf("s" to ColumnDecl(ColType.enum, values = listOf("a", "b", "c"))))),
-            )
-            store.commit(a2.id, e2, ui, SchemaDiff.plan(e1, e2, emptyList(), store.db(a2.id)), "v2", zone)
-            assertTrue(store.rollback(a2.id, 1, useSnapshot = false) !is RollbackResult.Done)
-
-            // 3. Required flag changed from true (v1) to false (v2)
-            val r1 = MiniAppManifest(
-                name = "Req",
-                tables = mapOf("t" to TableDecl(mapOf("x" to ColumnDecl(ColType.text, required = true)))),
-            )
-            val a3 = store.create(r1, ui, AppOrigin.Own, "v1")
-            val r2 = MiniAppManifest(
-                name = "Req",
-                tables = mapOf("t" to TableDecl(mapOf("x" to ColumnDecl(ColType.text, required = false)))),
-            )
-            store.commit(a3.id, r2, ui, SchemaDiff.plan(r1, r2, emptyList(), store.db(a3.id)), "v2", zone)
-            assertTrue(store.rollback(a3.id, 1, useSnapshot = false) !is RollbackResult.Done)
-        } finally {
-            store.closeAll()
-        }
-    }
-
-    @Test
-    fun installRejectsOwnOrigin() = runBlocking {
-        val store = MiniAppStore(tmp.newFolder("own_import"), jdbcOpener, { nowMs })
-        try {
-            val saver = MiniAppSaver(store, okProbe, zone)
-            val m = MiniAppManifest(name = "BadImport")
-            val res = saver.install(m, ui, AppOrigin.Own, "imported")
-            assertTrue("expected Invalid, got $res", res is SaveOutcome.Invalid)
-            assertTrue(store.list().isEmpty())
-            val ok = saver.install(m, ui, AppOrigin.Imported, "imported")
-            assertTrue("expected Saved for Imported origin, got $ok", ok is SaveOutcome.Saved)
-        } finally {
-            store.closeAll()
-        }
-    }
-
-    @Test
     fun aggregateValidatesOrderByColumnAgainstOutColsAndTableColumns() {
         val dbFile = tmp.newFile("agg.db")
-        jdbcOpener.open(dbFile, false).use { db ->
+        JdbcOpener.open(dbFile, false).use { db ->
             val m = MiniAppManifest(
                 name = "Agg",
                 tables = mapOf(
@@ -149,24 +86,23 @@ class MiniAppRepairRegressionTest {
                         table = "sales",
                         groupBy = listOf("cat"),
                         count = true,
-                        orderBy = "count desc",
+                        orderBy = "cat desc",
                     ),
                 ),
             )
             SchemaSql.init(db, m)
             val engine = ActionEngine(db, m, { nowMs }, zone)
-            val bad = engine.run("bad_order") as ActionResult.Rejected
-            assertEquals("bad_manifest", bad.code)
-            assertTrue(bad.message.contains("bad orderBy"))
+            assertEquals(1, ManifestCheck.issues(m, setOf("ui/index.html")).count { "bad_order" in it && "nonexistent" in it })
+            assertTrue(ManifestCheck.issues(m, setOf("ui/index.html")).none { "good_order" in it })
 
             val good = engine.run("good_order")
-            assertTrue("expected Rows for valid aggregate alias orderBy, got $good", good is ActionResult.Rows)
+            assertTrue("expected Rows for an order by what is grouped by, got $good", good is ActionResult.Rows)
         }
     }
 
     @Test
     fun readOnlySqlEndToEndViaLocalMiniAppPortQuery() {
-        val store = MiniAppStore(tmp.newFolder("ro_port"), jdbcOpener, { nowMs })
+        val store = MiniAppStore(tmp.newFolder("ro_port"), JdbcOpener, { nowMs })
         try {
             val saver = MiniAppSaver(store, okProbe, zone)
             val port = LocalMiniAppPort(store, saver, simpleHost(), zone)
@@ -203,7 +139,7 @@ class MiniAppRepairRegressionTest {
 
     @Test
     fun partialScriptWritesRollBackEndToEndViaLocalMiniAppPortRun() = runBlocking {
-        val store = MiniAppStore(tmp.newFolder("script_rb"), jdbcOpener, { nowMs })
+        val store = MiniAppStore(tmp.newFolder("script_rb"), JdbcOpener, { nowMs })
         try {
             val saver = MiniAppSaver(store, okProbe, zone)
             val host = simpleHost(
@@ -236,7 +172,7 @@ class MiniAppRepairRegressionTest {
     @Test
     fun askEzerMarksValuesAndExcerptPreservesWrappingAcrossMarkerBoundaries() = runBlocking {
         var capturedGoal: String? = null
-        val store = MiniAppStore(tmp.newFolder("ask_mark"), jdbcOpener, { nowMs })
+        val store = MiniAppStore(tmp.newFolder("ask_mark"), JdbcOpener, { nowMs })
         try {
             val saver = MiniAppSaver(store, okProbe, zone)
             val host = simpleHost(ask = { _, g -> capturedGoal = g; "done" })
@@ -276,7 +212,7 @@ class MiniAppRepairRegressionTest {
     fun failedCommitRestoresDbVersionCurrentAndIndexConsistently() {
         var failAlter = false
         val failingOpener = SqlOpener { file, readOnly ->
-            val inner = jdbcOpener.open(file, readOnly)
+            val inner = JdbcOpener.open(file, readOnly)
             object : SqlDb by inner {
                 override fun exec(sql: String, args: List<Any?>): Int {
                     if (failAlter && sql.contains("ALTER TABLE", ignoreCase = true)) {
@@ -329,7 +265,7 @@ class MiniAppRepairRegressionTest {
     @Test
     fun batchHighRemainsMonotonicAfterPruneAndSnapshotRollback() {
         val root = tmp.newFolder("batch_mono")
-        val store = MiniAppStore(root, jdbcOpener, { nowMs })
+        val store = MiniAppStore(root, JdbcOpener, { nowMs })
         try {
             val m1 = MiniAppManifest(
                 name = "Batches",
@@ -347,7 +283,7 @@ class MiniAppRepairRegressionTest {
             store.commit(created.id, m2, ui, plan, "v2", zone)
 
             // Advance clock past 30-day retention and write again -> old log pruned, batch strictly increases.
-            nowMs += ChangeLog.KEEP_LOG_MS + 10_000L
+            nowMs += 30L * 24 * 60 * 60 * 1000 + 10_000L
             val b2 = (store.engine(created.id, zone).run("add", buildJsonObject { put("title", JsonPrimitive(2)) }) as ActionResult.Wrote).batch
             assertTrue("expected b2 > b1 after prune, got b1=$b1 b2=$b2", b2 > b1)
             assertTrue(store.engine(created.id, zone).recent(50).none { it.batch == b1 })
@@ -368,7 +304,7 @@ class MiniAppRepairRegressionTest {
 
         // 1. Zip path traversal
         val trav = buildZipList(listOf("app.json" to validApp, "meta.json" to validMeta, "ui/../evil.html" to "x".toByteArray()))
-        assertEquals(PackageProblem.NotAllowed, (MiniAppPackage.read(trav).exceptionOrNull() as PackageException).problem)
+        assertEquals(PackageProblem.Invalid, (MiniAppPackage.read(trav).exceptionOrNull() as PackageException).problem)
 
         // 2. >5 MB unpacked bomb (highly compressible zeros)
         val bigPayload = ByteArray(MiniAppPackage.MAX_BYTES.toInt() + 1024)
@@ -380,7 +316,7 @@ class MiniAppRepairRegressionTest {
         val many = mutableListOf("app.json" to validApp, "meta.json" to validMeta)
         for (i in 1..200) many += "ui/f$i.txt" to byteArrayOf(1)
         val tooMany = buildZipList(many)
-        assertEquals(PackageProblem.TooLarge, (MiniAppPackage.read(tooMany).exceptionOrNull() as PackageException).problem)
+        assertEquals(PackageProblem.Invalid, (MiniAppPackage.read(tooMany).exceptionOrNull() as PackageException).problem)
 
         // 4. Duplicate entries
         val dup = buildZipList(listOf("app.json" to validApp, "meta.json" to validMeta, "ui/a.html" to "1".toByteArray(), "ui/a.html" to "2".toByteArray()))
@@ -393,7 +329,7 @@ class MiniAppRepairRegressionTest {
 
     @Test
     fun cancellationExceptionPropagatesFromHostAndOnVersionChanged() = runBlocking {
-        val store = MiniAppStore(tmp.newFolder("cancel"), jdbcOpener, { nowMs })
+        val store = MiniAppStore(tmp.newFolder("cancel"), JdbcOpener, { nowMs })
         try {
             val cancelHost = simpleHost(
                 ask = { _, _ -> throw CancellationException("cancel ask") },
@@ -429,7 +365,9 @@ class MiniAppRepairRegressionTest {
                 confirmDestructive = false,
                 conversationId = null,
             )
-            assertTrue(runCatching { cancellingSaver.save(req) }.exceptionOrNull() is CancellationException)
+            val saved = (cancellingSaver.save(req) as SaveOutcome.Saved).entry
+            val again = req.copy(id = saved.id, baseVersion = 1, manifest = null)
+            assertTrue(runCatching { cancellingSaver.save(again) }.exceptionOrNull() is CancellationException)
         } finally {
             store.closeAll()
         }

@@ -3,33 +3,32 @@ package com.shlok.ezer.core.engine.miniapp
 import com.shlok.ezer.core.miniapp.ActionDecl
 import com.shlok.ezer.core.miniapp.ActionKind
 import com.shlok.ezer.core.miniapp.ActionResult
+import com.shlok.ezer.core.miniapp.AppOrigin
 import com.shlok.ezer.core.miniapp.FeedState
 import com.shlok.ezer.core.miniapp.IndexApp
-import com.shlok.ezer.core.miniapp.MiniAppEntry
 import com.shlok.ezer.core.miniapp.MiniAppHost
-import com.shlok.ezer.core.miniapp.MiniAppJson
-import com.shlok.ezer.core.miniapp.MiniAppManifest
 import com.shlok.ezer.core.miniapp.MiniAppPort
 import com.shlok.ezer.core.miniapp.NoticeHit
 import com.shlok.ezer.core.miniapp.PageCaller
 import com.shlok.ezer.core.miniapp.SaveOutcome
 import com.shlok.ezer.core.miniapp.SaveRequest
 import com.shlok.ezer.core.miniapp.SqlTimeout
-import com.shlok.ezer.core.model.ModelJson
+import com.shlok.ezer.core.miniapp.fillTemplate
+import com.shlok.ezer.core.miniapp.templateParams
 import com.shlok.ezer.core.model.untilQuiet
-import kotlinx.coroutines.CancellationException
+import java.time.ZoneId
+import java.util.Base64
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
-import java.io.File
-import java.time.ZoneId
-import java.util.concurrent.ConcurrentHashMap
+import kotlinx.serialization.json.booleanOrNull
 
-/** Pure-JVM implementation of MiniAppPort backed by MiniAppStore, MiniAppSaver, and MiniAppHost. */
+/** The mini apps on this phone, for the tools of Ezer and for the pages themselves. */
 class LocalMiniAppPort(
     val store: MiniAppStore,
     private val saver: MiniAppSaver,
@@ -37,376 +36,192 @@ class LocalMiniAppPort(
     private val zone: ZoneId,
     private val onSignals: (String, Set<String>) -> Unit = { _, _ -> },
 ) : MiniAppPort {
-    private val pageAi = ConcurrentHashMap.newKeySet<String>()
+    /** The apps whose page waits for a model. */
+    private val asking: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
-    override fun list(): List<IndexApp> = store.list().map { entry ->
-        val m = store.manifest(entry.id)
-        val counts = if (m != null) runCatching { store.engine(entry.id, zone).counts() }.getOrDefault(emptyMap()) else emptyMap()
-        IndexApp(
-            id = entry.id,
-            name = entry.name,
-            forEzer = m?.forEzer.orEmpty(),
-            tables = counts,
-            usedMs = entry.usedMs,
-            updatedMs = entry.updatedMs,
-            foreign = entry.origin != com.shlok.ezer.core.miniapp.AppOrigin.Own,
-        )
+    override fun list(): List<IndexApp> = store.list().map { app ->
+        // One that cannot be read still has its line.
+        val (note, rows) = runCatching { store.manifest(app.id).forEzer to store.engine(app.id, zone).counts() }.getOrDefault("" to emptyMap())
+        IndexApp(app.id, app.name, note, rows, app.usedMs, app.updatedMs, foreign = app.origin != AppOrigin.Own)
     }
 
     override fun card(id: String): String? {
-        val entry = store.entry(id) ?: return null
-        val m = store.manifest(id) ?: return null
-        val counts = runCatching { store.engine(id, zone).counts() }.getOrDefault(emptyMap())
-        val sizes = store.files(id)
-        val html = store.read(id, m.ui)?.toString(Charsets.UTF_8).orEmpty()
-        val outlines = if (html.isNotEmpty()) mapOf(m.ui to MiniAppCard.outline(html)) else emptyMap()
-        return MiniAppCard.render(entry, m, counts, sizes, outlines, zone)
+        val app = store.entry(id) ?: return null
+        val files = store.files(id)
+        val outline = files.keys.filter { path -> PAGES.any(path::endsWith) }.associateWith { path -> store.read(id, path)?.let { MiniAppCard.outline(it.decodeToString()) }.orEmpty() }
+        return MiniAppCard.render(app, store.manifest(id), store.engine(id, zone).counts(), files, outline, zone)
     }
 
-    override fun file(id: String, path: String): String? = store.read(id, path)?.toString(Charsets.UTF_8)
+    override fun file(id: String, path: String): String? = store.entry(id)?.let { store.read(id, path)?.decodeToString() }
 
-    override fun query(
-        id: String,
-        action: String?,
-        sql: String?,
-        params: JsonObject,
-        forModel: Boolean,
-    ): ActionResult {
-        val entry = store.entry(id) ?: return ActionResult.Rejected("no_app", "no mini app \"$id\"")
-        touchUsed(entry)
-        val m = store.manifest(id) ?: return ActionResult.Rejected("bad_manifest", "cannot read manifest")
-        if ((action == null) == (sql == null)) {
-            return ActionResult.Rejected("bad_params", "give either action or sql")
-        }
-        val maxRows = if (forModel) MODEL_MAX_ROWS else BRIDGE_MAX_ROWS
-        if (sql != null) {
-            if (params.keys.any { it != "args" }) {
-                return ActionResult.Rejected("bad_params", "with sql, params may only be {\"args\": [values for each ?]}")
-            }
-            val args = extractSqlArgs(params)
-                ?: return ActionResult.Rejected("bad_params", "with sql, params may only be {\"args\": [values for each ?]}")
-            val checkErr = ReadOnlySql.check(sql)
-            if (checkErr != null) return sqlRejection(checkErr)
-            return runCatching {
-                val rows = store.readDb(id).query(sql, args, maxRows = maxRows, timeoutMs = SQL_TIMEOUT_MS)
-                ActionResult.Rows(
-                    rows.columns,
-                    rows.rows.map { r -> r.map(::rawToJson) },
-                    rows.total,
-                )
-            }.getOrElse { e ->
-                if (e is SqlTimeout) {
-                    ActionResult.Rejected("timeout", "the query took longer than 2 s; narrow it down or use an aggregate")
-                } else {
-                    ActionResult.Rejected("sql_error", firstLine(e.message))
-                }
-            }
-        }
+    private inline fun inApp(id: String, run: () -> ActionResult): ActionResult = try {
+        if (store.entry(id) == null) reject("no_app", "no mini app \"$id\"")
+        run()
+    } catch (e: Rejection) {
+        e.result
+    }
 
-        val decl = m.actions[action]
-            ?: return ActionResult.Rejected("no_action", "no action \"$action\"")
-        if (decl.kind != ActionKind.query && decl.kind != ActionKind.aggregate) {
-            return ActionResult.Rejected("not_query", "\"$action\" is a ${decl.kind} action, not query or aggregate")
-        }
-        return runCatching {
-            val res = ActionEngine(store.readDb(id), m, store.clock, zone)
-                .run(action!!, params, source = "query", timeoutMs = SQL_TIMEOUT_MS)
-            if (res is ActionResult.Rows && res.rows.size > maxRows) {
-                ActionResult.Rows(res.columns, res.rows.take(maxRows), res.total)
-            } else {
-                res
-            }
-        }.getOrElse { e ->
-            if (e is SqlTimeout) {
-                ActionResult.Rejected("timeout", "the query took longer than 2 s; narrow it down or use an aggregate")
-            } else {
-                ActionResult.Rejected("sql_error", firstLine(e.message))
-            }
+    override fun query(id: String, action: String?, sql: String?, params: JsonObject, forModel: Boolean): ActionResult = inApp(id) {
+        used(id)
+        val most = if (forModel) ROWS_FOR_MODEL else ROWS_FOR_PAGE
+        if (action != null && sql == null) {
+            val kind = store.manifest(id).actions[action]?.kind
+            if (kind != null && kind != ActionKind.query && kind != ActionKind.aggregate) reject("not_query", "\"$action\" is a ${kind.name} action, not query or aggregate")
+            store.engine(id, zone).run(action, params, "query").let { if (it is ActionResult.Rows) it.copy(rows = it.rows.take(most)) else it }
+        } else if (sql != null && action == null) {
+            select(id, sql, args(params) ?: reject("bad_params", "with sql, params may only be {\"args\": [values for each ?]}"), most)
+        } else {
+            reject("bad_params", "give either action or sql")
         }
     }
 
-    override suspend fun run(
-        id: String,
-        action: String,
-        params: JsonObject,
-        source: String,
-        allowAsk: Boolean,
-        page: PageCaller?,
-    ): ActionResult {
-        val entry = store.entry(id) ?: return ActionResult.Rejected("no_app", "no mini app \"$id\"")
-        touchUsed(entry)
-        val m = store.manifest(id) ?: return ActionResult.Rejected("bad_manifest", "cannot read manifest")
-        val decl = m.actions[action] ?: return ActionResult.Rejected("no_action", "no action \"$action\"")
-
-        ManifestCheck.KIND_USES[decl.kind]?.let { use ->
-            if (use !in m.uses) {
-                return ActionResult.Rejected("not_declared", "\"$action\" is ${decl.kind}; the manifest does not declare uses \"$use\"")
+    override suspend fun run(id: String, action: String, params: JsonObject, source: String, allowAsk: Boolean, page: PageCaller?): ActionResult = inApp(id) {
+        used(id)
+        val result = store.engine(id, zone).run(action, params, source)
+        if (result !is ActionResult.Deferred) return result
+        val decl = result.decl
+        val use = ManifestCheck.KIND_USES[decl.kind]
+        if (use != null && use !in store.manifest(id).uses) reject("not_declared", "\"$action\" is ${decl.kind.name}; the manifest does not declare uses \"$use\"")
+        when (decl.kind) {
+            ActionKind.ask_ezer -> ask(id, decl, params, allowAsk, page)
+            ActionKind.ai -> if (page == null) ai(id, action, decl, params) else {
+                if (!asking.add(id)) reject("busy", "the previous ai action of this app is still running; try again when it is done")
+                try { ai(id, action, decl, params) } finally { asking.remove(id) }
             }
-        }
-
-        return when (decl.kind) {
-            ActionKind.ask_ezer -> runAskEzer(id, action, decl, params, allowAsk, page)
-            ActionKind.ai -> runAi(id, action, m, decl, params, page)
-            ActionKind.script -> runScript(id, action, m, decl, params)
-            else -> store.engine(id, zone).run(action, params, source)
+            ActionKind.script -> script(id, action, decl, params)
+            else -> error("not deferred: ${decl.kind}")
         }
     }
 
-    override fun undo(id: String, batch: Long, source: String): ActionResult {
-        val entry = store.entry(id) ?: return ActionResult.Rejected("no_app", "no mini app \"$id\"")
-        touchUsed(entry)
-        return store.engine(id, zone).undo(batch, source)
+    /** Writes down a notification, null when the feed is not on any more. */
+    fun runNoticeFeed(id: String, version: Int, state: FeedState, hit: NoticeHit): ActionResult? = store.runIfNoticeFeedCurrent(id, version, hit.feed, state) {
+        used(id)
+        store.engine(id, zone).run(hit.feed.then, hit.params, "feed:${hit.feed.id}")
     }
 
-    override fun batchOf(id: String, table: String, row: Long): Long? {
-        store.entry(id) ?: return null
-        return runCatching {
-            store.readDb(id).query(
-                "SELECT batch FROM ${SchemaSql.LOG_TABLE} WHERE tbl = ? AND row = ? ORDER BY batch DESC, seq DESC LIMIT 1",
-                listOf(table, row),
-            ).rows.firstOrNull()?.firstOrNull()?.let { (it as? Number)?.toLong() ?: it.toString().toLongOrNull() }
-        }.getOrNull()
-    }
+    override fun undo(id: String, batch: Long, source: String): ActionResult = inApp(id) { store.engine(id, zone).undo(batch, source) }
+
+    override fun batchOf(id: String, table: String, row: Long): Long? = store.entry(id)?.let { store.engine(id, zone).insertBatch(table, row) }
 
     override suspend fun save(req: SaveRequest): SaveOutcome = saver.save(req)
 
     override fun boundTo(conversationId: String): String? = store.boundTo(conversationId)
 
-    override fun signals(id: String, signals: Set<String>) {
-        if (signals.isNotEmpty()) onSignals(id, signals)
+    override fun signals(id: String, signals: Set<String>) = onSignals(id, signals)
+
+    // Actions that need more than the database
+
+    private suspend fun ask(id: String, decl: ActionDecl, params: JsonObject, allowAsk: Boolean, page: PageCaller?): ActionResult {
+        if (!allowAsk) reject("ask_from_ezer", "you are Ezer; do the task yourself")
+        // The description of an app cannot pass its own text off as a value, or the other way round.
+        val goal = filled(PageValues.plain(decl.goal.orEmpty()), decl, params, PageValues::mark)
+        // Checked last, so that a call that fails anyway does not use up the tap.
+        if (page != null && !page.takeTouch()) reject("needs_gesture", "ask_ezer runs only right after the user taps the page; call it from a button (ezer-ask)")
+        return said(fromHost("ask_failed") { host.askEzer(id, goal) })
     }
 
-    fun runNoticeFeed(id: String, version: Int, state: FeedState, hit: NoticeHit): ActionResult? =
-        store.runIfNoticeFeedCurrent(id, version, hit.feed.id, state) { m ->
-            ActionEngine(store.db(id), m, store.clock, zone) { store.bumpDataVersion(id) }
-                .run(hit.feed.then, hit.params, source = "notice:${hit.feed.id}")
-        }
-
-    private suspend fun runAskEzer(
-        id: String,
-        action: String,
-        decl: ActionDecl,
-        params: JsonObject,
-        allowAsk: Boolean,
-        page: PageCaller?,
-    ): ActionResult {
-        if (!allowAsk) {
-            return ActionResult.Rejected("ask_from_ezer", "you are Ezer; do the task yourself")
-        }
-        val goalTemplate = decl.goal
-            ?: return ActionResult.Rejected("bad_manifest", "action has no goal")
-        val paramErr = validateDeclaredParams(decl, params)
-        if (paramErr != null) return paramErr
-        if (page != null && !page.takeTouch()) {
-            return ActionResult.Rejected("needs_gesture", "ask_ezer runs only right after the user taps the page; call it from a button (ezer-ask)")
-        }
-        val marked = params.mapValues { (_, v) ->
-            val raw = (v as? JsonPrimitive)?.content ?: v.toString()
-            PageValues.mark(raw)
-        }
-        val goal = fillTemplate(goalTemplate, marked)
-        val reply = hostCall("ask_failed") { host.askEzer(id, goal) }
-        return reply.fold(
-            onSuccess = { text -> ActionResult.Rows(listOf("reply"), listOf(listOf(JsonPrimitive(text))), 1) },
-            onFailure = { ActionResult.Rejected("ask_failed", firstLine(it.message)) },
-        )
+    private suspend fun ai(id: String, action: String, decl: ActionDecl, params: JsonObject): ActionResult {
+        val prompt = filled(decl.prompt.orEmpty(), decl, params) { it }
+        val quietMs = host.aiQuietMs(id)
+        val reply = untilQuiet(quietMs) { fromHost("ai_failed") { host.ai(id, prompt) } } ?: reject("ai_timeout", "the model showed no progress for ${quietMs / 1000} s")
+        val then = decl.then ?: return said(reply)
+        val values = firstJsonObject(reply) ?: reject("ai_bad_output", "the model reply has no JSON object")
+        val wrote = store.engine(id, zone).run(then, values, "ai:$action")
+        return if (wrote is ActionResult.Rejected && wrote.code == "bad_params") ActionResult.Rejected("ai_bad_output", "$then: ${wrote.message}") else wrote
     }
 
-    private suspend fun runAi(
-        id: String,
-        action: String,
-        m: MiniAppManifest,
-        decl: ActionDecl,
-        params: JsonObject,
-        page: PageCaller?,
-    ): ActionResult {
-        val promptTemplate = decl.prompt
-            ?: return ActionResult.Rejected("bad_manifest", "action has no prompt")
-        val paramErr = validateDeclaredParams(decl, params)
-        if (paramErr != null) return paramErr
-
-        val acquired = if (page != null) pageAi.add(id) else true
-        if (!acquired) {
-            return ActionResult.Rejected("busy", "the previous ai action of this app is still running; try again when it is done")
+    private suspend fun script(id: String, action: String, decl: ActionDecl, params: JsonObject): ActionResult {
+        if (!host.scriptsAvailable()) reject("no_sandbox", "this phone cannot run script actions")
+        decl.params?.let { known(params, it) }
+        val inputs = decl.inputs.mapValues { (name, sql) ->
+            val rows = try { select(id, sql, emptyList(), ROWS_FOR_PAGE) } catch (e: Rejection) { reject(e.result.code, "inputs.$name: ${e.result.message}") }
+            JsonObject(mapOf("columns" to JsonArray(rows.columns.map(::JsonPrimitive)), "rows" to JsonArray(rows.rows.map(::JsonArray))))
         }
-        return try {
-            val values = params.mapValues { (_, v) ->
-                val raw = (v as? JsonPrimitive)?.content ?: v.toString()
-                if (page != null) PageValues.mark(raw) else raw
-            }
-            val prompt = fillTemplate(promptTemplate, values)
-            val quietMs = host.aiQuietMs(id)
-            val reply = try {
-                untilQuiet(quietMs) { host.ai(id, prompt) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Throwable) {
-                return ActionResult.Rejected("ai_failed", firstLine(e.message))
-            } ?: return ActionResult.Rejected("ai_timeout", "the model showed no progress for ${quietMs / 1000} s")
+        val file = store.uiDir(id).resolve(decl.file ?: reject("bad_manifest", "script action has no file"))
+        val printed = fromHost("script_failed") { host.script(id, file, JsonObject(mapOf("params" to params, "inputs" to JsonObject(inputs))).toString()) }
+        val answer = printed.lines().lastOrNull { it.isNotBlank() }?.let { runCatching { Json.parseToJsonElement(it) }.getOrNull() }
+        val writes = writes(answer) ?: reject("script_bad_output", "the last line of the script output must be {\"writes\":[{\"action\":…,\"params\":{…}}],\"message\":…}")
+        val message = string((answer as JsonObject)["message"])
+        for ((name, _) in writes) if (name !in decl.writes) reject("script_undeclared_write", "\"$name\" is not in the writes of $action; nothing was written")
+        if (writes.isEmpty()) return said(message ?: "no writes")
+        val wrote = store.engine(id, zone).runBatch(writes, "script:$action")
+        return if (wrote is ActionResult.Wrote && message != null) wrote.copy(note = message) else wrote
+    }
 
-            val thenAction = decl.then
-            if (thenAction == null) {
-                ActionResult.Rows(listOf("text"), listOf(listOf(JsonPrimitive(reply))), 1)
-            } else {
-                val obj = ModelJson.firstObject(reply)
-                    ?: return ActionResult.Rejected("ai_bad_output", "the model reply has no JSON object")
-                val res = store.engine(id, zone).run(thenAction, obj, source = "ai:$action")
-                if (res is ActionResult.Rejected) {
-                    ActionResult.Rejected("ai_bad_output", "$thenAction: ${res.message}")
-                } else {
-                    res
-                }
-            }
-        } finally {
-            if (page != null) pageAi.remove(id)
+    /** Null when it is not what a script has to print. */
+    private fun writes(answer: JsonElement?): List<Pair<String, JsonObject>>? {
+        val writes = (answer as? JsonObject)?.get("writes") as? JsonArray ?: return null
+        return writes.map { write ->
+            val fields = write as? JsonObject ?: return null
+            (string(fields["action"]) ?: return null) to ((fields["params"] ?: NOTHING) as? JsonObject ?: return null)
         }
     }
 
-    private suspend fun runScript(
-        id: String,
-        action: String,
-        m: MiniAppManifest,
-        decl: ActionDecl,
-        params: JsonObject,
-    ): ActionResult {
-        if (!host.scriptsAvailable()) {
-            return ActionResult.Rejected("no_sandbox", "this phone cannot run script actions")
-        }
-        val scriptPath = decl.file ?: return ActionResult.Rejected("bad_manifest", "script action has no file")
-        val paramErr = validateDeclaredParams(decl, params)
-        if (paramErr != null) return paramErr
+    private fun string(v: JsonElement?): String? = (v as? JsonPrimitive)?.takeIf { it.isString }?.content
 
-        val scriptBytes = store.read(id, scriptPath)
-            ?: return ActionResult.Rejected("bad_manifest", "script file \"$scriptPath\" is missing")
-        val tmpScript = File.createTempFile("ezer-script-", ".sh")
-        try {
-            tmpScript.writeBytes(scriptBytes)
-            val inputsMap = LinkedHashMap<String, JsonElement>()
-            for ((k, sql) in decl.inputs) {
-                val err = ReadOnlySql.check(sql)
-                if (err != null) return sqlRejection(err)
-                val rows = runCatching {
-                    store.readDb(id).query(sql, maxRows = BRIDGE_MAX_ROWS, timeoutMs = SQL_TIMEOUT_MS)
-                }.getOrElse { e ->
-                    return if (e is SqlTimeout) {
-                        ActionResult.Rejected("timeout", "the query took longer than 2 s; narrow it down or use an aggregate")
-                    } else {
-                        ActionResult.Rejected("sql_error", firstLine(e.message))
-                    }
-                }
-                inputsMap[k] = JsonArray(rows.rows.map { r -> JsonArray(r.map(::rawToJson)) })
-            }
-            val inputJson = buildJsonObject {
-                put("params", params)
-                put("inputs", JsonObject(inputsMap))
-            }.toString()
+    private fun known(params: JsonObject, accepted: List<String>) { params.keys.firstOrNull { it !in accepted }?.let { reject("bad_params", "unknown parameter \"$it\"") } }
 
-            val output = try {
-                host.script(id, tmpScript, inputJson)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Throwable) {
-                return ActionResult.Rejected("script_failed", firstLine(e.message))
-            }
-
-            val lastLine = output.lines().lastOrNull { it.isNotBlank() }
-                ?: return ActionResult.Rejected("script_bad_output", BAD_SCRIPT_OUTPUT)
-            val parsed = runCatching { MiniAppJson.parseToJsonElement(lastLine) as? JsonObject }.getOrNull()
-                ?: return ActionResult.Rejected("script_bad_output", BAD_SCRIPT_OUTPUT)
-
-            val writesEl = parsed["writes"]
-                ?: return ActionResult.Rejected("script_bad_output", BAD_SCRIPT_OUTPUT)
-            val writesArr = writesEl as? JsonArray
-                ?: return ActionResult.Rejected("script_bad_output", BAD_SCRIPT_OUTPUT)
-            val writes = mutableListOf<Pair<String, JsonObject>>()
-            for (el in writesArr) {
-                val obj = el as? JsonObject ?: return ActionResult.Rejected("script_bad_output", BAD_SCRIPT_OUTPUT)
-                val wAction = (obj["action"] as? JsonPrimitive)?.takeIf { it.isString }?.content
-                    ?: return ActionResult.Rejected("script_bad_output", BAD_SCRIPT_OUTPUT)
-                if (wAction !in decl.writes) {
-                    return ActionResult.Rejected("script_undeclared_write", "\"$wAction\" is not in the writes of $action; nothing was written")
-                }
-                val wParams = (obj["params"] as? JsonObject) ?: JsonObject(emptyMap())
-                writes += wAction to wParams
-            }
-            val message = (parsed["message"] as? JsonPrimitive)?.content
-            if (writes.isEmpty()) {
-                return ActionResult.Rows(listOf("message"), listOf(listOf(JsonPrimitive(message.orEmpty()))), 1)
-            }
-            val res = store.engine(id, zone).runBatch(writes, source = "script:$action")
-            return if (res is ActionResult.Wrote && message != null) {
-                res.copy(note = message)
-            } else {
-                res
-            }
-        } finally {
-            tmpScript.delete()
-        }
+    private fun filled(template: String, decl: ActionDecl, params: JsonObject, show: (String) -> String): String {
+        known(params, decl.params.orEmpty())
+        return fillTemplate(template, templateParams(template).associateWith { name ->
+            val v = params[name]
+            if (v == null || v is JsonNull) reject("bad_params", "$name is required")
+            show((v as? JsonPrimitive)?.content ?: v.toString())
+        })
     }
 
-    private fun validateDeclaredParams(decl: ActionDecl, params: JsonObject): ActionResult.Rejected? {
-        val allowed = decl.params?.toSet() ?: return null
-        val unknown = params.keys.firstOrNull { it !in allowed } ?: return null
-        return ActionResult.Rejected("bad_params", "unknown parameter \"$unknown\"")
-    }
+    private suspend fun fromHost(code: String, run: suspend () -> String): String =
+        try { run() } catch (e: CancellationException) { throw e } catch (e: Exception) { reject(code, e.message ?: "$e") }
 
-    private suspend fun <T> hostCall(code: String, block: suspend () -> T): Result<T> = try {
-        Result.success(block())
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Throwable) {
-        Result.failure(e)
-    }
+    private fun said(text: String) = ActionResult.Rows(listOf("text"), listOf(listOf(JsonPrimitive(text))), 1)
 
-    private fun touchUsed(entry: MiniAppEntry) {
+    /** Written down once a minute at most, as a page can ask many times in a second. */
+    private fun used(id: String) {
         val now = store.clock()
-        if (now - entry.usedMs >= TOUCH_INTERVAL_MS) {
-            store.update(entry.id) { it.copy(usedMs = now) }
-        }
+        if (now - (store.entry(id)?.usedMs ?: 0L) >= USED_EVERY_MS) store.update(id) { it.copy(usedMs = now) }
     }
 
-    private fun extractSqlArgs(params: JsonObject): List<Any?>? {
-        val raw = params["args"] ?: return emptyList()
-        if (raw is JsonNull) return emptyList()
-        val arr = raw as? JsonArray ?: return null
-        return arr.map { el ->
-            when (el) {
-                is JsonNull -> null
-                is JsonPrimitive -> when {
-                    el.isString -> el.content
-                    el.content == "true" -> 1L
-                    el.content == "false" -> 0L
-                    '.' in el.content || 'e' in el.content.lowercase() -> el.content.toDoubleOrNull() ?: el.content
-                    else -> el.content.toLongOrNull() ?: el.content.toDoubleOrNull() ?: el.content
-                }
-                else -> el.toString()
+    // SQL
+
+    private fun select(id: String, sql: String, args: List<Any?>, most: Int): ActionResult.Rows {
+        ReadOnlySql.check(sql)?.let { reject(it, NOT_ALLOWED.getValue(it)) }
+        val found = try {
+            store.readDb(id).query(sql, args, maxRows = most, timeoutMs = QUERY_MS)
+        } catch (_: SqlTimeout) {
+            reject("timeout", "the query took longer than ${QUERY_MS / 1000} s; narrow it down or use an aggregate")
+        } catch (e: Exception) {
+            reject("sql_error", e.message?.lineSequence()?.first() ?: "$e")
+        }
+        return ActionResult.Rows(found.columns, found.rows.map { row -> row.map { if (it is ByteArray) JsonPrimitive(Base64.getEncoder().encodeToString(it)) else TableRows.toJson(it) } }, found.total)
+    }
+
+    /** The values for each `?`, null when it is not a plain list of them. */
+    private fun args(params: JsonObject): List<Any?>? {
+        if (params.isEmpty()) return emptyList()
+        val list = params["args"] as? JsonArray ?: return null
+        if (params.size > 1) return null
+        return list.map { v ->
+            when {
+                v is JsonNull -> null
+                v !is JsonPrimitive -> return null
+                v.isString -> v.content
+                else -> v.booleanOrNull?.let { if (it) 1L else 0L } ?: v.content.toLongOrNull() ?: v.content.toDoubleOrNull() ?: return null
             }
         }
     }
 
-    private fun rawToJson(v: Any?): JsonElement = when (v) {
-        null -> JsonNull
-        is Boolean -> JsonPrimitive(v)
-        is Number -> JsonPrimitive(v)
-        else -> JsonPrimitive(v.toString())
-    }
-
-    private fun sqlRejection(code: String): ActionResult.Rejected = when (code) {
-        "multiple_statements" -> ActionResult.Rejected(code, "only one statement is allowed")
-        "not_select" -> ActionResult.Rejected(code, "only a single SELECT or WITH ... SELECT is allowed")
-        "forbidden_keyword" -> ActionResult.Rejected(code, "the query uses a keyword that is not allowed in read-only SQL")
-        "internal_table" -> ActionResult.Rejected(code, "_ezer_ tables are internal and cannot be queried")
-        else -> ActionResult.Rejected(code, code)
-    }
-
-    private fun firstLine(msg: String?): String = msg?.lineSequence()?.firstOrNull()?.trim().orEmpty().ifEmpty { "error" }
-
-    companion object {
-        const val MODEL_MAX_ROWS = 50
-        const val BRIDGE_MAX_ROWS = 1_000
-        const val SQL_TIMEOUT_MS = 2_000L
-        private const val TOUCH_INTERVAL_MS = 60_000L
-        private const val BAD_SCRIPT_OUTPUT =
-            "the last line of the script output must be {\"writes\":[{\"action\":...,\"params\":{...}}],\"message\":...}"
+    private companion object {
+        const val ROWS_FOR_MODEL = 50
+        const val ROWS_FOR_PAGE = 1_000
+        const val QUERY_MS = 2_000L
+        const val USED_EVERY_MS = 60_000L
+        val NOTHING = JsonObject(emptyMap())
+        val PAGES = listOf(".html", ".htm", ".js", ".mjs")
+        val NOT_ALLOWED = mapOf(
+            "multiple_statements" to "only one statement is allowed",
+            "not_select" to "only a single SELECT or WITH … SELECT is allowed",
+            "forbidden_keyword" to "the query uses a keyword that is not allowed in read-only SQL",
+            "internal_table" to "_ezer_ tables are internal and cannot be queried",
+        )
     }
 }

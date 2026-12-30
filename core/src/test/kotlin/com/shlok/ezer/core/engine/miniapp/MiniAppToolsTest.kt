@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.engine.miniapp
 
+import com.shlok.ezer.core.miniapp.JdbcOpener
 import com.shlok.ezer.core.miniapp.ActionDecl
 import com.shlok.ezer.core.miniapp.ActionKind
 import com.shlok.ezer.core.miniapp.ColType
@@ -86,7 +87,7 @@ class MiniAppToolsTest {
 
     @Test
     fun openTruncatesLargeFilesAtEightThousandTokens() = runBlocking {
-        val store = MiniAppStore(tmp.newFolder("open"), jdbcOpener, { 1_800_000_000_000L })
+        val store = MiniAppStore(tmp.newFolder("open"), JdbcOpener, { 1_800_000_000_000L })
         val saver = MiniAppSaver(store, okProbe, zone)
         val port = LocalMiniAppPort(store, saver, fakeHost, zone)
         val hugeText = "word ".repeat(12_000)
@@ -125,7 +126,7 @@ class MiniAppToolsTest {
 
     @Test
     fun saveRequiresUserAnswerAfterNeedsConfirm() = runBlocking {
-        val store = MiniAppStore(tmp.newFolder("confirm"), jdbcOpener, { 1_800_000_000_000L })
+        val store = MiniAppStore(tmp.newFolder("confirm"), JdbcOpener, { 1_800_000_000_000L })
         val saver = MiniAppSaver(store, okProbe, zone)
         val port = LocalMiniAppPort(store, saver, fakeHost, zone)
         val m1 = MiniAppManifest(
@@ -180,7 +181,7 @@ class MiniAppToolsTest {
     @Test
     fun capabilityTracksSignalsAndEnforcesScopeAndReadOnly() = runBlocking {
         val reported = mutableListOf<Pair<String, Set<String>>>()
-        val store = MiniAppStore(tmp.newFolder("cap"), jdbcOpener, { 1_800_000_000_000L })
+        val store = MiniAppStore(tmp.newFolder("cap"), JdbcOpener, { 1_800_000_000_000L })
         val saver = MiniAppSaver(store, okProbe, zone)
         val port = LocalMiniAppPort(store, saver, fakeHost, zone) { id, sigs -> reported += id to sigs }
         val m = MiniAppManifest(
@@ -242,7 +243,7 @@ class MiniAppToolsTest {
 
     @Test
     fun saveRejectsStringDeleteAndInvalidExpect() = runBlocking {
-        val store = MiniAppStore(tmp.newFolder("strict_files"), jdbcOpener, { 1_800_000_000_000L })
+        val store = MiniAppStore(tmp.newFolder("strict_files"), JdbcOpener, { 1_800_000_000_000L })
         val saver = MiniAppSaver(store, okProbe, zone)
         val port = LocalMiniAppPort(store, saver, fakeHost, zone)
         val cap = MiniAppCapability(port, spec())

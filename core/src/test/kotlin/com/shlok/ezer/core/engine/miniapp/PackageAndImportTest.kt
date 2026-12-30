@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.engine.miniapp
 
+import com.shlok.ezer.core.miniapp.JdbcOpener
 import com.shlok.ezer.core.miniapp.ColType
 import com.shlok.ezer.core.miniapp.ColumnDecl
 import com.shlok.ezer.core.miniapp.DataCheck
@@ -91,16 +92,16 @@ class PackageAndImportTest {
         val srcFile = tmp.newFile("src.db")
         val exportedFile = tmp.newFile("exp.db")
         val dstFile = tmp.newFile("dst.db")
-        jdbcOpener.open(srcFile, false).use { db ->
+        JdbcOpener.open(srcFile, false).use { db ->
             SchemaSql.init(db, m)
             db.exec("INSERT INTO \"items\" (\"title\", \"note\", \"_created\", \"_updated\", \"_source\") VALUES ('A', 'ok', 1, 1, 'ui')")
-            MiniAppPackage.exportData(db, exportedFile, jdbcOpener)
+            MiniAppPackage.exportData(db, exportedFile, JdbcOpener)
         }
-        val check = ImportedData.check(exportedFile, m, jdbcOpener) as DataCheck.Usable
+        val check = ImportedData.check(exportedFile, m, JdbcOpener) as DataCheck.Usable
         assertEquals(1, check.total)
-        val copied = jdbcOpener.open(dstFile, false).use { dst ->
+        val copied = JdbcOpener.open(dstFile, false).use { dst ->
             SchemaSql.init(dst, m)
-            ImportedData.copy(exportedFile, dst, m, jdbcOpener)
+            ImportedData.copy(exportedFile, dst, m, JdbcOpener)
         }
         assertEquals(1, copied)
     }

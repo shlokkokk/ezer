@@ -1,10 +1,13 @@
 package com.shlok.ezer.core.engine.miniapp
 
+import com.shlok.ezer.core.miniapp.JdbcOpener
 import com.shlok.ezer.core.miniapp.ColType
 import com.shlok.ezer.core.miniapp.ColumnDecl
 import com.shlok.ezer.core.miniapp.FileChange
 import com.shlok.ezer.core.miniapp.FileEdit
+import com.shlok.ezer.core.miniapp.MiniAppJson
 import com.shlok.ezer.core.miniapp.MiniAppManifest
+import kotlinx.serialization.json.jsonObject
 import com.shlok.ezer.core.miniapp.Rename
 import com.shlok.ezer.core.miniapp.TableDecl
 import kotlinx.serialization.json.JsonArray
@@ -42,7 +45,7 @@ class SchemaDiffAndPatchTest {
                 },
             ),
         )
-        val (updated, renames) = PackagePatch.patchManifest(base, ops)
+        val (updated, renames) = PackagePatch.manifest(MiniAppJson.encodeToJsonElement(MiniAppManifest.serializer(), base).jsonObject, ops).getOrThrow().let { (m, moved) -> MiniAppJson.decodeFromJsonElement(MiniAppManifest.serializer(), m) to moved }
         assertTrue("c" in updated.tables.getValue("notes").columns)
         assertEquals(listOf(Rename("notes", "a", "c")), renames)
     }
@@ -70,7 +73,7 @@ class SchemaDiffAndPatchTest {
                 ),
             ),
         )
-        jdbcOpener.open(dbFile, false).use { db ->
+        JdbcOpener.open(dbFile, false).use { db ->
             SchemaSql.init(db, old)
             db.exec("INSERT INTO \"t\" (\"a\", \"b\", \"_created\", \"_updated\", \"_source\") VALUES ('alpha', 'beta', 0, 0, 'ui')")
             val plan = SchemaDiff.plan(old, old, renames = listOf(Rename("t", "a", "b"), Rename("t", "b", "a")), db = db)
@@ -100,7 +103,7 @@ class SchemaDiffAndPatchTest {
                 ),
             ),
         )
-        jdbcOpener.open(dbFile, false).use { db ->
+        JdbcOpener.open(dbFile, false).use { db ->
             SchemaSql.init(db, old)
             db.exec("INSERT INTO \"t\" (\"name\", \"_created\", \"_updated\", \"_source\") VALUES ('one', 0, 0, 'ui')")
             val plan = SchemaDiff.plan(old, next, db = db)

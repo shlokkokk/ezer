@@ -1,126 +1,83 @@
 package com.shlok.ezer.core.engine.miniapp
 
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.miniapp.ActionResult
 import com.shlok.ezer.core.miniapp.RenderedRows
-import com.shlok.ezer.core.miniapp.SqlRows
 import com.shlok.ezer.core.model.TokenEstimate
-import com.shlok.ezer.core.model.takeWhole
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 
-/** Read-only SQL gate and compact table renderer for mini app queries. */
+/** Queries the model writes itself: only ones that read, and only from the tables of the mini app. */
 object ReadOnlySql {
+    /** The tables Ezer keeps for itself in each database start with this. */
     private const val INTERNAL = "_ezer_"
-    private const val MAX_VALUE_CHARS = 200
-    private val FORBIDDEN = setOf(
-        "attach", "detach", "pragma", "insert", "update", "delete",
-        "replace", "create", "drop", "alter", "vacuum", "reindex",
-    )
-    private val WORD = Regex("[a-zA-Z_][a-zA-Z0-9_]*")
+    private const val CELL_CHARS = 200
+    private const val WORD_CHAR = "[A-Za-z0-9_$]"
+    private val STARTS_READING = Regex("(?:SELECT|WITH)(?!$WORD_CHAR)", RegexOption.IGNORE_CASE)
+    private val CHANGES = Regex("(?<!$WORD_CHAR)(?:ATTACH|DETACH|PRAGMA|INSERT|UPDATE|DELETE|REPLACE|CREATE|DROP|ALTER|VACUUM|REINDEX)(?!$WORD_CHAR)", RegexOption.IGNORE_CASE)
 
+    /** Why [sql] is not run, null when it may be. */
     fun check(sql: String): String? {
-        if (INTERNAL in sql.lowercase()) return "internal_table"
-        val stripped = stripLiteralsAndComments(sql) ?: return "not_select"
-        val trimmed = stripped.trim().let { if (it.endsWith(';')) it.dropLast(1).trim() else it }
-        if (trimmed.isEmpty()) return "not_select"
-        if (';' in trimmed) return "multiple_statements"
-        val words = WORD.findAll(trimmed).map { it.value.lowercase() }.toList()
-        val first = words.firstOrNull() ?: return "not_select"
-        if (first != "select" && first != "with") return "not_select"
-        if (words.any { it in FORBIDDEN || it.startsWith("pragma_") }) return "forbidden_keyword"
-        return null
+        val parts = Parts.of(sql) ?: return "not_select"
+        val code = parts.code.trim().removeSuffix(";").trimEnd()
+        return when {
+            ';' in code -> "multiple_statements"
+            !STARTS_READING.matchesAt(code, 0) -> "not_select"
+            CHANGES.containsMatchIn(code) -> "forbidden_keyword"
+            // Also in quotes, as a table may be named like that.
+            (parts.quoted + code).any { it.contains(INTERNAL, ignoreCase = true) } -> "internal_table"
+            else -> null
+        }
     }
 
-    /** Strips comments and string/identifier literals; returns null on unterminated comment or quote. */
-    private fun stripLiteralsAndComments(sql: String): String? {
-        val out = StringBuilder(sql.length)
-        var i = 0
-        val n = sql.length
-        while (i < n) {
-            val c = sql[i]
-            val next = if (i + 1 < n) sql[i + 1] else '\u0000'
-            when {
-                c == '-' && next == '-' -> {
-                    i += 2
-                    while (i < n && sql[i] != '\n') i++
-                    out.append(' ')
-                }
-                c == '/' && next == '*' -> {
-                    i += 2
-                    var closed = false
-                    while (i + 1 < n) {
-                        if (sql[i] == '*' && sql[i + 1] == '/') {
-                            i += 2
-                            closed = true
-                            break
-                        }
-                        i++
+    /** [code]: without comments and without what is in quotes, which is in [quoted]. */
+    private class Parts(val code: String, val quoted: List<String>) {
+        companion object {
+            /** Null when a comment or a quote has no end. */
+            fun of(sql: String): Parts? {
+                val code = StringBuilder()
+                val quoted = ArrayList<String>()
+                var at = 0
+                while (at < sql.length) {
+                    val c = sql[at]
+                    val end = when {
+                        sql.startsWith("--", at) -> sql.indexOf('\n', at).let { if (it < 0) sql.length else it }
+                        sql.startsWith("/*", at) -> (sql.indexOf("*/", at + 2).takeIf { it >= 0 } ?: return null) + 2
+                        c == '\'' || c == '"' -> (closing(sql, at) ?: return null).also { quoted += sql.substring(at + 1, it).replace("$c$c", "$c") } + 1
+                        else -> at
                     }
-                    if (!closed) return null
-                    out.append(' ')
+                    code.append(if (end == at) c else ' ')
+                    at = maxOf(end, at + 1)
                 }
-                c == '\'' || c == '"' -> {
-                    val q = c
-                    i++
-                    var closed = false
-                    while (i < n) {
-                        if (sql[i] == q) {
-                            if (i + 1 < n && sql[i + 1] == q) {
-                                i += 2
-                            } else {
-                                i++
-                                closed = true
-                                break
-                            }
-                        } else {
-                            i++
-                        }
-                    }
-                    if (!closed) return null
-                    out.append(" x ")
-                }
-                else -> {
-                    out.append(c)
-                    i++
+                return Parts(code.toString(), quoted)
+            }
+
+            /** Where the quote that opens at [start] ends. Two in a row are one inside the text. */
+            private fun closing(sql: String, start: Int): Int? {
+                var at = start + 1
+                while (true) {
+                    at = sql.indexOf(sql[start], at).takeIf { it >= 0 } ?: return null
+                    if (sql.getOrNull(at + 1) != sql[start]) return at
+                    at += 2
                 }
             }
         }
-        return out.toString()
     }
 
+    /** One line for each row, as many as fit. */
     fun render(rows: ActionResult.Rows, maxRows: Int = 50, maxTokens: Int = 2_000): RenderedRows {
-        val rawRows = rows.rows.map { r ->
-            r.map { el ->
-                when (el) {
-                    is JsonNull -> null
-                    is JsonPrimitive -> el.content
-                    else -> el.toString()
-                }
-            }
-        }
-        return render(SqlRows(rows.columns, rawRows, rows.total), maxRows, maxTokens)
-    }
-
-    internal fun render(rows: SqlRows, maxRows: Int = 50, maxTokens: Int = 2_000): RenderedRows {
         val header = rows.columns.joinToString(" | ")
-        val lines = mutableListOf(header)
-        var shown = 0
+        var left = maxTokens - TokenEstimate.of(header)
+        val lines = rows.rows.asSequence().take(maxRows).map { row -> "\n" + row.joinToString(" | ", transform = ::cell) }
+            .takeWhile { line -> TokenEstimate.of(line).let { cost -> (cost <= left).also { left -= cost } } }.toList()
         val total = maxOf(rows.total, rows.rows.size)
-        var tokens = TokenEstimate.of(header)
-        for (row in rows.rows.take(maxRows)) {
-            val line = row.joinToString(" | ") { cell -> formatCell(cell) }
-            val cost = TokenEstimate.of("\n" + line)
-            if (tokens + cost > maxTokens) break
-            lines += line
-            tokens += cost
-            shown++
-        }
-        return RenderedRows(lines.joinToString("\n"), shown, total, truncated = shown < total)
+        return RenderedRows(lines.joinToString("", header), lines.size, total, truncated = lines.size < total)
     }
 
-    private fun formatCell(v: Any?): String {
-        if (v == null) return ""
-        val clean = v.toString().replace("\r\n", "\\n").replace('\n', ' ').replace("\r", "\\n")
-        return if (clean.length <= MAX_VALUE_CHARS) clean else clean.takeWhole(MAX_VALUE_CHARS) + "…"
+    private fun cell(v: JsonElement): String {
+        val text = if (v is JsonNull) "" else (v as? JsonPrimitive)?.content ?: v.toString()
+        val line = text.replace("\r\n", "\n").replace('\r', '\n').replace("\n", "\\n")
+        return if (line.length <= CELL_CHARS) line else line.takeWhole(CELL_CHARS) + "…"
     }
 }

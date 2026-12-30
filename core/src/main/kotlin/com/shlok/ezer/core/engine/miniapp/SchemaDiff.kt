@@ -11,224 +11,124 @@ import com.shlok.ezer.core.miniapp.SqlDb
 import com.shlok.ezer.core.miniapp.TableDecl
 import java.time.ZoneId
 
-/** Plans and applies SQLite schema migrations between mini app manifests. */
+/** Brings the database of a mini app to a new version of it, and knows beforehand which data would be lost. */
 object SchemaDiff {
-    fun plan(
-        old: MiniAppManifest,
-        new: MiniAppManifest,
-        renames: List<Rename> = emptyList(),
-        db: SqlDb? = null,
-    ): SchemaPlan {
-        val steps = mutableListOf<SchemaStep>()
-        val destructive = mutableListOf<Destructive>()
-        val renamesByTable = renames.groupBy { it.table }
+    /** No table of an app can have this name, as those start with a letter. */
+    private const val REBUILT = "_ezer_rebuilt"
 
+    fun plan(old: MiniAppManifest, new: MiniAppManifest, renames: List<Rename>, db: SqlDb): SchemaPlan {
+        val renamed = renames.filter { it.from != it.to }.groupBy { it.table }
+        for ((table, list) in renamed) check(old, new, table, list)
+        val steps = ArrayList<SchemaStep>()
+        val lost = ArrayList<Destructive>()
         for ((name, table) in new.tables) {
-            if (name !in old.tables) {
-                steps += SchemaStep.AddTable(name, table)
-            }
+            val before = old.tables[name]
+            val there = db.columnTypes(name).keys
+            if (before != null) Columns(name, before, table, renamed[name].orEmpty(), there, db).plan(steps, lost)
+            else steps += if (there.isEmpty()) SchemaStep.AddTable(name, table) else SchemaStep.Rebuild(name, table, emptyMap(), emptyList())
         }
-
-        for ((name, oldTable) in old.tables) {
-            if (name !in new.tables) {
-                val rows = db?.let { countRows(it, name) } ?: 0
-                destructive += Destructive("drop table $name", rows)
-                steps += SchemaStep.DropTable(name)
-                continue
-            }
-            val newTable = new.tables.getValue(name)
-            val tableRenames = renamesByTable[name].orEmpty()
-                .filter { it.from in oldTable.columns && it.to in newTable.columns && it.from != it.to }
-            val renameFrom = tableRenames.map { it.from }.toSet()
-            val renameTo = tableRenames.associate { it.to to it.from }
-            val dropped = oldTable.columns.keys.filter { it !in newTable.columns && it !in renameFrom }
-            val added = newTable.columns.keys.filter { it !in oldTable.columns && it !in renameTo }
-
-            var needsRebuild = tableRenames.isNotEmpty() || dropped.isNotEmpty()
-            for (d in dropped) {
-                val rows = db?.let { countNonNull(it, name, d) } ?: 0
-                destructive += Destructive("drop column $name.$d", rows)
-            }
-            for (r in tableRenames) {
-                if (r.to in oldTable.columns) {
-                    val rows = db?.let { countNonNull(it, name, r.to) } ?: 0
-                    destructive += Destructive("overwrite column $name.${r.to} via rename from ${r.from}", rows)
-                }
-            }
-
-            for ((colName, newCol) in newTable.columns) {
-                val oldName = renameTo[colName] ?: colName
-                val oldCol = oldTable.columns[oldName] ?: continue
-                if (oldCol.type != newCol.type) {
-                    needsRebuild = true
-                    val rows = db?.let { countNonNull(it, name, oldName) } ?: 0
-                    destructive += Destructive("change type of $name.$colName from ${oldCol.type} to ${newCol.type}", rows)
-                } else if (oldCol.type == ColType.enum) {
-                    val removed = oldCol.values.filter { it !in newCol.values }
-                    if (removed.isNotEmpty()) {
-                        val rows = db?.let { countValuesIn(it, name, oldName, removed) } ?: 0
-                        destructive += Destructive("remove enum values ${removed.joinToString()} from $name.$colName", rows)
-                    }
-                }
-            }
-
-            if (needsRebuild) {
-                steps += SchemaStep.Rebuild(name, newTable, tableRenames.associate { it.from to it.to }, dropped)
-            } else {
-                for (colName in added) {
-                    steps += SchemaStep.AddColumn(name, colName, newTable.columns.getValue(colName))
-                }
-            }
+        for (name in old.tables.keys - new.tables.keys) {
+            steps += SchemaStep.DropTable(name)
+            lost += Destructive(name, db.count(name, "1"))
         }
-        return SchemaPlan(steps, destructive)
+        return SchemaPlan(steps, lost)
     }
 
-    fun apply(db: SqlDb, plan: SchemaPlan, zone: ZoneId) {
+    private fun check(old: MiniAppManifest, new: MiniAppManifest, table: String, renames: List<Rename>) {
+        val before = requireNotNull(old.tables[table]) { "rename: no table \"$table\" in the old manifest" }.columns
+        val after = requireNotNull(new.tables[table]) { "rename: no table \"$table\" in the new manifest" }.columns
+        for (r in renames) {
+            require(r.from in before) { "rename $table.${r.from}: no such column in the old manifest" }
+            require(r.to in after) { "rename $table.${r.to}: no such column in the new manifest" }
+        }
+        require(renames.distinctBy { it.from }.size == renames.size) { "rename $table: a column is renamed twice" }
+        require(renames.distinctBy { it.to }.size == renames.size) { "rename $table: two columns renamed to the same name" }
+    }
+
+    /** The columns of one table. [there] is what the database really has: an older version can have left some behind. */
+    private class Columns(private val table: String, before: TableDecl, private val after: TableDecl, renames: List<Rename>, private val there: Set<String>, private val db: SqlDb) {
+        private val old = before.columns
+        private val to = renames.associate { it.from to it.to }
+        private val from = renames.associate { it.to to it.from }
+
+        fun plan(steps: MutableList<SchemaStep>, lost: MutableList<Destructive>) {
+            val sources = after.columns.keys.associateWith { from[it] ?: it.takeIf { name -> name in old && name !in to } }
+            val changes = sources.mapNotNull { (name, source) -> source?.let { lostBy(name, it, old.getValue(it), after.columns.getValue(name)) } }
+            val dropped = (old.keys - sources.values.filterNotNull().toSet()) + there.filter { it !in old && it in from }
+            lost += changes + dropped.map { Destructive("$table.$it", filled(it)) }
+            val added = sources.filterValues { it == null }.keys
+            val typed = sources.any { (name, source) -> source != null && old.getValue(source).type != after.columns.getValue(name).type }
+            if (to.isNotEmpty() || dropped.isNotEmpty() || typed || added.any { it in there }) steps += SchemaStep.Rebuild(table, after, to, dropped.toList())
+            else for (name in added) steps += SchemaStep.AddColumn(table, name, after.columns.getValue(name))
+        }
+
+        private fun lostBy(name: String, source: String, was: ColumnDecl, now: ColumnDecl): Destructive? {
+            if (was.type != now.type) return Destructive("$table.$name type ${was.type}→${now.type}", filled(source))
+            val removed = if (now.type == ColType.enum) was.values - now.values.toSet() else emptyList()
+            if (removed.isEmpty()) return null
+            return Destructive("$table.$name values " + removed.joinToString(" ") { "-$it" }, db.count(table, "${SchemaSql.quote(source)} IN (${removed.joinToString(", ") { "?" }})", removed))
+        }
+
+        private fun filled(column: String) = db.count(table, "${SchemaSql.quote(column)} IS NOT NULL")
+    }
+
+    private fun SqlDb.count(table: String, where: String, args: List<Any?> = emptyList()): Int = (query("SELECT count(*) FROM ${SchemaSql.quote(table)} WHERE $where", args).rows.single().single() as Long).toInt()
+
+    fun apply(db: SqlDb, plan: SchemaPlan, zone: ZoneId = ZoneId.systemDefault()) {
         if (plan.steps.isEmpty()) return
-        val nowMs = System.currentTimeMillis()
         db.tx {
-            for (step in plan.steps) {
-                when (step) {
-                    is SchemaStep.AddTable -> db.exec(SchemaSql.createTable(step.name, step.decl))
-                    is SchemaStep.AddColumn -> {
-                        val tq = SchemaSql.quote(step.table)
-                        val cq = SchemaSql.quote(step.column)
-                        db.exec("ALTER TABLE $tq ADD COLUMN $cq ${SchemaSql.sqlType(step.decl.type)}")
-                        backfillDefault(db, step.table, step.column, step.decl, nowMs, zone)
-                    }
-                    is SchemaStep.Rebuild -> rebuildTable(db, step, nowMs, zone)
-                    is SchemaStep.DropTable -> {
-                        val batchHigh = currentBatchHigh(db)
-                        db.exec(
-                            "INSERT OR REPLACE INTO ${SchemaSql.META_TABLE} (key, value) VALUES (?, ?)",
-                            listOf("dropped-table:${step.name}", batchHigh.toString()),
-                        )
-                        db.exec("DROP TABLE IF EXISTS ${SchemaSql.quote(step.name)}")
-                    }
+            for (step in plan.steps) when (step) {
+                is SchemaStep.AddTable -> db.exec(SchemaSql.createTable(step.name, step.decl))
+                is SchemaStep.AddColumn -> {
+                    val table = SchemaSql.quote(step.table)
+                    db.exec("ALTER TABLE $table ADD COLUMN ${SchemaSql.quote(step.column)} ${SchemaSql.sqlType(step.decl.type)}")
+                    forOldRows(step.decl, zone)?.let { db.exec("UPDATE $table SET ${SchemaSql.quote(step.column)} = ?", listOf(it)) }
                 }
+                is SchemaStep.DropTable -> {
+                    ChangeLog(db).tableDropped(step.name)
+                    db.exec("DROP TABLE ${SchemaSql.quote(step.name)}")
+                }
+                is SchemaStep.Rebuild -> rebuild(db, step, zone)
             }
-            val currentSchema = db.query(
-                "SELECT value FROM ${SchemaSql.META_TABLE} WHERE key = ?",
-                listOf("schema_version"),
-            ).rows.firstOrNull()?.firstOrNull()?.toString()?.toIntOrNull() ?: 1
-            db.exec(
-                "INSERT OR REPLACE INTO ${SchemaSql.META_TABLE} (key, value) VALUES (?, ?)",
-                listOf("schema_version", (currentSchema + 1).toString()),
-            )
+            db.exec("UPDATE ${SchemaSql.META_TABLE} SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'schema_version'")
         }
     }
 
-    private fun rebuildTable(db: SqlDb, step: SchemaStep.Rebuild, nowMs: Long, zone: ZoneId) {
-        val oldPhysical = physicalColumns(db, step.table)
-        val seq = sqliteSequence(db, step.table)
-        val tmpName = "${step.table}__ezer_tmp"
-        val droppedSet = step.dropped.toSet()
-        val renameToFrom = step.renames.entries.associate { (from, to) -> to to from }
+    /** What rows that are there already get in a new column. Not "now" or "today", which would be a lie about them. */
+    private fun forOldRows(c: ColumnDecl, zone: ZoneId): Any? = if (c.default == null || Values.defaultDependsOnNow(c, zone)) null else Values.defaultOf(c, 0L, zone)
 
-        // Preserve leftover physical columns unless explicitly dropped or reused by target schema.
-        val targetCols = LinkedHashMap<String, ColumnDecl>()
-        targetCols.putAll(step.decl.columns)
-        val extraCols = oldPhysical.filter { (name, _) ->
-            name !in SchemaSql.INTERNAL_COLUMNS && name !in targetCols && name !in droppedSet && name !in renameToFrom.values
-        }
-
-        val colDefs = mutableListOf(
-            "\"_id\" INTEGER PRIMARY KEY AUTOINCREMENT",
-            "\"_created\" INTEGER",
-            "\"_updated\" INTEGER",
-            "\"_source\" TEXT",
-        )
-        targetCols.forEach { (c, decl) -> colDefs += "${SchemaSql.quote(c)} ${SchemaSql.sqlType(decl.type)}" }
-        extraCols.forEach { (c, type) -> colDefs += "${SchemaSql.quote(c)} $type" }
-
-        db.exec("DROP TABLE IF EXISTS ${SchemaSql.quote(tmpName)}")
-        db.exec("CREATE TABLE ${SchemaSql.quote(tmpName)} (${colDefs.joinToString(", ")})")
-
-        val physicalNames = oldPhysical.map { it.first }.toSet()
-        val dstNames = mutableListOf("_id", "_created", "_updated", "_source")
-        val srcExprs = mutableListOf("\"_id\"", "\"_created\"", "\"_updated\"", "\"_source\"")
-
-        for ((c, _) in targetCols) {
-            val fromName = renameToFrom[c] ?: c
-            if (fromName in physicalNames) {
-                dstNames += c
-                srcExprs += SchemaSql.quote(fromName)
+    /** A new table takes over the rows, as SQLite cannot change a column. Columns nobody declares any more stay, for the way back. */
+    private fun rebuild(db: SqlDb, step: SchemaStep.Rebuild, zone: ZoneId) {
+        val there = db.columnTypes(step.table)
+        val from = step.renames.entries.associate { (from, to) -> to to from }
+        val columns = LinkedHashMap<String, String>()
+        val args = ArrayList<Any?>()
+        SchemaSql.INTERNAL_COLUMNS.associateWithTo(columns) { SchemaSql.quote(it) }
+        val used = HashSet<String>()
+        for ((name, c) in step.decl.columns) {
+            val source = from[name] ?: name.takeIf { it in there && it !in step.renames }
+            val type = SchemaSql.sqlType(c.type)
+            columns[name] = when {
+                source == null -> "?".also { args += forOldRows(c, zone) }
+                there[source].equals(type, ignoreCase = true) -> SchemaSql.quote(source)
+                else -> "CAST(${SchemaSql.quote(source)} AS $type)"
             }
+            if (source != null) used += source
         }
-        for ((c, _) in extraCols) {
-            if (c in physicalNames) {
-                dstNames += c
-                srcExprs += SchemaSql.quote(c)
-            }
+        db.exec(SchemaSql.createTable(REBUILT, step.decl))
+        for ((name, type) in there) if (name !in columns && name !in used && name !in step.dropped) {
+            db.exec("ALTER TABLE $REBUILT ADD COLUMN ${SchemaSql.quote(name)} $type")
+            columns[name] = SchemaSql.quote(name)
         }
-
-        val dstSql = dstNames.joinToString(", ") { SchemaSql.quote(it) }
-        val srcSql = srcExprs.joinToString(", ")
-        db.exec("INSERT INTO ${SchemaSql.quote(tmpName)} ($dstSql) SELECT $srcSql FROM ${SchemaSql.quote(step.table)}")
-        db.exec("DROP TABLE ${SchemaSql.quote(step.table)}")
-        db.exec("ALTER TABLE ${SchemaSql.quote(tmpName)} RENAME TO ${SchemaSql.quote(step.table)}")
-
-        for ((c, decl) in targetCols) {
-            val fromName = renameToFrom[c] ?: c
-            if (fromName !in physicalNames) {
-                backfillDefault(db, step.table, c, decl, nowMs, zone)
-            }
+        val table = SchemaSql.quote(step.table)
+        db.exec("INSERT INTO $REBUILT (${columns.keys.joinToString(", ") { SchemaSql.quote(it) }}) SELECT ${columns.values.joinToString(", ")} FROM $table", args)
+        // The next number comes along, so that a deleted row never gives its number to a new one.
+        val next = db.query("SELECT seq FROM sqlite_sequence WHERE name = ?", listOf(step.table)).rows.firstOrNull()?.single()
+        db.exec("DROP TABLE $table")
+        db.exec("ALTER TABLE $REBUILT RENAME TO $table")
+        if (next != null) {
+            db.exec("DELETE FROM sqlite_sequence WHERE name = ?", listOf(step.table))
+            db.exec("INSERT INTO sqlite_sequence (name, seq) VALUES (?, ?)", listOf(step.table, next))
         }
-
-        if (seq != null) {
-            runCatching {
-                db.exec("DELETE FROM sqlite_sequence WHERE name = ?", listOf(step.table))
-                db.exec("INSERT INTO sqlite_sequence (name, seq) VALUES (?, ?)", listOf(step.table, seq))
-            }
-        }
-    }
-
-    private fun backfillDefault(db: SqlDb, table: String, col: String, decl: ColumnDecl, nowMs: Long, zone: ZoneId) {
-        if (decl.default == null || Values.defaultDependsOnNow(decl, zone)) return
-        val value = runCatching { Values.defaultOf(decl, nowMs, zone) }.getOrNull() ?: return
-        db.exec(
-            "UPDATE ${SchemaSql.quote(table)} SET ${SchemaSql.quote(col)} = ? WHERE ${SchemaSql.quote(col)} IS NULL",
-            listOf(value),
-        )
-    }
-
-    private fun physicalColumns(db: SqlDb, table: String): List<Pair<String, String>> =
-        db.query("PRAGMA table_info(${SchemaSql.quote(table)})").rows.mapNotNull { row ->
-            val name = row.getOrNull(1)?.toString() ?: return@mapNotNull null
-            val type = row.getOrNull(2)?.toString().orEmpty().ifBlank { "TEXT" }
-            name to type
-        }
-
-    private fun sqliteSequence(db: SqlDb, table: String): Long? =
-        runCatching {
-            db.query("SELECT seq FROM sqlite_sequence WHERE name = ?", listOf(table))
-                .rows.firstOrNull()?.firstOrNull()?.toString()?.toLongOrNull()
-        }.getOrNull()
-
-    private fun currentBatchHigh(db: SqlDb): Long =
-        db.query("SELECT value FROM ${SchemaSql.META_TABLE} WHERE key = ?", listOf("batch_high"))
-            .rows.firstOrNull()?.firstOrNull()?.toString()?.toLongOrNull() ?: 0L
-
-    private fun countRows(db: SqlDb, table: String): Int =
-        runCatching {
-            db.query("SELECT count(*) FROM ${SchemaSql.quote(table)}")
-                .rows.firstOrNull()?.firstOrNull()?.let { (it as? Number)?.toInt() ?: it.toString().toIntOrNull() } ?: 0
-        }.getOrDefault(0)
-
-    private fun countNonNull(db: SqlDb, table: String, col: String): Int =
-        runCatching {
-            db.query("SELECT count(*) FROM ${SchemaSql.quote(table)} WHERE ${SchemaSql.quote(col)} IS NOT NULL")
-                .rows.firstOrNull()?.firstOrNull()?.let { (it as? Number)?.toInt() ?: it.toString().toIntOrNull() } ?: 0
-        }.getOrDefault(0)
-
-    private fun countValuesIn(db: SqlDb, table: String, col: String, values: List<String>): Int {
-        if (values.isEmpty()) return 0
-        val placeholders = values.joinToString(", ") { "?" }
-        return runCatching {
-            db.query(
-                "SELECT count(*) FROM ${SchemaSql.quote(table)} WHERE ${SchemaSql.quote(col)} IN ($placeholders)",
-                values,
-            ).rows.firstOrNull()?.firstOrNull()?.let { (it as? Number)?.toInt() ?: it.toString().toIntOrNull() } ?: 0
-        }.getOrDefault(0)
     }
 }

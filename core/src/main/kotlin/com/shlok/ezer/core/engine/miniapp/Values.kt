@@ -2,13 +2,6 @@ package com.shlok.ezer.core.engine.miniapp
 
 import com.shlok.ezer.core.miniapp.ColType
 import com.shlok.ezer.core.miniapp.ColumnDecl
-import com.shlok.ezer.core.miniapp.MiniAppJson
-import com.shlok.ezer.core.miniapp.MiniAppManifest
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.Instant
@@ -17,269 +10,135 @@ import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeFormatterBuilder
-import java.time.format.SignStyle
-import java.time.temporal.ChronoField
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
 
-private val TEMPLATE_VAR = Regex("\\{\\{\\s*([a-zA-Z0-9_]+)\\s*\\}\\}")
-
-fun templateParams(template: String): List<String> =
-    TEMPLATE_VAR.findAll(template).map { it.groupValues[1] }.distinct().toList()
-
-fun fillTemplate(template: String, values: Map<String, String>): String =
-    TEMPLATE_VAR.replace(template) { m -> values[m.groupValues[1]] ?: m.value }
-
-fun parseManifest(text: String): Result<MiniAppManifest> =
-    runCatching { MiniAppJson.decodeFromString(MiniAppManifest.serializer(), text) }
-
-/** Converts values between JSON, SQLite storage, and stored rows. */
+/** The values of a mini app: as the model and the page write them, as the database keeps them, and back. */
 object Values {
-    private val LOCAL_DT: DateTimeFormatter = DateTimeFormatterBuilder()
-        .append(DateTimeFormatter.ISO_LOCAL_DATE)
-        .optionalStart().appendLiteral('T').optionalEnd()
-        .optionalStart().appendLiteral(' ').optionalEnd()
-        .appendValue(ChronoField.HOUR_OF_DAY, 1, 2, SignStyle.NOT_NEGATIVE)
-        .appendLiteral(':')
-        .appendValue(ChronoField.MINUTE_OF_HOUR, 2)
-        .optionalStart().appendLiteral(':').appendValue(ChronoField.SECOND_OF_MINUTE, 2)
-        .optionalStart().appendFraction(ChronoField.NANO_OF_SECOND, 1, 9, true).optionalEnd()
-        .optionalEnd()
-        .toFormatter()
+    private const val DAY_MS = 86_400_000L
 
-    private val MONEY_MAX = BigDecimal("9999999999999999999.99")
-    private val LONG_MIN = BigDecimal.valueOf(Long.MIN_VALUE)
-    private val LONG_MAX = BigDecimal.valueOf(Long.MAX_VALUE)
+    /** More digits than fit into a whole number of the database. */
+    private const val LONG_DIGITS = 19
+    private val CENT = BigDecimal(100)
 
-    fun toDb(name: String, col: ColumnDecl, v: JsonElement, nowMs: Long, zone: ZoneId): Result<Any?> =
-        runCatching { toDbRaw(name, col, v, nowMs, zone) }
+    /** "2026-11-30 9:05" and everything after it, such as seconds or an offset. */
+    private val DAY_AND_TIME = Regex("(\\d{4}-\\d{2}-\\d{2})(?:T| +)(\\d{1,2})(:\\d{2}.*)")
 
-    internal fun toDbRaw(name: String, col: ColumnDecl, v: JsonElement, nowMs: Long, zone: ZoneId): Any? {
-        if (v is JsonNull) return null
+    /** What [v] is stored as. The failure says what [name] expects, with an example the model can follow. */
+    fun toDb(name: String, col: ColumnDecl, v: JsonElement, nowMs: Long, zone: ZoneId): Result<Any?> {
+        if (v is JsonNull) return Result.success(null)
+        return stored(col, v, Clock(nowMs, zone))?.let { Result.success(it) } ?: refused(name, col)
+    }
+
+    private fun stored(col: ColumnDecl, v: JsonElement, clock: Clock): Any? {
+        if (col.type == ColType.json) return Json.encodeToString(JsonElement.serializer(), v)
+        val given = v as? JsonPrimitive ?: return null
+        val word = given.content.trim()
         return when (col.type) {
-            ColType.text -> primitiveText(name, v)
-            ColType.number -> parseNumber(name, v)
-            ColType.money -> parseMoney(name, v)
-            ColType.bool -> parseBool(name, v)
-            ColType.time -> parseTime(name, v, nowMs, zone)
-            ColType.date -> parseDate(name, v, nowMs, zone)
-            ColType.enum -> parseEnum(name, col, v)
-            ColType.ref -> parseRef(name, v)
-            ColType.json -> MiniAppJson.encodeToString(JsonElement.serializer(), v)
-            ColType.file -> parseFile(name, v)
+            ColType.text -> given.content
+            ColType.number -> word.toBigDecimalOrNull()?.toDouble()?.takeIf(Double::isFinite)
+            ColType.money -> word.toBigDecimalOrNull()?.let { runCatching { it.scaleByPowerOfTen(2) }.getOrNull() }?.let(::whole)
+            ColType.bool -> when (word) { "true", "1" -> 1L; "false", "0" -> 0L; else -> null }
+            ColType.time -> clock.moment(word)
+            ColType.date -> clock.day(word)
+            ColType.enum -> word.takeIf { given.isString && it in col.values }
+            ColType.ref -> word.toBigDecimalOrNull()?.let(::exact)
+            ColType.file -> word.takeIf { given.isString && insideFolder(it) }
+            ColType.json -> null
         }
     }
 
+    /** What the model and the page get for a stored [v]. Something that does not fit is shown as it is, never as 0. */
     fun fromDb(col: ColumnDecl, v: Any?): JsonElement {
         if (v == null) return JsonNull
-        return when (col.type) {
-            ColType.text, ColType.date, ColType.enum, ColType.file -> JsonPrimitive(v.toString())
-            ColType.number -> when (v) {
-                is Number -> JsonPrimitive(v.toDouble())
-                else -> JsonPrimitive(v.toString().toDoubleOrNull() ?: 0.0)
-            }
-            ColType.money -> {
-                val cents = (v as? Number)?.toLong() ?: v.toString().toLongOrNull() ?: 0L
-                JsonPrimitive(cents / 100.0)
-            }
-            ColType.bool -> {
-                val flag = when (v) {
-                    is Boolean -> v
-                    is Number -> v.toLong() != 0L
-                    else -> v.toString().let { it != "0" && it != "false" }
-                }
-                JsonPrimitive(flag)
-            }
-            ColType.time, ColType.ref -> JsonPrimitive((v as? Number)?.toLong() ?: v.toString().toLongOrNull() ?: 0L)
-            ColType.json -> runCatching { MiniAppJson.parseToJsonElement(v.toString()) }.getOrElse { JsonPrimitive(v.toString()) }
+        if (v is ByteArray) return JsonPrimitive("<${v.size} bytes>")
+        if (v is Number) return when (col.type) {
+            ColType.money -> JsonPrimitive(BigDecimal(v.toLong()).divide(CENT).toDouble())
+            ColType.bool -> JsonPrimitive(v.toLong() != 0L)
+            ColType.time, ColType.ref -> JsonPrimitive(v.toLong())
+            ColType.number -> JsonPrimitive(v.toDouble())
+            else -> JsonPrimitive(v)
         }
+        val text = v.toString()
+        return if (col.type == ColType.json) runCatching { Json.parseToJsonElement(text) }.getOrElse { JsonPrimitive(text) } else JsonPrimitive(text)
     }
 
-    fun fromStored(name: String, col: ColumnDecl, v: Any?): Result<Any?> =
-        runCatching { fromStoredRaw(name, col, v) }
-
-    internal fun fromStoredRaw(name: String, col: ColumnDecl, v: Any?): Any? {
-        if (v == null) return null
-        return when (col.type) {
-            ColType.text -> (v as? String) ?: throw IllegalArgumentException("$name: expected text")
-            ColType.number -> when (v) {
-                is Number -> v.toDouble().also { if (!it.isFinite()) throw IllegalArgumentException("$name: not finite") }
-                else -> throw IllegalArgumentException("$name: expected number")
-            }
-            ColType.money -> when (v) {
-                is Long -> v
-                is Int -> v.toLong()
-                is Number -> {
-                    val d = v.toDouble()
-                    if (!d.isFinite() || d != Math.rint(d)) throw IllegalArgumentException("$name: expected integer cents")
-                    d.toLong()
-                }
-                else -> throw IllegalArgumentException("$name: expected integer cents")
-            }
-            ColType.bool -> when (v) {
-                is Long -> if (v == 0L || v == 1L) v else throw IllegalArgumentException("$name: expected 0 or 1")
-                is Int -> if (v == 0 || v == 1) v.toLong() else throw IllegalArgumentException("$name: expected 0 or 1")
-                else -> throw IllegalArgumentException("$name: expected 0 or 1")
-            }
-            ColType.time, ColType.ref -> when (v) {
-                is Long -> v
-                is Int -> v.toLong()
-                else -> throw IllegalArgumentException("$name: expected integer")
-            }
-            ColType.date -> {
-                val s = (v as? String) ?: throw IllegalArgumentException("$name: expected date string")
-                runCatching { LocalDate.parse(s).toString() }.getOrElse {
-                    throw IllegalArgumentException("$name: bad date \"$s\"")
-                }
-            }
-            ColType.enum -> {
-                val s = (v as? String) ?: throw IllegalArgumentException("$name: expected enum string")
-                if (s in col.values) s else throw IllegalArgumentException("$name: \"$s\" is not one of ${col.values}")
-            }
-            ColType.json -> {
-                val s = (v as? String) ?: throw IllegalArgumentException("$name: expected json string")
-                runCatching { MiniAppJson.parseToJsonElement(s); s }.getOrElse {
-                    throw IllegalArgumentException("$name: invalid json")
-                }
-            }
-            ColType.file -> {
-                val s = (v as? String) ?: throw IllegalArgumentException("$name: expected file path")
-                if (isSafeFilePath(s)) s else throw IllegalArgumentException("$name: unsafe file path \"$s\"")
-            }
+    /** Checks a value of a database that came from outside. It has to be written the way [toDb] writes it. */
+    fun fromStored(name: String, col: ColumnDecl, v: Any?): Result<Any?> {
+        if (v == null) return Result.success(null)
+        if (col.type == ColType.json) return (v as? String)?.let { text -> runCatching { Json.encodeToString(JsonElement.serializer(), Json.parseToJsonElement(text)) } }?.takeIf { it.isSuccess } ?: refused(name, col)
+        val fits = when (col.type) {
+            ColType.text -> v is String
+            ColType.number -> v is Number && v.toDouble().isFinite()
+            ColType.money, ColType.time, ColType.ref -> v is Long
+            ColType.bool -> v == 0L || v == 1L
+            ColType.date -> v is String && v == runCatching { LocalDate.parse(v).toString() }.getOrNull()
+            ColType.enum -> v is String && v in col.values
+            ColType.file -> v is String && insideFolder(v)
+            ColType.json -> false
         }
+        return if (!fits) refused(name, col) else Result.success(if (col.type == ColType.number) (v as Number).toDouble() else v)
     }
 
-    fun defaultOf(col: ColumnDecl, nowMs: Long = 0L, zone: ZoneId = ZoneOffset.UTC): Any? {
-        val d = col.default ?: return null
-        return toDb("default", col, d, nowMs, zone).getOrThrow()
-    }
+    fun defaultOf(col: ColumnDecl, nowMs: Long, zone: ZoneId = ZoneId.systemDefault()): Any? = col.default?.let { toDb("default", col, it, nowMs, zone).getOrThrow() }
 
-    fun defaultDependsOnNow(col: ColumnDecl, zone: ZoneId): Boolean {
-        val d = col.default as? JsonPrimitive ?: return false
-        if (!d.isString) return false
-        val s = d.content.trim().lowercase()
-        return when (col.type) {
-            ColType.time -> s == "now" || s == "today"
-            ColType.date -> s == "today"
-            else -> false
-        }
-    }
+    /** "now" and "today" give another value each time, a fixed one can be the default of the table itself. */
+    fun defaultDependsOnNow(col: ColumnDecl, zone: ZoneId): Boolean = col.default != null && defaultOf(col, 0L, zone) != defaultOf(col, 2 * DAY_MS, zone)
 
-    /** Returns the LocalDate if [v] represents a date-only value (YYYY-MM-DD or "today"). */
+    /** The day when [v] names nothing more exact than a day. */
     fun dayOnly(v: JsonElement, nowMs: Long, zone: ZoneId): LocalDate? {
-        val s = (v as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim() ?: return null
-        return when {
-            s.equals("today", ignoreCase = true) -> Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
-            else -> runCatching { LocalDate.parse(s) }.getOrNull()
+        val word = (v as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim() ?: return null
+        return if (word == "today") Clock(nowMs, zone).today else dayOf(word)
+    }
+
+    private class Clock(private val nowMs: Long, private val zone: ZoneId) {
+        val today: LocalDate get() = local(nowMs)
+
+        fun moment(word: String): Long? = when (word) {
+            "now" -> nowMs
+            "today" -> startOf(today)
+            else -> word.toBigDecimalOrNull().let { n -> if (n != null) whole(n) else exactTime(word) ?: dayOf(word)?.let(::startOf) }
+        }
+
+        fun day(word: String): String? = (if (word == "today") today else dayOf(word) ?: exactTime(word)?.let(::local))?.toString()
+
+        private fun local(ms: Long): LocalDate = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
+
+        private fun startOf(day: LocalDate): Long? = runCatching { day.atStartOfDay(zone).toInstant().toEpochMilli() }.getOrNull()
+
+        /** A time without an offset is one of the zone of the phone. */
+        private fun exactTime(word: String): Long? {
+            val iso = DAY_AND_TIME.matchEntire(word)?.destructured?.let { (day, hour, rest) -> "${day}T${hour.padStart(2, '0')}$rest" } ?: word
+            return runCatching { LocalDateTime.parse(iso).atZone(zone).toInstant().toEpochMilli() }.getOrNull()
+                ?: runCatching { OffsetDateTime.parse(iso).toInstant().toEpochMilli() }.getOrNull()
         }
     }
 
-    private fun primitiveText(name: String, v: JsonElement): String = when (v) {
-        is JsonPrimitive -> v.content
-        is JsonArray, is JsonObject -> throw IllegalArgumentException("$name: expected text")
+    private fun dayOf(word: String): LocalDate? = runCatching { LocalDate.parse(word) }.getOrNull()
+
+    /** [n] rounded, null when it is too large. The size is looked at first: writing out a number such as 1e999999999 would never end. */
+    private fun whole(n: BigDecimal): Long? {
+        val digits = n.precision().toLong() - n.scale()
+        if (digits < 0) return 0L
+        return if (digits > LONG_DIGITS) null else exact(n.setScale(0, RoundingMode.HALF_UP))
     }
 
-    private fun parseNumber(name: String, v: JsonElement): Double {
-        val s = (v as? JsonPrimitive)?.content?.trim()
-            ?: throw IllegalArgumentException("$name: expected number")
-        val d = s.toDoubleOrNull()
-        if (d == null || !d.isFinite()) throw IllegalArgumentException("$name: invalid number \"$s\"")
-        return d
-    }
+    private fun exact(n: BigDecimal): Long? = if (n.signum() != 0 && n.precision().toLong() - n.scale() > LONG_DIGITS) null else runCatching { n.longValueExact() }.getOrNull()
 
-    private fun parseMoney(name: String, v: JsonElement): Long {
-        val p = (v as? JsonPrimitive) ?: throw IllegalArgumentException("$name: expected money amount")
-        if (p.content == "true" || p.content == "false") {
-            throw IllegalArgumentException("$name: expected money amount")
-        }
-        val bd = runCatching { BigDecimal(p.content.trim()) }.getOrElse {
-            throw IllegalArgumentException("$name: invalid money amount \"${p.content}\"")
-        }
-        val intDigits = bd.abs().precision() - bd.scale()
-        if (intDigits > 19 || bd.abs() > MONEY_MAX) {
-            throw IllegalArgumentException("$name: money amount out of range")
-        }
-        val cents = bd.multiply(BigDecimal(100)).setScale(0, RoundingMode.HALF_UP)
-        if (cents < LONG_MIN || cents > LONG_MAX) {
-            throw IllegalArgumentException("$name: money amount out of range")
-        }
-        return cents.longValueExact()
-    }
+    /** A file of the mini app is named from its own folder and never leads out of it. */
+    private fun insideFolder(path: String): Boolean = '\\' !in path && path.split('/').none { it.isEmpty() || it == "." || it == ".." }
 
-    private fun parseBool(name: String, v: JsonElement): Long {
-        val p = (v as? JsonPrimitive) ?: throw IllegalArgumentException("$name: expected boolean")
-        return when (p.content.trim().lowercase()) {
-            "true", "1" -> 1L
-            "false", "0" -> 0L
-            else -> throw IllegalArgumentException("$name: expected boolean")
-        }
-    }
-
-    private fun parseTime(name: String, v: JsonElement, nowMs: Long, zone: ZoneId): Long {
-        val p = (v as? JsonPrimitive) ?: throw IllegalArgumentException("$name: expected time")
-        val s = p.content.trim()
-        if (!p.isString) {
-            val bd = runCatching { BigDecimal(s) }.getOrNull()
-                ?: throw IllegalArgumentException("$name: invalid time \"$s\"")
-            return bd.setScale(0, RoundingMode.HALF_UP).longValueExact()
-        }
-        return when {
-            s.equals("now", ignoreCase = true) -> nowMs
-            s.equals("today", ignoreCase = true) ->
-                Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
-            else -> {
-                s.toBigDecimalOrNull()?.let { return it.setScale(0, RoundingMode.HALF_UP).longValueExact() }
-                runCatching { OffsetDateTime.parse(s).toInstant().toEpochMilli() }.getOrNull()?.let { return it }
-                runCatching { Instant.parse(s).toEpochMilli() }.getOrNull()?.let { return it }
-                runCatching { LocalDateTime.parse(s, LOCAL_DT).atZone(zone).toInstant().toEpochMilli() }.getOrNull()?.let { return it }
-                runCatching { LocalDate.parse(s).atStartOfDay(zone).toInstant().toEpochMilli() }.getOrNull()?.let { return it }
-                throw IllegalArgumentException("$name: invalid time \"$s\"")
-            }
-        }
-    }
-
-    private fun parseDate(name: String, v: JsonElement, nowMs: Long, zone: ZoneId): String {
-        val p = (v as? JsonPrimitive)?.takeIf { it.isString }
-            ?: throw IllegalArgumentException("$name: expected date string")
-        val s = p.content.trim()
-        if (s.equals("today", ignoreCase = true)) {
-            return Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate().toString()
-        }
-        runCatching { LocalDate.parse(s).toString() }.getOrNull()?.let { return it }
-        runCatching { OffsetDateTime.parse(s).atZoneSameInstant(zone).toLocalDate().toString() }.getOrNull()?.let { return it }
-        runCatching { Instant.parse(s).atZone(zone).toLocalDate().toString() }.getOrNull()?.let { return it }
-        runCatching { LocalDateTime.parse(s, LOCAL_DT).toLocalDate().toString() }.getOrNull()?.let { return it }
-        throw IllegalArgumentException("$name: invalid date \"$s\"")
-    }
-
-    private fun parseEnum(name: String, col: ColumnDecl, v: JsonElement): String {
-        val p = (v as? JsonPrimitive)?.takeIf { it.isString }
-            ?: throw IllegalArgumentException("$name: expected enum string")
-        val s = p.content
-        if (s !in col.values) throw IllegalArgumentException("$name: \"$s\" is not one of ${col.values}")
-        return s
-    }
-
-    private fun parseRef(name: String, v: JsonElement): Long {
-        val p = (v as? JsonPrimitive) ?: throw IllegalArgumentException("$name: expected integer row id")
-        if (p.isString) throw IllegalArgumentException("$name: expected integer row id")
-        val bd = runCatching { BigDecimal(p.content.trim()) }.getOrNull()
-            ?: throw IllegalArgumentException("$name: expected integer row id")
-        return runCatching { bd.longValueExact() }.getOrElse {
-            throw IllegalArgumentException("$name: expected integer row id")
-        }
-    }
-
-    private fun parseFile(name: String, v: JsonElement): String {
-        val p = (v as? JsonPrimitive)?.takeIf { it.isString }
-            ?: throw IllegalArgumentException("$name: expected file path")
-        val s = p.content
-        if (!isSafeFilePath(s)) throw IllegalArgumentException("$name: unsafe file path \"$s\"")
-        return s
-    }
-
-    private fun isSafeFilePath(s: String): Boolean {
-        if (s.isEmpty() || s.startsWith('/') || '\\' in s) return false
-        return s.split('/').none { it.isEmpty() || it == "." || it == ".." }
-    }
+    private fun refused(name: String, col: ColumnDecl): Result<Any?> = Result.failure(IllegalArgumentException("$name: expected " + when (col.type) {
+        ColType.text -> "a string"
+        ColType.number, ColType.money -> "a number"
+        ColType.bool -> "true, false, 0 or 1"
+        ColType.time -> "milliseconds, \"now\", a local time like 2026-11-30T12:00, a date like 2026-11-30 or \"today\""
+        ColType.date -> "a date like 2026-11-30 or \"today\""
+        ColType.enum -> "one of ${col.values.joinToString(", ")}"
+        ColType.ref -> "an integer row id"
+        ColType.file -> "a relative path under data/files/"
+        ColType.json -> "JSON"
+    }))
 }
