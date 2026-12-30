@@ -84,9 +84,9 @@ connect_local_title:
 connect_intro_title:
   text: "Connect the AI you already use"
 connect_intro_body:
-  text: "AIs like Claude Code, claude.ai, Manus and Today can hand tasks to {assistant} on this phone, follow the progress and get the results. First turn on remote connection: with your own free Tailscale account, they can reach {assistant} from anywhere."
+  text: "Claude Code, claude.ai, Manus and others can give {assistant} tasks on this phone and get the results. Turn on remote connection first. It uses your own free Tailscale account."
 connect_intro_body_gateway:
-  text: "AIs like Claude Code, claude.ai, Manus and Today can hand tasks to {assistant} on this phone, follow the progress and get the results. First set up remote connection through your own gateway, so they can reach {assistant} from anywhere."
+  text: "Claude Code, claude.ai, Manus and others can give {assistant} tasks on this phone and get the results. Set up remote connection through your own gateway first."
 connect_setup_remote:
   text: "Set up remote connection"
 connect_ais_empty:
@@ -112,7 +112,7 @@ connect_cli:
 connect_cli_sub:
   text: "Not MCP: scripts hand tasks to the phone directly"
 connect_cli_body:
-  text: "The ezer command on a computer hands tasks to the phone, checks their status and fetches results; good for shell scripts. Agents that can’t add MCP but can run commands use it through the Skill. It skips the front desk and doesn’t join a conversation; use MCP when you can."
+  text: "For scripts, and for AI programs that can run commands but can’t add MCP. It gives the phone a task, checks on it and gets the result. Use MCP when you can."
 connect_cli_docs:
   text: "Install and command docs"
 connect_gateway_logout_first:
@@ -413,9 +413,9 @@ connect_program:
 connect_sign_in:
   text: "Sign-in"
 connect_may:
-  text: "{assistant} can use every tool this service offers, in your name. You see the list after connecting. A tool that changes something asks first, depending on how you set “Ask first”. You can turn the service off or remove it at any time."
+  text: "{assistant} can use every tool of this service in your name. You see them after connecting, and can turn it off at any time. Tools that change something ask first, depending on “Ask first”."
 connect_may_here:
-  text: "The program runs inside {assistant}’s Linux sandbox, not in your other apps. You see its tools after connecting. A tool that changes something asks first, depending on how you set “Ask first”. You can turn it off or remove it at any time."
+  text: "It runs inside {assistant}’s sandbox, not in your other apps. You see its tools after connecting, and can turn it off at any time. Tools that change something ask first, depending on “Ask first”."
 connect_authorize:
   text: "Sign in and connect"
 connect_connect:

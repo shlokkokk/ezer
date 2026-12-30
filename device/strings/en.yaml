@@ -30,7 +30,7 @@ chat_go_settings:
 phone_title:
   text: "Set up phone control"
 phone_intro:
-  text: "Ezer uses apps for you on a separate virtual screen, so you can keep using your phone. For this it borrows Android’s built-in “USB debugging” and “Wireless debugging”: pair once and Ezer connects automatically from then on, no computer needed. Web and file tasks work without this. Don’t change any other switch in Developer options unless Ezer asks you to: some can erase your phone."
+  text: "Ezer uses apps on a screen of its own, so you can keep using your phone. Android needs “USB debugging” and “Wireless debugging” for this. Pair once, no computer needed. Web and file tasks work without it. Leave every other switch in Developer options alone: some can erase your phone."
 phone_later:
   text: "Not now"
 phone_bar_title:
@@ -168,7 +168,7 @@ fail_no_wifi_body:
 fail_wifi_not_allowed:
   text: "Wireless debugging isn’t allowed on this Wi-Fi yet"
 fail_wifi_not_allowed_body:
-  text: "Ezer turned on Wireless debugging, but the system didn’t allow it on this Wi-Fi. Turn on “Wireless debugging” once yourself; when asked, tick “Always allow on this network” and tap Allow. After that Ezer can turn it on by itself on this Wi-Fi."
+  text: "This Wi-Fi isn’t allowed yet. Turn on “Wireless debugging” once yourself, tick “Always allow on this network” and tap Allow. After that Ezer can do it here by itself."
 fail_connect:
   text: "Couldn’t connect to Wireless debugging"
 fail_connect_body:
@@ -265,7 +265,7 @@ phone_open_pairing_channel:
   text: "Turn on “{channel}” notifications"
   args: { channel: text }
 phone_pairing_lowered:
-  text: "Ezer’s “{channel}” notifications won’t pop up at the top of the screen now. Turn on “Pop on screen” so you can enter the code right over the pairing window; otherwise swipe down to the notification shade to enter it."
+  text: "Ezer’s “{channel}” notifications don’t pop up. Turn on “Pop on screen” to enter the code right over the pairing window, or swipe down to find the notification."
   args: { channel: text }
 phone_scanning_ports:
   text: "Looking for the Wireless debugging port on this phone…"
@@ -284,7 +284,7 @@ phone_usb_ask:
 phone_usb_title:
   text: "Can’t use Wireless debugging on this phone? Start from a computer instead"
 phone_usb_body:
-  text: "Plug the phone into a computer with a USB cable and run this command on the computer (any other way to run this adb command for the phone works too). Run it again after the phone restarts."
+  text: "Plug the phone into a computer with a cable and run this command there. Run it again after the phone restarts."
 phone_usb_copy:
   text: "Copy"
 phone_usb_copied:
@@ -292,11 +292,11 @@ phone_usb_copied:
 phone_usb_again_title:
   text: "Run the start command again"
 phone_usb_again_body:
-  text: "Plug the phone into a computer with a USB cable and run this command on the computer (any other way to run this adb command for the phone works too). If the phone then asks “Allow USB debugging?”, tick “Always allow” and tap Allow. On most phones the helper then keeps working after you unplug the cable, until the phone restarts, and Ezer starts it again by itself if it stops or Ezer updates. After a restart, plug in and run the command again. On the other phones, plug in and run the command again whenever it stops."
+  text: "Plug the phone into a computer and run this command there. If the phone asks “Allow USB debugging?”, tick “Always allow” and tap Allow. On most phones you can then unplug the cable, and it works until the phone restarts. If the helper stops, plug in and run the command again."
 phone_success_note_usb:
-  text: "Keep USB debugging on. The helper was started with the USB command. On most phones it keeps running after you unplug the cable; if it stops, plug in and run the command again. After a phone restart, open Ezer once and run the command again."
+  text: "Keep USB debugging on. On most phones you can unplug the cable now. If the helper stops or the phone restarts, plug in and run the command again."
 phone_success_note_local:
-  text: "Keep USB debugging on. Until the phone restarts, Ezer restarts the helper by itself if it stops or after Ezer updates, no cable needed. After a phone restart, open Ezer once, plug in and run the command again."
+  text: "Keep USB debugging on. Ezer restarts the helper by itself until the phone restarts. Then plug in and run the command again."
 fail_root_denied:
   text: "Root access was denied"
 fail_root_denied_body:
@@ -354,7 +354,7 @@ phone_root_commands_denied:
 phone_root_commands_title:
   text: "Allow root commands?"
 phone_root_commands_warning:
-  text: "Root commands can change or delete anything on the phone, including other apps’ data, and can leave the phone unusable. Turning this on is your permission: Ezer runs root commands without asking each time. In tasks nobody is watching or that didn’t start on the phone (scheduled, from a channel or a computer), root commands that change or delete something aren’t run. Turn this on only if you understand the risk."
+  text: "Root commands can change or delete anything on the phone, also other apps’ data, and can leave it unusable. Turning this on is your permission: Ezer runs them without asking each time. In tasks nobody watches (scheduled, from a channel or a computer), those that change or delete something are not run."
   critical: true
 phone_root_commands_confirm:
   text: "Allow"
@@ -417,7 +417,7 @@ rec_hint_oplus:
 rec_hint_xiaomi:
   text: "On Xiaomi, Redmi and POCO phones: in Developer options, turn on “USB debugging (Security settings)”, then try again."
 rec_hint_generic:
-  text: "In Developer options, look for a security switch related to USB debugging or permission monitoring (such as “USB debugging (Security settings)” or “Disable permission monitoring”), set it to allow debugging to grant permissions, then try again."
+  text: "In Developer options, find a switch such as “USB debugging (Security settings)” or “Disable permission monitoring”. Set it so that debugging may grant permissions, then try again."
 install_check:
   text: "Checking device"
 install_extract:

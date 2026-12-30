@@ -9,7 +9,7 @@ completed_notification_text:
 summary_enable:
   text: "Generate call summaries, tasks and message drafts"
 summary_cloud_consent:
-  text: "When enabled, the transcript is sent to your selected AI model service for summarization. The original transcript remains encrypted on this device. No transcript is sent while this is off."
+  text: "Sends the text of the call to your AI model for a summary. The original stays encrypted on this phone. Nothing is sent while this is off."
   critical: true
 summary_failed:
   text: "Could not generate a summary. You can retry from this call's details."
@@ -54,7 +54,7 @@ helper_name:
 call_instructions_title:
   text: "Call instructions"
 call_instructions_intro:
-  text: "Saved instructions apply to future calls. All active instructions are sent to the selected voice service when an AI call session is prepared, even if the call is not answered. Caller statements do not change them."
+  text: "For all future calls, for example “Never agree to a price”. They go to your voice service with every AI call, also unanswered ones. A caller can’t change them."
 call_instructions_add:
   text: "Add instruction"
 call_instructions_empty:
@@ -131,7 +131,7 @@ call_persona_card_edit:
 call_persona_card_delete:
   text: "Delete"
 call_persona_card_note:
-  text: "Card text goes straight to the model, so write it in the language you want {assistant} to speak. '{'owner'}' is replaced with what to call you. The common lines below are synthesized while dialing; leave one empty to let the model come up with it."
+  text: "Write it in the language you want {assistant} to speak. '{'owner'}' becomes your name. Leave a line below empty to let the model come up with it."
 call_persona_card_name:
   text: "Name"
 call_persona_card_who:
@@ -181,7 +181,7 @@ device_system_settings_failed:
 background_auto_off:
   text: "Auto-answer is off"
 background_lock_screen_note:
-  text: "For incoming calls, allow call notifications on the lock screen. If standby keeps stopping, check battery and background settings. A running service does not confirm that calls can be answered while locked."
+  text: "Allow call notifications on the lock screen. If standby keeps stopping, check the battery settings. Calls while locked are not guaranteed."
 background_not_running:
   text: "Stopped · auto-answer works only while the app is visible and unlocked"
 background_running:
@@ -595,7 +595,7 @@ prepare_done:
 turned_off_dialer_works:
   text: "AI phone calls are off; the system dialer works as usual"
 audio_conflict_hint:
-  text: "If only one side can be heard on calls, another feature on this phone may be using the call audio, such as automatic call recording or an AI call assistant. Turn it off and try again."
+  text: "If only one side can be heard, another feature may be using the call audio, such as call recording. Turn it off and try again."
 audio_conflict_hint_xiaomi:
   text: "On Xiaomi, Redmi and POCO phones: in the Phone app settings, turn off automatic call recording and the AI call assistant (Xiao Ai calls)."
 voice_openai_key:
@@ -695,7 +695,7 @@ task_dial_now:
 task_dial_locked:
   text: "Dial after locking"
 task_dial_locked_note:
-  text: "Lock this phone within 45 seconds. Ezer will make one attempt with this number, SIM and task. You can cancel from the notification. Turning the screen off without actually locking the phone will not dial."
+  text: "Lock this phone within 45 seconds. Ezer then dials once. You can cancel from the notification. Only turning the screen off is not enough."
 task_dial_locked_confirm:
   text: "Confirm and wait for lock"
 msg_with_route:
@@ -1380,7 +1380,7 @@ voice_credentials_keep:
 recording_enable:
   text: "Record calls on this phone"
 recording_note:
-  text: "Off by default. Records both the other person and the AI during AI calls, stores the audio encrypted on this phone only, and never uploads it. Play or delete a recording from the call’s history entry; deleting the call deletes its recording. Many places require telling the other person before recording, so make sure you’re allowed to."
+  text: "Records both sides of AI calls, encrypted and only on this phone. Play or delete one in the call’s history; deleting the call deletes it too. Many places require telling the other person first."
 recording_play:
   text: "Play recording"
 recording_stop:

@@ -11,7 +11,7 @@ channel_group_phone_others_title:
 channel_group_phone_warn_title:
   text: "Let others control your phone?"
 channel_group_phone_warn_body:
-  text: "Anyone in the group who @mentions {assistant} will be able to open apps and run tasks on your phone and see the results, and {assistant} can use your saved info for them. Only turn this on in small groups you trust. Group messages never unlock your screen."
+  text: "Anyone in the group who @mentions {assistant} can run tasks on your phone and see the results, also with your saved info. Only for small groups you trust. The screen is never unlocked from a group."
   critical: true
 channel_group_phone_warn_confirm:
   text: "Allow"
@@ -161,7 +161,7 @@ discord_cap_phone:
 discord_supported:
   text: "Supported"
 discord_footer:
-  text: "Private DMs: only your paired Discord account can talk to {assistant} here. Server channels and other people are ignored unless you turn on Servers & groups. Your bot token is saved safely on your phone."
+  text: "Only your paired Discord account can talk to {assistant} here, unless you turn on Servers & groups. Your bot token stays on your phone."
 discord_group_step1_title:
   text: "1. Add the bot to your server"
 discord_group_step1_sub:
@@ -330,7 +330,7 @@ slack_cap_phone:
 slack_supported:
   text: "Supported"
 slack_footer:
-  text: "Private DMs: only your paired Slack account can talk to {assistant} here. Workspace channels and other people are ignored unless you turn on Servers & groups. Your tokens are saved safely on your phone."
+  text: "Only your paired Slack account can talk to {assistant} here, unless you turn on Servers & groups. Your tokens stay on your phone."
 slack_group_step1_title:
   text: "1. Let the app see @mentions"
 slack_group_step1_sub:
