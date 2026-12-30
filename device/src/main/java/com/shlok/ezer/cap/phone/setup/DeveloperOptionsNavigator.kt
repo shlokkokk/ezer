@@ -1,16 +1,11 @@
 package com.shlok.ezer.cap.phone.setup
 
 import com.shlok.ezer.device.SystemPackages
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.content.res.Resources
 import android.graphics.Rect
 import android.provider.Settings
-import android.view.Display
 import android.view.accessibility.AccessibilityNodeInfo
-import android.view.accessibility.AccessibilityWindowInfo
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.cap.phone.a11y.breadthFirst
 import com.shlok.ezer.cap.phone.a11y.selfAndAncestors
@@ -24,11 +19,11 @@ internal object DeveloperOptionsNavigator {
     private const val TIMEOUT_MS = 60_000L
     private const val WINDOW_DELAY_MS = 350L
     private const val TAP_DELAY_MS = 200L
-    private const val SCROLL_DELAY_MS = 600L
     private const val MAX_NODES = 400
-    private const val MAX_SCROLLS = 6
-    
     private const val MAX_IDLE_CHECKS = 4
+
+    /** A page that is not the one meant, or a switch nobody confirmed, gets longer: pages load and people read. */
+    private const val MAX_LOST_CHECKS = 20
 
     private val aboutTitles = setOf(
         "About phone", "About device", "About tablet", "About emulated device",
@@ -42,50 +37,51 @@ internal object DeveloperOptionsNavigator {
     /** Package-pin the given intent to the system Settings app. Keep the wizard's manual fallback when resolution fails. */
     fun trustedSettingsIntent(context: Context, intent: Intent): Intent? {
         val pm = context.packageManager
-        val settings = settingsPackage(pm) ?: return null
+        val settings = PhoneSettingsView.settingsPackage(pm) ?: return null
         val pinned = Intent(intent).setPackage(settings)
-        return pinned.takeIf { resolveSystemPackage(pm, it) == settings }
+        return pinned.takeIf { PhoneSettingsView.systemPackageFor(pm, it) == settings }
     }
 
     /** Turn on the USB debugging switch and wait for the user to confirm any Android dialog. */
-    suspend fun enableUsbDebugging(context: Context, service: ScreenAccessibility, onConfirmation: (Boolean) -> Unit): Boolean {
-        val pm = context.packageManager
-        val settings = settingsPackage(pm) ?: return false
-        val settingsResources = resources(pm, settings)
-        val titles = developerTitles + settingsResources.strings(settings, "development_settings_title")
-        val switchLabels = usbDebuggingTitles + settingsResources.strings(settings, "enable_adb")
+    suspend fun enableUsbDebugging(context: Context, service: ScreenAccessibility, onConfirmation: (Boolean) -> Unit): Boolean =
+        withContext(Dispatchers.Main.immediate) {
+            val view = PhoneSettingsView.of(context, service, developerTitles + usbDebuggingTitles) ?: return@withContext false
+            enableUsbDebugging(view, onConfirmation)
+        }
+
+    suspend fun enableUsbDebugging(view: SettingsView, onConfirmation: (Boolean) -> Unit): Boolean {
+        val titles = view.labels(developerTitles, "development_settings_title")
+        val switchLabels = view.labels(usbDebuggingTitles, "enable_adb")
+        val search = ListSearch()
         var tapped = false
-        var scrolls = 0
-        return awaitSettings(context, settings, service = { service }, onConfirmation = onConfirmation) { page ->
-            if (!page.matchesHeading(titles)) return@awaitSettings false
-            val enabled = runCatching { DeveloperSettings.usbDebugging(context.contentResolver) }.getOrNull()
-                ?: return@awaitSettings false
-            if (enabled) return@awaitSettings true
-            if (!tapped) {
-                val toggle = page.findOffSwitch(switchLabels, exactLabel = true)
-                if (toggle != null) {
-                    tapped = true
-                    activate(toggle, service, settings)
-                } else if (scrolls < MAX_SCROLLS && page.scrollForward()) {
-                    scrolls++
-                    delay(SCROLL_DELAY_MS)
+        var lost = 0
+        return awaitSettings(view, onConfirmation = onConfirmation, onAway = { lost = 0 }) { page ->
+            val enabled = view.usbDebugging()
+            when {
+                enabled == true && page.matchesHeading(titles) -> return@awaitSettings Look.Ready
+                enabled == false && !tapped && page.matchesHeading(titles) -> {
+                    val toggle = page.findOffSwitch(switchLabels, exactLabel = true)
+                    if (toggle != null) {
+                        tapped = true
+                        lost = 0
+                        activate(toggle, view)
+                        return@awaitSettings Look.Wait
+                    }
+                    if (search.next(page.nodes)) return@awaitSettings Look.Wait
                 }
             }
-            false
-        } != null
+            if (++lost >= MAX_LOST_CHECKS) Look.GiveUp else Look.Wait
+        }
     }
 
-    fun hasForegroundSettings(service: ScreenAccessibility): Boolean {
-        if (ScreenAccessibility.instance.value !== service) return false
-        val settings = settingsPackage(service.packageManager) ?: return false
-        val frame = focusedApplication(service) ?: return false
-        return frame.settingsPage(settings) != null
+    suspend fun hasForegroundSettings(service: ScreenAccessibility): Boolean {
+        val view = PhoneSettingsView.of(service, service) ?: return false
+        return view.connected && view.focused()?.settingsPage(view.settings) != null
     }
 
-    
-    suspend fun awaitSettingsAfterPairing(service: ScreenAccessibility): Boolean {
-        val settings = settingsPackage(service.packageManager) ?: return false
-        return awaitSettings(service, settings, service = { service }, timeoutMs = 2_000L, alreadyInSettings = true) { true } != null
+    suspend fun awaitSettingsAfterPairing(service: ScreenAccessibility): Boolean = withContext(Dispatchers.Main.immediate) {
+        val view = PhoneSettingsView.of(service, service) ?: return@withContext false
+        awaitSettings(view, timeoutMs = 2_000L, alreadyInSettings = true) { Look.Ready }
     }
 
     /** Called after opening the system Settings page specified by [profile]. */
@@ -95,55 +91,61 @@ internal object DeveloperOptionsNavigator {
         onConfirmation: (Boolean) -> Unit,
     ): Boolean = withContext(Dispatchers.Main.immediate) {
         val service = ScreenAccessibility.instance.value ?: return@withContext false
-        val pm = context.packageManager
-        val settings = settingsPackage(pm) ?: return@withContext false
-        val settingsResources = resources(pm, settings)
-        val aboutLabels = aboutTitles + settingsResources.strings(settings, "about_settings", "my_device_info", "device_info_settings")
-        val developerLabels = developerTitles + settingsResources.strings(settings, "development_settings_title")
-        val targetLabels = profile.targetLabels + settingsResources.strings(settings, *profile.targetResourceNames.toTypedArray())
+        val view = PhoneSettingsView.of(context, service, aboutTitles + developerTitles + profile.targetLabels + profile.intermediateLabels)
+            ?: return@withContext false
+        enable(view, profile, onConfirmation)
+    }
+
+    suspend fun enable(view: SettingsView, profile: DeveloperOptionsProfile, onConfirmation: (Boolean) -> Unit): Boolean {
+        val settings = view.settings
+        val aboutLabels = view.labels(aboutTitles, "about_settings", "my_device_info", "device_info_settings")
+        val developerLabels = view.labels(developerTitles, "development_settings_title")
+        val intermediateLabels = view.labels(profile.intermediateLabels)
+        val targetLabels = view.labels(profile.targetLabels, *profile.targetResourceNames.toTypedArray())
         val targetIds = profile.targetResourceNames.mapTo(mutableSetOf()) { "$settings:id/$it" }
-        val resolver = context.contentResolver
         val mayScrollOn = if (profile.start == DeveloperOptionsStart.DeveloperOptions) developerLabels else aboutLabels
         var onIntermediatePage = false
         var openedIntermediate = false
         var targetActions = 0
-        var scrolls = 0
+        var search = ListSearch()
         var idleChecks = 0
+        var lost = 0
         var settingsSeen = false
 
-        withTimeoutOrNull(TIMEOUT_MS) {
+        return withTimeoutOrNull(TIMEOUT_MS) {
             delay(WINDOW_DELAY_MS)
-            while (ScreenAccessibility.instance.value === service) {
-                val enabled = runCatching { DeveloperSettings.developerOptions(resolver) }.getOrNull()
-                    ?: return@withTimeoutOrNull false
-                val frame = focusedApplication(service)
-                if (frame != null && frame.isOtherApplication(settings, context.packageName, settingsSeen)) {
+            while (view.connected) {
+                val enabled = view.developerOptions() ?: return@withTimeoutOrNull false
+                val frame = view.focused()
+                if (frame != null && frame.isOtherApplication(settings, view.ownPackage, settingsSeen)) {
                     return@withTimeoutOrNull false
                 }
                 settingsSeen = settingsSeen || frame?.packageName == settings
                 val page = frame?.settingsPage(settings)
                 onConfirmation(frame?.packageName in systemPromptPackages || frame?.packageName == settings && page == null)
                 if (page == null) {
+                    lost = 0
                     delay(WINDOW_DELAY_MS)
                     continue
                 }
                 if (enabled) return@withTimeoutOrNull true
-                if (openedIntermediate && !onIntermediatePage && page.matchesHeading(profile.intermediateLabels)) {
+                if (openedIntermediate && !onIntermediatePage && page.matchesHeading(intermediateLabels)) {
                     onIntermediatePage = true
-                    scrolls = 0
+                    search = ListSearch()
                 }
 
-                val inExpectedPage = page.matchesHeading(if (onIntermediatePage) profile.intermediateLabels else mayScrollOn)
+                val inExpectedPage = page.matchesHeading(if (onIntermediatePage) intermediateLabels else mayScrollOn)
                 if (!inExpectedPage || (openedIntermediate && !onIntermediatePage)) {
+                    if (targetActions == 0 && ++lost >= MAX_LOST_CHECKS) return@withTimeoutOrNull false
                     delay(WINDOW_DELAY_MS)
                     continue
                 }
 
-                if (profile.intermediateLabels.isNotEmpty() && !onIntermediatePage) {
-                    val entry = page.findRow(profile.intermediateLabels, emptySet())
+                if (intermediateLabels.isNotEmpty() && !onIntermediatePage) {
+                    val entry = page.findRow(intermediateLabels, emptySet())
                     if (entry != null) {
                         openedIntermediate = true
-                        if (!activate(entry, service, settings)) return@withTimeoutOrNull false
+                        if (!activate(entry, view)) return@withTimeoutOrNull false
                         delay(WINDOW_DELAY_MS)
                         continue
                     }
@@ -156,7 +158,7 @@ internal object DeveloperOptionsNavigator {
                         }
                         if (target != null) {
                             targetActions++
-                            if (!activate(target, service, settings)) return@withTimeoutOrNull false
+                            if (!activate(target, view)) return@withTimeoutOrNull false
                             delay(TAP_DELAY_MS)
                             continue
                         }
@@ -165,10 +167,7 @@ internal object DeveloperOptionsNavigator {
 
                 // Once tapping has started, a missing node might be a credential or confirmation screen.
                 // Wait for the actual setting instead of interacting with that screen.
-                if (targetActions == 0 && scrolls < MAX_SCROLLS && page.scrollForward()) {
-                    scrolls++
-                    delay(SCROLL_DELAY_MS)
-                } else {
+                if (targetActions > 0 || !search.next(page.nodes)) {
                     if (targetActions == 0 && ++idleChecks >= MAX_IDLE_CHECKS) return@withTimeoutOrNull false
                     delay(WINDOW_DELAY_MS)
                 }
@@ -177,89 +176,59 @@ internal object DeveloperOptionsNavigator {
         } ?: false
     }
 
+    private enum class Look { Ready, Wait, GiveUp }
+
     private suspend fun awaitSettings(
-        context: Context,
-        settings: String,
-        service: () -> ScreenAccessibility?,
+        view: SettingsView,
         timeoutMs: Long = TIMEOUT_MS,
         alreadyInSettings: Boolean = false,
         onConfirmation: (Boolean) -> Unit = {},
-        ready: suspend (SettingsPage) -> Boolean,
-    ): ScreenAccessibility? = withContext(Dispatchers.Main.immediate) {
+        onAway: () -> Unit = {},
+        look: suspend (SettingsPage) -> Look,
+    ): Boolean {
         var settingsSeen = alreadyInSettings
-        withTimeoutOrNull(timeoutMs) {
+        return withTimeoutOrNull(timeoutMs) {
             delay(WINDOW_DELAY_MS)
-            while (true) {
-                val connected = service()
-                if (connected != null) {
-                    if (ScreenAccessibility.instance.value !== connected) return@withTimeoutOrNull null
-                    val frame = focusedApplication(connected)
-                    if (frame != null && frame.isOtherApplication(settings, context.packageName, settingsSeen)) {
-                        return@withTimeoutOrNull null
-                    }
-                    settingsSeen = settingsSeen || frame?.packageName == settings
-                    val page = frame?.settingsPage(settings)
-                    onConfirmation(frame?.packageName in systemPromptPackages || frame?.packageName == settings && page == null)
-                    if (page != null && ready(page)) return@withTimeoutOrNull connected
+            while (view.connected) {
+                val frame = view.focused()
+                if (frame != null && frame.isOtherApplication(view.settings, view.ownPackage, settingsSeen)) return@withTimeoutOrNull false
+                settingsSeen = settingsSeen || frame?.packageName == view.settings
+                val page = frame?.settingsPage(view.settings)
+                onConfirmation(frame?.packageName in systemPromptPackages || frame?.packageName == view.settings && page == null)
+                if (page == null) onAway()
+                else when (look(page)) {
+                    Look.Ready -> return@withTimeoutOrNull true
+                    Look.GiveUp -> return@withTimeoutOrNull false
+                    Look.Wait -> Unit
                 }
                 delay(WINDOW_DELAY_MS)
             }
-            null
-        }
+            false
+        } ?: false
     }
-
-    private fun settingsPackage(pm: PackageManager): String? = resolveSystemPackage(pm, Intent(Settings.ACTION_SETTINGS))
-
-    private fun resolveSystemPackage(pm: PackageManager, intent: Intent): String? = runCatching {
-        pm.resolveActivity(intent, PackageManager.MATCH_SYSTEM_ONLY or PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
-    }.getOrNull()
-
-    private fun resources(pm: PackageManager, settings: String): Resources? =
-        runCatching { pm.getResourcesForApplication(settings) }.getOrNull()
-
-    @SuppressLint("DiscouragedApi")
-    private fun Resources?.strings(settings: String, vararg names: String): List<String> = names.mapNotNull { name ->
-        val resources = this ?: return@mapNotNull null
-        runCatching {
-            val id = resources.getIdentifier(name, "string", settings)
-            if (id == 0) null else resources.getString(id).trim().takeIf(String::isNotEmpty)
-        }.getOrNull()
-    }
-
-    private fun focusedApplication(service: ScreenAccessibility): FocusedApplication? = runCatching {
-        val window = service.windowsOn(Display.DEFAULT_DISPLAY)
-            .filter { it.isActive || it.isFocused }
-            .maxByOrNull { it.layer } ?: return@runCatching null
-        if (window.type != AccessibilityWindowInfo.TYPE_APPLICATION || !window.isActive || !window.isFocused) return@runCatching null
-        val root = window.root ?: return@runCatching null
-        val pkg = root.packageName?.toString() ?: return@runCatching null
-        FocusedApplication(pkg, window.title?.toString(), root)
-    }.getOrNull()
 
     /** Some stock Settings layouts expose the label but omit ACTION_CLICK on the row. */
-    private suspend fun activate(node: AccessibilityNodeInfo, service: ScreenAccessibility, settings: String): Boolean {
+    private suspend fun activate(node: AccessibilityNodeInfo, view: SettingsView): Boolean {
         if (node.isClickable && node.runAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
         val bounds = runCatching {
-            val frame = focusedApplication(service) ?: return false
-            if (frame.root.windowId != node.windowId || frame.settingsPage(settings) == null ||
+            val frame = view.focused() ?: return false
+            if (frame.root.windowId != node.windowId || frame.settingsPage(view.settings) == null ||
                 !node.refresh() || !node.isVisibleToUser || !node.isEnabled
             ) return false
             val rootBounds = Rect().also(frame.root::getBoundsInScreen)
             Rect().also(node::getBoundsInScreen).takeIf { it.intersect(rootBounds) && it.width() >= 2 && it.height() >= 2 }
         }.getOrNull() ?: return false
-        return service.taps(Display.DEFAULT_DISPLAY, bounds.exactCenterX(), bounds.exactCenterY(), count = 1, holdMs = 50, gapMs = 0)
+        return view.tap(bounds.exactCenterX(), bounds.exactCenterY())
     }
 
-    private class FocusedApplication(val packageName: String, val title: String?, val root: AccessibilityNodeInfo) {
-        fun isOtherApplication(settings: String, ezer: String, settingsSeen: Boolean): Boolean =
-            packageName != settings && packageName !in systemPromptPackages && (settingsSeen || packageName != ezer)
+    private fun FocusedPage.isOtherApplication(settings: String, ezer: String, settingsSeen: Boolean): Boolean =
+        packageName != settings && packageName !in systemPromptPackages && (settingsSeen || packageName != ezer)
 
-        fun settingsPage(settings: String): SettingsPage? = runCatching {
-            if (packageName != settings) return@runCatching null
-            val nodes = root.breadthFirst(MAX_NODES).filter { it.packageName?.toString() == settings && it.isVisibleToUser }.toList()
-            if (nodes.isEmpty() || nodes.any { it.isModalControl() }) null else SettingsPage(settings, title, nodes)
-        }.getOrNull()
-    }
+    private fun FocusedPage.settingsPage(settings: String): SettingsPage? = runCatching {
+        if (packageName != settings) return@runCatching null
+        val nodes = root.breadthFirst(MAX_NODES).filter { it.packageName?.toString() == settings && it.isVisibleToUser }.toList()
+        if (nodes.isEmpty() || nodes.any { it.isModalControl() }) null else SettingsPage(settings, title, nodes)
+    }.getOrNull()
 
     private class SettingsPage(val pkg: String, val title: String?, val nodes: List<AccessibilityNodeInfo>) {
         fun matchesHeading(labels: Set<String>): Boolean = runCatching {
@@ -287,12 +256,6 @@ internal object DeveloperOptionsNavigator {
                 node.matches(labels) || relatedLabel || !exactLabel && labels.any { node.contentDescription?.contains(it, ignoreCase = true) == true }
             }.singleOrNull()
         }.getOrNull()
-
-        fun scrollForward(): Boolean = runCatching {
-            nodes.firstOrNull { node ->
-                node.isEnabled && node.isScrollable && node.actionList.any { it.id == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD }
-            }?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) == true
-        }.getOrDefault(false)
     }
 
     private fun AccessibilityNodeInfo.isModalControl(): Boolean =

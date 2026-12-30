@@ -1,6 +1,7 @@
 plugins {
     id("ezer.android.library")
     id("ezer.compose")
+    id("ezer.screen-tests")
     alias(libs.plugins.kotlin.serialization)
 }
 

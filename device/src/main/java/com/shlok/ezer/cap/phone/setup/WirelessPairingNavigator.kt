@@ -1,22 +1,12 @@
 package com.shlok.ezer.cap.phone.setup
 
 import com.shlok.ezer.device.SystemPackages
-import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.content.res.Resources
 import android.graphics.Rect
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.os.Build
-import android.provider.Settings
 import android.util.Log
-import android.view.Display
 import android.view.accessibility.AccessibilityNodeInfo
-import android.view.accessibility.AccessibilityWindowInfo
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
-import com.shlok.ezer.cap.phone.a11y.SystemPickers
 import com.shlok.ezer.cap.phone.a11y.breadthFirst
 import com.shlok.ezer.cap.phone.a11y.selfAndAncestors
 import kotlinx.coroutines.Dispatchers
@@ -28,9 +18,7 @@ internal object WirelessPairingNavigator {
     private const val TIMEOUT_MS = 60_000L
     private const val CHECK_INTERVAL_MS = 400L
     private const val SWITCH_SETTLE_MS = 1_200L
-    private const val SCROLL_INTERVAL_MS = 700L
     private const val MAX_NODES = 400
-    private const val MAX_SCROLLS = 10
     private const val MAX_ROW_NODES = 24
     private const val MAX_CLICK_ATTEMPTS = 2
     private const val MAX_IDLE_CHECKS = 20
@@ -50,31 +38,34 @@ internal object WirelessPairingNavigator {
     ): AssistOutcome = withContext(Dispatchers.Main.immediate) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return@withContext AssistOutcome.NeedsComputer
         val service = ScreenAccessibility.instance.value ?: return@withContext AssistOutcome.Stopped
-        val pm = context.packageManager
-        val settings = trustedSettingsPackage(pm) ?: return@withContext AssistOutcome.SettingsClosed
-        val settingsResources = runCatching { pm.getResourcesForApplication(settings) }.getOrNull()
-        val developerLabels = developerTitles + settingsResources.strings(settings, "development_settings_title")
-        val wirelessLabels = wirelessTitles + settingsResources.strings(settings, "enable_adb_wireless", "adb_wireless_settings")
-        val switchLabels = wirelessLabels + wirelessSwitchTitles + settingsResources.strings(settings, "wireless_debugging_main_switch_title")
-        val pairingLabels = pairingTitles + settingsResources.strings(settings, "adb_pair_method_code_title")
+        val view = PhoneSettingsView.of(context, service, developerTitles + wirelessTitles + wirelessSwitchTitles + pairingTitles)
+            ?: return@withContext AssistOutcome.SettingsClosed
+        walk(view, layout, onConfirmation)
+    }
+
+    /** From Developer options, or the Wireless debugging page, to the window with the pairing code. */
+    suspend fun walk(view: SettingsView, layout: WirelessSetupLayout, onConfirmation: (Boolean) -> Unit): AssistOutcome {
+        val settings = view.settings
+        val developerLabels = view.labels(developerTitles, "development_settings_title")
+        val wirelessLabels = view.labels(wirelessTitles, "enable_adb_wireless", "adb_wireless_settings")
+        val switchLabels = wirelessLabels + view.labels(wirelessSwitchTitles, "wireless_debugging_main_switch_title")
+        val pairingLabels = view.labels(pairingTitles, "adb_pair_method_code_title")
         var settingsSeen = false
         var wirelessAttempts = 0
         var wirelessSwitchTapped = false
         var switchWindow: Int? = null
         var pairingRowVisible = false
         var pairingAttempts = 0
-        var scrolls = 0
+        val search = ListSearch()
         var idle = 0
-        fun stoppedAt(): AssistOutcome = AssistOutcome.wireless(
-            enabled = runCatching { DeveloperSettings.wirelessDebugging(context.contentResolver) }.getOrNull(),
-            tapped = wirelessSwitchTapped, wifi = onWifi(context),
-        )
-        withTimeoutOrNull(TIMEOUT_MS) {
+        fun stoppedAt(): AssistOutcome =
+            AssistOutcome.wireless(enabled = view.wirelessDebugging(), tapped = wirelessSwitchTapped, wifi = view.onWifi())
+        return withTimeoutOrNull(TIMEOUT_MS) {
             delay(CHECK_INTERVAL_MS)
-            while (ScreenAccessibility.instance.value === service) {
-                val window = focusedApplicationWindow(service)
-                val root = runCatching { window?.root }.getOrNull()
-                val foregroundPackage = root?.packageName?.toString()
+            while (view.connected) {
+                val page = view.focused()
+                val root = page?.root
+                val foregroundPackage = page?.packageName
                 if (settingsSeen && foregroundPackage != null && foregroundPackage != settings && foregroundPackage !in consentPackages) {
                     return@withTimeoutOrNull AssistOutcome.LeftSettings
                 }
@@ -94,10 +85,10 @@ internal object WirelessPairingNavigator {
                     continue
                 }
 
-                val title = window?.title?.toString()?.trim()
+                val title = page?.title
                 val developerPage = matchesHeading(title, nodes, developerLabels)
                 val wirelessPage = !developerPage && matchesHeading(title, nodes, wirelessLabels)
-                val enabled = runCatching { DeveloperSettings.wirelessDebugging(context.contentResolver) }.getOrNull()
+                val enabled = view.wirelessDebugging()
                 val wirelessRow = if (developerPage) findRow(nodes, settings, wirelessLabels, "toggle_adb_wireless") else null
                 val wirelessLabel = if (developerPage) findLabel(nodes, wirelessLabels) else null
                 val listSwitch = layout == WirelessSetupLayout.DeveloperOptionsSwitch && developerPage
@@ -115,7 +106,7 @@ internal object WirelessPairingNavigator {
                         }
                         wirelessSwitchTapped = true
                         idle = 0
-                        val tapped = tapWirelessSwitch(service, toggle, settings)
+                        val tapped = tapWirelessSwitch(view, toggle)
                         Log.i("EzerPairing", "automatic wireless debugging switch tap accepted=$tapped")
                         delay(CHECK_INTERVAL_MS)
                         continue
@@ -129,7 +120,7 @@ internal object WirelessPairingNavigator {
                     null
                 }
                 if (pairingRow != null && pairingRowVisible) {
-                    if (pairingRow.runAction(AccessibilityNodeInfo.ACTION_CLICK) || tapVisibleNode(service, pairingRow)) return@withTimeoutOrNull AssistOutcome.Done
+                    if (pairingRow.runAction(AccessibilityNodeInfo.ACTION_CLICK) || tapVisibleNode(view, pairingRow)) return@withTimeoutOrNull AssistOutcome.Done
                     if (++pairingAttempts == MAX_CLICK_ATTEMPTS) return@withTimeoutOrNull AssistOutcome.PairingRow
                 }
                 pairingRowVisible = pairingRow != null
@@ -142,19 +133,19 @@ internal object WirelessPairingNavigator {
                             val opened = if (wirelessRow?.hasSeparateSwitch(settings, wirelessLabels) == true) {
                                 wirelessRow.runAction(AccessibilityNodeInfo.ACTION_CLICK)
                             } else if (layout != WirelessSetupLayout.Standard) {
-                                wirelessLabel != null && tapVisibleNode(service, wirelessLabel)
-                            } else false
+                                wirelessLabel != null && tapVisibleNode(view, wirelessLabel)
+                            } else {
+                                // Without a switch of its own the row opens the page. With one it might turn debugging off, so only while it is off.
+                                val target = wirelessRow ?: wirelessLabel
+                                val opensOnly = wirelessRow != null && wirelessRow.breadthFirst(MAX_ROW_NODES).none { it.isSwitch() }
+                                (opensOnly || enabled == false) && target != null &&
+                                    (target.isClickable && target.runAction(AccessibilityNodeInfo.ACTION_CLICK) || tapVisibleNode(view, target))
+                            }
                             if (opened) wirelessAttempts = MAX_CLICK_ATTEMPTS
                         }
-                    } else if (scrolls < MAX_SCROLLS) {
-                        val list = nodes.firstOrNull { it.isScrollable && it.canScrollForward() }
-                        if (list != null) {
-                            scrolls++
-                            idle = 0
-                            if (!list.runAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)) scrolls = MAX_SCROLLS
-                            delay(SCROLL_INTERVAL_MS)
-                            continue
-                        }
+                    } else if (search.next(nodes)) {
+                        idle = 0
+                        continue
                     }
                 }
                 // A page that shows nothing to do for this long does not change by itself, so say so instead of using up the minute.
@@ -163,38 +154,6 @@ internal object WirelessPairingNavigator {
             }
             AssistOutcome.Stopped
         } ?: stoppedAt()
-    }
-
-    private fun onWifi(context: Context): Boolean = runCatching {
-        val network = context.getSystemService(ConnectivityManager::class.java)
-        @Suppress("DEPRECATION")
-        network.allNetworks.any { network.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true }
-    }.getOrDefault(true)
-
-    private fun trustedSettingsPackage(pm: PackageManager): String? {
-        val settings = SystemPickers.settingsPackage(pm) ?: return null
-        val developerOptions = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).setPackage(settings)
-        return runCatching { pm.resolveActivity(developerOptions, PackageManager.MATCH_SYSTEM_ONLY) }
-            .getOrNull()?.activityInfo?.packageName
-    }
-
-    
-    @SuppressLint("DiscouragedApi")
-    private fun Resources?.strings(settings: String, vararg names: String): List<String> {
-        val resources = this ?: return emptyList()
-        return names.mapNotNull { name ->
-            runCatching {
-                val id = resources.getIdentifier(name, "string", settings)
-                if (id == 0) null else resources.getString(id).trim().takeIf(String::isNotEmpty)
-            }.getOrNull()
-        }
-    }
-
-    private fun focusedApplicationWindow(service: ScreenAccessibility): AccessibilityWindowInfo? {
-        val window = service.windowsOn(Display.DEFAULT_DISPLAY)
-            .filter { it.isActive || it.isFocused }
-            .maxByOrNull { it.layer } ?: return null
-        return window.takeIf { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.isActive && it.isFocused }
     }
 
     private fun settingsNodes(root: AccessibilityNodeInfo, settings: String): List<AccessibilityNodeInfo> =
@@ -227,26 +186,25 @@ internal object WirelessPairingNavigator {
         return findOffSwitch(adjacent, titles, allowUnlabelled = false)
     }
 
-    private suspend fun tapWirelessSwitch(service: ScreenAccessibility, toggle: AccessibilityNodeInfo, settings: String): Boolean {
-        if (focusedApplicationWindow(service)?.id != toggle.windowId || !toggle.refresh() || toggle.isChecked || !toggle.isEnabled) return false
+    private suspend fun tapWirelessSwitch(view: SettingsView, toggle: AccessibilityNodeInfo): Boolean {
+        if (view.focused()?.root?.windowId != toggle.windowId || !toggle.refresh() || toggle.isChecked || !toggle.isEnabled) return false
         // OriginOS routes touch through the switch's visible child, even when the row advertises ACTION_CLICK.
         val touchTarget = toggle.breadthFirst(MAX_ROW_NODES).singleOrNull {
-            it.packageName?.toString() == settings && it.viewIdResourceName == "$settings:id/switch_btn" &&
+            it.packageName?.toString() == view.settings && it.viewIdResourceName == "${view.settings}:id/switch_btn" &&
                 it.isVisibleToUser && it.isEnabled
         }
-        if (touchTarget != null) return tapVisibleNode(service, touchTarget)
-        return toggle.runAction(AccessibilityNodeInfo.ACTION_CLICK) || tapVisibleNode(service, toggle)
+        if (touchTarget != null) return tapVisibleNode(view, touchTarget)
+        return toggle.runAction(AccessibilityNodeInfo.ACTION_CLICK) || tapVisibleNode(view, toggle)
     }
 
-    private suspend fun tapVisibleNode(service: ScreenAccessibility, node: AccessibilityNodeInfo): Boolean {
-        val window = focusedApplicationWindow(service) ?: return false
-        if (window.id != node.windowId || !node.refresh() || !node.isVisibleToUser || !node.isEnabled) return false
-        val root = window.root ?: return false
+    private suspend fun tapVisibleNode(view: SettingsView, node: AccessibilityNodeInfo): Boolean {
+        val page = view.focused() ?: return false
+        if (page.root.windowId != node.windowId || !node.refresh() || !node.isVisibleToUser || !node.isEnabled) return false
         val settings = node.packageName?.toString() ?: return false
-        if (settingsNodes(root, settings).any { it.isDialogControl() }) return false
+        if (settingsNodes(page.root, settings).any { it.isDialogControl() }) return false
         val bounds = Rect().also(node::getBoundsInScreen)
         if (bounds.isEmpty) return false
-        return service.taps(Display.DEFAULT_DISPLAY, bounds.exactCenterX(), bounds.exactCenterY(), count = 1, holdMs = 50, gapMs = 0)
+        return view.tap(bounds.exactCenterX(), bounds.exactCenterY())
     }
 
     private fun findRow(
@@ -288,9 +246,6 @@ internal object WirelessPairingNavigator {
                 (it.matches(titles) || it.viewIdResourceName in switchIds)
         }
     }.getOrDefault(false)
-
-    private fun AccessibilityNodeInfo.canScrollForward(): Boolean =
-        actionList.any { it.id == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD }
 
     private fun AccessibilityNodeInfo.runAction(action: Int): Boolean = runCatching { performAction(action) }.getOrDefault(false)
 }

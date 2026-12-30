@@ -30,7 +30,7 @@ private suspend fun assist(
 ): AssistOutcome {
     val app = service.applicationContext
     val resolver = app.contentResolver
-    fun canContinue(from: Context) = ScreenAccessibility.instance.value === service &&
+    suspend fun canContinue(from: Context) = ScreenAccessibility.instance.value === service &&
         (from !== service || DeveloperOptionsNavigator.hasForegroundSettings(service))
 
     var from = source

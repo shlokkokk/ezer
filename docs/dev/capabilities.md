@@ -52,6 +52,7 @@ The AI call capability is in `core/calls/` (§19 ([calls.md](calls.md))).
   When USB debugging is still off, Ezer tries to turn on the matching switch and waits for the user to confirm the system prompt.
   When the system cannot be recognized or the matching control cannot be found, the user can return to the wizard and finish manually.
   `WirelessPairingNavigator` locates the wireless debugging and pairing code entries in the foreground system settings window.
+  Both see the phone only through `SettingsView`, so tests walk them through made-up settings pages of several makers (`AssistedSetupWalkTest`). Labels are known in English only: `SettingsLabels` finds the English text among the Settings app's own resources and reads the same entries in the phone's language, whatever the maker named them. A list is searched to its end and then back to its start (`ListSearch`). A page that offers nothing to do is given up within seconds, not after the full minute, and `AssistOutcome` names the place; a PIN screen or a system question is waited for.
   Ezer tries to turn on the wireless debugging switch.
   After the user confirms the system's Wi-Fi prompt, Ezer opens the pairing window and reads the code.
   After pairing succeeds and the helper connects, if system settings is still in the foreground, Ezer waits for the pairing dialog to close before bringing the wizard back.
