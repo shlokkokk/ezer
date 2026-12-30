@@ -29,7 +29,7 @@ class ProactivePrefsTest {
         val back = ProactivePrefs(raw)
         assertEquals(5L, back.enabledAtMs)
         assertEquals(7L, back.lastLockedAtMs)
-        assertFalse(NoticeDedup.decode(back.dedup!!).accept(NoticeRecord("k", "p", 1, "t", "x")))
+        assertFalse(NoticeDedup.decode(back.dedup).accept(NoticeRecord("k", "p", 1, "t", "x")))
         back.clearDedup()
         assertNull(ProactivePrefs(raw).dedup)
     }

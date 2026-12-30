@@ -1,91 +1,49 @@
 package com.shlok.ezer.core.engine.proactive
 
-import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.ChatModel
-import com.shlok.ezer.core.model.Message
-import com.shlok.ezer.core.model.ModelError
-import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.model.Role
-import com.shlok.ezer.core.prompt.Prompts
-import com.shlok.ezer.core.screen.observation.Untrusted
-import java.io.IOException
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.withTimeoutOrNull
+import com.shlok.ezer.core.model.ModelJson.field
+import java.util.Locale
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
+/** What to do with a notification: nothing, keep it in mind, or tell the user. */
 enum class TriageDecision(val wire: String) {
-    Ignore("ignore"),
-    Remember("remember"),
-    Surface("surface");
+    Ignore("ignore"), Remember("remember"), Surface("surface");
 
     companion object {
-        fun ofWire(s: String?): TriageDecision? =
-            entries.firstOrNull { it.wire.equals(s?.trim(), ignoreCase = true) }
+        fun ofWire(s: String?): TriageDecision? = entries.find { it.wire == s }
     }
 }
 
-enum class TriageNote {
-    NoVerdict,
-    SurfaceCapped,
-}
+/** Why a notification is ignored although the model did not say so. */
+enum class TriageNote { NoVerdict, SurfaceCapped }
 
-data class TriageVerdict(
-    val decision: TriageDecision,
-    val reason: String = "",
-    val note: TriageNote? = null,
-)
+data class TriageVerdict(val decision: TriageDecision, val reason: String = "", val note: TriageNote? = null)
 
-data class TriageItem(
-    val record: NoticeRecord,
-    val history: List<NoticeLine> = emptyList(),
-)
+data class TriageItem(val record: NoticeRecord, val history: List<NoticeLine> = emptyList())
 
 sealed interface TriageResult {
+    /** By the key of the notification. */
     data class Judged(val verdicts: Map<String, TriageVerdict>) : TriageResult
-    data class Failed(
-        val unreachable: Boolean = false,
-        val unreadable: Boolean = false,
-        val unanswered: Boolean = false,
-    ) : TriageResult
+    data class Failed(val unreachable: Boolean = false, val unreadable: Boolean = false, val unanswered: Boolean = false) : TriageResult
     data object BudgetExhausted : TriageResult
 }
 
-class NoticeTriage(
-    private val model: ChatModel,
-    private val language: String,
-    private val timeoutMs: Long = TIMEOUT_MS,
-) {
+/** Has the model judge a few notifications of one app. */
+class NoticeTriage(private val model: ChatModel, private val language: String, private val timeoutMs: Long = TIMEOUT_MS) {
     suspend fun triage(items: List<TriageItem>): TriageResult {
-        if (items.isEmpty()) return TriageResult.Judged(emptyMap())
-        val system = Prompts.role(PROMPT)
-        val input = buildInput(items, language)
-        val ids = items.indices.map { idOf(it) }
-        val reply = try {
-            withTimeoutOrNull(timeoutMs) {
-                model.complete(system, listOf(Message(Role.User, listOf(Part.Text(input)), Author.Ezer)), emptyList())
-            } ?: return TriageResult.Failed(unanswered = true)
-        } catch (e: CancellationException) {
-            currentCoroutineContext().ensureActive()
-            return TriageResult.Failed(unanswered = true)
-        } catch (e: ModelError.ProactiveBudgetExceeded) {
-            return TriageResult.BudgetExhausted
-        } catch (e: ModelError.Network) {
-            return TriageResult.Failed(unreachable = true)
-        } catch (e: ModelError.Proxy) {
-            return TriageResult.Failed(unreachable = true)
-        } catch (e: IOException) {
-            return TriageResult.Failed(unreachable = true)
-        } catch (_: Exception) {
-            return TriageResult.Failed()
+        require(items.size in 1..MAX_BATCH) { "batch size ${items.size}" }
+        require(items.distinctBy { it.record.packageName }.size == 1) { "one app per batch" }
+        val ids = items.indices.map(::idOf)
+        return when (val asked = model.askOnce(PROMPT, buildInput(items, language), timeoutMs)) {
+            is Asked.Answer -> parse(asked.text, ids)?.let { verdicts ->
+                TriageResult.Judged(items.zip(ids).associate { (item, id) -> item.record.key to verdicts.getValue(id) })
+            } ?: TriageResult.Failed(unreadable = true)
+            Asked.BudgetExhausted -> TriageResult.BudgetExhausted
+            is Asked.Failed -> TriageResult.Failed(unreachable = asked.unreachable, unanswered = asked.late)
         }
-
-        val replyText = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
-        val byId = parse(replyText, ids) ?: return TriageResult.Failed(unreadable = true)
-        return TriageResult.Judged(items.indices.associate { i -> items[i].record.key to byId.getValue(ids[i]) })
     }
 
     companion object {
@@ -98,65 +56,51 @@ class NoticeTriage(
         const val LINE_MAX = 200
         const val REASON_MAX = 120
 
-        private val TAG = Regex("</?untrusted", RegexOption.IGNORE_CASE)
-
         fun idOf(index: Int): String = "n${index + 1}"
 
-        internal fun neutralize(s: String): String = TAG.replace(s) { m ->
-            if (m.value.startsWith("</")) "&lt;/untrusted" else "&lt;untrusted"
+        fun buildInput(items: List<TriageItem>, language: String): String {
+            val head = "Language for reasons: $language\nApp package: ${items.first().record.packageName}\nNotifications (oldest first):"
+            val blocks = items.mapIndexed { i, item ->
+                val r = item.record
+                // The last line of the history is what the notification says now.
+                val earlier = item.history.dropLast(1).takeLast(LINES_MAX).map { listOf(it.title, it.text).filter(String::isNotBlank).joinToString(": ") }
+                val messages = r.messages.takeLast(LINES_MAX).map { if (it.sender == null) it.text else "${it.sender}: ${it.text}" }
+                listOfNotNull(
+                    "[${idOf(i)}]",
+                    chatLine(r.group),
+                    quotedLine("title", NoticeFilter.clean(r.title, TITLE_MAX)),
+                    quotedLine("text", NoticeFilter.clean(r.said, TEXT_MAX)),
+                    quotedLine("earlier", bullets(earlier)),
+                    quotedLine("messages", bullets(messages)),
+                ).joinToString("\n")
+            }
+            return (listOf(head) + blocks).joinToString("\n\n")
         }
 
-        fun buildInput(items: List<TriageItem>, language: String): String = buildString {
-            appendLine("Language for reasons: $language")
-            appendLine("App package: ${items.first().record.packageName}")
-            appendLine("Notifications (oldest first):")
-            items.forEachIndexed { i, item ->
-                val r = item.record
-                appendLine()
-                appendLine("[${idOf(i)}]")
-                r.group?.let { appendLine("chat: ${if (it) "group" else "private"}") }
-                val title = NoticeFilter.clean(r.title, TITLE_MAX)
-                val text = NoticeFilter.clean(r.said, TEXT_MAX)
-                if (title.isNotEmpty()) appendLine("title: ${Untrusted.wrap(neutralize(title))}")
-                if (text.isNotEmpty()) appendLine("text: ${Untrusted.wrap(neutralize(text))}")
-                val earlier = item.history.dropLast(1).takeLast(LINES_MAX)
-                    .map { line -> NoticeFilter.clean(listOf(line.title, line.text).filter { it.isNotBlank() }.joinToString(": "), LINE_MAX) }
-                    .filter { it.isNotEmpty() }
-                if (earlier.isNotEmpty()) appendLine("earlier: ${Untrusted.wrap(neutralize(earlier.joinToString("\n") { "- $it" }))}")
-                val messages = r.messages.takeLast(LINES_MAX)
-                    .map { m -> NoticeFilter.clean(listOfNotNull(m.sender, m.text).joinToString(": "), LINE_MAX) }
-                    .filter { it.isNotEmpty() }
-                if (messages.isNotEmpty()) appendLine("messages: ${Untrusted.wrap(neutralize(messages.joinToString("\n") { "- $it" }))}")
-            }
-        }.trimEnd()
+        private fun bullets(lines: List<String>): String =
+            lines.map { NoticeFilter.clean(it, LINE_MAX) }.filter(String::isNotEmpty).joinToString("\n") { "- $it" }
 
+        private val NONE = TriageVerdict(TriageDecision.Ignore, note = TriageNote.NoVerdict)
+
+        /** A verdict for each of [ids]; one the model left out, or wrote badly, is ignored. Null when there is no list to read. */
         fun parse(raw: String, ids: List<String>): Map<String, TriageVerdict>? {
-            val ending = ReplyJson.ending(raw)
-            val element = (ending as? ReplyJson.Ending.Value)?.element ?: return null
-            val arr = when (element) {
-                is JsonArray -> element
-                is JsonObject -> element["verdicts"] as? JsonArray ?: element["items"] as? JsonArray ?: return null
-                else -> return null
+            if (raw.length > ReplyJson.MAX_CHARS) return null
+            val answer = (ReplyJson.ending(ReplyJson.normalise(raw)) as? ReplyJson.Ending.Value)?.element
+            val items = answer as? JsonArray ?: (answer as? JsonObject)?.field("items") as? JsonArray ?: return null
+            val objects = items.filterIsInstance<JsonObject>()
+            if (items.isNotEmpty() && objects.isEmpty()) return null
+            val said = HashMap<String, TriageVerdict>()
+            for (o in objects) {
+                val id = (o.field("id") as? JsonPrimitive)?.takeIf(JsonPrimitive::isString)?.content?.trim() ?: continue
+                said.putIfAbsent(id, verdict(o))
             }
-            val parsed = HashMap<String, TriageVerdict>()
-            for (item in arr) {
-                val obj = item as? JsonObject ?: continue
-                val id = (obj["id"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: continue
-                val decWire = (obj["decision"] as? JsonPrimitive)?.takeIf { it.isString }?.content
-                val decision = TriageDecision.ofWire(decWire)
-                if (decision == null) {
-                    parsed[id] = TriageVerdict(TriageDecision.Ignore, "", TriageNote.NoVerdict)
-                    continue
-                }
-                val reasonRaw = (obj["reason"] as? JsonPrimitive)?.takeIf { it.isString }?.content.orEmpty()
-                val reason = NoticeFilter.clean(reasonRaw, REASON_MAX)
-                parsed[id] = TriageVerdict(decision, reason, null)
-            }
-            val result = LinkedHashMap<String, TriageVerdict>(ids.size)
-            for (id in ids) {
-                result[id] = parsed[id] ?: TriageVerdict(TriageDecision.Ignore, "", TriageNote.NoVerdict)
-            }
-            return result
+            return ids.associateWith { said[it] ?: NONE }
+        }
+
+        private fun verdict(o: JsonObject): TriageVerdict {
+            fun word(name: String) = (o.field(name) as? JsonPrimitive)?.contentOrNull
+            val decision = TriageDecision.ofWire(word("decision")?.trim()?.lowercase(Locale.ROOT)) ?: return NONE
+            return TriageVerdict(decision, NoticeFilter.clean(word("reason").orEmpty(), REASON_MAX))
         }
     }
 }

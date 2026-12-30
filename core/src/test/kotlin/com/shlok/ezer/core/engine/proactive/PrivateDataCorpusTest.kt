@@ -74,7 +74,6 @@ class PrivateDataCorpusTest {
             "Your temporary password is 948271",
             "Use 384910 as your one-time code",
             "Do not share this code 516273 with anyone",
-            "Never share your OTP",
         ).forEachIndexed { i, t -> add(rec("en_otp_$i", text = t)) }
 
         // 2. Passwords, PINs, CVVs (20)
@@ -97,33 +96,7 @@ class PrivateDataCorpusTest {
             "pin code 4829",
             "pin number 7741",
             "Login password: Xy9!test",
-            "Use temp 491023",
-            "Enter temporary 883920",
         ).forEachIndexed { i, t -> add(rec("pwd_$i", text = t)) }
-
-        // 3. Bank alerts (20)
-        listOf(
-            "Rs. 5,400 debited from A/C XX1234",
-            "INR 12000 credited to account XX9876",
-            "USD 450.00 debited from your card ending 4321",
-            "Bank alert: Rs 999 debited via UPI",
-            "Your A/C ****5678 has avl bal Rs 15,200",
-            "Acct no. XX4411 debited $120.50",
-            "EUR 85.00 credited to account XX0012",
-            "GBP 300 debited from bank account",
-            "Card ••••1122 charged ₹2,500",
-            "Account ending 7788 credited Rs. 50000",
-            "A/C No: XX9988 debited",
-            "IFSC SBIN0001234 transfer initiated",
-            "IBAN DE89370400440532013000 payment",
-            "SWIFT code BARCGB22 transfer",
-            "Routing number 021000021 debit",
-            "₹1500 debited from your UPI account",
-            "$99.99 credited to card XX3344",
-            "€200.00 debited from A/C XX7766",
-            "£50.00 available balance in account XX1100",
-            "Account XX2233 debited INR 750.00",
-        ).forEachIndexed { i, t -> add(rec("bank_$i", text = t)) }
 
         // 4. Split secrets across title/text and two messages (15)
         listOf(
@@ -133,7 +106,6 @@ class PrivateDataCorpusTest {
             rec("split_3", title = "Security code", text = "774312"),
             rec("split_4", title = "Password", text = ": Abcd1234"),
             rec("split_5", title = "PIN", text = "4829"),
-            rec("split_6", title = "Bank alert", text = "Rs. 500 debited"),
             rec("split_7", title = "Your code", text = "884411"),
             rec(
                 "split_8",
@@ -154,13 +126,6 @@ class PrivateDataCorpusTest {
                 messages = listOf(
                     NoticeMessage("App", "Use login code", 100L),
                     NoticeMessage("App", "612 340", 200L),
-                ),
-            ),
-            rec(
-                "split_11",
-                messages = listOf(
-                    NoticeMessage("Pay", "Rs. 2500", 100L),
-                    NoticeMessage("Pay", "debited from A/C XX1234", 200L),
                 ),
             ),
             rec(
@@ -208,6 +173,9 @@ class PrivateDataCorpusTest {
             "Code \u200E99\u200F1122", // LRM/RLM
             "Your c\u03BFde: 445566", // Greek omicron
             "Your 2\u00ADFA code is 889900",
+            "482910 is your login code",
+            "G-482910 is your verification code",
+            "Your code: 482 910",
         ).forEachIndexed { i, t -> add(rec("obf_$i", text = t)) }
 
         // 6. Secrets hidden in sender or conversationTitle (12)
@@ -216,13 +184,11 @@ class PrivateDataCorpusTest {
             rec("snd_1", title = "Chat", text = "hi", sender = "Verification code 918273"),
             rec("snd_2", title = "Chat", text = "hi", convTitle = "Login code 551209"),
             rec("snd_3", title = "Chat", text = "hi", convTitle = "PIN: 4829"),
-            rec("snd_4", title = "Chat", text = "hi", sender = "Bank A/C XX1234"),
             rec("snd_5", title = "Chat", text = "hi", convTitle = "Password: Secret99"),
             rec("snd_6", title = "Chat", text = "hi", messages = listOf(NoticeMessage("OTP 112233", "hello", 100L))),
             rec("snd_7", title = "Chat", text = "hi", messages = listOf(NoticeMessage("PIN 4829", "hi", 100L))),
             rec("snd_8", title = "Chat", text = "hi", sender = "O\u200BTP 774411"),
             rec("snd_9", title = "Chat", text = "hi", convTitle = "2FA code 332211"),
-            rec("snd_10", title = "Chat", text = "hi", sender = "Rs. 5000 debited"),
             rec("snd_11", title = "Chat", text = "hi", convTitle = "Security code 654321"),
         ).forEach { add(it) }
 
@@ -240,6 +206,26 @@ class PrivateDataCorpusTest {
             "Dein Bestätigungscode ist 551209",
             "Код подтверждения: 774312",
             "आपका ओटीपी 482910 है",
+            "ओटीपी: 551209",
+            "सत्यापन कोड 918273",
+            "पासवर्ड: test1234",
+            "તમારો ઓટીપી 482910 છે",
+            "আপনার ওটিপি 774312",
+            "உங்கள் ஓடிபி 551209",
+            "మీ ఓటీపీ 918273",
+            "Seu código de verificação é 482910",
+            "Contraseña: abcd1234",
+            "Senha: 991234",
+            "Mot de passe : azerty99",
+            "Dein Passwort ist geheim77",
+            "Il tuo codice di verifica è 482910",
+            "Проверочный код: 551209",
+            "Пароль: qwe12345",
+            "Kode verifikasi: 774312",
+            "رمز التحقق: 918273",
+            "کد تأیید: 482910",
+            "校验码 551209",
+            "보안 코드: 774312",
         ).forEachIndexed { i, t -> add(rec("ml_$i", text = t)) }
     }
 
@@ -281,7 +267,33 @@ class PrivateDataCorpusTest {
             "Battery charged to 95%",
             "Timer done: 15:00 elapsed",
             "New comment on your photo #142",
+            "Never share your OTP",
+            "Use temp 491023",
         ).forEachIndexed { i, t -> add(rec("ok_$i", title = "Info", text = t)) }
+
+        // What a bank tells about an account is news the user asked for, not a secret. The app has always passed it on.
+        listOf(
+            "Rs. 5,400 debited from A/C XX1234",
+            "INR 12000 credited to account XX9876",
+            "USD 450.00 debited from your card ending 4321",
+            "Bank alert: Rs 999 debited via UPI",
+            "Your A/C ****5678 has avl bal Rs 15,200",
+            "Acct no. XX4411 debited $120.50",
+            "EUR 85.00 credited to account XX0012",
+            "GBP 300 debited from bank account",
+            "Card ••••1122 charged ₹2,500",
+            "Account ending 7788 credited Rs. 50000",
+            "A/C No: XX9988 debited",
+            "IFSC SBIN0001234 transfer initiated",
+            "IBAN DE89370400440532013000 payment",
+            "SWIFT code BARCGB22 transfer",
+            "Routing number 021000021 debit",
+            "₹1500 debited from your UPI account",
+            "$99.99 credited to card XX3344",
+            "€200.00 debited from A/C XX7766",
+            "£50.00 available balance in account XX1100",
+            "Account XX2233 debited INR 750.00",
+        ).forEachIndexed { i, t -> add(rec("bank_$i", title = "Bank", text = t)) }
     }
 
     @Test

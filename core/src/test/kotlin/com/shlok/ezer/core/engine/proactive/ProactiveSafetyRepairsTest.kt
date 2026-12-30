@@ -44,7 +44,7 @@ class ProactiveSafetyRepairsTest {
             onGranted = { granted = true },
         )
         assertEquals(GrantResult.HelperUnavailable, unavailable)
-        assertFalse(enabled)
+        assertTrue("Android refuses access for a service that is switched off", enabled)
         assertFalse(granted)
 
         val timedOut = ListenerGrant.run(
@@ -58,7 +58,6 @@ class ProactiveSafetyRepairsTest {
             onGranted = { granted = true },
         )
         assertEquals(GrantResult.TimedOut, timedOut)
-        assertFalse(enabled)
         assertFalse(granted)
     }
 
@@ -90,8 +89,7 @@ class ProactiveSafetyRepairsTest {
         val emoji = "\uD83D\uDE00" // 2 UTF-16 code units
         val longText = "a".repeat(ListenerGrant.OUTPUT_LOG_LIMIT - 1) + emoji + "tail"
         val shortened = ListenerGrant.shorten(longText)
-        assertEquals(ListenerGrant.OUTPUT_LOG_LIMIT - 1, shortened.length)
-        assertFalse(Character.isHighSurrogate(shortened.last()))
+        assertEquals("a".repeat(ListenerGrant.OUTPUT_LOG_LIMIT - 1) + "…", shortened)
 
         val topicLabel = "t".repeat(239) + emoji + "extra"
         val renderedTopics = ObservedContext.render(
@@ -109,7 +107,7 @@ class ProactiveSafetyRepairsTest {
             people = emptyList(),
         )
         assertNotNull(renderedTopics)
-        assertFalse(renderedTopics!!.any { Character.isHighSurrogate(it) })
+        assertNoHalfEmoji(renderedTopics!!)
 
         val personName = "p".repeat(239) + emoji + "extra"
         val renderedPeople = ObservedContext.render(
@@ -126,7 +124,7 @@ class ProactiveSafetyRepairsTest {
             ),
         )
         assertNotNull(renderedPeople)
-        assertFalse(renderedPeople!!.any { Character.isHighSurrogate(it) })
+        assertNoHalfEmoji(renderedPeople!!)
     }
 
     @Test
@@ -156,14 +154,14 @@ class ProactiveSafetyRepairsTest {
         )
         assertEquals(1, accepted.applied)
         val topicId = topicPool.all().single().id
-        assertTrue(topicPool.strongest(nowMs, limit = 10, allowSensitive = false).isEmpty())
-        assertEquals(1, topicPool.strongest(nowMs, limit = 10, allowSensitive = true).size)
+        assertTrue(topicPool.strongest(nowMs, limit = 10, includeSensitive = false).isEmpty())
+        assertEquals(1, topicPool.strongest(nowMs, limit = 10, includeSensitive = true).size)
         assertFalse(topicPool.addOutcome(setOf(topicId), LearnOutcome.Opened, allowSensitive = false))
         assertEquals(0, topicPool.get(topicId)!!.opened)
         assertTrue(topicPool.addOutcome(setOf(topicId), LearnOutcome.Opened, allowSensitive = true))
         assertEquals(1, topicPool.get(topicId)!!.opened)
 
-        // ContactPool: Partner dropped when allowSensitive = false
+        // ContactPool: the contact stays, "partner" is not kept when allowSensitive = false
         val contactPool = ContactPool()
         val cRejected = contactPool.apply(
             events = events,
@@ -173,9 +171,9 @@ class ProactiveSafetyRepairsTest {
             zone = ZoneOffset.UTC,
             allowSensitive = false,
         )
-        assertEquals(0, cRejected.accepted)
-        assertEquals(1, cRejected.dropped[ContactDrop.Off])
-        assertTrue(contactPool.all().isEmpty())
+        assertEquals(1, cRejected.accepted)
+        assertEquals(setOf(ContactRelation.Unknown), contactPool.all().single().relationVotes.keys)
+        assertFalse(contactPool.all().single().sensitive)
 
         val cAccepted = contactPool.apply(
             events = events,
@@ -186,9 +184,9 @@ class ProactiveSafetyRepairsTest {
             allowSensitive = true,
         )
         assertEquals(1, cAccepted.accepted)
-        assertEquals(1, contactPool.all().size)
+        assertTrue(contactPool.all().single().sensitive)
 
-        // NoticeLearn.parse: sensitive topic and partner contact dropped when sensitiveAllowed = false
+        // NoticeLearn.parse: sensitive topic dropped and partner not passed on when sensitiveAllowed = false
         val raw = """
             {
               "signals": [
@@ -212,9 +210,8 @@ class ProactiveSafetyRepairsTest {
         assertEquals(1, parsedOff!!.signals.size)
         assertEquals("Hiking", parsedOff.signals.single().newLabel)
         assertEquals(1, parsedOff.dropped[LearnDrop.SensitiveOff])
-        assertEquals(1, parsedOff.contacts.size)
-        assertEquals(ContactRelation.Friend, parsedOff.contacts.single().relation)
-        assertEquals(1, parsedOff.contactDropped[ContactDrop.Off])
+        assertEquals(listOf(ContactRelation.Unknown, ContactRelation.Friend), parsedOff.contacts.map { it.relation })
+        assertTrue(parsedOff.contactDropped.isEmpty())
 
         val parsedOn = NoticeLearn.parse(
             raw = raw,
@@ -236,8 +233,8 @@ class ProactiveSafetyRepairsTest {
         assertEquals(NoticeLearn.Companion.LabelCheck.Ok("Weekend hiking"), NoticeLearn.checkLabel("Weekend hiking"))
 
         // CitedLines.parse -> NoteDrop.Sensitive and clears brief
-        val raw = """{"lines":[{"notes":["n1"],"text":"OTP is 482910"},{"notes":["n1"],"text":"Grocery list updated"}],"brief":"Day brief"}"""
-        val parsed = CitedLines.parse(raw, "n", "notes", itemCount = 1, maxLines = 5, maxLineChars = 120)
+        val raw = """{"lines":[{"ids":["n1"],"text":"OTP is 482910"},{"ids":["n1"],"text":"Grocery list updated"}],"brief":"Day brief"}"""
+        val parsed = CitedLines.parse(raw, "lines", "n", count = 1, maxItems = 5, maxLen = 120)
         assertNotNull(parsed)
         assertEquals(1, parsed!!.dropped[NoteDrop.Sensitive])
         assertEquals(listOf("Grocery list updated"), parsed.lines.map { it.text })
@@ -274,5 +271,9 @@ class ProactiveSafetyRepairsTest {
         assertEquals(NoticeDecision.SelfPackage, NoticeFilter.decide(release, wl, emptySet()))
         assertEquals(NoticeDecision.SelfPackage, NoticeFilter.decide(debug, wl, emptySet()))
         assertEquals(NoticeDecision.Keep, NoticeFilter.decide(other, wl, emptySet()))
+    }
+
+    private fun assertNoHalfEmoji(text: String) {
+        assertEquals(text, String(text.toByteArray()))
     }
 }

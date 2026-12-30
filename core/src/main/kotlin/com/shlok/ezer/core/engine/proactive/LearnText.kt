@@ -1,236 +1,132 @@
 package com.shlok.ezer.core.engine.proactive
 
 import com.shlok.ezer.core.engine.memory.SensitiveFilter
+import java.lang.Character.UnicodeScript
 import java.text.Normalizer
 
+/**
+ * Finds login codes, passwords and PINs in notifications, so that they are never kept or sent to a model. Amounts, order numbers and masked
+ * account numbers are not secrets: a text that is stopped here is one the user never hears about, so every rule needs a word for a code or a
+ * password right next to the code itself.
+ */
 internal object LearnText {
-    private val INVISIBLE_AND_BIDI = Regex("[\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u2069\\u00AD\\u061C\\u180E\\uFEFF]")
-    private val WHITESPACE = Regex("\\s+")
-    private val CONFUSABLES = mapOf(
-        '\u0410' to 'A', '\u0430' to 'a',
-        '\u0412' to 'B', '\u0432' to 'b',
-        '\u0415' to 'E', '\u0435' to 'e',
-        '\u041A' to 'K', '\u043A' to 'k',
-        '\u041C' to 'M', '\u043C' to 'm',
-        '\u041D' to 'H', '\u043D' to 'h',
-        '\u041E' to 'O', '\u043E' to 'o',
-        '\u0420' to 'P', '\u0440' to 'p',
-        '\u0421' to 'C', '\u0441' to 'c',
-        '\u0422' to 'T', '\u0442' to 't',
-        '\u0425' to 'X', '\u0445' to 'x',
-        '\u0423' to 'Y', '\u0443' to 'y',
-        '\u0456' to 'i', '\u0406' to 'I',
-        '\u0458' to 'j', '\u0408' to 'J',
-        '\u0455' to 's', '\u0405' to 'S',
-        '\u039F' to 'O', '\u03BF' to 'o',
-        '\u0391' to 'A', '\u03B1' to 'a',
-        '\u0395' to 'E', '\u03B5' to 'e',
-        '\u0399' to 'I', '\u039A' to 'K',
-        '\u039C' to 'M', '\u039D' to 'N',
-        '\u03A1' to 'P', '\u03A4' to 'T',
-        '\u03A7' to 'X', '\u0396' to 'Z',
-    )
+    private val HIDDEN = Regex("[\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u2069\\uFEFF]")
 
-    private val SPACED_DIGITS = Regex("(?<=[0-9])[\\s\\-_.](?=[0-9])")
-    private val DIGIT_SEQ = Regex("(?<![0-9A-Za-z])[0-9]{4,8}(?![0-9A-Za-z])")
-    private val CVV_CODE = Regex("(?<![A-Za-z])(?:cvv|cvc)(?![A-Za-z])[\\s:=]*(?:is\\s+|was\\s+)?[0-9]{3,4}(?![0-9])", RegexOption.IGNORE_CASE)
-    private val AUTH_KEYWORDS = Regex(
-        "(?<![A-Za-z])(" +
-            "otp|one[\\s\\-]*time[\\s\\-]*(?:password|passcode|pin|code)|" +
-            "verification[\\s\\-]*code|verify[\\s\\-]*code|" +
-            "security[\\s\\-]*code|login[\\s\\-]*code|log[\\s\\-]*in[\\s\\-]*code|" +
-            "sign[\\s\\-]*in[\\s\\-]*code|signin[\\s\\-]*code|" +
-            "auth(?:entication|orization)?[\\s\\-]*code|" +
-            "access[\\s\\-]*code|confirm(?:ation)?[\\s\\-]*code|" +
-            "reset[\\s\\-]*code|recovery[\\s\\-]*code|" +
-            "passcode|pass[\\s\\-]*word|passwd|pin[\\s\\-]*(?:code|number)?|" +
-            "2fa|mfa|totp|cvv|cvc|mpin|tpin|upi[\\s\\-]*pin|atm[\\s\\-]*pin|" +
-            "do\\s+not\\s+share|never\\s+share|" +
-            "bank\\s+alert|debit(?:ed)?|credit(?:ed)?|account\\s+(?:no|number|xx|ended|ending)|" +
-            "a/c\\s*(?:no|xx|\\*)|ifsc|iban|swift\\s+code|routing\\s+(?:no|number)" +
-            ")(?![A-Za-z])",
-        RegexOption.IGNORE_CASE,
-    )
+    fun nfkc(s: String): String = Normalizer.normalize(s, Normalizer.Form.NFKC)
 
-    private val MULTILINGUAL_AUTH = Regex(
-        "验证码|校验码|动态码|口令|密码|安全码|登录码|确认码|" +
-            "認証コード|確認コード|パスワード|ワンタイム|" +
-            "인증번호|비밀번호|보안코드|" +
-            "código\\s+de\\s+(?:verificación|seguridad|acceso)|contraseña|" +
-            "code\\s+de\\s+(?:vérification|sécurité|connexion)|mot\\s+de\\s+passe|" +
-            "bestätigungscode|sicherheitscode|passwort|einmalpasswort|" +
-            "codice\\s+di\\s+(?:verifica|sicurezza)|" +
-            "код\\s+(?:подтверждения|безопасности|входа)|пароль|" +
-            "ओटीपी|पासवर्ड|सत्यापन\\s+कोड",
-        RegexOption.IGNORE_CASE,
-    )
+    fun sensitive(full: String): Boolean = SensitiveFilter.hit(full) != null || readings(full).any { SensitiveFilter.hit(it) != null || holdsCode(it) }
 
-    private val NOT_AUTH_PREFIX = Regex(
-        "(?:zip|postal|post|area|country|dial|error|err|http|status|promo|promotional|" +
-            "coupon|discount|offer|voucher|tracking|track|booking|reservation|order|" +
-            "invoice|receipt|ref|reference|qr|bar|color|colour|hex|rgb|room|gate|door|" +
-            "seat|flight|train|bus|platform|locker|parcel|delivery|table|booth|exit|" +
-            "product|item|sku|model|serial|part|style|size|dress|course|class|subject|" +
-            "branch|store|shop|channel|episode|version|build|issue|ticket|case|claim|" +
-            "policy|license|licence|permit|port|pin\\s+drop|dropped\\s+pin|map\\s+pin)\\s+code",
-        RegexOption.IGNORE_CASE,
-    )
+    fun authCode(nfkc: String): Boolean = readings(nfkc).any(::holdsCode)
 
-    private val GENERIC_CODE = Regex("(?<![A-Za-z])code(?![A-Za-z])", RegexOption.IGNORE_CASE)
-    private val SPLIT_DIGITS = Regex("(?:^|\\D)([0-9](?:[\\s\\-]+[0-9]){3,7})(?:\\D|$)")
-    private val BANK_MONEY_PIN = Regex(
-        "(?:rs\\.?|inr|usd|eur|gbp|\\$|€|£|₹)\\s*[0-9][0-9,.]*.*(?:a/c|account|card|bank|debited|credited|upi|avl\\s*bal|available\\s*bal)",
-        RegexOption.IGNORE_CASE,
-    )
-    private val BANK_ALERT_REV = Regex(
-        "(?:a/c|account|card|bank|debited|credited|upi|avl\\s*bal|available\\s*bal).*(?:rs\\.?|inr|usd|eur|gbp|\\$|€|£|₹)\\s*[0-9][0-9,.]*",
-        RegexOption.IGNORE_CASE,
-    )
-    private val BANK_MASKED_ACCOUNT = Regex(
-        "(?:a/c|account|acct|card)\\s*(?:no\\.?|number|#)?\\s*[:\\-]?\\s*(?:x{2,}|\\*{2,}|•{2,})\\s*[0-9]{2,6}",
-        RegexOption.IGNORE_CASE,
-    )
-    private val BANK_ROUTING_ID = Regex(
-        "(?<![A-Za-z])(?:ifsc\\s+[A-Z0-9]{6,15}|iban\\s+[A-Z0-9]{10,34}|swift\\s*code\\s+[A-Z0-9]{6,11}|routing\\s*(?:no\\.?|number)\\s*[0-9]{6,12})(?![A-Za-z0-9])",
-        RegexOption.IGNORE_CASE,
-    )
-    private val UNLABELED_PIN_PHRASE = Regex(
-        "(?<![A-Za-z])(?:your|the|use|enter|is|:)\\s+(?:secret|temp|temporary|one[\\s\\-]?time)\\s+[0-9]{4,8}(?![0-9])",
-        RegexOption.IGNORE_CASE,
-    )
-    private val SPACED_WORD_CODE = Regex(
-        "(?<![A-Za-z])(?:o\\s*t\\s*p|p\\s*i\\s*n|p\\s*a\\s*s\\s*s\\s*w\\s*o\\s*r\\s*d|c\\s+o\\s*d\\s*e|c\\s*v\\s*v)(?![A-Za-z])",
-        RegexOption.IGNORE_CASE,
-    )
-
-    private const val BRIEF_MAX = 120
-    private const val BRIEF_MAX_CJK = 50
-    private const val CLEAN_LIMIT = 1_000
-
-    fun stripInvisible(text: String): String = INVISIBLE_AND_BIDI.replace(text, "")
-
-    fun nfkc(text: String): String = Normalizer.normalize(stripInvisible(text), Normalizer.Form.NFKC)
-
-    private fun foldConfusables(text: String): String {
-        val sb = StringBuilder(text.length)
-        for (c in text) {
-            sb.append(CONFUSABLES[c] ?: c)
-        }
-        return sb.toString()
+    /** The text as it is, and as a person reads it who does not notice hidden signs, borrowed letters and "o t p". */
+    private fun readings(s: String): Set<String> {
+        val plain = nfkc(s).lowercase()
+        val seen = plain.replace(HIDDEN, "")
+        val latin = String(CharArray(seen.length) { LOOK_ALIKE[seen[it]] ?: seen[it] })
+        return linkedSetOf(plain, plain.replace(HIDDEN, " "), seen, latin, together(latin))
     }
 
-    fun sensitive(text: String): Boolean {
-        if (text.isBlank()) return false
-        val stripped = stripInvisible(text)
-        val norm = Normalizer.normalize(stripped, Normalizer.Form.NFKC)
-        val folded = foldConfusables(norm)
-        return SensitiveFilter.hit(norm) != null ||
-            SensitiveFilter.hit(folded) != null ||
-            authCode(norm) ||
-            authCode(folded)
+    /** Cyrillic and Greek letters that look like Latin ones. */
+    private val LOOK_ALIKE: Map<Char, Char> = "авекмнорстухіјѕοαετρικν".zip("abekmhopctyxijsoaetpikv").toMap()
+
+    private val LETTERS_APART = Regex("(?<![\\p{L}\\p{N}])[a-z](?: [a-z]){2,}(?![\\p{L}\\p{N}])")
+    private val DIGITS_APART = Regex("(?<![\\p{L}\\p{Nd}])\\p{Nd}(?:[ \t-]\\p{Nd}){3,7}(?![ \t-]?\\p{Nd})")
+
+    private fun together(s: String): String =
+        s.replace(LETTERS_APART) { it.value.replace(" ", "") }.replace(DIGITS_APART) { it.value.filter(Char::isDigit) }
+
+    // The words
+
+    private const val CODE_WORDS =
+        "(?:verification|security|confirmation|login|one-time|auth) ?code|" +
+            "セキュリティコード|認証コード|確認コード|" +
+            "인증 ?(?:번호|코드)|(?:보안|확인) ?코드|" +
+            "验证码|校验码|动态码|安全码|" +
+            "c[oó]digo de (?:verificaci[oó]n|verificação|seguridad|segurança|confirmaci[oó]n|confirmação|acceso|acesso)|" +
+            "code de (?:vérification|sécurité|connexion|confirmation)|" +
+            "(?:bestätigungs|sicherheits|anmelde)code|codice di (?:verifica|sicurezza|accesso)|" +
+            "код (?:подтверждения|проверки|доступа|авторизации|безопасности|для входа)|проверочный код|" +
+            "kode (?:verifikasi|otp|keamanan|konfirmasi|login|masuk)|" +
+            "رمز (?:التحقق|التأكيد|الدخول)|کد (?:تایید|تأیید|ورود)|" +
+            "ओटीपी|सत्यापन कोड|ઓટીપી|ওটিপি|ஓடிபி|ఓటీపీ"
+
+    private const val PASSWORD_WORDS =
+        "(?<![a-z])(?:password|passcode|passwd|pin)(?![a-z])|(?:ワンタイム)?パスワード|パスコード|비밀번호|密码|口令|" +
+            "contraseña|senha|mot de passe|passwort|пароль|kata sandi|كلمة المرور|رمز عبور|पासवर्ड|પાસવર્ડ"
+
+    /** Short words that need nothing but a number after them. */
+    private const val SHORT_WORDS =
+        "(?<![a-z])(?:otp|totp|mpin|tpin|cvv2?|cvc2?|pin (?:code|number|no\\.?)|one[ -]?time (?:pin|passcode|password))(?![a-z])"
+
+    // The codes
+
+    private const val CODE = "(?:[a-z]{1,3}-)?\\p{Nd}{4,}|\\p{Nd}{3}[ -]\\p{Nd}{3,4}"
+    private const val SHORT_CODE = "\\p{Nd}{3,8}(?![\\p{L}\\p{Nd}]|[.,]\\p{Nd})|\\p{Nd}{3}[ -]\\p{Nd}{3,4}"
+    private const val PASSWORD = "(?=[a-z0-9]*\\p{Nd})[a-z0-9]{4,}"
+
+    /** What may stand between a word and its code: a few signs and "is". */
+    private const val SIGNS = "[ \t:=,(\\[“\"]{0,4}"
+    private const val LINK = "$SIGNS(?:(?:is|was|are|es|é|è|est|ist|lautet)(?![a-z])[ \t]*:?[ \t]*|(?:是|为|は|는|은)[ \t]*:?[ \t]*)?"
+
+    private val RULES = listOf(
+        "(?:$CODE_WORDS)$LINK(?:$CODE)",
+        "(?:$PASSWORD_WORDS)$LINK$PASSWORD",
+        "(?:$SHORT_WORDS)$LINK(?:$SHORT_CODE)",
+        // "password changed to abcd1234"
+        "(?:$PASSWORD_WORDS)[ \t]+(?:(?:is|was|has been)[ \t]+)?(?:now[ \t]+)?(?:changed|(?:re)?set|updated)[ \t]+to$LINK$PASSWORD",
+        // "482910 is your login code", "use 482910 as your OTP"
+        "(?<!\\p{Nd})\\p{Nd}{4,}[ \t]*is[ \t]+(?:your|my)?[ \t]*(?:$CODE_WORDS|$PASSWORD_WORDS|$SHORT_WORDS)",
+        "(?<!\\p{Nd})\\p{Nd}{4,8}[ \t]+as[ \t]+(?:your|the|a)[ \t]+(?:one[ -]?time[ \t]+)?(?:$CODE_WORDS|$PASSWORD_WORDS|$SHORT_WORDS|code(?![a-z]))",
+    ).map(::Regex)
+
+    private val CODE_AFTER_WORD = RULES.first()
+
+    /** The word "code" alone. The word before it tells which kind, see [OTHER_CODES]. */
+    private val PLAIN_CODE = Regex(
+        "(?<![a-z])codes?(?![a-z])" +
+            "(?:[ \t]*(?:[:=]|(?:is|was)(?![a-z])[ \t]*:?)[ \t]*(?:$CODE)|[ \t]{1,2}(?:(?:[a-z]{1,3}-)?\\p{Nd}{5,}|\\p{Nd}{3}[ -]\\p{Nd}{3,4}))",
+    )
+    private val YOUR_CODE = Regex("(?<!\\p{Nd})(?:\\p{Nd}{4,}|\\p{Nd}{3,4}[ -]\\p{Nd}{3,4}) is (?:your|the) (?:[a-z-]+ ){0,3}?(?=code(?![a-z]))")
+
+    /** Codes that open nothing, or nothing of the user's. */
+    private val OTHER_CODES = (
+        "zip postal post area country dial error status exit return response http " +
+            "promo promotion coupon discount voucher invite invitation referral " +
+            "pickup collection tracking booking reservation order product item model " +
+            "qr bar source color colour dress course class room gate door"
+        ).split(' ').toSet()
+
+    private val GAPS = Regex("[ \t]+")
+    private val GAPS_IN_NUMBERS = Regex("(?<=\\p{Nd})[ \t]+(?=\\p{Nd})")
+
+    private fun holdsCode(t: String): Boolean =
+        RULES.any { it.containsMatchIn(t) } ||
+            CODE_AFTER_WORD.containsMatchIn(t.replace(GAPS, "")) || CODE_AFTER_WORD.containsMatchIn(t.replace(GAPS_IN_NUMBERS, "")) ||
+            PLAIN_CODE.findAll(t).any { opensSomething(t, it.range.first) } ||
+            YOUR_CODE.findAll(t).any { opensSomething(t, it.range.last + 1) }
+
+    private fun opensSomething(t: String, codeAt: Int): Boolean {
+        val before = t.substring(0, codeAt).trimEnd(' ', '\t', '-')
+        return before.takeLastWhile { it in 'a'..'z' } !in OTHER_CODES
     }
 
-    fun authCode(text: String): Boolean {
-        if (text.isBlank()) return false
-        val norm = nfkc(text)
-        val folded = foldConfusables(norm)
-        if (checkAuthSingle(norm)) return true
-        if (folded != norm && checkAuthSingle(folded)) return true
-        return false
+    // The overview
+
+    /** The overview for the page, or null when there is nothing to show. It is searched for secrets before it is cut. */
+    fun brief(raw: String): String? {
+        val full = NoticeFilter.clean(raw, 1_000)
+        if (full.isEmpty() || sensitive(full)) return null
+        val max = if (denseScript(full)) LearnTuning.BRIEF_MAX_CJK else LearnTuning.BRIEF_MAX
+        val points = full.codePoints().toArray()
+        return (if (points.size > max) String(points, 0, max) else full).trim().ifEmpty { null }
     }
 
-    private fun checkAuthSingle(t: String): Boolean {
-        val compactDigits = SPACED_DIGITS.replace(t, "")
-        if (MULTILINGUAL_AUTH.containsMatchIn(t)) {
-            if (DIGIT_SEQ.containsMatchIn(compactDigits) ||
-                t.contains("密码") || t.contains("口令") ||
-                t.contains("パスワード") || t.contains("비밀번호") ||
-                t.contains("contraseña", ignoreCase = true) ||
-                t.contains("mot de passe", ignoreCase = true) ||
-                t.contains("passwort", ignoreCase = true) ||
-                t.contains("пароль", ignoreCase = true) ||
-                t.contains("पासवर्ड")
-            ) {
-                return true
-            }
-            if (Regex("[0-9]{4,8}").containsMatchIn(compactDigits)) return true
-        }
-        if (BANK_MASKED_ACCOUNT.containsMatchIn(t)) return true
-        if (BANK_ROUTING_ID.containsMatchIn(t)) return true
-        if (CVV_CODE.containsMatchIn(t) || CVV_CODE.containsMatchIn(compactDigits)) return true
-        if (BANK_MONEY_PIN.containsMatchIn(t) || BANK_ALERT_REV.containsMatchIn(t)) return true
-        if (UNLABELED_PIN_PHRASE.containsMatchIn(t)) return true
-
-        val hasDigitSeq = DIGIT_SEQ.containsMatchIn(t) ||
-            DIGIT_SEQ.containsMatchIn(compactDigits) ||
-            SPLIT_DIGITS.containsMatchIn(t)
-
-        if (AUTH_KEYWORDS.containsMatchIn(t)) {
-            if (hasDigitSeq) return true
-            if (Regex("(?:pass[\\s\\-]*word|passwd|passcode|mpin|tpin|upi\\s*pin|atm\\s*pin)", RegexOption.IGNORE_CASE).containsMatchIn(t)) {
-                if (Regex("[:=]|\\bis\\b|\\bwas\\b|\\bset\\b|\\bchanged\\b|\\breset\\b", RegexOption.IGNORE_CASE).containsMatchIn(t)) {
-                    return true
-                }
-            }
-            if (Regex("do\\s+not\\s+share|never\\s+share", RegexOption.IGNORE_CASE).containsMatchIn(t)) {
-                return true
-            }
-            if (Regex("(?<![A-Za-z])(?:otp|2fa|mfa|totp)(?![A-Za-z])", RegexOption.IGNORE_CASE).containsMatchIn(t)) {
-                return true
-            }
-        }
-        if (SPACED_WORD_CODE.containsMatchIn(t) && hasDigitSeq) return true
-
-        if (GENERIC_CODE.containsMatchIn(t) && hasDigitSeq) {
-            val cleaned = NOT_AUTH_PREFIX.replace(t, " ")
-            if (GENERIC_CODE.containsMatchIn(cleaned)) {
-                return true
-            }
-        }
-        return false
+    /** Chinese, Japanese and Korean say more with fewer signs. From three signs in ten on, the shorter limit counts. */
+    private fun denseScript(s: String): Boolean {
+        val signs = s.codePoints().filter { !Character.isWhitespace(it) }.toArray()
+        val dense = signs.count { UnicodeScript.of(it) in DENSE }
+        return signs.isNotEmpty() && dense * 10 >= signs.size * 3
     }
 
-    fun brief(text: String): String? {
-        val cleaned = WHITESPACE.replace(stripInvisible(text).replace(Regex("\\p{Cc}"), " "), " ").trim()
-        if (cleaned.isEmpty()) return null
-        val capped = capCodePoints(cleaned, CLEAN_LIMIT)
-        if (sensitive(capped)) return null
-        val max = if (mostlyCjk(capped)) BRIEF_MAX_CJK else BRIEF_MAX
-        return capCodePoints(capped, max)
-    }
-
-    private fun mostlyCjk(text: String): Boolean {
-        var nonSpace = 0
-        var cjk = 0
-        var i = 0
-        while (i < text.length) {
-            val cp = text.codePointAt(i)
-            i += Character.charCount(cp)
-            if (Character.isWhitespace(cp)) continue
-            nonSpace++
-            val block = Character.UnicodeBlock.of(cp)
-            if (block == Character.UnicodeBlock.CJK_UNIFIED_IDEOGRAPHS ||
-                block == Character.UnicodeBlock.CJK_UNIFIED_IDEOGRAPHS_EXTENSION_A ||
-                block == Character.UnicodeBlock.HIRAGANA ||
-                block == Character.UnicodeBlock.KATAKANA ||
-                block == Character.UnicodeBlock.HANGUL_SYLLABLES ||
-                block == Character.UnicodeBlock.HANGUL_JAMO
-            ) {
-                cjk++
-            }
-        }
-        return nonSpace > 0 && cjk * 10 >= nonSpace * 3
-    }
-
-    private fun capCodePoints(text: String, maxPoints: Int): String {
-        if (maxPoints <= 0 || text.isEmpty()) return ""
-        var count = 0
-        var i = 0
-        while (i < text.length && count < maxPoints) {
-            val cp = text.codePointAt(i)
-            i += Character.charCount(cp)
-            count++
-        }
-        return if (i >= text.length) text else text.substring(0, i)
-    }
+    private val DENSE = setOf(UnicodeScript.HAN, UnicodeScript.HIRAGANA, UnicodeScript.KATAKANA, UnicodeScript.HANGUL)
 }

@@ -84,7 +84,7 @@ internal fun LearnRunner.send(scope: CoroutineScope, packageName: String) {
     val model = built.model
     val now = clock()
     val allowSensitive = sensitive()
-    val shown = p.strongest(now, limit = Int.MAX_VALUE, allowSensitive = allowSensitive, packageName = packageName).map { ExistingTopic(it.id, it.kind, it.label) }
+    val shown = p.strongest(now, includeSensitive = allowSensitive, packageName = packageName).map { ExistingTopic(it.id, it.kind, it.label) }
     val contactsOn = loadedContacts() != null
     val lang = language()
     bump(packageName) { it.copy(batches = it.batches + 1) }

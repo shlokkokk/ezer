@@ -1,8 +1,10 @@
 package com.shlok.ezer.core.engine.proactive
 
-import java.security.SecureRandom
+import java.text.Normalizer
 import java.time.Instant
 import java.time.ZoneId
+import java.util.Locale
+import java.util.UUID
 import kotlin.math.exp
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -16,11 +18,11 @@ enum class TopicKind(val wire: String) {
     @SerialName("routine") Routine("routine");
 
     companion object {
-        fun ofWire(s: String?): TopicKind? =
-            entries.firstOrNull { it.wire.equals(s?.trim(), ignoreCase = true) }
+        fun ofWire(s: String?): TopicKind? = entries.find { it.wire == s }
     }
 }
 
+/** Something that keeps coming up in notifications. [evidence] is the days it was seen on, for each app. */
 @Serializable
 data class ObservedTopic(
     val id: String,
@@ -33,22 +35,25 @@ data class ObservedTopic(
     val dismissed: Int = 0,
     val sensitive: Boolean = false,
 ) {
-    val evidenceCount: Int get() = evidence.values.sumOf { it.size }
-    val days: Int get() = evidence.values.flatten().toSet().size
+    /** The same day in two apps counts twice here and once in [days]. */
+    val evidenceCount: Int get() = evidence.values.sumOf(List<Long>::size)
+    val days: Int get() = evidence.values.flatMapTo(HashSet()) { it }.size
     val apps: Int get() = evidence.size
     val established: Boolean get() = days >= LearnTuning.ESTABLISHED_DAYS
-    val strength: Double
-        get() = (days + LearnTuning.OPENED_BONUS * opened - LearnTuning.DISMISSED_PENALTY * dismissed).coerceAtLeast(0.0)
 
+    val strength: Double
+        get() = maxOf(0.0, evidenceCount + LearnTuning.OPENED_BONUS * opened - LearnTuning.DISMISSED_PENALTY * dismissed)
+
+    /** How much of it is still remembered, from 1 down to 0. The stronger a topic, the slower it fades. */
     fun retention(nowMs: Long): Double {
-        val dtDays = ((nowMs - lastSeenMs).coerceAtLeast(0L)).toDouble() / LearnTuning.DAY_MS.toDouble()
-        val stability = LearnTuning.STABILITY_DAYS * (1.0 + strength)
-        return exp(-dtDays / stability)
+        val quietDays = maxOf(0L, nowMs - lastSeenMs).toDouble() / LearnTuning.DAY_MS
+        return exp(-quietDays / (LearnTuning.STABILITY_DAYS * (1 + strength)))
     }
 
     fun score(nowMs: Long): Double = strength * retention(nowMs)
 }
 
+/** [blocked] and the keys of [merged] are fingerprints, so the words of a deleted topic are not kept anywhere. */
 @Serializable
 data class TopicPoolData(
     val version: Int = 1,
@@ -57,6 +62,7 @@ data class TopicPoolData(
     val merged: Map<String, String> = emptyMap(),
 )
 
+/** What the model found in the [events] of a batch: a topic it was shown, or a new one with a kind and a label. */
 data class LearnSignal(
     val events: List<Int>,
     val topicId: String? = null,
@@ -65,382 +71,233 @@ data class LearnSignal(
     val sensitive: Boolean = false,
 )
 
-class TopicPool(
-    data: TopicPoolData = TopicPoolData(),
-    private val newId: () -> String = ::randomId,
-) {
-    data class Applied(
-        val byEvent: Map<Int, Set<String>>,
-        val applied: Int = 0,
-        val missing: Int = 0,
-        val blocked: Int = 0,
-    )
+/** The topics Ezer has learned. Not safe for several threads; the caller keeps it on one. */
+class TopicPool(data: TopicPoolData = TopicPoolData(), private val newId: () -> String = ::randomId) {
+    private val topics = data.topics.associateByTo(LinkedHashMap()) { it.id }
+    private val blocked = data.blocked.toCollection(LinkedHashSet())
 
-    private val topics = LinkedHashMap<String, ObservedTopic>()
-    private val blocked = LinkedHashSet<String>()
-    private val merged = LinkedHashMap<String, String>()
+    /** Fingerprint of a label the user merged away, to the topic it went into. */
+    private val aliases = LinkedHashMap(data.merged)
+
+    /** Topics merged since the start, for an answer of the model that still names the old id. */
     private val moved = HashMap<String, String>()
 
+    fun data(): TopicPoolData =
+        TopicPoolData(topics = topics.values.toList(), blocked = blocked.toList(), merged = aliases.filterValues(topics::containsKey))
+
     val blockedCount: Int get() = blocked.size
-
-    init {
-        for (t in data.topics) {
-            topics[t.id] = t
-        }
-        blocked.addAll(data.blocked.takeLast(LearnTuning.TOPIC_BLOCKED_CAP))
-        merged.putAll(data.merged)
-    }
-
-    fun data(): TopicPoolData = TopicPoolData(
-        version = if (merged.isNotEmpty()) 2 else 1,
-        topics = topics.values.toList(),
-        blocked = blocked.toList(),
-        merged = merged.toMap(),
-    )
 
     fun all(): List<ObservedTopic> = topics.values.toList()
 
     operator fun get(id: String): ObservedTopic? = topics[id]
 
+    /** The strongest topics now. With [packageName], up to two thirds of the places go to topics that app has shown before. */
     fun strongest(
-        nowMs: Long,
-        limit: Int,
-        allowSensitive: Boolean = false,
-        packageName: String? = null,
+        nowMs: Long, limit: Int = LearnTuning.EXISTING_MAX, includeSensitive: Boolean = false, packageName: String? = null,
     ): List<ObservedTopic> {
-        if (limit <= 0) return emptyList()
-        val eligible = topics.values
-            .filter { allowSensitive || !it.sensitive }
-            .sortedByDescending { it.score(nowMs) }
-        if (packageName.isNullOrBlank()) return eligible.take(limit)
-
-        val appCap = ((limit.toLong() * 2L) / 3L).toInt()
-        val fromApp = eligible.filter { packageName in it.evidence }.take(appCap)
-        val picked = LinkedHashMap<String, ObservedTopic>()
-        for (t in fromApp) picked[t.id] = t
-        for (t in eligible) {
-            if (picked.size >= limit) break
-            picked.putIfAbsent(t.id, t)
-        }
-        return picked.values.toList()
+        val ranked = topics.values.filter { includeSensitive || !it.sensitive }.sortedByDescending { it.score(nowMs) }
+        if (packageName == null) return ranked.take(limit)
+        val (ofApp, others) = ranked.partition { packageName in it.evidence }
+        val first = ofApp.take(limit * 2 / 3)
+        val rest = if (first.size == ofApp.size) others else (ranked - first.toSet())
+        return first + rest.take(limit - first.size)
     }
 
+    /** [byEvent]: the topics each event of the batch ended up in. [missing]: signals that could not be used. */
+    data class Applied(val byEvent: Map<Int, Set<String>>, val applied: Int, val missing: Int, val blocked: Int = 0)
+
+    /**
+     * Takes in what the model found in one batch of one app. However often a topic is named in the batch, it counts once, on the day of the
+     * newest event it was found in.
+     */
     fun apply(
-        packageName: String,
-        events: List<LearnEvent>,
-        signals: List<LearnSignal>,
-        nowMs: Long,
-        zone: ZoneId = ZoneId.systemDefault(),
-        allowSensitive: Boolean = false,
+        packageName: String, events: List<LearnEvent>, signals: List<LearnSignal>, nowMs: Long, zone: ZoneId, allowSensitive: Boolean = false,
     ): Applied {
-        val byEvent = LinkedHashMap<Int, MutableSet<String>>()
-        var appliedCount = 0
-        var missingCount = 0
-        var blockedCountLocal = 0
-
-        for (sig in signals) {
-            if (sig.sensitive && !allowSensitive) continue
-            val cited = sig.events.mapNotNull { events.getOrNull(it) }
-            if (cited.isEmpty()) continue
-            val days = cited.map { dayOf(it.seenAtMs, zone) }
-            val openedDelta = cited.count { it.outcome == LearnOutcome.Opened }
-            val dismissedDelta = cited.count { it.outcome == LearnOutcome.Dismissed }
-
-            val targetId = sig.topicId?.let { resolveMoved(it) }
-            val updated = if (targetId != null) {
-                val existing = topics[targetId]
-                if (existing == null) {
-                    missingCount++
-                    null
-                } else {
-                    existing.copy(
-                        lastSeenMs = maxOf(existing.lastSeenMs, nowMs),
-                        evidence = addDays(existing.evidence, packageName, days),
-                        opened = existing.opened + openedDelta,
-                        dismissed = existing.dismissed + dismissedDelta,
-                        sensitive = existing.sensitive || sig.sensitive,
-                    )
+        val found = LinkedHashMap<String, MutableSet<Int>>()
+        val sensitive = HashSet<String>()
+        var applied = 0
+        var missing = 0
+        var refused = 0
+        for (signal in signals) {
+            val about = signal.events.filter(events.indices::contains)
+            if (about.isEmpty()) continue
+            val place = if (signal.sensitive && !allowSensitive) Place.Missing else placeFor(signal, nowMs)
+            when {
+                place is Place.Blocked -> refused++
+                place is Place.Topic && (allowSensitive || !topics.getValue(place.id).sensitive) -> {
+                    found.getOrPut(place.id, ::LinkedHashSet) += about
+                    if (signal.sensitive) sensitive += place.id
+                    applied++
                 }
-            } else {
-                val label = sig.newLabel?.trim().orEmpty()
-                val kind = sig.newKind
-                if (label.isEmpty() || kind == null) {
-                    missingCount++
-                    null
-                } else if (LearnText.sensitive(label)) {
-                    null
-                } else {
-                    val fp = fingerprint(label)
-                    if (fp in blocked) {
-                        blockedCountLocal++
-                        null
-                    } else {
-                        val mergedTarget = merged[fp]?.let { topics[resolveMoved(it)] }
-                        val byLabel = mergedTarget ?: topics.values.firstOrNull { fingerprint(it.label) == fp }
-                        if (byLabel != null) {
-                            byLabel.copy(
-                                lastSeenMs = maxOf(byLabel.lastSeenMs, nowMs),
-                                evidence = addDays(byLabel.evidence, packageName, days),
-                                opened = byLabel.opened + openedDelta,
-                                dismissed = byLabel.dismissed + dismissedDelta,
-                                sensitive = byLabel.sensitive || sig.sensitive,
-                            )
-                        } else {
-                            ObservedTopic(
-                                id = newId(),
-                                kind = kind,
-                                label = label,
-                                firstSeenMs = nowMs,
-                                lastSeenMs = nowMs,
-                                evidence = addDays(emptyMap(), packageName, days),
-                                opened = openedDelta,
-                                dismissed = dismissedDelta,
-                                sensitive = sig.sensitive,
-                            )
-                        }
-                    }
-                }
-            }
-
-            if (updated != null) {
-                topics[updated.id] = updated
-                appliedCount++
-                for (evIdx in sig.events) {
-                    if (evIdx in events.indices) {
-                        byEvent.getOrPut(evIdx) { LinkedHashSet() }.add(updated.id)
-                    }
-                }
+                else -> missing++
             }
         }
-        return Applied(byEvent, appliedCount, missingCount, blockedCountLocal)
+        val byEvent = HashMap<Int, MutableSet<String>>()
+        for ((id, about) in found) {
+            val seen = minOf(nowMs, about.maxOf { events[it].postedAtMs })
+            topics.computeIfPresent(id) { _, t ->
+                t.copy(
+                    evidence = addDays(t.evidence, packageName, listOf(dayOf(seen, zone))),
+                    lastSeenMs = maxOf(t.lastSeenMs, seen),
+                    opened = t.opened + about.count { events[it].outcome == LearnOutcome.Opened },
+                    dismissed = t.dismissed + about.count { events[it].outcome == LearnOutcome.Dismissed },
+                    sensitive = t.sensitive || id in sensitive,
+                )
+            }
+            for (i in about) byEvent.getOrPut(i, ::HashSet) += id
+        }
+        maintain(nowMs)
+        return Applied(byEvent.mapValues { (_, ids) -> ids.filterTo(HashSet(), topics::containsKey) }, applied, missing, refused)
     }
 
+    private sealed interface Place {
+        class Topic(val id: String) : Place
+        data object Blocked : Place
+        data object Missing : Place
+    }
+
+    private fun placeFor(signal: LearnSignal, nowMs: Long): Place {
+        if (signal.topicId != null) {
+            val id = moved[signal.topicId] ?: signal.topicId
+            return if (id in topics) Place.Topic(id) else Place.Missing
+        }
+        val kind = signal.newKind ?: return Place.Missing
+        val label = signal.newLabel ?: return Place.Missing
+        if (LearnText.sensitive(label)) return Place.Missing
+        val name = normalize(label)
+        topics.values.find { it.kind == kind && normalize(it.label) == name }?.let { return Place.Topic(it.id) }
+        val print = fingerprint(label)
+        aliases[print]?.takeIf(topics::containsKey)?.let { return Place.Topic(it) }
+        if (print in blocked) return Place.Blocked
+        val id = generateSequence(newId).first { it !in topics }
+        topics[id] = ObservedTopic(id, kind, label, firstSeenMs = nowMs, lastSeenMs = nowMs, sensitive = signal.sensitive)
+        return Place.Topic(id)
+    }
+
+    /** Counts what the user did with a notification for the topics it was put in. */
     fun addOutcome(ids: Set<String>, outcome: LearnOutcome, allowSensitive: Boolean = false): Boolean {
-        if (ids.isEmpty() || outcome == LearnOutcome.None) return false
-        var changed = false
-        for (rawId in ids) {
-            val id = resolveMoved(rawId)
-            val t = topics[id] ?: continue
-            if (t.sensitive && !allowSensitive) continue
-            topics[id] = when (outcome) {
-                LearnOutcome.Opened -> t.copy(opened = t.opened + 1)
-                LearnOutcome.Dismissed -> t.copy(dismissed = t.dismissed + 1)
-                LearnOutcome.None -> t
-            }
-            changed = true
-        }
-        return changed
+        val opened = if (outcome == LearnOutcome.Opened) 1 else 0
+        val dismissed = if (outcome == LearnOutcome.Dismissed) 1 else 0
+        if (opened + dismissed == 0) return false
+        val counted = ids.mapNotNull(topics::get).filter { allowSensitive || !it.sensitive }
+        for (t in counted) topics[t.id] = t.copy(opened = t.opened + opened, dismissed = t.dismissed + dismissed)
+        return counted.isNotEmpty()
     }
 
+    /** Lets go of faded topics, and of the weakest ones when there are too many. Returns their ids. */
     fun maintain(nowMs: Long): Set<String> {
-        val removed = LinkedHashSet<String>()
-        val it = topics.entries.iterator()
-        while (it.hasNext()) {
-            val (id, t) = it.next()
-            if (t.retention(nowMs) < LearnTuning.FORGET_BELOW) {
-                removed.add(id)
-                it.remove()
-            }
-        }
-        if (topics.size > LearnTuning.POOL_CAP) {
-            val byLowest = topics.values.sortedBy { it.score(nowMs) }
-            val drop = topics.size - LearnTuning.POOL_CAP
-            for (i in 0 until drop) {
-                val id = byLowest[i].id
-                topics.remove(id)
-                removed.add(id)
-            }
-        }
-        if (removed.isNotEmpty()) {
-            merged.entries.removeAll { it.value in removed }
-        }
-        return removed
+        val gone = topics.values.filter { it.retention(nowMs) < LearnTuning.FORGET_BELOW }.mapTo(HashSet(), ObservedTopic::id)
+        val over = topics.size - gone.size - LearnTuning.POOL_CAP
+        if (over > 0) topics.values.filter { it.id !in gone }.sortedBy { it.score(nowMs) }.take(over).mapTo(gone, ObservedTopic::id)
+        topics.keys -= gone
+        return gone
     }
 
+    /** Deletes a topic for good: neither its label nor one that was merged into it is learned again. */
     fun delete(id: String): Boolean {
-        val t = topics.remove(id) ?: return false
-        val fp = fingerprint(t.label)
-        addBlocked(fp)
-        merged.remove(fp)
-        val aliases = merged.filterValues { it == id }.keys.toList()
-        for (alias in aliases) {
-            addBlocked(alias)
-            merged.remove(alias)
-        }
+        val topic = topics.remove(id) ?: return false
+        val names = aliases.filterValues { it == id }.keys + fingerprint(topic.label)
+        aliases -= names
+        blocked -= names
+        blocked += names
+        blocked.dropOldest(LearnTuning.TOPIC_BLOCKED_CAP)
         return true
     }
 
+    /** Puts [fromId] into [intoId]. The label of the first leads to the second from now on. */
     fun merge(fromId: String, intoId: String): Boolean {
         if (fromId == intoId) return false
-        val from = topics[fromId] ?: return false
         val into = topics[intoId] ?: return false
-        var combinedEvidence = into.evidence
-        for ((pkg, days) in from.evidence) {
-            combinedEvidence = addDays(combinedEvidence, pkg, days)
+        val from = topics.remove(fromId) ?: return false
+        val both = (into.evidence.keys + from.evidence.keys).associateWith { app ->
+            (into.evidence[app].orEmpty() + from.evidence[app].orEmpty()).distinct().sorted().takeLast(LearnTuning.DAYS_PER_APP)
         }
-        val combined = into.copy(
+        val newest = both.keys.sortedByDescending { both.getValue(it).lastOrNull() ?: Long.MIN_VALUE }.take(LearnTuning.APPS_PER_TOPIC)
+        topics[intoId] = into.copy(
             firstSeenMs = minOf(into.firstSeenMs, from.firstSeenMs),
             lastSeenMs = maxOf(into.lastSeenMs, from.lastSeenMs),
-            evidence = combinedEvidence,
+            evidence = both.filterKeys(newest::contains),
             opened = into.opened + from.opened,
             dismissed = into.dismissed + from.dismissed,
             sensitive = into.sensitive || from.sensitive,
         )
-        topics[intoId] = combined
-        topics.remove(fromId)
+        aliases.values.removeAll { it != fromId && it !in topics }
+        aliases.replaceAll { _, id -> if (id == fromId) intoId else id }
+        val print = fingerprint(from.label)
+        aliases -= print
+        aliases[print] = intoId
+        aliases.keys.dropOldest(LearnTuning.TOPIC_MERGED_CAP)
+        blocked -= print
+        moved.replaceAll { _, id -> if (id == fromId) intoId else id }
         moved[fromId] = intoId
-
-        val fromFp = fingerprint(from.label)
-        blocked.remove(fromFp)
-        if (fromFp != fingerprint(into.label)) {
-            merged[fromFp] = intoId
-        }
-        for ((alias, target) in merged.entries.toList()) {
-            if (target == fromId) {
-                merged[alias] = intoId
-            }
-        }
-        while (merged.size > LearnTuning.TOPIC_MERGED_CAP) {
-            val oldest = merged.entries.iterator().next().key
-            merged.remove(oldest)
-        }
         return true
     }
 
-    fun allowAgain(): Boolean {
-        if (blocked.isEmpty()) return false
-        blocked.clear()
-        return true
-    }
+    /** Topics deleted earlier may be learned again. */
+    fun allowAgain(): Boolean = blocked.isNotEmpty().also { blocked.clear() }
 
+    /** Forgets every topic. What the user deleted stays blocked. */
     fun clear() {
         topics.clear()
-        blocked.clear()
-        merged.clear()
+        aliases.clear()
         moved.clear()
     }
 
     fun deleteSensitive(): Set<String> {
-        val removed = LinkedHashSet<String>()
-        val it = topics.entries.iterator()
-        while (it.hasNext()) {
-            val (id, t) = it.next()
-            if (t.sensitive) {
-                removed.add(id)
-                it.remove()
-            }
-        }
-        merged.entries.removeAll { it.value in removed }
-        return removed
+        val ids = topics.values.filter(ObservedTopic::sensitive).mapTo(LinkedHashSet(), ObservedTopic::id)
+        topics.keys -= ids
+        return ids
     }
 
+    /** Takes out what one app has shown. Returns the topics that only came from it and are gone now. */
     fun clearApp(packageName: String): Set<String> {
-        val removed = LinkedHashSet<String>()
-        val it = topics.entries.iterator()
-        while (it.hasNext()) {
-            val (id, t) = it.next()
-            if (packageName !in t.evidence) continue
-            val remaining = t.evidence - packageName
-            if (remaining.isEmpty()) {
-                removed.add(id)
-                it.remove()
-            } else {
-                topics[id] = t.copy(evidence = remaining)
-            }
+        val gone = HashSet<String>()
+        for (t in topics.values.filter { packageName in it.evidence }) {
+            val others = t.evidence - packageName
+            if (others.isEmpty()) gone += t.id else topics[t.id] = t.copy(evidence = others)
         }
-        merged.entries.removeAll { it.value in removed }
-        return removed
-    }
-
-    private fun resolveMoved(id: String): String {
-        var cur = id
-        val seen = HashSet<String>()
-        while (cur in moved && seen.add(cur)) {
-            cur = moved.getValue(cur)
-        }
-        return cur
-    }
-
-    private fun addBlocked(fp: String) {
-        blocked.remove(fp)
-        blocked.add(fp)
-        while (blocked.size > LearnTuning.TOPIC_BLOCKED_CAP) {
-            val oldest = blocked.iterator().next()
-            blocked.remove(oldest)
-        }
+        topics.keys -= gone
+        return gone
     }
 
     companion object {
-        private val SPACES = Regex("\\s+")
-        private const val HEX = "0123456789abcdef"
-        private val RNG = SecureRandom()
+        /** Every kind of space, also the ones that cannot be seen. */
+        private val SPACES = Regex("[\\s\\p{Z}\\u200B\\uFEFF]+")
 
-        fun randomId(): String {
-            val bytes = ByteArray(6)
-            RNG.nextBytes(bytes)
-            val sb = StringBuilder(13).append('k')
-            for (b in bytes) {
-                val v = b.toInt() and 0xFF
-                sb.append(HEX[v ushr 4]).append(HEX[v and 0x0F])
-            }
-            return sb.toString()
-        }
+        fun randomId(): String = "k" + UUID.randomUUID().toString().filter { it != '-' }.substring(0, 12)
 
-        fun normalize(label: String): String = SPACES.replace(label.trim().lowercase(), " ")
+        /** Two labels are the same when only case, width or spaces differ. */
+        fun normalize(label: String): String = Normalizer.normalize(label, Normalizer.Form.NFKC).lowercase(Locale.ROOT).replace(SPACES, "")
 
-        fun fingerprint(label: String): String = normalize(label)
+        fun fingerprint(label: String): String = NoticeDedup.idOf("topic:${normalize(label)}")
 
         fun dayOf(ms: Long, zone: ZoneId): Long = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate().toEpochDay()
 
-        internal fun addDays(
-            current: Map<String, List<Long>>,
-            packageName: String,
-            newDays: List<Long>,
-        ): Map<String, List<Long>> {
-            val out = LinkedHashMap<String, List<Long>>(current)
-            val existing = out[packageName].orEmpty()
-            val mergedDays = (existing + newDays).distinct().sorted().takeLast(LearnTuning.DAYS_PER_APP)
-            out[packageName] = mergedDays
-            if (out.size > LearnTuning.APPS_PER_TOPIC) {
-                val byOldest = out.entries.sortedBy { it.value.maxOrNull() ?: Long.MIN_VALUE }
-                val excess = out.size - LearnTuning.APPS_PER_TOPIC
-                for (i in 0 until excess) {
-                    out.remove(byOldest[i].key)
-                }
-            }
-            return out
-        }
-
-        fun mergeCandidates(
-            topic: ObservedTopic,
-            pool: List<ObservedTopic>,
-            nowMs: Long,
-        ): List<ObservedTopic> {
-            val basePairs = pairsOf(topic.label)
-            if (basePairs.isEmpty()) return emptyList()
-            return pool.filter { other ->
-                if (other.id == topic.id) return@filter false
-                val op = pairsOf(other.label)
-                if (op.isEmpty()) return@filter false
-                val overlap = basePairs.count { it in op }
-                val denom = minOf(basePairs.size, op.size)
-                overlap * 2 >= denom
-            }.sortedWith(
-                compareByDescending<ObservedTopic> { other ->
-                    val op = pairsOf(other.label)
-                    basePairs.count { it in op }
-                }.thenByDescending { it.score(nowMs) },
+        /** The other topics, the ones with the most similar label first. */
+        fun mergeCandidates(of: ObservedTopic, all: List<ObservedTopic>, nowMs: Long): List<ObservedTopic> {
+            val pairs = pairsOf(of.label)
+            return (all.filter { it.id != of.id }).sortedWith(
+                compareByDescending<ObservedTopic> { (pairsOf(it.label) intersect pairs).size }.thenByDescending { it.score(nowMs) },
             )
         }
 
-        internal fun pairsOf(label: String): Set<String> {
-            val n = normalize(label).replace(" ", "")
-            if (n.length < 2) return if (n.isEmpty()) emptySet() else setOf(n)
-            val set = LinkedHashSet<String>()
-            for (i in 0 until n.length - 1) {
-                set.add(n.substring(i, i + 2))
+        private fun pairsOf(label: String): Set<String> = normalize(label).windowedSequence(2).toSet()
+
+        /** Adds days to an app. Too many days: the oldest go. Too many apps: the one that was quiet the longest goes, never [packageName]. */
+        internal fun addDays(evidence: Map<String, List<Long>>, packageName: String, days: List<Long>): Map<String, List<Long>> {
+            val out = LinkedHashMap(evidence)
+            out[packageName] = (evidence[packageName].orEmpty() + days).distinct().sorted().takeLast(LearnTuning.DAYS_PER_APP)
+            while (out.size > LearnTuning.APPS_PER_TOPIC) {
+                val quietest = out.keys.filter { it != packageName }.minByOrNull { out.getValue(it).lastOrNull() ?: Long.MIN_VALUE } ?: break
+                out -= quietest
             }
-            return set
+            return out
         }
     }
+}
+
+/** Takes entries off the front until at most [max] are left. */
+internal fun MutableSet<String>.dropOldest(max: Int) {
+    val over = size - max
+    if (over > 0) removeAll(take(over).toSet())
 }

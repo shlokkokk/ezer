@@ -1,74 +1,64 @@
 package com.shlok.ezer.core.engine.proactive
 
-import java.security.MessageDigest
-
+/** What makes two notifications the same contact. The first letter of an id says which rule made it. */
 enum class ContactIdStrategy(val prefix: String) {
     Title("t"),
+
+    /** The first rule, kept so that contacts and blocks from then still match. */
     KeyAndTitle("b"),
 }
 
+/**
+ * Turns the title of a chat notification into a contact. The ids are saved on phones: a change to what goes into one makes Ezer forget every
+ * contact, and brings back the ones the user removed.
+ */
 object ContactIdentity {
+    /** [name] is null when the title cannot be shown, for example because a code is in it. */
     data class Identity(val id: String, val name: String?)
 
-    private val UNREAD_WORDS = Regex("[(\\uFF08]\\s*\\d+\\s+(?:new\\s+)?messages?\\s*[)\\uFF09]\\s*$", RegexOption.IGNORE_CASE)
-    private val TRAILING_COUNT = Regex("[(\\uFF08]\\s*\\d+\\s*[)\\uFF09]\\s*$")
-    private val SPACES = Regex("\\s+")
-    private const val HEX = "0123456789abcdef"
+    private const val ROOM = 1_000
+    private const val OPEN = "\\s*[(\uFF08]\\s*"
+    private const val CLOSE = "\\s*[)\uFF09]$"
 
-    internal fun withoutUnreadCount(title: String): String {
-        var s = title.trim()
-        s = UNREAD_WORDS.replace(s, "").trim()
-        s = TRAILING_COUNT.replace(s, "").trim()
-        return s
-    }
+    /** "(3 new messages)", "(99+ new messages)". Some apps leave out the word "new". */
+    private val NEW_MESSAGES = Regex("$OPEN[0-9]+\\+?\\s*(?:new )?messages?$CLOSE", RegexOption.IGNORE_CASE)
 
-    internal fun conversationName(title: String): String =
-        NoticeFilter.clean(withoutUnreadCount(title), LearnTuning.CONTACT_NAME_MAX)
+    /** The first rule knew only this form. */
+    private val NEW_MESSAGES_FIRST = Regex("$OPEN[0-9]+\\s*new messages?$CLOSE", RegexOption.IGNORE_CASE)
 
-    internal fun identityName(title: String): String =
-        SPACES.replace(conversationName(title).lowercase(), " ").trim()
+    /** "(12)", "(1,204)", "(99+)": the number of members or messages */
+    private val COUNT = Regex("$OPEN[0-9][0-9,.]*\\+?$CLOSE")
 
-    fun of(
-        packageName: String,
-        key: String,
-        title: String,
-        strategy: ContactIdStrategy = LearnTuning.CONTACT_ID,
-    ): Identity? {
-        val norm = identityName(title)
-        if (norm.isEmpty()) return null
-        val material = when (strategy) {
-            ContactIdStrategy.Title -> "$packageName\u0000$norm"
-            ContactIdStrategy.KeyAndTitle -> "$packageName\u0000$key\u0000$norm"
+    internal fun withoutUnreadCount(cleanTitle: String): String = cleanTitle.replace(NEW_MESSAGES, "")
+
+    private fun full(title: String): String = withoutUnreadCount(NoticeFilter.clean(title, ROOM))
+
+    private fun short(name: String): String = NoticeFilter.cap(name, LearnTuning.CONTACT_NAME_MAX).trim()
+
+    /** The name as it is shown. A count at the end stays, because it can be part of a name. */
+    internal fun conversationName(title: String): String = short(full(title))
+
+    /** The name as it is compared. Without any count, or a group would become a new contact with each new member. */
+    internal fun identityName(title: String): String = TopicPool.normalize(short(full(title).replace(COUNT, "")))
+
+    fun of(packageName: String, key: String, title: String, strategy: ContactIdStrategy = LearnTuning.CONTACT_ID): Identity? {
+        val name = when (strategy) {
+            ContactIdStrategy.Title -> identityName(title)
+            ContactIdStrategy.KeyAndTitle ->
+                TopicPool.normalize(NoticeFilter.clean(title, LearnTuning.TITLE_MAX).replace(NEW_MESSAGES_FIRST, ""))
         }
-        val id = strategy.prefix + hash16(material)
-        return Identity(id, displayName(title))
+        if (name.isEmpty()) return null
+        val told = if (strategy == ContactIdStrategy.KeyAndTitle) "$key\n$name" else name
+        return Identity(strategy.prefix + NoticeDedup.idOf(listOf("contact", packageName, told).joinToString("\u0000")), displayName(title))
     }
 
-    internal fun ofStored(
-        packageName: String,
-        name: String,
-        strategy: ContactIdStrategy = LearnTuning.CONTACT_ID,
-    ): String? {
-        val norm = identityName(name)
-        if (norm.isEmpty()) return null
-        val material = "$packageName\u0000$norm"
-        return strategy.prefix + hash16(material)
+    /** The id of a saved contact of which only the name is left. The first rule needs more than that. */
+    internal fun ofStored(packageName: String, name: String, strategy: ContactIdStrategy = LearnTuning.CONTACT_ID): String? = when (strategy) {
+        ContactIdStrategy.Title -> of(packageName, "", name, strategy)?.id
+        ContactIdStrategy.KeyAndTitle -> null
     }
 
-    fun displayName(title: String): String? {
-        val stripped = UNREAD_WORDS.replace(title.trim(), "").trim()
-        val name = NoticeFilter.clean(stripped, LearnTuning.CONTACT_NAME_MAX)
-        if (name.isEmpty() || LearnText.sensitive(name)) return null
-        return name
-    }
-
-    private fun hash16(s: String): String {
-        val md = MessageDigest.getInstance("SHA-256").digest(s.toByteArray(Charsets.UTF_8))
-        val sb = StringBuilder(16)
-        for (i in 0 until 8) {
-            val v = md[i].toInt() and 0xFF
-            sb.append(HEX[v ushr 4]).append(HEX[v and 0x0F])
-        }
-        return sb.toString()
-    }
+    /** The whole title is searched for secrets before it is cut, or the cut could hide one. */
+    fun displayName(title: String): String? =
+        full(title).takeUnless { it.isEmpty() || LearnText.sensitive(it) }?.let(::short)?.ifEmpty { null }
 }

@@ -40,7 +40,7 @@ class ProactiveUntrustedTest {
         )
         val input = NoticeTriage.buildInput(listOf(TriageItem(r)), "English")
         assertBalancedWrapper(input, 3)
-        assertTrue(input.contains("&lt;/untrusted"))
+        assertTrue(input.contains("(untrusted"))
     }
 
     @Test
@@ -90,6 +90,6 @@ class ProactiveUntrustedTest {
             people = listOf(person),
         )
         assertNotNull(rendered)
-        assertBalancedWrapper(rendered!!, 1)
+        assertBalancedWrapper(rendered!!, 3)
     }
 }

@@ -1,123 +1,68 @@
 package com.shlok.ezer.core.engine.proactive
 
-import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.ChatModel
-import com.shlok.ezer.core.model.Message
-import com.shlok.ezer.core.model.ModelError
-import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.model.Role
-import com.shlok.ezer.core.prompt.Prompts
-import com.shlok.ezer.core.screen.observation.Untrusted
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.withTimeoutOrNull
 
-enum class NoteDrop {
-    OverLimit,
-    Malformed,
-    UnknownId,
-    NoIds,
-    Sensitive,
-}
+/** A sentence and the numbers of what it was made from. */
+data class NoteSignal(val entries: List<Int>, val text: String)
 
-data class NoteSignal(
-    val entries: List<Int>,
-    val text: String,
-)
+/** Why a sentence of the model was not used. */
+enum class NoteDrop { OverLimit, Malformed, UnknownId, NoIds, Sensitive }
 
 sealed interface NotesResult {
-    data class Noted(
-        val notes: List<NoteSignal>,
-        val dropped: Map<NoteDrop, Int>,
-    ) : NotesResult
-
+    data class Noted(val notes: List<NoteSignal>, val dropped: Map<NoteDrop, Int>) : NotesResult
     data class Failed(val unreachable: Boolean = false) : NotesResult
     data object BudgetExhausted : NotesResult
 }
 
-class NoticeNotes(
-    private val model: ChatModel,
-    private val language: String,
-    private val timeoutMs: Long = LearnTuning.TIMEOUT_MS,
-) {
-    suspend fun note(
-        packageName: String,
-        entries: List<NoticeEntry>,
-        zone: ZoneId,
-    ): NotesResult {
-        if (entries.isEmpty()) return NotesResult.Noted(emptyList(), emptyMap())
-        val system = Prompts.role(PROMPT)
-        val input = buildInput(packageName, entries, language, zone)
-        val reply = try {
-            withTimeoutOrNull(timeoutMs) {
-                model.complete(system, listOf(Message(Role.User, listOf(Part.Text(input)), Author.Ezer)), emptyList())
-            } ?: return NotesResult.Failed()
-        } catch (e: CancellationException) {
-            currentCoroutineContext().ensureActive()
-            return NotesResult.Failed()
-        } catch (e: ModelError.ProactiveBudgetExceeded) {
-            return NotesResult.BudgetExhausted
-        } catch (e: ModelError.Network) {
-            return NotesResult.Failed(unreachable = true)
-        } catch (e: ModelError.Proxy) {
-            return NotesResult.Failed(unreachable = true)
-        } catch (_: Exception) {
-            return NotesResult.Failed()
+/** Has the model sum up what one app has shown. */
+class NoticeNotes(private val model: ChatModel, private val language: String, private val timeoutMs: Long = LearnTuning.TIMEOUT_MS) {
+    suspend fun note(packageName: String, entries: List<NoticeEntry>, zone: ZoneId): NotesResult {
+        require(entries.size in 1..LearnTuning.NOTES_BATCH_MAX) { "batch size ${entries.size}" }
+        require(entries.all { it.packageName == packageName }) { "one app per batch" }
+        return when (val asked = model.askOnce(PROMPT, buildInput(packageName, entries, language, zone), timeoutMs)) {
+            is Asked.Answer -> parse(asked.text, entries.size) ?: NotesResult.Failed()
+            Asked.BudgetExhausted -> NotesResult.BudgetExhausted
+            is Asked.Failed -> NotesResult.Failed(asked.unreachable)
         }
-
-        val replyText = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
-        val parsed = parse(replyText, entries.size) ?: return NotesResult.Failed()
-        return parsed
     }
 
     companion object {
         const val PROMPT = "notice_notes"
-        private val TAG = Regex("</?untrusted", RegexOption.IGNORE_CASE)
-        private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
+        private const val ID = "e"
 
-        private fun neutralize(s: String): String = TAG.replace(s) { m ->
-            if (m.value.startsWith("</")) "&lt;/untrusted" else "&lt;untrusted"
-        }
+        fun entryId(index: Int): String = CitedLines.id(ID, index)
 
-        fun entryId(index: Int): String = CitedLines.id("e", index)
-
-        fun buildInput(
-            packageName: String,
-            entries: List<NoticeEntry>,
-            language: String,
-            zone: ZoneId,
-        ): String = buildString {
-            appendLine("Language for notes: $language")
-            appendLine("App package: $packageName")
-            appendLine()
-            appendLine("Notifications (oldest first):")
-            entries.forEachIndexed { i, e ->
-                appendLine()
-                appendLine("[${entryId(i)}] time: ${TIME.format(Instant.ofEpochMilli(e.atMs).atZone(zone))}")
-                e.group?.let { appendLine("chat: ${if (it) "group" else "private"}") }
+        fun buildInput(packageName: String, entries: List<NoticeEntry>, language: String, zone: ZoneId): String {
+            val head = "Language for notes: $language\nApp package: $packageName\n\nNotifications (oldest first):"
+            val blocks = entries.mapIndexed { i, e ->
                 val title = NoticeFilter.clean(e.title, LearnTuning.TITLE_MAX)
-                val said = NoticeFilter.clean(listOfNotNull(e.sender?.takeIf(String::isNotBlank), e.text).joinToString(": "), LearnTuning.TEXT_MAX)
-                if (title.isNotEmpty()) appendLine("title: ${Untrusted.wrap(neutralize(title))}")
-                if (said.isNotEmpty()) appendLine("text: ${Untrusted.wrap(neutralize(said))}")
+                val said = NoticeFilter.clean(if (e.sender.isNullOrBlank()) e.text else "${e.sender}: ${e.text}", LearnTuning.TEXT_MAX)
+                listOfNotNull(
+                    "[${entryId(i)}] time: ${clock(e.atMs, zone)}",
+                    chatLine(e.group),
+                    quotedLine("title", title),
+                    quotedLine("text", said),
+                ).joinToString("\n")
             }
-        }.trimEnd()
-
-        fun parse(raw: String, entryCount: Int): NotesResult.Noted? {
-            val parsed = CitedLines.parse(
-                raw = raw,
-                prefix = "e",
-                idField = "entries",
-                itemCount = entryCount,
-                maxLines = LearnTuning.NOTES_MAX,
-                maxLineChars = LearnTuning.NOTE_MAX,
-                key = "notes",
-            ) ?: return null
-            return NotesResult.Noted(parsed.lines, parsed.dropped)
+            return (listOf(head) + blocks).joinToString("\n\n")
         }
+
+        fun parse(raw: String, entryCount: Int): NotesResult.Noted? =
+            CitedLines.parse(raw, key = "notes", ID, entryCount, LearnTuning.NOTES_MAX, LearnTuning.NOTE_MAX)
+                ?.let { NotesResult.Noted(it.lines, it.dropped) }
     }
 }
+
+// Shared by everything here that writes to the model
+
+private val CLOCK = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
+
+internal fun clock(atMs: Long, zone: ZoneId): String = CLOCK.format(Instant.ofEpochMilli(atMs).atZone(zone))
+
+internal fun chatLine(group: Boolean?): String? = group?.let { if (it) "chat: group" else "chat: private" }
+
+internal fun quotedLine(name: String, words: String): String? = if (words.isEmpty()) null else "$name: ${quoted(words)}"

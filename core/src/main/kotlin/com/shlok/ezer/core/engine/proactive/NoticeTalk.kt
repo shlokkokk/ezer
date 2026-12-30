@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.engine.proactive
 
+/** Writes the chat message in which Ezer tells about new notifications. The texts around them come from the app. */
 object NoticeTalk {
     const val ITEMS_MAX = 6
     const val APP_MAX = 40
@@ -7,59 +8,40 @@ object NoticeTalk {
     const val TEXT_MAX = 200
     const val REASON_MAX = 80
 
-    data class Item(
-        val app: String,
-        val time: String,
-        val title: String,
-        val text: String,
-        val reason: String,
-    )
+    data class Item(val app: String, val time: String, val title: String, val text: String, val reason: String)
 
-    class Copy(
-        val intro: (Int) -> String,
-        val reason: (String) -> String,
-        val more: (Int) -> String,
-        val outro: String,
-    )
+    class Copy(val intro: (Int) -> String, val reason: (String) -> String, val more: (Int) -> String, val outro: String)
 
+    /** [shown]: how many of the notifications are in the text. */
     class Composed(val text: String, val shown: Int)
 
-    private val ESCAPE_CHARS = setOf('\\', '`', '*', '_', '[', ']', '<', '>', '&', '~', '#', '|')
-
-    fun compose(items: List<Item>, copy: Copy): Composed {
-        if (items.isEmpty()) return Composed("", 0)
-        val shownItems = items.take(ITEMS_MAX)
-        val sb = StringBuilder()
-        sb.append(copy.intro(items.size))
-        for (item in shownItems) {
-            val app = plain(NoticeFilter.clean(item.app, APP_MAX))
-            val time = plain(item.time)
-            val title = plain(NoticeFilter.clean(item.title, TITLE_MAX))
-            val text = plain(NoticeFilter.clean(item.text, TEXT_MAX))
-            val reason = plain(NoticeFilter.clean(item.reason, REASON_MAX))
-
-            sb.append("\n- **").append(app).append("**")
-            if (time.isNotEmpty()) sb.append(" (").append(time).append(")")
-            if (title.isNotEmpty()) sb.append(" ").append(title)
-            if (text.isNotEmpty()) sb.append(": ").append(text)
-            if (reason.isNotEmpty()) sb.append(" ").append(copy.reason(reason))
+    fun compose(items: List<Item>, copy: Copy): Composed? {
+        if (items.isEmpty()) return null
+        val shown = items.take(ITEMS_MAX)
+        val parts = buildList {
+            add(copy.intro(shown.size))
+            shown.forEachIndexed { i, item -> add(paragraph(i + 1, item, copy)) }
+            if (items.size > shown.size) add(copy.more(items.size - shown.size))
+            add(copy.outro)
         }
-        val remaining = items.size - shownItems.size
-        if (remaining > 0) {
-            sb.append("\n").append(copy.more(remaining))
-        }
-        if (copy.outro.isNotEmpty()) {
-            sb.append("\n").append(copy.outro)
-        }
-        return Composed(sb.toString(), shownItems.size)
+        return Composed(parts.joinToString("\n\n"), shown.size)
     }
 
-    fun plain(s: String): String {
-        val sb = StringBuilder(s.length)
-        for (c in s) {
-            if (c in ESCAPE_CHARS) sb.append('\\')
-            sb.append(c)
-        }
-        return sb.toString()
+    private fun paragraph(number: Int, item: Item, copy: Copy): String {
+        val head = listOf(field(item.app, APP_MAX), field(item.title, TITLE_MAX), field(item.time, APP_MAX))
+        val text = field(item.text, TEXT_MAX)
+        val reason = field(item.reason, REASON_MAX)
+        return listOfNotNull(
+            "**$number. ${head.first()}${head.drop(1).filter(String::isNotEmpty).joinToString("") { " · $it" }}**",
+            text.takeIf(String::isNotEmpty)?.let { "“$it”" },
+            reason.takeIf(String::isNotEmpty)?.let(copy.reason),
+        ).joinToString("\n")
     }
+
+    private fun field(s: String, max: Int): String = plain(NoticeFilter.clean(s, max))
+
+    private const val MARKDOWN = "\\`*_[]<>&~#|"
+
+    /** The chat shows Markdown. In someone else's words those signs are only signs, or a notification could put a link in Ezer's mouth. */
+    fun plain(s: String): String = s.asIterable().joinToString("") { if (it in MARKDOWN) "\\$it" else it.toString() }
 }

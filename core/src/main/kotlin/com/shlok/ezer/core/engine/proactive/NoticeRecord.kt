@@ -1,11 +1,6 @@
 package com.shlok.ezer.core.engine.proactive
 
-data class NoticeMessage(
-    val sender: String?,
-    val text: String,
-    val atMs: Long,
-)
-
+/** A notification as Android handed it over. [group] is null when the app does not say whether it is a group chat. */
 data class NoticeRecord(
     val key: String,
     val packageName: String,
@@ -22,17 +17,13 @@ data class NoticeRecord(
     val sender: String? = null,
     val group: Boolean? = null,
     val conversationTitle: String? = null,
+    /** The title names whoever is speaking in a group, and the group itself is not known. */
     val titleIsSpeaker: Boolean = false,
     val silent: Boolean = false,
 ) {
-    val said: String
-        get() = if (messages.isNotEmpty()) {
-            messages.joinToString("\n") { m ->
-                if (!m.sender.isNullOrBlank()) "${m.sender}: ${m.text}" else m.text
-            }
-        } else if (!sender.isNullOrBlank()) {
-            "$sender: $text"
-        } else {
-            text
-        }
+    /** The text with its speaker, when that is known. */
+    val said: String get() = if (sender.isNullOrBlank()) text else "$sender: $text"
 }
+
+/** One line of a chat notification. [atMs] comes from the app and can be anything, see [NoticeDedup.trusted]. */
+data class NoticeMessage(val sender: String?, val text: String, val atMs: Long)

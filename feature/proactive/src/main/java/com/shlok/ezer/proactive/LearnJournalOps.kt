@@ -100,5 +100,5 @@ internal fun LearnRunner.rawFor(note: DigestNote): RawNotices {
     if (!on() || !digest()) return RawNotices.Off
     val j = loadedJournal() ?: return RawNotices.Unavailable
     if (j.expire()) saveJournal()
-    return RawNotices.Found(j.around(note.packageName, note.title.orEmpty(), note.fromMs, note.toMs))
+    return RawNotices.Found(j.around(note.packageName, note.title, note.fromMs, note.toMs))
 }

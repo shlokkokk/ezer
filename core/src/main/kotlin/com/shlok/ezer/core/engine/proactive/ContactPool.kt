@@ -5,24 +5,13 @@ import kotlin.math.exp
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-enum class ContactDrop {
-    OverLimit,
-    Malformed,
-    UnknownId,
-    NoIds,
-    Off,
-    NoIdentity,
-    Blocked,
-}
-
 @Serializable
 enum class ContactType(val wire: String) {
     @SerialName("person") Person("person"),
     @SerialName("group") Group("group");
 
     companion object {
-        fun ofWire(s: String?): ContactType? =
-            entries.firstOrNull { it.wire.equals(s?.trim(), ignoreCase = true) }
+        fun ofWire(s: String?): ContactType? = entries.find { it.wire == s }
     }
 }
 
@@ -37,16 +26,19 @@ enum class ContactRelation(val wire: String) {
     @SerialName("unknown") Unknown("unknown");
 
     companion object {
-        fun ofWire(s: String?): ContactRelation? =
-            entries.firstOrNull { it.wire.equals(s?.trim(), ignoreCase = true) }
+        fun ofWire(s: String?): ContactRelation? = entries.find { it.wire == s }
     }
 }
 
+/**
+ * Someone, or a group, that writes to the user in one app. The model votes on what they are, at most once a day for each answer; [userRelation]
+ * is what the user said and always wins.
+ */
 @Serializable
 data class ObservedContact(
     val id: String,
     val packageName: String,
-    val name: String? = null,
+    val name: String,
     val firstSeenMs: Long,
     val lastSeenMs: Long,
     val typeVotes: Map<ContactType, List<Long>> = emptyMap(),
@@ -55,38 +47,30 @@ data class ObservedContact(
     val topics: List<String> = emptyList(),
     val userRelation: ContactRelation? = null,
 ) {
-    val sensitive: Boolean get() = relation == ContactRelation.Partner
+    /** One vote is enough: a partner is private even while the votes are not settled. */
+    val sensitive: Boolean get() = userRelation == ContactRelation.Partner || ContactRelation.Partner in relationVotes
+
+    /** The answer with the most days, and of two equal ones the latest. */
+    val type: ContactType
+        get() = typeVotes.maxWithOrNull(compareBy({ (_, on) -> on.size }, { (_, on) -> on.lastOrNull() ?: Long.MIN_VALUE }))?.key
+            ?: ContactType.Person
+
+    /** Counts only once it was said on enough days and more often than everything else together, "unknown" included. */
+    val relation: ContactRelation
+        get() {
+            if (userRelation != null) return userRelation
+            val (answer, on) = relationVotes.maxByOrNull { (_, on) -> on.size } ?: return ContactRelation.Unknown
+            val others = relationVotes.values.sumOf(List<Long>::size) - on.size
+            return if (on.size >= LearnTuning.RELATION_MIN_DAYS && on.size > others) answer else ContactRelation.Unknown
+        }
+
     val userSet: Boolean get() = userRelation != null
     val established: Boolean get() = days.size >= LearnTuning.CONTACT_ESTABLISHED_DAYS
     val strength: Double get() = days.size.toDouble()
 
-    val type: ContactType
-        get() {
-            val person = typeVotes[ContactType.Person]?.size ?: 0
-            val group = typeVotes[ContactType.Group]?.size ?: 0
-            return if (group > person) ContactType.Group else ContactType.Person
-        }
-
-    val relation: ContactRelation
-        get() {
-            if (userRelation != null) return userRelation
-            val counts = relationVotes
-                .filterKeys { it != ContactRelation.Unknown }
-                .mapValues { it.value.distinct().size }
-            if (counts.isEmpty()) return ContactRelation.Unknown
-            val total = counts.values.sum()
-            val best = counts.maxByOrNull { it.value } ?: return ContactRelation.Unknown
-            return if (best.value >= LearnTuning.RELATION_MIN_DAYS && best.value * 2 > total) {
-                best.key
-            } else {
-                ContactRelation.Unknown
-            }
-        }
-
     fun retention(nowMs: Long): Double {
-        val dtDays = ((nowMs - lastSeenMs).coerceAtLeast(0L)).toDouble() / LearnTuning.DAY_MS.toDouble()
-        val stability = LearnTuning.STABILITY_DAYS * (1.0 + strength)
-        return exp(-dtDays / stability)
+        val quietDays = maxOf(0L, nowMs - lastSeenMs).toDouble() / LearnTuning.DAY_MS
+        return exp(-quietDays / (LearnTuning.STABILITY_DAYS * (1 + strength)))
     }
 
     fun score(nowMs: Long): Double = strength * retention(nowMs)
@@ -99,301 +83,214 @@ data class ContactPoolData(
     val blocked: List<String> = emptyList(),
 )
 
-data class ContactSignal(
-    val events: List<Int>,
-    val type: ContactType,
-    val relation: ContactRelation,
-)
+data class ContactSignal(val events: List<Int>, val type: ContactType, val relation: ContactRelation)
 
+/** Why something the model said about a contact was not used. */
+enum class ContactDrop { OverLimit, Malformed, UnknownId, NoIds, Off, NoIdentity, Blocked }
+
+/** The contacts Ezer has seen in notifications. Not safe for several threads; the caller keeps it on one. */
 class ContactPool(data: ContactPoolData = ContactPoolData()) {
-    data class Applied(
-        val accepted: Int,
-        val dropped: Map<ContactDrop, Int>,
-        val changed: Boolean,
-    )
+    private val contacts = data.contacts.associateByTo(LinkedHashMap()) { it.id }
+    private val blocked = data.blocked.toCollection(LinkedHashSet())
 
-    private val contacts = LinkedHashMap<String, ObservedContact>()
-    private val blocked = LinkedHashSet<String>()
-
-    val blockedCount: Int get() = blocked.size
-
-    init {
-        for (c in data.contacts) {
-            contacts[c.id] = c
-        }
-        blocked.addAll(data.blocked.takeLast(LearnTuning.CONTACT_BLOCKED_CAP))
-    }
-
-    fun data(): ContactPoolData = ContactPoolData(
-        version = 1,
-        contacts = contacts.values.toList(),
-        blocked = blocked.toList(),
-    )
+    fun data(): ContactPoolData = ContactPoolData(contacts = contacts.values.toList(), blocked = blocked.toList())
 
     fun all(): List<ObservedContact> = contacts.values.toList()
 
-    fun get(id: String): ObservedContact? = contacts[id]
+    operator fun get(id: String): ObservedContact? = contacts[id]
 
+    val blockedCount: Int get() = blocked.size
+
+    data class Applied(val accepted: Int, val dropped: Map<ContactDrop, Int>, val changed: Boolean)
+
+    /** What one batch says about one contact, before it is counted. */
+    private class Said {
+        val events = LinkedHashSet<Int>()
+        val types = LinkedHashSet<ContactType>()
+        val relations = LinkedHashSet<ContactRelation>()
+    }
+
+    /** Takes in what the model found in one batch. [topicsByEvent] links the contacts to the topics of their messages. */
     fun apply(
-        events: List<LearnEvent>,
-        signals: List<ContactSignal>,
-        topicsByEvent: Map<Int, Set<String>>,
-        nowMs: Long,
-        zone: ZoneId = ZoneId.systemDefault(),
-        allowSensitive: Boolean = false,
-        strategy: ContactIdStrategy = LearnTuning.CONTACT_ID,
+        events: List<LearnEvent>, signals: List<ContactSignal>, topicsByEvent: Map<Int, Set<String>>, nowMs: Long, zone: ZoneId,
+        allowSensitive: Boolean = false, strategy: ContactIdStrategy = LearnTuning.CONTACT_ID,
     ): Applied {
+        // A title that names whoever is speaking in a group is not the contact.
+        val who = events.map { if (it.titleIsSpeaker) null else ContactIdentity.of(it.packageName, it.key, it.title, strategy) }
+        var changed = strategy != ContactIdStrategy.KeyAndTitle && carryBlocks(events, who)
         val dropped = LinkedHashMap<ContactDrop, Int>()
-        fun drop(why: ContactDrop) {
-            dropped[why] = (dropped[why] ?: 0) + 1
-        }
-        var accepted = 0
-        var changed = false
+        val names = HashMap<String, String>()
+        for (i in events.indices.sortedBy { events[it].postedAtMs }) who[i]?.let { w -> w.name?.let { names[w.id] = it } }
 
-        for (sig in signals) {
-            if (sig.relation == ContactRelation.Partner && !allowSensitive) {
-                drop(ContactDrop.Off)
-                continue
-            }
-            val cited = sig.events.mapNotNull { idx -> events.getOrNull(idx)?.let { idx to it } }
-            if (cited.isEmpty()) {
-                drop(ContactDrop.NoIds)
-                continue
-            }
-            val firstEvent = cited.first().second
-            if (firstEvent.titleIsSpeaker) {
-                drop(ContactDrop.NoIdentity)
-                continue
-            }
-            val identity = ContactIdentity.of(firstEvent.packageName, firstEvent.key, firstEvent.title, strategy)
-            if (identity == null) {
-                drop(ContactDrop.NoIdentity)
-                continue
-            }
-            val legacyId = ContactIdentity.of(
-                firstEvent.packageName,
-                firstEvent.key,
-                firstEvent.title,
-                ContactIdStrategy.KeyAndTitle,
-            )?.id
-            if (identity.id in blocked || (legacyId != null && legacyId in blocked)) {
-                if (legacyId != null && legacyId in blocked && identity.id !in blocked) {
-                    addBlocked(identity.id)
-                    changed = true
+        val said = LinkedHashMap<String, Said>()
+        val accepted = signals.count { signal ->
+            val private = signal.relation == ContactRelation.Partner && !allowSensitive
+            val byContact = signal.events.distinct().filter(events.indices::contains).groupBy { who[it]?.id }
+            byContact.count { (id, about) ->
+                val reason = when (id) {
+                    null -> ContactDrop.NoIdentity
+                    in blocked -> ContactDrop.Blocked
+                    else -> if (id in contacts || id in names) null else ContactDrop.NoIdentity
                 }
-                drop(ContactDrop.Blocked)
-                continue
-            }
+                if (id == null || reason != null) {
+                    dropped.merge(reason ?: ContactDrop.NoIdentity, 1, Int::plus)
+                    return@count false
+                }
+                val s = said.getOrPut(id, ::Said)
+                s.events += about
+                s.types += typeFrom(about.map { events[it].group }) ?: signal.type
+                s.relations += if (private) ContactRelation.Unknown else signal.relation
+                true
+            } > 0
+        }
 
-            val dayList = cited.map { TopicPool.dayOf(it.second.seenAtMs, zone) }
-            val citedTopics = cited.flatMap { topicsByEvent[it.first].orEmpty() }.distinct()
-            val knownType = knownType(cited.map { it.second }) ?: sig.type
-            val existing = contacts[identity.id]
-            val updated = if (existing != null) {
-                existing.copy(
-                    name = existing.name ?: identity.name,
-                    lastSeenMs = maxOf(existing.lastSeenMs, nowMs),
-                    typeVotes = vote(existing.typeVotes, knownType, dayList),
-                    relationVotes = if (sig.relation != ContactRelation.Unknown) {
-                        vote(existing.relationVotes, sig.relation, dayList)
-                    } else {
-                        existing.relationVotes
-                    },
-                    days = addDays(existing.days, dayList),
-                    topics = (existing.topics + citedTopics).distinct().takeLast(LearnTuning.CONTACT_TOPICS),
-                )
-            } else {
-                ObservedContact(
-                    id = identity.id,
-                    packageName = firstEvent.packageName,
-                    name = identity.name,
-                    firstSeenMs = nowMs,
-                    lastSeenMs = nowMs,
-                    typeVotes = vote(emptyMap(), knownType, dayList),
-                    relationVotes = if (sig.relation != ContactRelation.Unknown) {
-                        vote(emptyMap(), sig.relation, dayList)
-                    } else {
-                        emptyMap()
-                    },
-                    days = addDays(emptyList(), dayList),
-                    topics = citedTopics.takeLast(LearnTuning.CONTACT_TOPICS),
-                )
-            }
-            contacts[updated.id] = updated
-            accepted++
+        for ((id, s) in said) {
+            val times = s.events.map { minOf(nowMs, events[it].postedAtMs) }
+            val first = times.min()
+            val last = times.max()
+            val day = TopicPool.dayOf(last, zone)
+            val before = contacts[id]
+                ?: ObservedContact(id, events[s.events.first()].packageName, names.getValue(id), firstSeenMs = first, lastSeenMs = last)
+            contacts[id] = before.copy(
+                name = names[id] ?: before.name,
+                firstSeenMs = minOf(before.firstSeenMs, first),
+                lastSeenMs = maxOf(before.lastSeenMs, last),
+                typeVotes = before.typeVotes.voted(s.types, day),
+                relationVotes = before.relationVotes.voted(s.relations, day),
+                days = before.days.with(listOf(day)),
+            )
+            changed = true
+        }
+        for ((i, topics) in topicsByEvent) {
+            val contact = contacts[who.getOrNull(i)?.id] ?: continue
+            val linked = (contact.topics - topics + topics).takeLast(LearnTuning.CONTACT_TOPICS)
+            if (linked == contact.topics) continue
+            contacts[contact.id] = contact.copy(topics = linked)
             changed = true
         }
         return Applied(accepted, dropped, changed)
     }
 
-    fun maintain(nowMs: Long, liveTopics: Set<String>? = null): Boolean {
-        var changed = false
-        val it = contacts.entries.iterator()
-        while (it.hasNext()) {
-            val (_, c) = it.next()
-            if (!c.userSet && c.retention(nowMs) < LearnTuning.FORGET_BELOW) {
-                it.remove()
-                changed = true
-            } else if (liveTopics != null && c.topics.any { it !in liveTopics }) {
-                contacts[c.id] = c.copy(topics = c.topics.filter { it in liveTopics })
-                changed = true
-            }
+    /** A contact the user removed under the first rule stays removed under this one. */
+    private fun carryBlocks(events: List<LearnEvent>, who: List<ContactIdentity.Identity?>): Boolean {
+        var carried = false
+        for ((i, e) in events.withIndex()) {
+            val id = who[i]?.id ?: continue
+            if (id in blocked || id in contacts) continue
+            val first = ContactIdentity.of(e.packageName, e.key, e.title, ContactIdStrategy.KeyAndTitle)?.id
+            if (first == null || !blocked.remove(first)) continue
+            block(id)
+            carried = true
         }
-        if (contacts.size > LearnTuning.CONTACT_CAP) {
-            val evictable = contacts.values.filter { !it.userSet }.sortedBy { it.score(nowMs) }
-            val need = contacts.size - LearnTuning.CONTACT_CAP
-            for (i in 0 until minOf(need, evictable.size)) {
-                contacts.remove(evictable[i].id)
-                changed = true
-            }
-        }
+        return carried
+    }
+
+    /** Lets go of faded contacts and of topics that are gone. [liveTopics] null: the topics are not known now. */
+    fun maintain(nowMs: Long, liveTopics: Set<String>?): Boolean {
+        var changed = liveTopics != null && dropTopics { it !in liveTopics }
+        fun letGo(which: List<ObservedContact>) { if (contacts.keys.removeAll(which.mapTo(HashSet(), ObservedContact::id))) changed = true }
+        letGo(contacts.values.filter { !it.userSet && it.retention(nowMs) < LearnTuning.FORGET_BELOW })
+        val over = contacts.size - LearnTuning.CONTACT_CAP
+        if (over > 0) letGo(contacts.values.filterNot(ObservedContact::userSet).sortedBy { it.score(nowMs) }.take(over))
         return changed
     }
 
-    fun remapTopic(from: String, into: String): Boolean {
-        var changed = false
-        for ((id, c) in contacts.entries.toList()) {
-            if (from in c.topics) {
-                val next = c.topics.map { if (it == from) into else it }.distinct().takeLast(LearnTuning.CONTACT_TOPICS)
-                contacts[id] = c.copy(topics = next)
-                changed = true
-            }
-        }
-        return changed
-    }
+    fun remapTopic(from: String, into: String): Boolean =
+        edit { c -> c.takeIf { from in it.topics }?.let { it.copy(topics = it.topics.map { t -> if (t == from) into else t }.distinct()) } }
 
-    fun forgetTopics(ids: Set<String>): Boolean {
-        if (ids.isEmpty()) return false
-        var changed = false
-        for ((id, c) in contacts.entries.toList()) {
-            if (c.topics.any { it in ids }) {
-                contacts[id] = c.copy(topics = c.topics - ids)
-                changed = true
-            }
-        }
-        return changed
-    }
+    fun forgetTopics(ids: Set<String>): Boolean = dropTopics(ids::contains)
 
+    private fun dropTopics(gone: (String) -> Boolean): Boolean =
+        edit { c -> c.takeIf { it.topics.any(gone) }?.let { it.copy(topics = it.topics.filterNot(gone)) } }
+
+    /** What the user says about a contact; null goes back to what Ezer thinks. */
     fun setRelation(id: String, relation: ContactRelation?): Boolean {
-        val c = contacts[id] ?: return false
-        contacts[id] = c.copy(userRelation = relation)
+        val contact = contacts[id]?.takeIf { it.userRelation != relation } ?: return false
+        contacts[id] = contact.copy(userRelation = relation)
         return true
     }
 
+    /** Removes a contact for good. */
     fun delete(id: String, strategy: ContactIdStrategy = LearnTuning.CONTACT_ID): Boolean {
-        val c = contacts.remove(id) ?: return false
-        val canonical = c.name?.let { ContactIdentity.ofStored(c.packageName, it, strategy) }
-        addBlocked(canonical ?: id)
+        val contact = contacts.remove(id) ?: return false
+        block(id)
+        if (madeByFirstRule(id)) ContactIdentity.ofStored(contact.packageName, contact.name, strategy)?.let(::block)
         return true
     }
 
+    /** The same for a contact that may have faded away since the user saw it on the page. */
     fun forget(id: String, strategy: ContactIdStrategy = LearnTuning.CONTACT_ID): Boolean {
-        val removed = delete(id, strategy)
-        if (!removed) {
-            addBlocked(id)
-            return true
-        }
+        if (id !in contacts && id in blocked) return false
+        if (!delete(id, strategy)) block(id)
         return true
     }
 
+    private fun block(id: String) {
+        blocked -= id
+        blocked += id
+        blocked.dropOldest(LearnTuning.CONTACT_BLOCKED_CAP)
+    }
+
+    /** Moves contacts saved under the first rule to the current one. Two that turn out to be the same become one. */
     fun adoptIdentities(strategy: ContactIdStrategy = LearnTuning.CONTACT_ID): Boolean {
-        if (strategy != ContactIdStrategy.Title) return false
-        val legacy = contacts.values.filter { fromAnOlderStrategy(it.id) }
-        if (legacy.isEmpty()) return false
-        var changed = false
-        for (old in legacy) {
-            val name = old.name ?: continue
-            val newId = ContactIdentity.ofStored(old.packageName, name, strategy) ?: continue
-            if (newId == old.id) continue
-            contacts.remove(old.id)
-            if (newId in blocked || old.id in blocked) {
-                changed = true
-                continue
-            }
-            val existing = contacts[newId]
-            contacts[newId] = if (existing != null) merge(existing, old.copy(id = newId)) else old.copy(id = newId)
-            changed = true
+        if (strategy != ContactIdStrategy.Title || contacts.keys.none(::madeByFirstRule)) return false
+        val moved = contacts.values.map { c ->
+            if (madeByFirstRule(c.id)) c.copy(id = ContactIdentity.ofStored(c.packageName, c.name, strategy) ?: c.id) else c
         }
-        return changed
-    }
-
-    fun allowAgain(): Boolean {
-        if (blocked.isEmpty()) return false
-        blocked.clear()
+        contacts.clear()
+        for (c in moved) if (c.id !in blocked) contacts.merge(c.id, c, ::joined)
         return true
     }
 
-    fun clear(): Boolean {
-        val changed = contacts.isNotEmpty() || blocked.isNotEmpty()
-        contacts.clear()
-        blocked.clear()
-        return changed
-    }
+    /** Contacts removed earlier may be learned again. */
+    fun allowAgain(): Boolean = blocked.isNotEmpty().also { blocked.clear() }
 
-    fun clearApp(packageName: String): Boolean = contacts.entries.removeAll { it.value.packageName == packageName }
+    /** Forgets every contact. What the user removed stays blocked. */
+    fun clear(): Boolean = contacts.isNotEmpty().also { contacts.clear() }
 
-    fun deleteSensitive(): Boolean {
+    fun clearApp(packageName: String): Boolean = contacts.values.removeAll { it.packageName == packageName }
+
+    /** Takes back what Ezer thinks about a partner. What the user said themselves stays. */
+    fun deleteSensitive(): Boolean =
+        edit { c -> c.takeIf { ContactRelation.Partner in it.relationVotes }?.let { it.copy(relationVotes = it.relationVotes - ContactRelation.Partner) } }
+
+    private inline fun edit(change: (ObservedContact) -> ObservedContact?): Boolean {
         var changed = false
-        for ((id, c) in contacts.entries.toList()) {
-            val dropPartnerVote = ContactRelation.Partner in c.relationVotes
-            val clearUserPartner = c.userRelation == ContactRelation.Partner
-            if (dropPartnerVote || clearUserPartner) {
-                contacts[id] = c.copy(
-                    relationVotes = c.relationVotes - ContactRelation.Partner,
-                    userRelation = if (clearUserPartner) null else c.userRelation,
-                )
-                changed = true
-            }
-        }
+        for (entry in contacts.entries) change(entry.value)?.let { entry.setValue(it); changed = true }
         return changed
     }
 
-    private fun addBlocked(id: String) {
-        blocked.remove(id)
-        blocked.add(id)
-        while (blocked.size > LearnTuning.CONTACT_BLOCKED_CAP) {
-            val oldest = blocked.iterator().next()
-            blocked.remove(oldest)
-        }
-    }
-
-    companion object {
-        private fun knownType(events: List<LearnEvent>): ContactType? {
-            if (events.any { it.group == true }) return ContactType.Group
-            if (events.any { it.group == false }) return ContactType.Person
-            return null
+    private companion object {
+        /** The app itself says whether it is a group, if it says so for all messages and always the same. */
+        fun typeFrom(groups: List<Boolean?>): ContactType? = when (groups.distinct().singleOrNull()) {
+            true -> ContactType.Group
+            false -> ContactType.Person
+            null -> null
         }
 
-        private fun addDays(existing: List<Long>, added: List<Long>): List<Long> =
-            (existing + added).distinct().sorted().takeLast(LearnTuning.CONTACT_DAYS)
+        private val FIRST_RULE = Regex(ContactIdStrategy.KeyAndTitle.prefix + "[0-9a-f]{16}")
 
-        private fun <T> vote(
-            current: Map<T, List<Long>>,
-            key: T,
-            days: List<Long>,
-        ): Map<T, List<Long>> {
-            val out = LinkedHashMap<T, List<Long>>(current)
-            out[key] = addDays(out[key].orEmpty(), days)
-            return out
-        }
+        fun madeByFirstRule(id: String): Boolean = FIRST_RULE.matches(id)
 
-        private fun fromAnOlderStrategy(id: String): Boolean =
-            id.startsWith(ContactIdStrategy.KeyAndTitle.prefix)
+        fun List<Long>.with(days: List<Long>): List<Long> = (this + days).distinct().sorted().takeLast(LearnTuning.CONTACT_DAYS)
 
-        private fun merge(a: ObservedContact, b: ObservedContact): ObservedContact {
-            var tv = a.typeVotes
-            for ((k, ds) in b.typeVotes) tv = vote(tv, k, ds)
-            var rv = a.relationVotes
-            for ((k, ds) in b.relationVotes) rv = vote(rv, k, ds)
+        fun <T> Map<T, List<Long>>.voted(answers: Set<T>, day: Long): Map<T, List<Long>> =
+            this + answers.associateWith { this[it].orEmpty().with(listOf(day)) }
+
+        fun <T> Map<T, List<Long>>.and(other: Map<T, List<Long>>): Map<T, List<Long>> =
+            (keys + other.keys).associateWith { this[it].orEmpty().with(other[it].orEmpty()) }
+
+        fun joined(a: ObservedContact, b: ObservedContact): ObservedContact {
+            val (older, newer) = if (a.lastSeenMs > b.lastSeenMs) b to a else a to b
             return a.copy(
-                name = a.name ?: b.name,
+                name = newer.name,
                 firstSeenMs = minOf(a.firstSeenMs, b.firstSeenMs),
-                lastSeenMs = maxOf(a.lastSeenMs, b.lastSeenMs),
-                typeVotes = tv,
-                relationVotes = rv,
-                days = addDays(a.days, b.days),
-                topics = (a.topics + b.topics).distinct().takeLast(LearnTuning.CONTACT_TOPICS),
-                userRelation = a.userRelation ?: b.userRelation,
+                lastSeenMs = newer.lastSeenMs,
+                typeVotes = a.typeVotes.and(b.typeVotes),
+                relationVotes = a.relationVotes.and(b.relationVotes),
+                days = a.days.with(b.days),
+                topics = (older.topics - newer.topics.toSet() + newer.topics).distinct().takeLast(LearnTuning.CONTACT_TOPICS),
+                userRelation = newer.userRelation ?: older.userRelation,
             )
         }
     }

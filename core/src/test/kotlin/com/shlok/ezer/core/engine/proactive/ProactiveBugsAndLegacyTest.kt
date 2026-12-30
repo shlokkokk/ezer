@@ -60,8 +60,8 @@ class ProactiveBugsAndLegacyTest {
         val dedup = NoticeDedup()
         val m1 = NoticeMessage("Alex", "first", 1_000L)
         val m2 = NoticeMessage("Alex", "second", 1_000L)
-        val r1 = NoticeRecord("chat1", "com.example.chat", 2_000L, "Alex", "", messages = listOf(m1))
-        val r2 = NoticeRecord("chat1", "com.example.chat", 2_000L, "Alex", "", messages = listOf(m1, m2))
+        val r1 = NoticeRecord("chat1", "com.example.chat", 2_000L, "Alex", "", messages = listOf(m1), conversation = true)
+        val r2 = NoticeRecord("chat1", "com.example.chat", 2_000L, "Alex", "", messages = listOf(m1, m2), conversation = true)
 
         assertNotNull(dedup.admit(r1))
         val encoded = dedup.encode()
@@ -134,7 +134,7 @@ class ProactiveBugsAndLegacyTest {
     @Test
     fun replyJsonAndCitedLinesEdgeCases() {
         val fenced = "```JSON\n{\"lines\":[{\"s\":[\"s1\"],\"text\":\"Summary\"}],\"brief\":\"Brief\"}\n```"
-        assertTrue(ReplyJson.ending(fenced) is ReplyJson.Ending.Value)
+        assertTrue(ReplyJson.ending(ReplyJson.normalise(fenced)) is ReplyJson.Ending.Value)
         val trailing = "{\"a\":1} extra prose"
         assertEquals(ReplyJson.Ending.None, ReplyJson.ending(trailing))
         val manyStarts = "{".repeat(ReplyJson.MAX_STARTS + 5) + "}"
@@ -142,14 +142,14 @@ class ProactiveBugsAndLegacyTest {
         val tooLong = "x".repeat(ReplyJson.MAX_CHARS + 1)
         assertEquals(ReplyJson.Ending.None, ReplyJson.ending(tooLong))
 
-        val okWithOverLimit = """{"lines":[{"notes":["s1"],"text":"A"},{"notes":["s1"],"text":"B"}],"brief":"Day brief"}"""
-        val p1 = CitedLines.parse(okWithOverLimit, "s", "notes", 1, maxLines = 1, maxLineChars = 100)
+        val okWithOverLimit = """{"lines":[{"ids":["s1"],"text":"A"},{"ids":["s1"],"text":"B"}],"brief":"Day brief"}"""
+        val p1 = CitedLines.parse(okWithOverLimit, "lines", "s", 1, maxItems = 1, maxLen = 100)
         assertNotNull(p1)
         assertEquals(1, p1!!.dropped[NoteDrop.OverLimit])
         assertEquals("Day brief", p1.brief)
 
-        val withBadLine = """{"lines":[{"notes":["s1"],"text":"A"},{"notes":["s9"],"text":"Bad"}],"brief":"Drop me"}"""
-        val p2 = CitedLines.parse(withBadLine, "s", "notes", 1, maxLines = 5, maxLineChars = 100)
+        val withBadLine = """{"lines":[{"ids":["s1"],"text":"A"},{"ids":["s9"],"text":"Bad"}],"brief":"Drop me"}"""
+        val p2 = CitedLines.parse(withBadLine, "lines", "s", 1, maxItems = 5, maxLen = 100)
         assertNotNull(p2)
         assertEquals(1, p2!!.dropped[NoteDrop.UnknownId])
         assertNull(p2.brief)
@@ -169,17 +169,17 @@ class ProactiveBugsAndLegacyTest {
 
         planner.sync(snap(listOf("k1"), day1), day1)
         planner.begin("com.example.app")
-        planner.finish(mapOf("n1" to TriageVerdict(TriageDecision.Surface, "r1")), day1)
+        planner.finish(mapOf("k1" to TriageVerdict(TriageDecision.Surface, "r1")), day1)
         planner.clear()
 
         planner.sync(snap(listOf("k2"), day1 + 1000), day1 + 1000)
         planner.begin("com.example.app")
-        planner.finish(mapOf("n1" to TriageVerdict(TriageDecision.Surface, "r2")), day1 + 1000)
+        planner.finish(mapOf("k2" to TriageVerdict(TriageDecision.Surface, "r2")), day1 + 1000)
         planner.clear()
 
         planner.sync(snap(listOf("k3"), day1 + 2000), day1 + 2000)
         planner.begin("com.example.app")
-        planner.finish(mapOf("n1" to TriageVerdict(TriageDecision.Surface, "r3")), day1 + 2000)
+        planner.finish(mapOf("k3" to TriageVerdict(TriageDecision.Surface, "r3")), day1 + 2000)
         val m3 = planner.marks()["k3"] as TriageMark.Done
         assertEquals(TriageDecision.Ignore, m3.verdict.decision)
         assertEquals(TriageNote.SurfaceCapped, m3.verdict.note)
@@ -188,7 +188,7 @@ class ProactiveBugsAndLegacyTest {
         val day2 = day1 + LearnTuning.DAY_MS
         planner.sync(snap(listOf("k4"), day2), day2)
         planner.begin("com.example.app")
-        planner.finish(mapOf("n1" to TriageVerdict(TriageDecision.Surface, "r4")), day2)
+        planner.finish(mapOf("k4" to TriageVerdict(TriageDecision.Surface, "r4")), day2)
         val m4 = planner.marks()["k4"] as TriageMark.Done
         assertEquals(TriageDecision.Surface, m4.verdict.decision)
         assertFalse(m4.verdict.note == TriageNote.SurfaceCapped)
@@ -235,15 +235,15 @@ class ProactiveBugsAndLegacyTest {
         assertTrue(pool.removePackages { it != blockedPkg })
 
         val day = pool.day(19_000L)!!
-        assertNull(day.brief)
+        assertEquals("", day.brief)
         assertEquals(listOf("kept day line"), day.lines.map { it.text })
 
         val week = pool.span(SpanKind.Week, DigestPool.weekOf(19_000L))!!
-        assertNull(week.brief)
+        assertEquals("", week.brief)
         assertEquals(listOf("kept week line"), week.lines.map { it.text })
 
         val month = pool.span(SpanKind.Month, DigestPool.monthOfWeek(DigestPool.weekOf(19_000L)))!!
-        assertNull(month.brief)
+        assertEquals("", month.brief)
         assertTrue(month.lines.isEmpty())
     }
 
@@ -264,8 +264,8 @@ class ProactiveBugsAndLegacyTest {
                 ),
             ),
         )
-        assertNull(pool.dueMonth(today, weekReady = { _, _ -> true }, canTry = { true }))
-        assertEquals(DigestPool.monthOfWeek(week), pool.dueMonth(today, weekReady = { _, _ -> false }, canTry = { true }))
+        assertNull(pool.dueMonth(today, waitForWeek = { _, _ -> true }, skip = { false }))
+        assertEquals(DigestPool.monthOfWeek(week), pool.dueMonth(today, waitForWeek = { _, _ -> false }, skip = { false }))
     }
 
     @Test
@@ -281,28 +281,28 @@ class ProactiveBugsAndLegacyTest {
         )
         planner.sync(snap, now)
         planner.begin("com.example.app")
-        planner.finish(mapOf("n1" to TriageVerdict(TriageDecision.Ignore, "noise")), now)
+        planner.finish(mapOf("k1" to TriageVerdict(TriageDecision.Ignore, "noise")), now)
 
-        val plan = planner.plan(locked = false, busy = false, budgetUsedUp = false, nowMs = now + 1_000L)
+        val plan = planner.plan(unlocked = true, busy = false, budgetLeft = true, nowMs = now + 1_000L)
         assertEquals(TriagePlan.Idle(TriagePlan.Why.Nothing), plan)
     }
 
     @Test
     fun checkerBug4ObservedContextShareZeroOnlyFillsLeftover() {
-        val big = "x".repeat(400)
+        // One line of each is close to the longest a line can be, so that today and yesterday use up the room.
+        val big = "word ".repeat(40)
         val rendered = ObservedContext.render(
-            today = listOf("today-$big", "today2-$big"),
-            yesterday = listOf("yest-$big"),
+            today = List(6) { "today-$it-$big" },
+            yesterday = List(6) { "yest-$it-$big" },
             topics = emptyList(),
             people = emptyList(),
-            week = ObservedContext.Earlier(1L, 7L, listOf("week-should-not-steal-$big")),
-            month = ObservedContext.Earlier(1L, 30L, listOf("month-should-not-steal-$big")),
-            maxTokens = 250,
+            lastWeek = ObservedContext.Earlier(1L, 7L, List(6) { "week-$it-$big" }),
+            lastMonth = ObservedContext.Earlier(1L, 30L, List(6) { "month-$it-$big" }),
         )
         assertNotNull(rendered)
-        assertTrue(rendered!!.contains("today-"))
-        assertFalse(rendered.contains("week-should-not-steal-"))
-        assertFalse(rendered.contains("month-should-not-steal-"))
+        fun lines(of: String) = Regex("- $of-[0-9]").findAll(rendered!!).count()
+        assertTrue(rendered, lines("today") >= lines("yest") && lines("yest") >= 1)
+        assertTrue(rendered, lines("week") <= 1 && lines("month") <= 1)
     }
 
     @Test

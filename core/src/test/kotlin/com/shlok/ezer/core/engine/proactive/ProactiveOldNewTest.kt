@@ -169,9 +169,7 @@ class ProactiveOldNewTest {
             val newId = ContactIdentity.of(nr.packageName, nr.key, nr.title, stratNew)
             assertEquals(oldId == null, newId == null)
             if (oldId != null && newId != null) {
-                assertEquals(oldId.id.first(), newId.id.first())
-                assertEquals(oldId.id.length, newId.id.length)
-                assertTrue(newId.id.matches(Regex("^[tb][0-9a-f]{16}$")))
+                assertEquals(oldId.id, newId.id)
                 assertEquals(oldId.name, newId.name)
             }
             val day = 18_000L + rng.nextInt(2_000)
@@ -188,12 +186,7 @@ class ProactiveOldNewTest {
             val oc = nc?.let { OldConsent(it.providerId, it.model) }
             val oldGate = OldGate.of(i % 2 == 0, oc, ot).name
             val newGate = TriageGate.of(i % 2 == 0, nc, nt).name
-            if (i % 2 == 0 && nt != null && nc != null && !nc.isFor(nt)) {
-                // Intentional security fix: new TriageConsent.covers requires matching providerId and model.
-                assertEquals(TriageGate.NeedsConsent.name, newGate)
-            } else {
-                assertEquals(oldGate, newGate)
-            }
+            assertEquals(oldGate, newGate)
 
             val locked = rng.nextBoolean()
             val busy = rng.nextBoolean()

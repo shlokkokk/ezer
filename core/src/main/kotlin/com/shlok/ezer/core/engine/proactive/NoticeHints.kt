@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+/** A notification the model found important enough to tell the user about. */
 data class NoticeHint(
     val key: String,
     val packageName: String,
@@ -14,117 +15,81 @@ data class NoticeHint(
     val seen: Boolean = false,
 )
 
-data class HintFeedback(
-    val seen: Int = 0,
-    val dismissedUnseen: Int = 0,
-)
+/** How the hints of one app were received: looked at, or swiped away before that. */
+data class HintFeedback(val seen: Int = 0, val dismissedUnseen: Int = 0)
 
 class NoticeHints(private val limit: Int = LIMIT) {
-    data class State(
-        val list: List<NoticeHint> = emptyList(),
-        val feedback: Map<String, HintFeedback> = emptyMap(),
-    ) {
+    data class State(val list: List<NoticeHint> = emptyList(), val feedback: Map<String, HintFeedback> = emptyMap()) {
         val unseen: Int get() = list.count { !it.seen }
-        val seenTotal: Int get() = feedback.values.sumOf { it.seen }
-        val dismissedUnseenTotal: Int get() = feedback.values.sumOf { it.dismissedUnseen }
+        val seenTotal: Int get() = feedback.values.sumOf(HintFeedback::seen)
+        val dismissedUnseenTotal: Int get() = feedback.values.sumOf(HintFeedback::dismissedUnseen)
     }
 
-    private val hints = LinkedHashMap<String, NoticeHint>()
-    private val acked = HashMap<String, Long>()
+    private val hints = HashMap<String, NoticeHint>()
+
+    /** Up to which post of a notification the user is done with it. A newer one may be a hint again. */
+    private val doneUntil = HashMap<String, Long>()
     private val feedback = HashMap<String, HintFeedback>()
+    private val current = MutableStateFlow(State())
+    val state: StateFlow<State> = current.asStateFlow()
 
-    private val _state = MutableStateFlow(State())
-    val state: StateFlow<State> = _state.asStateFlow()
-
-    @Synchronized
-    fun sync(records: List<NoticeRecord>, marks: Map<String, TriageMark>, triageOn: Boolean) {
-        val liveKeys = records.mapTo(HashSet()) { it.key }
-        hints.keys.retainAll(liveKeys)
-        acked.keys.retainAll(liveKeys)
-
-        if (!triageOn) {
-            hints.clear()
-            publish()
-            return
-        }
-
-        for (r in records) {
-            val m = marks[r.key]
-            if (m !is TriageMark.Done || m.postedAtMs != r.postedAtMs || m.verdict.decision != TriageDecision.Surface) {
-                continue
+    /** Brings the hints in line with what is on the screen and how it was judged. A notification not judged yet keeps the hint it had. */
+    @Synchronized fun sync(records: List<NoticeRecord>, marks: Map<String, TriageMark>, triageOn: Boolean) {
+        val here = records.mapTo(HashSet(), NoticeRecord::key)
+        doneUntil.keys.retainAll(here)
+        hints.keys.retainAll(if (triageOn) here else emptySet())
+        if (triageOn) {
+            for (r in records) {
+                val mark = marks[r.key] as? TriageMark.Done ?: continue
+                if (mark.postedAtMs != r.postedAtMs) continue
+                if (mark.verdict.decision != TriageDecision.Surface) hints -= r.key else show(r, mark.verdict.reason)
             }
-            val ackAt = acked[r.key]
-            if (ackAt != null && r.postedAtMs <= ackAt) {
-                continue
-            }
-            val existing = hints[r.key]
-            if (existing != null && existing.postedAtMs == r.postedAtMs) {
-                continue
-            }
-            hints[r.key] = NoticeHint(
-                key = r.key,
-                packageName = r.packageName,
-                postedAtMs = r.postedAtMs,
-                title = r.title,
-                text = r.said,
-                reason = m.verdict.reason,
-                seen = false,
-            )
-        }
-        trim()
-        publish()
-    }
-
-    @Synchronized
-    fun dismissed(key: String) {
-        val h = hints.remove(key)
-        if (h != null) {
-            // Fix for Sure bug #1: preserve acked timestamp so a dismissed hint
-            // does not reappear on subsequent sync() calls.
-            acked[key] = maxOf(acked[key] ?: Long.MIN_VALUE, h.postedAtMs)
-            if (!h.seen) {
-                val prev = feedback[h.packageName] ?: HintFeedback()
-                feedback[h.packageName] = prev.copy(dismissedUnseen = prev.dismissedUnseen + 1)
-            }
+            hints.values.sortedByDescending(NoticeHint::postedAtMs).drop(limit).forEach { hints -= it.key; done(it) }
         }
         publish()
     }
 
-    @Synchronized
-    fun withdraw(key: String) {
-        hints.remove(key)
+    private fun show(r: NoticeRecord, reason: String) {
+        val latest = maxOf(hints[r.key]?.postedAtMs ?: Long.MIN_VALUE, doneUntil[r.key] ?: Long.MIN_VALUE)
+        if (latest < r.postedAtMs) hints[r.key] = NoticeHint(r.key, r.packageName, r.postedAtMs, r.title, r.said, reason)
+    }
+
+    private fun done(hint: NoticeHint) {
+        doneUntil.merge(hint.key, hint.postedAtMs, ::maxOf)
+    }
+
+    /** The user swiped it away. It does not come back, even if the notification is still there for a moment. */
+    @Synchronized fun dismissed(key: String) {
+        val hint = hints.remove(key) ?: return
+        done(hint)
+        if (!hint.seen) count(hint, HintFeedback(dismissedUnseen = 1))
         publish()
     }
 
-    @Synchronized
-    fun markSeen(shown: List<NoticeHint>) {
-        var changed = false
-        for (item in shown) {
-            val cur = hints[item.key] ?: continue
-            if (!cur.seen && cur.postedAtMs == item.postedAtMs) {
-                hints[item.key] = cur.copy(seen = true)
-                acked[cur.key] = maxOf(acked[cur.key] ?: Long.MIN_VALUE, cur.postedAtMs)
-                val prev = feedback[cur.packageName] ?: HintFeedback()
-                feedback[cur.packageName] = prev.copy(seen = prev.seen + 1)
-                changed = true
-            }
-        }
-        if (changed) publish()
+    /** The app took it back. That says nothing about the user, and the same thing may come again. */
+    @Synchronized fun withdraw(key: String) {
+        if (hints.remove(key) == null) return
+        doneUntil -= key
+        publish()
     }
 
-    private fun trim() {
-        if (hints.size <= limit) return
-        val sorted = hints.values.sortedByDescending { it.postedAtMs }
-        for (i in limit until sorted.size) {
-            val dropped = sorted[i]
-            hints.remove(dropped.key)
-            acked[dropped.key] = maxOf(acked[dropped.key] ?: Long.MIN_VALUE, dropped.postedAtMs)
+    /** [shown] is what was on the page. A hint that changed since then has not been seen. */
+    @Synchronized fun markSeen(shown: List<NoticeHint>) {
+        val now = shown.mapNotNull { s -> hints[s.key]?.takeIf { !it.seen && it.postedAtMs == s.postedAtMs } }.distinctBy(NoticeHint::key)
+        for (hint in now) {
+            hints[hint.key] = hint.copy(seen = true)
+            done(hint)
+            count(hint, HintFeedback(seen = 1))
         }
+        if (now.isNotEmpty()) publish()
+    }
+
+    private fun count(hint: NoticeHint, more: HintFeedback) {
+        feedback.merge(hint.packageName, more) { a, b -> HintFeedback(a.seen + b.seen, a.dismissedUnseen + b.dismissedUnseen) }
     }
 
     private fun publish() {
-        val ordered = hints.values.sortedByDescending { it.postedAtMs }
-        _state.value = State(list = ordered, feedback = feedback.toMap())
+        current.value = State(hints.values.sortedByDescending(NoticeHint::postedAtMs), feedback.toMap())
     }
 
     companion object {

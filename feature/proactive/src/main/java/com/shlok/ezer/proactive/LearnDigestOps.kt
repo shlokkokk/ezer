@@ -216,10 +216,10 @@ internal fun LearnRunner.spanToDigest(now: Long): Triple<SpanKind, Long, Boolean
     auto(SpanKind.Week) {
         pool.dueWeek(
             today,
-            dayReady = { d, owed ->
+            waitForDay = { d, owed ->
                 (owed && (dayTries[d] ?: 0) < LearnTuning.DAY_TRIES_MAX) || (j != null && j.hasPending(startOf(d), startOf(d + 1), eligible))
             },
-            canTry = { !given(SpanKind.Week, it) },
+            skip = { given(SpanKind.Week, it) },
         )
     }?.let { return Triple(SpanKind.Week, it, false) }
     if (monthWanted) {
@@ -228,7 +228,7 @@ internal fun LearnRunner.spanToDigest(now: Long): Triple<SpanKind, Long, Boolean
         monthWanted = false
     }
     auto(SpanKind.Month) {
-        pool.dueMonth(today, weekReady = { w, owed -> owed && !given(SpanKind.Week, w) }, canTry = { !given(SpanKind.Month, it) })
+        pool.dueMonth(today, waitForWeek = { w, owed -> owed && !given(SpanKind.Week, w) }, skip = { given(SpanKind.Month, it) })
     }?.let { return Triple(SpanKind.Month, it, false) }
     return null
 }

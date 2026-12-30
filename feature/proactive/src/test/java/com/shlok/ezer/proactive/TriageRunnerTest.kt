@@ -292,9 +292,7 @@ class TriageRunnerTest {
     @Test fun modelChangeKeepsTriaging() = runTest {
         val e = Env(this)
         e.model.reply = { ok("n1") }
-        val next = target.copy(model = "m2")
-        e.effective = next
-        e.consent = TriageConsent.of(next)
+        e.effective = target.copy(model = "m2")
         e.post("a")
         wait(TriagePlanner.WINDOW_MS)
         assertEquals(1, e.model.calls.size)

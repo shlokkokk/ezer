@@ -80,7 +80,7 @@ class ProactiveRuntime(
     private val lock = ProactiveLockWatch({ ProactiveLockWatch.Reading(mainScreen.on, keyguard.isKeyguardLocked) }, scope)
 
     val inbox = NoticeInbox()
-    private val dedup: NoticeDedup = NoticeDedup.decode(prefs.dedup.orEmpty())
+    private val dedup: NoticeDedup = NoticeDedup.decode(prefs.dedup)
     
     private val live = LiveUpdates()
     private val policy = ProactiveLockPolicy(prefs.lastLockedAtMs)
