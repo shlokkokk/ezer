@@ -1,15 +1,18 @@
 package com.shlok.ezer.core.engine.skills
 
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
+import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.IOException
-import java.util.zip.GZIPInputStream
+import java.io.InputStream
 import java.util.zip.ZipInputStream
 
 class SkillFetch(private val http: OkHttpClient) {
@@ -27,66 +30,40 @@ class SkillFetch(private val http: OkHttpClient) {
     )
 
     fun fetch(source: String, now: Long, kind: String? = null): Fetched {
-        val trimmed = source.trim()
-        val gh = github(trimmed)
-        if (gh != null) {
-            require(SAFE_GH_SEGMENT.matches(gh.owner) && SAFE_GH_SEGMENT.matches(gh.repo)) { "invalid repository" }
-            val ref = gh.ref ?: defaultBranch(gh.owner, gh.repo)
-            require(SAFE_GH_REF.matches(ref) && !ref.contains("..")) { "invalid ref" }
-            val commit = commitSha(gh.owner, gh.repo, ref)
-            val zipUrl = "https://codeload.github.com/${gh.owner}/${gh.repo}/zip/$ref"
-            val bytes = download(zipUrl)
-            val raw = unpack(bytes) ?: throw IOException("not a zip archive")
-            val stripped = stripRoot(raw)
-            return Fetched(
-                tree = stripped,
-                focus = gh.path,
-                origin = SkillOrigin(
-                    kind = kind ?: SkillOrigin.KIND_GITHUB,
-                    url = "https://github.com/${gh.owner}/${gh.repo}",
-                    ref = ref,
-                    commit = commit,
-                    path = gh.path.ifEmpty { null },
-                    importedAt = now,
-                ),
-            )
-        }
-        if (trimmed.startsWith("https://")) {
-            val bytes = download(trimmed)
-            return fromBytes(
-                name = trimmed.substringAfterLast('/').substringBefore('?').ifEmpty { ImportCandidate.SKILL_FILE },
-                bytes = bytes,
-                now = now,
-                kind = kind ?: SkillOrigin.KIND_URL,
-                url = trimmed,
-            )
-        }
-        throw IllegalArgumentException("unsupported source")
+        val link = source.trim()
+        github(link)?.let { return fromGitHub(it, now, kind ?: SkillOrigin.KIND_GITHUB) }
+        require(link.startsWith("https://") || link.startsWith("http://")) { "unsupported source" }
+        val name = link.substringBefore('?').substringBefore('#').trimEnd('/').substringAfterLast('/')
+        return fromBytes(name, get(link, null, MAX_DOWNLOAD), now, kind ?: SkillOrigin.KIND_URL, link)
     }
 
-    fun fromBytes(
-        name: String,
-        bytes: ByteArray,
-        now: Long,
-        kind: String = SkillOrigin.KIND_FILE,
-        url: String? = null,
-    ): Fetched {
-        val unpacked = unpack(bytes)
-        if (unpacked != null) {
-            val stripped = stripRoot(unpacked)
-            return Fetched(
-                tree = stripped,
-                focus = "",
-                origin = SkillOrigin(kind = kind, url = url, path = name.ifEmpty { null }, importedAt = now),
-            )
-        }
-        val rawName = name.substringAfterLast('/').substringAfterLast('\\')
-        val safeName = if (SkillTree.safe(rawName)) rawName else ImportCandidate.SKILL_FILE
-        return Fetched(
-            tree = mapOf(safeName to bytes),
-            focus = safeName,
-            origin = SkillOrigin(kind = kind, url = url, path = safeName, importedAt = now),
-        )
+    /** An archive, or one text. The names of a branch and a commit are only good to know, so a skill still comes when GitHub does not tell them. */
+    private fun fromGitHub(at: GitHubRef, now: Long, kind: String): Fetched {
+        require(at.ref == null || ".." !in at.ref) { "unsupported source" }
+        val api = "https://api.github.com/repos/${at.owner}/${at.repo}"
+        val ref = at.ref ?: ifTold { json.parseToJsonElement(get(api, "application/vnd.github+json", MAX_ANSWER).decodeToString()).let { ((it as? JsonObject)?.get("default_branch") as? JsonPrimitive)?.contentOrNull } }
+        val commit = ifTold { get("$api/commits/${ref ?: "HEAD"}", "application/vnd.github.sha", MAX_ANSWER).decodeToString().trim().takeIf(SHA::matches) }
+        val archive = get("https://codeload.github.com/${at.owner}/${at.repo}/zip/${commit ?: ref ?: "HEAD"}", null, MAX_DOWNLOAD)
+        val tree = stripRoot(unpack(archive) ?: throw IOException("not a zip archive"))
+        val path = at.path.trim('/')
+        val focus = if (path.substringAfterLast('/').equals(ImportCandidate.SKILL_FILE, ignoreCase = true)) path.substringBeforeLast('/', "") else path
+        return Fetched(tree, focus, SkillOrigin(kind = kind, url = "https://github.com/${at.owner}/${at.repo}", ref = ref, commit = commit, importedAt = now))
+    }
+
+    private fun ifTold(ask: () -> String?): String? = try {
+        ask()
+    } catch (_: IOException) {
+        null
+    } catch (_: SerializationException) {
+        null
+    }
+
+    fun fromBytes(name: String, bytes: ByteArray, now: Long, kind: String = SkillOrigin.KIND_FILE, url: String? = null): Fetched {
+        val origin = SkillOrigin(kind = kind, url = url ?: name, importedAt = now)
+        unpack(bytes)?.let { return Fetched(it, "", origin) }
+        val last = name.substringAfterLast('/').substringAfterLast('\\')
+        val file = last.takeIf { SkillTree.safe(it) && it.substringAfterLast('.').lowercase() in TEXT_ENDINGS } ?: ImportCandidate.SKILL_FILE
+        return Fetched(mapOf(file to bytes), file, origin)
     }
 
     fun fromText(
@@ -99,66 +76,16 @@ class SkillFetch(private val http: OkHttpClient) {
         origin = SkillOrigin(kind = kind, importedAt = now),
     )
 
-    fun fromFolder(
-        name: String,
-        files: Map<String, ByteArray>,
-        now: Long,
-    ): Fetched {
-        val clean = LinkedHashMap<String, ByteArray>()
-        for ((rel, b) in files) {
-            if (!SkillTree.safe(rel)) continue
-            if (rel.split('/').any { it in SKIP }) continue
-            clean[rel] = b
-        }
-        return Fetched(
-            tree = clean,
-            focus = "",
-            origin = SkillOrigin(kind = SkillOrigin.KIND_FOLDER, path = name.ifEmpty { null }, importedAt = now),
-        )
-    }
+    fun fromFolder(name: String, files: Map<String, ByteArray>, now: Long): Fetched =
+        Fetched(files.filterKeys(::keeps), "", SkillOrigin(kind = SkillOrigin.KIND_FOLDER, url = name, importedAt = now))
 
-    private fun defaultBranch(owner: String, repo: String): String {
-        val body = getText("https://api.github.com/repos/$owner/$repo", "application/vnd.github+json")
-        val obj = json.parseToJsonElement(body) as? JsonObject
-        val branch = (obj?.get("default_branch") as? JsonPrimitive)?.content
-        return branch?.takeIf { it.isNotBlank() } ?: throw IOException("no default branch")
-    }
-
-    private fun commitSha(owner: String, repo: String, ref: String): String {
-        if (SHA.matches(ref)) return ref
-        val body = getText("https://api.github.com/repos/$owner/$repo/commits/$ref", "application/vnd.github.sha").trim()
-        return body.takeIf { it.isNotEmpty() } ?: throw IOException("no commit")
-    }
-
-    private fun getText(url: String, accept: String): String {
-        val req = Request.Builder()
-            .url(url)
-            .header("Accept", accept)
-            .header("User-Agent", "Ezer")
-            .build()
-        http.newCall(req).execute().use { resp ->
-            if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
-            return resp.body?.string() ?: throw IOException("empty response")
-        }
-    }
-
-    private fun download(url: String): ByteArray {
-        val parsed = java.net.URI.create(url)
-        val host = parsed.host?.lowercase() ?: throw IllegalArgumentException("missing host")
-        if (parsed.scheme != "https") throw IllegalArgumentException("https required")
-        if (isDisallowedHost(host)) throw IllegalArgumentException("disallowed host")
-        val req = Request.Builder()
-            .url(url)
-            .header("User-Agent", "Ezer")
-            .build()
-        http.newCall(req).execute().use { resp ->
-            if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
-            val body = resp.body ?: throw IOException("empty response")
-            val contentLength = body.contentLength()
-            if (contentLength > MAX_DOWNLOAD) throw IOException("too large")
-            body.byteStream().use { input ->
-                return readBounded(input, MAX_DOWNLOAD, "too large")
-            }
+    private fun get(url: String, accept: String?, limit: Long): ByteArray {
+        val request = Request.Builder().url(url).header("User-Agent", "Ezer").apply { if (accept != null) header("Accept", accept) }.build()
+        return http.newCall(request).execute().use { answer ->
+            if (!answer.isSuccessful) throw IOException("HTTP ${answer.code}")
+            val body = answer.body ?: throw IOException("empty response")
+            if (body.contentLength() > limit) throw IOException("too large")
+            readBounded(body.byteStream(), limit, "too large")
         }
     }
 
@@ -167,27 +94,15 @@ class SkillFetch(private val http: OkHttpClient) {
         const val MAX_UNPACKED: Long = 200L shl 20
         const val MAX_ENTRIES: Int = 20_000
 
+        private const val MAX_ANSWER = 256L shl 10
+        private val TEXT_ENDINGS = setOf("md", "mdc", "markdown")
         private val json = Json { ignoreUnknownKeys = true }
         private val SHA = Regex("[0-9a-f]{40}")
-        private val SAFE_GH_SEGMENT = Regex("^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$")
-        private val SAFE_GH_REF = Regex("^[A-Za-z0-9][A-Za-z0-9_./-]{0,199}$")
         private val OWNER_REPO = Regex("([A-Za-z0-9][A-Za-z0-9-]{0,38})/([A-Za-z0-9_.-]{1,100}?)(?:\\.git)?(?:@(\\S+))?")
         private val SKIP = setOf("node_modules", ".git", "__pycache__", ".venv", "venv")
 
-        private fun isDisallowedHost(host: String): Boolean {
-            if (host == "localhost" || host.endsWith(".localhost") || host.endsWith(".local")) return true
-            val addrs = try {
-                java.net.InetAddress.getAllByName(host)
-            } catch (_: Exception) {
-                return false
-            }
-            return addrs.any { addr ->
-                addr.isLoopbackAddress || addr.isLinkLocalAddress || addr.isSiteLocalAddress || addr.isAnyLocalAddress
-            }
-        }
-
         fun github(source: String): GitHubRef? {
-            val s = source.trim()
+            val s = source.trim().removeSuffix("/")
             OWNER_REPO.matchEntire(s)?.let { m ->
                 return GitHubRef(m.groupValues[1], m.groupValues[2], m.groupValues[3].ifEmpty { null }, "")
             }
@@ -228,81 +143,40 @@ class SkillFetch(private val http: OkHttpClient) {
             maxEntries: Int = MAX_ENTRIES,
             maxUnpacked: Long = MAX_UNPACKED,
         ): Map<String, ByteArray>? {
-            if (bytes.size >= 2 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()) {
-                return unpackZip(bytes, maxEntries, maxUnpacked)
+            fun starts(vararg first: Int) = bytes.size > first.size && first.indices.all { bytes[it] == first[it].toByte() }
+            val input = ByteArrayInputStream(bytes)
+            return when {
+                starts('P'.code, 'K'.code) -> ZipInputStream(input).use { zip ->
+                    collect(zip, maxEntries, maxUnpacked, generateSequence { zip.nextEntry }.map { it.name to !it.isDirectory })
+                }
+                starts(0x1f, 0x8b) -> TarArchiveInputStream(GzipCompressorInputStream(input)).use { tar ->
+                    collect(tar, maxEntries, maxUnpacked, generateSequence { tar.nextEntry }.map { it.name to (it.isFile && !it.isSymbolicLink && !it.isLink) })
+                }
+                else -> null
             }
-            if (bytes.size >= 2 && bytes[0] == 0x1f.toByte() && bytes[1] == 0x8b.toByte()) {
-                return unpackTarGz(bytes, maxEntries, maxUnpacked)
-            }
-            return null
         }
 
+        private fun collect(input: InputStream, maxEntries: Int, maxUnpacked: Long, entries: Sequence<Pair<String, Boolean>>): Map<String, ByteArray> {
+            val out = LinkedHashMap<String, ByteArray>()
+            var left = maxUnpacked
+            for ((written, isFile) in entries) {
+                val name = written.replace('\\', '/').removePrefix("./")
+                if (!isFile || !keeps(name)) continue
+                if (out.size == maxEntries) throw IOException("too many files")
+                out[name] = readBounded(input, left, "archive too large").also { left -= it.size }
+            }
+            return out
+        }
+
+        /** Takes away the one folder everything is in. */
         fun stripRoot(tree: Map<String, ByteArray>): Map<String, ByteArray> {
-            if (tree.isEmpty()) return tree
-            val roots = tree.keys.map { k ->
-                val idx = k.indexOf('/')
-                if (idx <= 0) return tree
-                k.substring(0, idx)
-            }.toSet()
-            if (roots.size != 1) return tree
-            val prefix = "${roots.first()}/"
-            val out = LinkedHashMap<String, ByteArray>(tree.size)
-            for ((k, v) in tree) out[k.removePrefix(prefix)] = v
-            return out
+            val root = tree.keys.firstOrNull()?.substringBefore('/', "")?.ifEmpty { null } ?: return tree
+            return if (tree.keys.all { it.startsWith("$root/") }) tree.mapKeys { it.key.removePrefix("$root/") } else tree
         }
 
-        private fun unpackZip(bytes: ByteArray, maxEntries: Int, maxUnpacked: Long): Map<String, ByteArray> {
-            val out = LinkedHashMap<String, ByteArray>()
-            var total = 0L
-            var entries = 0
-            ZipInputStream(ByteArrayInputStream(bytes)).use { zis ->
-                while (true) {
-                    val entry = zis.nextEntry ?: break
-                    entries++
-                    if (entries > maxEntries) throw IOException("too many files")
-                    if (entry.isDirectory) continue
-                    val name = entry.name
-                    if (!shouldKeep(name)) continue
-                    val data = readBounded(zis, maxUnpacked - total, "archive too large")
-                    total += data.size
-                    if (total > maxUnpacked) throw IOException("archive too large")
-                    out[name] = data
-                }
-            }
-            return out
-        }
+        private fun keeps(path: String) = SkillTree.safe(path) && !path.startsWith("__MACOSX/") && path.split('/').none { it in SKIP }
 
-        private fun unpackTarGz(bytes: ByteArray, maxEntries: Int, maxUnpacked: Long): Map<String, ByteArray> {
-            val out = LinkedHashMap<String, ByteArray>()
-            var total = 0L
-            var entries = 0
-            GZIPInputStream(ByteArrayInputStream(bytes)).use { gz ->
-                TarArchiveInputStream(gz).use { tis ->
-                    while (true) {
-                        val entry = tis.nextEntry ?: break
-                        entries++
-                        if (entries > maxEntries) throw IOException("too many files")
-                        if (!entry.isFile || entry.isSymbolicLink || entry.isLink) continue
-                        val name = entry.name
-                        if (!shouldKeep(name)) continue
-                        val data = readBounded(tis, maxUnpacked - total, "archive too large")
-                        total += data.size
-                        if (total > maxUnpacked) throw IOException("archive too large")
-                        out[name] = data
-                    }
-                }
-            }
-            return out
-        }
-
-        private fun shouldKeep(name: String): Boolean {
-            if (!SkillTree.safe(name)) return false
-            if (name.startsWith("__MACOSX/")) return false
-            if (name.split('/').any { it in SKIP }) return false
-            return true
-        }
-
-        internal fun readBounded(input: java.io.InputStream, maxBytes: Long, message: String): ByteArray {
+        internal fun readBounded(input: InputStream, maxBytes: Long, message: String): ByteArray {
             val out = ByteArrayOutputStream()
             val buf = ByteArray(8192)
             var total = 0L

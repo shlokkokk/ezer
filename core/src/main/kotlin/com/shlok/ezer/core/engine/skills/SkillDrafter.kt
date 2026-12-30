@@ -3,12 +3,14 @@ package com.shlok.ezer.core.engine.skills
 import com.shlok.ezer.core.action.PREVIEWED
 import com.shlok.ezer.core.engine.knowledge.FrontMatter
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.knowledge.PERSONAL_KIND
 import com.shlok.ezer.core.engine.memory.SensitiveFilter
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
+import com.shlok.ezer.core.net.jsonObjectOrNull
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.safety.verify.AnswerSource
@@ -16,9 +18,8 @@ import com.shlok.ezer.core.tool.ToolIndex
 import com.shlok.ezer.core.tool.Verb
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
 
 val ACTION_VERBS: Set<Verb> = setOf(
     Verb.Tap,
@@ -60,95 +61,22 @@ object Eligibility {
         ) {
             return "skill_saved"
         }
-        val actionCount = events.count { it is RunEvent.ToolResult && tools.verb(it.tool) in ACTION_VERBS }
+        val actionCount = events.count { it is RunEvent.ToolResult && tools.verb(it.tool) in ACTION_VERBS && !it.resultJson.contains("\"ok\":false") }
         if (actionCount < MIN_ACTIONS) return "too_few_actions"
         interrupted(events)?.let { return it }
         if (followedPersonalSkill != null) return "followed_personal_skill"
         return null
     }
 
+    /** Why a task is not one Ezer did by itself, so nothing can be learned from it. */
     fun interrupted(events: List<RunEvent>): String? {
-        for (e in events) {
-            if (e is RunEvent.Takeover && e.outcome == "skipped") return "takeover_skipped"
-            if (e is RunEvent.Takeover && e.outcome == "user_finished") return "takeover_user_finished"
-            if (e is RunEvent.Confirmation && e.decision in DECLINED) return "confirmation_declined"
+        val takeovers = events.filterIsInstance<RunEvent.Takeover>().map { it.outcome }
+        return when {
+            "skipped" in takeovers -> "takeover_skipped"
+            "user_finished" in takeovers -> "takeover_user_finished"
+            events.any { it is RunEvent.Confirmation && it.decision in DECLINED } -> "confirmation_declined"
+            else -> null
         }
-        return null
-    }
-}
-
-data class ActionLine(
-    val step: Int,
-    val tool: String,
-    val target: String? = null,
-    val where: String? = null,
-    val changed: Boolean? = null,
-    val error: String? = null,
-    val typed: Boolean = false,
-)
-
-object ActionDigest {
-    private val json = Json { ignoreUnknownKeys = true }
-
-    fun of(events: List<RunEvent>, tools: ToolIndex, maxLines: Int = 60): List<ActionLine> {
-        val targetsByCall = LinkedHashMap<String, RunEvent.ActionTarget>()
-        for (e in events) {
-            if (e is RunEvent.ActionTarget && e.callId != null) {
-                targetsByCall[e.callId] = e
-            }
-        }
-        val out = mutableListOf<ActionLine>()
-        var lastPlace: String? = null
-        for (e in events) {
-            if (e is RunEvent.Observed) {
-                val p = e.place?.name?.takeIf { it.isNotBlank() }
-                if (p != null) lastPlace = p
-                continue
-            }
-            if (e !is RunEvent.ToolResult) continue
-            val verb = tools.verb(e.tool) ?: continue
-            if (verb !in ACTION_VERBS || out.size >= maxLines) continue
-            val t = e.callId?.let(targetsByCall::get)
-            val err = parseError(e.resultJson)
-            out.add(
-                ActionLine(
-                    step = e.step,
-                    tool = e.tool,
-                    target = t?.target?.name?.takeIf { it.isNotBlank() },
-                    where = t?.before?.packageName?.takeIf { it.isNotBlank() } ?: lastPlace,
-                    changed = e.changed,
-                    error = err,
-                    typed = verb == Verb.TypeText,
-                ),
-            )
-        }
-        return out
-    }
-
-    fun render(lines: List<ActionLine>): String = lines.joinToString("\n") { l ->
-        buildString {
-            append("${l.step}. ${l.tool}")
-            if (l.target != null) append(" \"${l.target}\"")
-            if (l.typed) append(" type <input>")
-            if (l.where != null) append(" in ${l.where}")
-            when {
-                l.error != null -> append(" error: ${l.error}")
-                l.changed == true -> append(" applied")
-                l.changed == false -> append(" screen unchanged")
-            }
-        }
-    }
-
-    private fun parseError(raw: String): String? = try {
-        val obj = json.parseToJsonElement(raw) as? JsonObject ?: return null
-        val ok = (obj["ok"] as? JsonPrimitive)?.booleanOrNull
-        if (ok == false) {
-            (obj["error"] as? JsonPrimitive)?.content ?: "failed"
-        } else {
-            null
-        }
-    } catch (_: Exception) {
-        null
     }
 }
 
@@ -172,132 +100,116 @@ sealed interface DraftResult {
     data class Dropped(val reason: String) : DraftResult
 }
 
+/** Writes a skill from a task that went well, or repairs one that did not fit. What the user typed, named or paid stays out of both. */
 class SkillDrafter(private val model: ChatModel) {
-    suspend fun draft(
-        input: DraftInput,
-        existing: PersonalSkills,
-        catalog: GuideCatalog,
-    ): DraftResult {
-        val literals = SkillRedactor.literals(input.goal, emptyList()) +
-            SkillRedactor.textLiterals(listOf(input.answer) + input.sources.flatMap { listOfNotNull(it.place, it.title, it.source) })
-        val keepDigits = SkillRedactor.digitRuns(existingSkills(existing, catalog))
-        val digest = ActionDigest.render(ActionDigest.of(input.events, input.tools))
-        val userPrompt = buildString {
-            appendLine("Goal: ${SkillRedactor.redact(input.goal, literals)}")
-            appendLine()
-            appendLine("Final answer: ${SkillRedactor.redact(input.answer, literals)}")
-            appendLine()
-            appendLine("Available tools: ${input.toolNames.sorted().joinToString(", ")}")
-            appendLine()
-            appendLine("Existing personal skills:")
-            appendLine(existingSkills(existing, catalog).ifEmpty { "(none)" })
-            appendLine()
-            appendLine("Action list:")
-            appendLine(digest)
-        }
-        val raw = try {
-            model.complete(PROMPT, listOf(Message(Role.User, listOf(Part.Text(userPrompt)), Author.Ezer)), emptyList())
-                .parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            return DraftResult.Dropped("model_error")
-        }
-        var md = stripFence(raw)
-        md = SkillRedactor.redact(md, literals)
-        md = SkillRedactor.scrubNumbers(md, keepDigits)
-        if (SensitiveFilter.hit(md) != null) return DraftResult.Dropped("sensitive")
-        val problem = validate(md, input.toolNames, scriptTool = null, runnableScripts = emptySet())
-        if (problem != null) return DraftResult.Dropped(problem)
+    suspend fun draft(input: DraftInput, existing: PersonalSkills, catalog: GuideCatalog): DraftResult {
+        val private = Private(input, knownDigits(catalog))
+        val answer = ask(PROMPT, private.clean(request(input)) + "\n" + existingSkills(existing)) ?: return DraftResult.Dropped("model_error")
+        val redacted = private.redact(answer)
+        if (SensitiveFilter.hit(redacted) != null) return DraftResult.Dropped("sensitive")
+        val updates = (FrontMatter.parse(redacted).first["updates"] as? String)?.trim()?.ifEmpty { null }
+        val text = PersonalSkills.withoutField(private.scrub(redacted), "updates")
+        problem(text, input, catalog)?.let { return it }
 
-        val (fm, _) = FrontMatter.parse(md)
-        val name = (fm["name"] as? String)?.trim().orEmpty()
-        val updates = (fm["updates"] as? String)?.trim()?.takeIf { it.isNotEmpty() }
-        md = PersonalSkills.withField(md, "learned_from", input.runId)
-
-        val targetName = updates ?: name
-        val existingSkill = existing.get(targetName)
-        if (updates == null && existingSkill != null) {
-            return DraftResult.Dropped("name_taken")
-        }
-        val replacesPending = existing.drafts().entries.firstOrNull { it.value.name == targetName }?.key
-        val isUpdateOf = if (existingSkill != null) updates else null
+        val draft = existing.drafts().entries.firstOrNull { it.value.name == updates }
+        val changes = if (draft != null) draft.value.replacesDraftOf else updates?.takeIf { existing.get(it)?.standardImport == false }
+        val ownName = FrontMatter.parse(text).first["name"] as String
+        if (draft == null && changes == null && isTaken(ownName, existing, catalog)) return DraftResult.Dropped("name_taken")
+        val name = draft?.value?.name ?: changes ?: ownName
         val skill = PersonalSkill(
-            name = targetName,
-            markdown = md,
+            name = name,
+            markdown = PersonalSkills.withField(PersonalSkills.withName(text, name), "learned_from", input.runId),
             status = SkillStatus.pending,
             learnedFrom = input.runId,
-            replacesDraftOf = if (existingSkill != null) updates else null,
-            createdAt = 0L,
+            replacesDraftOf = changes,
+            createdAt = input.events.lastOrNull()?.atMs ?: 0L,
             outcomes = emptyList(),
-            baseHash = existingSkill?.let { PersonalSkills.fingerprint(it.markdown) },
+            baseHash = changes?.let(existing::get)?.let { PersonalSkills.fingerprint(it.markdown) },
         )
-        return DraftResult.Draft(skill = skill, isUpdateOf = isUpdateOf, replacesPending = replacesPending)
+        return DraftResult.Draft(skill, isUpdateOf = changes, replacesPending = draft?.key)
     }
 
-    suspend fun repair(
-        input: DraftInput,
-        skill: PersonalSkill,
-        catalog: GuideCatalog,
-    ): DraftResult {
-        if (skill.standardImport) return DraftResult.Dropped("imported")
-        val keepDigits = SkillRedactor.digitRuns(skill.markdown)
-        val digest = ActionDigest.render(ActionDigest.of(input.events, input.tools))
-        val userPrompt = buildString {
-            appendLine("Available tools: ${input.toolNames.sorted().joinToString(", ")}")
-            appendLine()
-            appendLine("Current skill:")
-            appendLine(skill.markdown)
-            appendLine()
-            appendLine("Action list:")
-            appendLine(digest)
-        }
-        val raw = try {
-            model.complete(REPAIR_PROMPT, listOf(Message(Role.User, listOf(Part.Text(userPrompt)), Author.Ezer)), emptyList())
-                .parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            return DraftResult.Dropped("model_error")
-        }
-        val stripped = stripFence(raw).trim()
-        if (stripped.equals(SkillRepair.UNCHANGED, ignoreCase = true)) {
-            return DraftResult.Dropped("unchanged")
-        }
-        var repaired = SkillRepair.keep(skill.markdown, stripped)
-        repaired = SkillRedactor.scrubNumbers(repaired, keepDigits)
-        val problem = validate(repaired, input.toolNames, scriptTool = null, runnableScripts = emptySet())
-        if (problem != null) return DraftResult.Dropped(problem)
+    private fun isTaken(name: String, existing: PersonalSkills, catalog: GuideCatalog) =
+        existing.get(name) != null || existing.pending().any { it.name == name } || catalog.items.any { it.name == name }
 
-        val visited = input.sources.mapNotNull { it.place }.toSet()
-        if (SkillRepair.stranger(skill.markdown, repaired, visited) != null) {
-            return DraftResult.Dropped("stranger")
-        }
-        if (repaired.trim() == skill.markdown.trim()) {
-            return DraftResult.Dropped("unchanged")
-        }
+    suspend fun repair(input: DraftInput, skill: PersonalSkill, catalog: GuideCatalog): DraftResult {
+        if (skill.standardImport) return DraftResult.Dropped("imported")
+        val private = Private(input, knownDigits(catalog) + digits(skill.markdown))
+        val run = "Goal: ${input.goal}\n${actions(input)}"
+        val answer = ask(REPAIR_PROMPT, private.clean(run) + "\nThe skill:\n" + skill.markdown) ?: return DraftResult.Dropped("model_error")
+        if (answer.trim('.', ' ', '\n') == SkillRepair.UNCHANGED) return DraftResult.Dropped("unchanged")
+        val text = SkillRepair.keep(skill.markdown, private.clean(answer))
+        problem(text, input, catalog)?.let { return it }
+        val visited = input.events.filterIsInstance<RunEvent.Observed>().mapNotNull { it.place?.name }.toSet()
+        if (SkillRepair.stranger(skill.markdown, text, visited) != null) return DraftResult.Dropped("stranger")
+        if (written(text) == written(skill.markdown)) return DraftResult.Dropped("unchanged")
         return DraftResult.Draft(
-            skill = skill.copy(
-                markdown = repaired,
+            skill.copy(
+                markdown = text,
                 status = SkillStatus.pending,
-                learnedFrom = input.runId,
                 replacesDraftOf = skill.name,
+                createdAt = input.events.lastOrNull()?.atMs ?: 0L,
+                outcomes = emptyList(),
                 baseHash = PersonalSkills.fingerprint(skill.markdown),
             ),
             isUpdateOf = skill.name,
-            replacesPending = null,
         )
     }
 
-    private fun existingSkills(existing: PersonalSkills, catalog: GuideCatalog): String {
-        val active = existing.list().sortedBy { it.name }.map { "- ${it.name}" }
-        val pending = existing.pending().sortedBy { it.name }.map { "- ${it.name} (pending)" }
-        val bundled = catalog.items.filter { it.kind == "skill" }.sortedBy { it.name }.map { "- ${it.name}" }
-        return (active + pending + bundled).distinct().joinToString("\n")
+    private fun written(text: String) = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
+
+    private fun problem(text: String, input: DraftInput, catalog: GuideCatalog) =
+        validate(text, input.toolNames, input.tools.nameOf(Verb.RunBundledScript), catalog.runnableScripts())?.let(DraftResult::Dropped)
+
+    private suspend fun ask(role: String, request: String): String? = try {
+        val reply = model.complete(role, listOf(Message(Role.User, listOf(Part.Text(request)), Author.Ezer)), emptyList())
+        stripFence(reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text })
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
     }
+
+    /** Takes what belongs to this one user and task out of a text. Numbers that are part of an app's name stay. */
+    private class Private(input: DraftInput, private val keep: Set<String>) {
+        private val words = SkillRedactor.literals(input.goal, emptyList()) + SkillRedactor.textLiterals(typed(input))
+
+        fun redact(text: String) = SkillRedactor.redact(text, words)
+        fun scrub(text: String) = SkillRedactor.scrubNumbers(text, keep)
+        fun clean(text: String) = scrub(redact(text))
+
+        private fun typed(input: DraftInput): List<String> = input.events.filterIsInstance<RunEvent.ModelReply>()
+            .filter { input.tools.verb(it.tool) == Verb.TypeText }
+            .mapNotNull { (it.argsJson?.let(Json::jsonObjectOrNull)?.get("text") as? JsonPrimitive)?.contentOrNull }
+            .filter { it != HIDDEN }
+    }
+
+    private fun digits(text: String) = DIGITS.findAll(SkillRedactor.norm(text)).map { it.value }.toSet()
+
+    private fun knownDigits(catalog: GuideCatalog): Set<String> = catalog.items.filter { it.kind != PERSONAL_KIND }
+        .flatMap { listOf(it.name, it.display) + it.aliases }.flatMapTo(HashSet(), ::digits)
+
+    private fun existingSkills(existing: PersonalSkills): String {
+        val lines = (existing.list().sortedBy { it.name } + existing.pending().sortedBy { it.name }).map { skill ->
+            val fields = FrontMatter.parse(skill.markdown).first
+            "\n- ${skill.name}(${fields["display"] as? String ?: skill.name}): ${(fields["description"] as? String).orEmpty()}"
+        }
+        return "Existing personal skills (including drafts awaiting user approval):" + lines.joinToString("").ifEmpty { " none" }
+    }
+
+    private fun request(input: DraftInput): String = buildString {
+        appendLine("Run ID: ${input.runId}\nGoal: ${input.goal}\nFinal answer: ${input.answer}")
+        if (input.sources.isNotEmpty()) appendLine("Answer sources:")
+        for (s in input.sources) appendLine("- Step ${s.step} ${s.kind} ${s.place.orEmpty()}" + s.title?.let { " \"$it\"" }.orEmpty())
+        append(actions(input))
+    }
+
+    private fun actions(input: DraftInput) =
+        "Actions:\n${ActionDigest.render(ActionDigest.of(input.events, input.tools))}\nAvailable tools: ${input.toolNames.sorted().joinToString(", ")}"
 
     companion object {
         const val MAX_CHARS = 4000
+        private const val FENCE = "```"
 
         val SECTIONS: List<String> = listOf(
             "Entry point",
@@ -307,6 +219,9 @@ class SkillDrafter(private val model: ChatModel) {
             "When to stop and hand over to the user",
         )
 
+        /** What stands in the record for text that was typed into a password field. */
+        private const val HIDDEN = "***"
+        private val DIGITS = Regex("\\d{2,}")
         private val TOOL_MENTION = Regex("`([a-z][a-z0-9_]*)`")
         private val SCRIPT_PATH = Regex("[A-Za-z0-9_./-]*scripts/[A-Za-z0-9_./-]+\\.(?:py|mjs|js|sh)(?![A-Za-z0-9_])")
 
@@ -317,66 +232,33 @@ class SkillDrafter(private val model: ChatModel) {
          * Strips a surrounding markdown code fence, including single-line fences
          * such as ```` ```foo``` ```` (fixes Sure bug 1).
          */
+        /** The text inside a code fence, or all of it. A model that ran out of room leaves the fence open. */
         fun stripFence(text: String): String {
-            val t = text.trim()
-            if (!t.startsWith("```")) return t
-            val firstNewline = t.indexOf('\n')
-            if (firstNewline < 0) {
-                if (t.length >= 6 && t.endsWith("```")) {
-                    return t.substring(3, t.length - 3).trim()
-                }
-                return t
-            }
-            val lastFence = t.lastIndexOf("\n```")
-            if (lastFence <= firstNewline) return t
-            val after = t.substring(lastFence + 4).trim()
-            if (after.isNotEmpty()) return t
-            return t.substring(firstNewline + 1, lastFence).trim()
+            val whole = text.trim()
+            if (!whole.startsWith(FENCE)) return whole
+            val inside = if ('\n' in whole) whole.substringAfter('\n') else whole.removePrefix(FENCE)
+            return inside.removeSuffix(FENCE).trim()
         }
 
-        /**
-         * Validates a skill markdown document.
-         * Note: intentionally preserves Sure bug 3 (backticked `scriptTool` in prose
-         * triggers `unrunnable_script`) as specified in the JOB 5 brief.
-         */
-        fun validate(
-            md: String,
-            toolNames: Set<String>,
-            scriptTool: String?,
-            runnableScripts: Set<String> = emptySet(),
-            userAsked: Boolean = false,
-        ): String? {
-            if (md.length > MAX_CHARS) return "too_long"
-            val (fm, body) = FrontMatter.parse(md)
-            val name = (fm["name"] as? String)?.trim().orEmpty()
-            if (name.isEmpty() || !PersonalSkills.NAME.matches(name)) return "invalid_name"
-            val desc = (fm["description"] as? String)?.trim().orEmpty()
-            if (desc.isEmpty()) return "missing_description"
-
-            val headings = body.lineSequence()
-                .filter { it.startsWith("## ") }
-                .map { it.removePrefix("## ").trim() }
-                .toList()
-            for (req in SECTIONS) {
-                if (headings.none { it.startsWith(req) }) return "missing_section"
+        fun validate(md: String, toolNames: Set<String>, scriptTool: String?, runnableScripts: Set<String> = emptySet(), userAsked: Boolean = false): String? {
+            val (fields, body) = FrontMatter.parse(md)
+            val headings = body.lines().filter { it.startsWith("## ") }.map { it.removePrefix("## ").trim() }
+            val mentioned = TOOL_MENTION.findAll(md).map { it.groupValues[1] }.toSet()
+            return when {
+                (fields["name"] as? String)?.matches(PersonalSkills.NAME) != true -> "invalid_name"
+                (fields["description"] as? String).isNullOrBlank() -> "missing_description"
+                SECTIONS.any { section -> headings.none { it.startsWith(section) } } -> "missing_section"
+                md.length > MAX_CHARS -> "too_long"
+                !toolNames.containsAll(mentioned) -> "unknown_tool"
+                scriptTool in mentioned && !scriptsRun(md, runnableScripts) -> "unrunnable_script"
+                !userAsked && SensitiveFilter.hit(md) != null -> "sensitive"
+                else -> null
             }
+        }
 
-            if (toolNames.isNotEmpty()) {
-                for (m in TOOL_MENTION.findAll(body)) {
-                    val tok = m.groupValues[1]
-                    if (tok !in toolNames) return "unknown_tool"
-                }
-            }
-
-            if (scriptTool != null && "`$scriptTool`" in body && runnableScripts.isEmpty()) {
-                return "unrunnable_script"
-            }
-            for (m in SCRIPT_PATH.findAll(body)) {
-                if (m.value !in runnableScripts) return "unrunnable_script"
-            }
-
-            if (!userAsked && SensitiveFilter.hit(md) != null) return "sensitive"
-            return null
+        private fun scriptsRun(md: String, runnable: Set<String>): Boolean {
+            val named = SCRIPT_PATH.findAll(md).map { it.value }.toList()
+            return named.isNotEmpty() && named.all { path -> runnable.any { it == path || it.endsWith("/$path") } }
         }
     }
 }

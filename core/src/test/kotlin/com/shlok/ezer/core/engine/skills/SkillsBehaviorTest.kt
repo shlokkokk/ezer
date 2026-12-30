@@ -117,7 +117,7 @@ class SkillsBehaviorTest {
             "requirements.txt" to "pillow>=10.0\nrequests\n".toByteArray(),
             "package.json" to """{"dependencies":{"zod":"^3.0"}}""".toByteArray(),
         )
-        val manifest = SkillDeps.manifest("Run ffmpeg to convert", files)
+        val manifest = SkillDeps.manifest("Run `ffmpeg` to convert", files)
         assertEquals(3, manifest.size)
         val needs = manifest.first().needs
         assertTrue("apk:ffmpeg" in needs)

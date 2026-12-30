@@ -67,151 +67,86 @@ object SkillDeps {
     private val JS_IMPORT = Regex("(?:require\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)|(?:^|\\s)(?:import|export)\\s[^'\"]*?from\\s*['\"]([^'\"]+)['\"])")
     private val PIP_INSTALL = Regex("pip3?[ \\t]+install[ \\t]+([^\\n`&|;]+)")
     private val NPM_INSTALL = Regex("npm[ \\t]+(?:install|i)[ \\t]+(?:-g[ \\t]+)?([^\\n`&|;]+)")
-    private val FENCE = Regex("(?s)```.*?```")
-    private val INLINE_CODE = Regex("`([^`\\n]+)`")
+    private val INLINE_CODE = Regex("`([^`]+)`")
+    private val COMMAND_WORDS = COMMANDS.map { (word, need) -> Regex("(?<![\\w/.-])" + Regex.escape(word) + "(?![\\w-])") to need }
 
+    /** What runs this file: its ending says so, or else its first line. */
     fun interpreter(rel: String, bytes: ByteArray): String? {
-        val ext = rel.substringAfterLast('/', rel).substringAfterLast('.', "").lowercase()
-        when (ext) {
-            "py" -> return PYTHON
-            "js", "mjs", "cjs" -> return NODE
-            "bash" -> return BASH
-            "sh" -> {
-                val head = headString(bytes)
-                return if (head.startsWith("#!") && "bash" in head.lineSequence().first().lowercase()) BASH else SH
-            }
-        }
-        val head = headString(bytes)
-        if (head.startsWith("#!")) {
-            val first = head.lineSequence().first().lowercase()
-            return when {
+        val first = bytes.copyOf(minOf(bytes.size, 200)).decodeToString().lineSequence().first().trimEnd().takeIf { it.startsWith("#!") }.orEmpty()
+        return when (rel.substringAfterLast('/').substringAfterLast('.', "").lowercase()) {
+            "py" -> PYTHON
+            "js", "mjs", "cjs" -> NODE
+            "bash" -> BASH
+            "sh" -> if ("bash" in first) BASH else SH
+            else -> when {
                 "python" in first -> PYTHON
                 "node" in first -> NODE
                 "bash" in first -> BASH
-                "/sh" in first || " sh" in first -> SH
+                first.endsWith("/sh") || first.endsWith(" sh") -> SH
                 else -> null
             }
         }
-        return null
     }
 
     fun manifest(markdown: String, files: Map<String, ByteArray>): List<ScriptEntry> {
-        val candidates = LinkedHashMap<String, String>()
-        for ((rel, bytes) in files) {
-            if ("node_modules" in rel || "__pycache__" in rel) continue
-            val interp = interpreter(rel, bytes) ?: continue
-            candidates[rel] = interp
-        }
-        if (candidates.isEmpty()) return emptyList()
-        val required = needs(markdown, files, candidates.values.toSet())
-        return candidates.entries
-            .map { (file, interp) ->
-                ScriptEntry(file = file, runnable = true, needs = required, interpreter = interp)
-            }
-            .sortedBy { it.file }
+        val scripts = files.toSortedMap().filterKeys { path -> path.split('/').none { it == "node_modules" || it == "__pycache__" } }
+            .mapNotNull { (path, bytes) -> interpreter(path, bytes)?.let { path to it } }
+        if (scripts.isEmpty()) return emptyList()
+        val needs = needs(markdown, files, scripts.map { it.second }.toSet())
+        return scripts.map { (path, interpreter) -> ScriptEntry(file = path, runnable = true, needs = needs, interpreter = interpreter) }
     }
 
+    /** What the scripts import, what the lists name, and what the commands in code call or install. Plain words are not commands. */
     fun needs(markdown: String, files: Map<String, ByteArray>, interpreters: Set<String>): List<String> {
-        val out = LinkedHashSet<String>()
-        if (BASH in interpreters) out.add("apk:bash")
-
-        val localPyModules = files.keys
-            .filter { it.endsWith(".py") }
-            .flatMap { path ->
-                val base = path.substringAfterLast('/').removeSuffix(".py")
-                val pkg = path.substringBeforeLast('/', "").substringAfterLast('/').ifEmpty { null }
-                listOfNotNull(base, pkg)
-            }
-            .toSet()
-
-        val pySpecs = LinkedHashMap<String, String>()
-        fun addPy(spec: String, module: String? = null) {
-            val clean = spec.trim()
-            if (clean.isEmpty() || clean.startsWith("-")) return
-            val base = pipBase(clean).lowercase()
-            if (base.isEmpty()) return
-            val value = if (module != null) "$clean=$module" else clean
-            val existing = pySpecs[base]
-            if (existing == null || ('=' !in existing && '=' in value)) {
-                pySpecs[base] = value
-            }
-        }
-
-        val combinedText = StringBuilder(markdown).append('\n')
-        for ((rel, bytes) in files) {
-            if ("node_modules" in rel || "__pycache__" in rel) continue
-            val name = rel.substringAfterLast('/').lowercase()
-            val text = bytes.toString(Charsets.UTF_8)
+        val found = LinkedHashSet<String>()
+        if (BASH in interpreters) found += "apk:bash"
+        val own = files.keys.flatMapTo(HashSet()) { it.removeSuffix(".py").split('/') }
+        for ((path, bytes) in files) {
+            val text = bytes.decodeToString()
+            val name = path.substringAfterLast('/').lowercase()
             when {
-                name == "requirements.txt" -> {
-                    for (raw in text.lineSequence()) {
-                        val line = raw.substringBefore('#').trim()
-                        if (line.isNotEmpty() && !line.startsWith("-")) addPy(line)
-                    }
-                }
-                name == "package.json" -> {
-                    parseJsonObject(text)?.get("dependencies")?.let { deps ->
-                        if (deps is JsonObject) {
-                            for (dep in deps.keys) {
-                                if (dep.isNotBlank()) out.add("npm:$dep")
-                            }
-                        }
-                    }
-                }
-                rel.endsWith(".py") -> {
-                    for (m in PY_IMPORT.findAll(text)) {
-                        val mod = m.groupValues[1]
-                        if (mod in PY_STDLIB || mod in localPyModules) continue
-                        val pkg = PIP_NAMES[mod] ?: mod
-                        addPy(pkg, module = mod)
-                    }
-                    combinedText.append(text).append('\n')
-                }
-                rel.endsWith(".js") || rel.endsWith(".mjs") || rel.endsWith(".cjs") || rel.endsWith(".ts") -> {
-                    for (m in JS_IMPORT.findAll(text)) {
-                        val spec = m.groupValues[1].ifEmpty { m.groupValues[2] }
-                        val pkg = nodePackage(spec) ?: continue
-                        out.add("npm:$pkg")
-                    }
-                    combinedText.append(text).append('\n')
-                }
-                else -> {
-                    val interp = interpreter(rel, bytes)
-                    if (interp == SH || interp == BASH) {
-                        combinedText.append(text).append('\n')
-                    }
-                }
+                name == "requirements.txt" -> text.lines().map { it.substringBefore('#').substringBefore(';').filterNot(Char::isWhitespace) }
+                    .filter { it.isNotEmpty() && !it.startsWith("-") }.mapTo(found) { "py:$it" }
+                name == "package.json" -> (parseJsonObject(text)?.get("dependencies") as? JsonObject)?.keys?.mapTo(found) { "npm:$it" }
+                name.endsWith(".py") -> PY_IMPORT.findAll(text).map { it.groupValues[1] }.filter { it !in PY_STDLIB && it !in own }
+                    .mapTo(found) { "py:${PIP_NAMES[it] ?: it}=$it" }
+                name.substringAfterLast('.') in setOf("js", "mjs", "cjs") -> JS_IMPORT.findAll(text)
+                    .mapNotNull { nodePackage(it.groupValues[1].ifEmpty { it.groupValues[2] }) }.mapTo(found) { "npm:$it" }
             }
+            if (interpreter(path, bytes) != null) addCommands(text, found) else if (name.endsWith(".md")) addCommands(code(text), found)
         }
+        addCommands(code(markdown), found)
+        return onceEach(found)
+    }
 
-        val allText = combinedText.toString()
-        for ((cmd, dep) in COMMANDS) {
-            val escaped = Regex.escape(cmd)
-            val regex = Regex("(?<![A-Za-z0-9_-])$escaped(?![A-Za-z0-9_-])")
-            if (regex.containsMatchIn(allText)) out.add(dep)
-        }
+    /** The same package can be found twice: one place says which version, another which module to look for. Both are kept, in one line. */
+    private fun onceEach(needs: Set<String>): List<String> {
+        val same = needs.filter { it.startsWith("py:") }.groupBy { display(it).lowercase() }
+        return needs.map { need ->
+            val all = same[display(need).lowercase()].takeIf { need.startsWith("py:") } ?: return@map need
+            val module = all.firstNotNullOfOrNull { moduleOf(it).ifEmpty { null } }
+            val spec = all.firstOrNull { moduleOf(it).isEmpty() && it.length > "py:".length + display(it).length } ?: "py:${display(all.first())}"
+            if (module == null) spec else "$spec=$module"
+        }.distinct()
+    }
 
-        val npmSpecs = LinkedHashSet<String>()
-        val codeSnippets = buildList {
-            for (m in FENCE.findAll(markdown)) add(m.value)
-            for (m in INLINE_CODE.findAll(markdown)) add(m.groupValues[1])
-        }
-        for (snippet in codeSnippets) {
-            for (m in PIP_INSTALL.findAll(snippet)) {
-                for (tok in installArgs(m.groupValues[1], PIP_VALUE_OPTIONS)) {
-                    if (tok.isNotEmpty() && !tok.startsWith("-") && tok.first().isLetter() && SAFE_PKG.matches(tok)) addPy(tok)
-                }
-            }
-            for (m in NPM_INSTALL.findAll(snippet)) {
-                for (tok in installArgs(m.groupValues[1], NPM_VALUE_OPTIONS)) {
-                    if (tok.isNotEmpty() && !tok.startsWith("-") && (tok.first().isLetter() || tok.startsWith("@")) && SAFE_PKG.matches(tok)) npmSpecs.add("npm:$tok")
-                }
-            }
-        }
+    private fun addCommands(text: String, found: MutableSet<String>) {
+        for ((word, need) in COMMAND_WORDS) if (word.containsMatchIn(text)) found += need
+        fun add(command: Regex, valueOptions: Set<String>, prefix: String) = command.findAll(text)
+            .flatMap { installArgs(it.groupValues[1], valueOptions) }
+            .filter { SAFE_PKG.matches(it) && (it[0].isLetter() || (it[0] == '@' && prefix == "npm:")) }.mapTo(found) { prefix + it }
+        add(PIP_INSTALL, PIP_VALUE_OPTIONS, "py:")
+        add(NPM_INSTALL, NPM_VALUE_OPTIONS, "npm:")
+    }
 
-        for (v in pySpecs.values) out.add("py:$v")
-        out.addAll(npmSpecs)
-        return out.toList()
+    private fun code(markdown: String): String {
+        var fenced = false
+        return markdown.lines().flatMap { line ->
+            if (line.trimStart().startsWith("```")) {
+                fenced = !fenced
+                emptyList()
+            } else if (fenced) listOf(line) else INLINE_CODE.findAll(line).map { it.groupValues[1] }.toList()
+        }.joinToString("\n")
     }
 
     private val PIP_VALUE_OPTIONS = setOf(
@@ -235,95 +170,76 @@ object SkillDeps {
     private val SAFE_PKG = Regex("^[A-Za-z0-9_.+<>=!~@:/\\[\\]-]+$")
     private val SAFE_PY_MOD = Regex("^[A-Za-z_][A-Za-z0-9_.]*$")
 
+    /** Installs what is missing and says what could not be. Only plain package names get into it: they come from someone else's text. */
     fun installScript(needs: List<String>): String {
-        val apks = needs.filter { it.startsWith("apk:") }
-            .map { it.removePrefix("apk:") }
-            .filter { !it.startsWith("-") && SAFE_PKG.matches(it) }
-            .distinct()
-        val pys = needs.filter { it.startsWith("py:") }
-            .map { it.removePrefix("py:") }
-            .filter { spec ->
-                val hasMod = '=' in spec && SAFE_PY_MOD.matches(spec.substringAfterLast('='))
-                val pip = if (hasMod) spec.substringBeforeLast('=') else spec
-                val mod = if (hasMod) spec.substringAfterLast('=') else ""
-                !pip.startsWith("-") && SAFE_PKG.matches(pip) && (mod.isEmpty() || SAFE_PY_MOD.matches(mod))
-            }
-            .distinct()
-        val npms = needs.filter { it.startsWith("npm:") }
-            .map { it.removePrefix("npm:") }
-            .filter { !it.startsWith("-") && SAFE_PKG.matches(it) }
-            .distinct()
-
-        fun q(s: String): String = "'" + s.replace("'", "'\\''") + "'"
-
+        fun wanted(prefix: String) = needs.filter { it.startsWith(prefix) }.map { it.removePrefix(prefix) }
+            .filter { it.isNotEmpty() && !it.startsWith("-") && SAFE_PKG.matches(it) }.distinct()
+        val apk = wanted("apk:")
+        val py = wanted("py:")
+        val npm = wanted("npm:")
         return buildString {
             appendLine("#!/bin/sh")
             appendLine("set -f")
-            appendLine("fail='' want='' pyrest=''")
+            appendLine("fail=''; want=''; pyrest=''")
             appendLine("export PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_BREAK_SYSTEM_PACKAGES=1")
-            if (apks.isNotEmpty() || pys.isNotEmpty()) {
-                appendLine("apk update -q >/dev/null 2>&1 || true")
-            }
-            for (pkg in apks) {
-                val qp = q(pkg)
-                appendLine("apk info -e $qp >/dev/null 2>&1 || want=\"\$want $pkg\"")
-            }
-            for (spec in pys) {
-                val hasMod = '=' in spec && SAFE_PY_MOD.matches(spec.substringAfterLast('='))
-                val pip = if (hasMod) spec.substringBeforeLast('=') else spec
-                val mod = if (hasMod) spec.substringAfterLast('=') else ""
+            if (apk.isNotEmpty() || py.isNotEmpty()) appendLine("apk update -q >/dev/null 2>&1")
+            for (p in apk) appendLine("apk info -e '$p' >/dev/null 2>&1 || want=\"\$want $p\"")
+            if (py.isNotEmpty()) appendLine(PY_FUNCTIONS)
+            for (p in py) {
+                val module = moduleOf("py:$p")
+                val pip = if (module.isEmpty()) p else p.substringBeforeLast('=')
                 val base = pipBase(pip)
-                val qBase = q(base)
-                val check = if (mod.isNotEmpty()) {
-                    "python3 -c ${q("import $mod")} >/dev/null 2>&1"
-                } else {
-                    "python3 -m pip show -q $qBase >/dev/null 2>&1"
-                }
-                appendLine("if ! $check; then")
-                appendLine("  cand=${q("py3-${base.lowercase().replace('_', '-')}")}")
-                appendLine("  if apk search -e \"\$cand\" 2>/dev/null | grep -qx \"\$cand\"; then")
-                appendLine("    want=\"\$want \$cand\"")
-                appendLine("  else")
-                appendLine("    pyrest=\"\$pyrest $pip\"")
-                appendLine("  fi")
-                appendLine("fi")
+                val plain = base.lowercase().replace('_', '-').replace('.', '-')
+                val names = listOfNotNull(plain, plain.removePrefix("python-"), module.ifEmpty { null }).distinct().joinToString(" ") { "'py3-$it'" }
+                appendLine("find_py '$base' '$module' '$pip' $names")
             }
-            appendLine("if [ -n \"\$want\" ]; then")
-            appendLine("  apk add -q \$want >/dev/null 2>&1 || {")
-            appendLine("    for p in \$want; do")
-            appendLine("      apk add -q \"\$p\" >/dev/null 2>&1 || case \"\$p\" in py3-*) ;; *) fail=\"\$fail apk:\$p\" ;; esac")
-            appendLine("    done")
-            appendLine("  }")
-            appendLine("fi")
-            appendLine("for pip in \$pyrest; do")
-            appendLine("  if ! python3 -m pip install -q \"\$pip\" >/dev/null 2>&1; then")
-            appendLine("    apk add -q build-base python3-dev musl-dev linux-headers libffi-dev >/dev/null 2>&1 || true")
-            appendLine("    python3 -m pip install -q \"\$pip\" >/dev/null 2>&1 || fail=\"\$fail py:\$pip\"")
-            appendLine("  fi")
-            appendLine("done")
-            if (npms.isNotEmpty()) {
-                appendLine("mkdir -p ${q(NODE_PREFIX)}")
-                for (n in npms) {
-                    val qn = q(n)
-                    appendLine("npm install --prefix ${q(NODE_PREFIX)} --no-audit --no-fund --silent $qn >/dev/null 2>&1 || fail=\"\$fail npm:$n\"")
-                }
+            appendLine(INSTALL_FOUND)
+            if (py.isNotEmpty()) appendLine(PIP_REST)
+            if (npm.isNotEmpty()) appendLine("mkdir -p $NODE_PREFIX")
+            for (p in npm) {
+                val folder = if ('@' in p.drop(1)) p.substringBeforeLast('@') else p
+                appendLine("[ -d '$NODE_PREFIX/node_modules/$folder' ] || { echo 'installing $folder'; npm install --prefix $NODE_PREFIX --no-audit --no-fund --silent '$p' >/dev/null 2>&1 || fail=\"\$fail npm:$p\"; }")
             }
             appendLine("[ -z \"\$fail\" ] || { echo \"MISSING:\$fail\"; exit 3; }")
         }
     }
 
-    fun display(need: String): String = when {
-        need.startsWith("apk:") -> need.removePrefix("apk:")
-        need.startsWith("npm:") -> need.removePrefix("npm:")
-        need.startsWith("py:") -> pipBase(need.removePrefix("py:").substringBefore('='))
-        else -> need
-    }
+    private val PY_FUNCTIONS = """
+        has_py() { if [ -n "${'$'}2" ]; then python3 -c "import ${'$'}2" >/dev/null 2>&1; else python3 -m pip show -q "${'$'}1" >/dev/null 2>&1; fi; }
+        find_py() {
+          has_py "${'$'}1" "${'$'}2" && return
+          pyrest="${'$'}pyrest ${'$'}1|${'$'}2|${'$'}3"
+          shift 3
+          for a in "${'$'}@"; do apk search -e "${'$'}a" 2>/dev/null | grep -q "^${'$'}a-[0-9]" && { want="${'$'}want ${'$'}a"; return; }; done
+        }
+    """.trimIndent()
 
-    private fun pipBase(spec: String): String =
-        spec.split('<', '>', '=', '!', '~', ';', '[', ' ').first().trim()
+    private val INSTALL_FOUND = """
+        if [ -n "${'$'}want" ]; then
+          echo "installing${'$'}want"
+          apk add -q ${'$'}want >/dev/null 2>&1 || for p in ${'$'}want; do apk add -q "${'$'}p" >/dev/null 2>&1 || case "${'$'}p" in py3-*) ;; *) fail="${'$'}fail apk:${'$'}p";; esac; done
+        fi
+    """.trimIndent()
 
-    private fun headString(bytes: ByteArray): String =
-        bytes.copyOfRange(0, minOf(bytes.size, 200)).toString(Charsets.UTF_8)
+    /** What the system packages did not bring. Building one can need a compiler, which is fetched only then. */
+    private val PIP_REST = """
+        for e in ${'$'}pyrest; do
+          base="${'$'}{e%%|*}"; r="${'$'}{e#*|}"; mod="${'$'}{r%%|*}"; pip="${'$'}{r#*|}"
+          has_py "${'$'}base" "${'$'}mod" && continue
+          echo "installing ${'$'}base"
+          python3 -m pip install -q "${'$'}pip" >/dev/null 2>&1 && continue
+          apk add -q build-base python3-dev musl-dev linux-headers libffi-dev >/dev/null 2>&1
+          python3 -m pip install -q "${'$'}pip" >/dev/null 2>&1 || fail="${'$'}fail py:${'$'}base"
+        done
+    """.trimIndent()
+
+    fun display(need: String): String = need.substringAfter(':').let { if (need.startsWith("py:")) pipBase(it) else it }
+
+    /** The module in "pillow>=10=PIL", but not the version in "pillow==10". */
+    private fun moduleOf(need: String): String =
+        need.substringAfterLast('=', "").takeIf { SAFE_PY_MOD.matches(it) && need.substringBeforeLast('=').last() !in "=<>!~" }.orEmpty()
+
+    private fun pipBase(spec: String) = spec.split('<', '>', '=', '!', '~', ';', '[', ' ').first().trim()
 
     private fun nodePackage(spec: String): String? {
         if (spec.isEmpty() || spec.startsWith(".") || spec.startsWith("/") || spec.startsWith("node:")) return null

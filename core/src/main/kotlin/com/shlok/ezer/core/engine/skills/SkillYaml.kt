@@ -8,6 +8,8 @@ import org.snakeyaml.engine.v2.api.LoadSettings
 import org.snakeyaml.engine.v2.common.FlowStyle
 
 object SkillYaml {
+    private val SPACES = Regex("\\s+")
+
     data class Parsed(
         val fields: Map<String, Any?>,
         val body: String,
@@ -52,8 +54,10 @@ object SkillYaml {
             }
             Parsed(fields, body, hadHeader = true, lenient = false)
         } catch (_: Exception) {
-            val (fallback, _) = FrontMatter.parse(clean)
-            Parsed(fallback.mapValues { normalize(it.value) }, body, hadHeader = true, lenient = true)
+            // Not YAML, but often still readable line by line. If nothing can be read, it was no header at all.
+            val read = FrontMatter.parse(clean).first
+            if (read.isEmpty()) Parsed(emptyMap(), clean.trim(), hadHeader = false, lenient = true)
+            else Parsed(read.mapValues { normalize(it.value) }, body, hadHeader = true, lenient = true)
         }
     }
 
@@ -95,27 +99,14 @@ object SkillYaml {
         return null
     }
 
-    fun list(fields: Map<String, Any?>, vararg keys: String): List<String> {
-        for (key in keys) {
-            val value = fields[key] ?: continue
-            val items = when (value) {
-                is List<*> -> value.mapNotNull { it?.toString()?.trim()?.ifEmpty { null } }
-                is String -> {
-                    val trimmed = value.trim()
-                    if (trimmed.isEmpty()) {
-                        emptyList()
-                    } else if (',' in trimmed) {
-                        trimmed.split(',').map { it.trim() }.filter { it.isNotEmpty() }
-                    } else {
-                        trimmed.split(Regex("\\s+")).filter { it.isNotEmpty() }
-                    }
-                }
-                else -> listOf(value.toString().trim()).filter { it.isNotEmpty() }
-            }
-            if (items.isNotEmpty()) return items.distinct()
+    /** The items under all of these names together. A line of text is split at its commas, or else at its spaces. */
+    fun list(fields: Map<String, Any?>, vararg keys: String): List<String> = keys.flatMap { key ->
+        when (val value = fields[key]) {
+            null -> emptyList()
+            is List<*> -> value.filterNotNull().map { it.toString() }
+            else -> value.toString().let { if (',' in it) it.split(',') else it.split(SPACES) }
         }
-        return emptyList()
-    }
+    }.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
 
     fun flag(fields: Map<String, Any?>, key: String): Boolean? {
         val value = fields[key] ?: return null

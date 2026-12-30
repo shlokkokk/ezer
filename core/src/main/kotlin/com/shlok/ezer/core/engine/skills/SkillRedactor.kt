@@ -1,129 +1,56 @@
 package com.shlok.ezer.core.engine.skills
 
+import com.shlok.ezer.core.engine.memory.NumberText
 import com.shlok.ezer.core.miniapp.PageValues
-import java.text.Normalizer
 
+/** Takes names, amounts and numbers of one task out of what is learned from it. */
 object SkillRedactor {
     const val PLACEHOLDER = "<param>"
 
-    private val SEPARATED = Regex("\\d(?:[\\s\\-.,]*\\d)+")
-    private const val MIN_SEPARATED = 3
-
-    private val QUOTED_PATTERNS = listOf(
-        Regex("\u201C([^\u201D\n]+)\u201D"),
-        Regex("\u00AB([^\u00BB\n]+)\u00BB"),
-        Regex("\"([^\"\n]+)\""),
-        Regex("\u2018([^\u2019\n]+)\u2019"),
-    )
-
-    private val AMOUNT = Regex(
-        "[¥$€£₹]\\s*\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?\\s*(?:dollars?|bucks|usd|eur|gbp|inr|rupees?)",
-        RegexOption.IGNORE_CASE,
-    )
+    private val QUOTES = listOf('“' to '”', '«' to '»', '"' to '"', '‘' to '’').map { (open, close) -> Regex("$open([^$close\\n]+)$close") }
+    private val AMOUNT = Regex("[¥$€£₹]\\s*\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?\\s*(?:dollars?|bucks|usd|eur|gbp|inr|rupees?)", RegexOption.IGNORE_CASE)
     private val DIGITS = Regex("\\d{2,}")
-    private val ONLY_DIGITS = Regex("\\d+")
-    private val PIECE_SPLIT = Regex("\\s*(?:[,:;!?·\\n]|\\.(?=\\s|$))+\\s*")
-    private val KEEP_LINES = Regex("^(?:name|apps|packages|domains|learned_from|source):")
+    private val PIECE_END = Regex("\\s*(?:[,:;!?·\\n]|\\.(?=\\s|$))+\\s*")
+    private val KEPT_LINE = Regex("^(?:name|apps|packages|domains|learned_from|source):")
 
-    fun norm(text: String): String = PageValues.plain(collapseNumbers(text))
+    fun norm(text: String): String = PageValues.plain(NumberText.collapse(text))
 
-    fun literals(goal: String, criteria: List<String>): Set<String> {
-        val out = LinkedHashSet<String>()
-        for (raw in listOf(goal) + criteria) {
-            val s = norm(raw)
-            for (q in QUOTED_PATTERNS) {
-                for (m in q.findAll(s)) {
-                    val inner = m.groupValues[1].trim()
-                    if (inner.length >= 2) out.add(inner)
-                }
+    /** What is quoted, and the numbers and amounts of the goal. */
+    fun literals(goal: String, criteria: List<String>): Set<String> =
+        worthHiding((listOf(goal) + criteria).map(::norm).flatMap(::quoted) + numbers(norm(goal)))
+
+    /** What the user's own texts say: whole, in pieces, and their numbers. */
+    fun textLiterals(texts: List<String>): Set<String> = worthHiding(texts.map(::norm).flatMap { listOf(it) + numbers(it) + it.split(PIECE_END) })
+
+    /** Only whole words and whole numbers: "to" is not taken out of "photo". */
+    fun redact(md: String, literals: Set<String>): String =
+        worthHiding(literals.map(::norm)).sortedByDescending { it.length }.fold(NumberText.collapse(md)) { text, literal ->
+            val (before, after) = when {
+                literal.all { it in '0'..'9' } -> "(?<!\\d)" to "(?!\\d)"
+                else -> (if (wordPart(literal.first())) "(?<![A-Za-z0-9])" else "") to (if (wordPart(literal.last())) "(?![A-Za-z0-9])" else "")
             }
-            for (m in AMOUNT.findAll(s)) {
-                val v = m.value.trim()
-                if (v.isNotEmpty()) out.add(v)
-            }
-            for (m in DIGITS.findAll(s)) {
-                out.add(m.value)
-            }
+            PageValues.replace(text, Regex(before + Regex.escape(literal) + after), ours = true) { PLACEHOLDER }
         }
-        return out
-    }
 
-    fun textLiterals(texts: List<String>): Set<String> {
-        val out = LinkedHashSet<String>()
-        for (raw in texts) {
-            val s = norm(raw).trim()
-            if (s.isEmpty()) continue
-            if (s.length >= 2) out.add(s)
-            for (m in DIGITS.findAll(s)) out.add(m.value)
-            for (piece in s.split(PIECE_SPLIT)) {
-                val t = piece.trim()
-                if (t.length >= 2) out.add(t)
-            }
-        }
-        return out
-    }
-
-    fun redact(md: String, literals: Set<String>): String {
-        if (literals.isEmpty()) return md
-        val ordered = literals
-            .map { norm(it).trim() }
-            .filter { it.isNotEmpty() && it != PLACEHOLDER }
-            .distinct()
-            .sortedByDescending { it.length }
-        var out = md
-        for (lit in ordered) {
-            out = out.replace(lit, PLACEHOLDER)
-        }
-        return out
-    }
-
+    /** Every number of two or more digits, but not in the header lines that name apps and sites. */
     fun scrubNumbers(md: String, keepDigits: Set<String>): String {
-        val lines = md.split('\n')
-        var inFrontMatter = lines.firstOrNull()?.trimEnd() == "---"
-        var frontMatterClosed = false
-        val out = ArrayList<String>(lines.size)
-        for ((idx, line) in lines.withIndex()) {
-            if (inFrontMatter && !frontMatterClosed) {
-                if (idx > 0 && line.trimEnd() == "---") {
-                    frontMatterClosed = true
-                    out.add(line)
-                    continue
-                }
-                if (idx > 0 && KEEP_LINES.containsMatchIn(line.trimStart())) {
-                    out.add(line)
-                    continue
-                }
+        val lines = NumberText.collapse(md).lines()
+        val plain = lines.map(PageValues::plain)
+        val headerEnd = if (plain.first().trimEnd() == "---") plain.drop(1).indexOfFirst { it.trimEnd() == "---" } + 1 else 0
+        return lines.withIndex().joinToString("\n") { (i, line) ->
+            if (i in 1 until headerEnd && KEPT_LINE.containsMatchIn(plain[i])) line
+            else listOf(AMOUNT, DIGITS).fold(line) { text, number ->
+                PageValues.replace(text, number, ours = true) { if (it.value.filter(Char::isDigit) in keepDigits) it.value else PLACEHOLDER }
             }
-            val afterAmounts = AMOUNT.replace(line) { m ->
-                val digits = m.value.filter(Char::isDigit)
-                if (digits in keepDigits) m.value else PLACEHOLDER
-            }
-            val afterDigits = DIGITS.replace(afterAmounts) { m ->
-                if (m.value in keepDigits) m.value else PLACEHOLDER
-            }
-            out.add(afterDigits)
-        }
-        return out.joinToString("\n")
-    }
-
-    internal fun collapseNumbers(s: String): String {
-        val nfkc = Normalizer.normalize(s, Normalizer.Form.NFKC)
-        val ascii = buildString(nfkc.length) {
-            for (ch in nfkc) {
-                if (Character.isDigit(ch) && ch !in '0'..'9') {
-                    val d = Character.getNumericValue(ch)
-                    if (d in 0..9) append(('0'.code + d).toChar()) else append(ch)
-                } else {
-                    append(ch)
-                }
-            }
-        }
-        return PageValues.replace(ascii, SEPARATED) { m ->
-            val digits = m.value.filter { it in '0'..'9' }
-            if (digits.length >= MIN_SEPARATED) digits else m.value
         }
     }
 
-    internal fun digitRuns(text: String): Set<String> =
-        ONLY_DIGITS.findAll(text).map { it.value }.toSet()
+    private fun quoted(text: String) = QUOTES.flatMap { quote -> quote.findAll(text).map { it.groupValues[1] } }
+
+    private fun numbers(text: String) = (AMOUNT.findAll(text) + DIGITS.findAll(text)).map { it.value }.toList()
+
+    private fun wordPart(c: Char) = c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9'
+
+    private fun worthHiding(values: List<String>): Set<String> =
+        values.map { it.trim() }.filter { it.length >= 2 || it.singleOrNull()?.isDigit() == true }.toSet()
 }

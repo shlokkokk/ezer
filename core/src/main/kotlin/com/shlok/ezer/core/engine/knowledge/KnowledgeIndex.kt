@@ -360,8 +360,8 @@ object KnowledgeIndex {
     }
 
     private fun stringList(raw: Any?): List<String> = when (raw) {
-        is List<*> -> raw.mapNotNull { it as? String }
-        is String -> if (raw.isEmpty()) emptyList() else listOf(raw)
+        is List<*> -> raw.filterIsInstance<String>().map { it.trim() }.filter { it.isNotEmpty() }
+        is String -> listOf(raw.trim()).filter { it.isNotEmpty() }
         else -> emptyList()
     }
 

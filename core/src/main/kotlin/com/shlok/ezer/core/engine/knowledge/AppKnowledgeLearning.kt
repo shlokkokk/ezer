@@ -110,29 +110,22 @@ class AppKnowledgeDrafter(private val model: ChatModel) {
         val said = when (val end = run.end) {
             is TaskState.Succeeded -> end.answer
             is TaskState.Failed -> end.reason
-            else -> ""
+            else -> return null
         }
+        val existing = current?.let { facts(it.markdown) }
         val replacements = mapOf(
-            "app" to app.display,
+            "app" to "${app.display} (${app.packages.joinToString(", ")})",
             "outcome" to runKind.wire,
             "goal" to run.goal,
             "said" to said,
-            "built_in" to builtIn?.trim().orEmpty(),
-            "current" to current?.markdown?.trim().orEmpty(),
+            "built_in" to builtIn.orEmpty(),
+            "current" to existing.orEmpty(),
             "actions" to ActionDigest.render(lines),
         )
-        val request = Regex("""\{\{(app|outcome|goal|said|built_in|current|actions)\}\}""").replace(INPUT) { m ->
-            replacements[m.groupValues[1]].orEmpty()
-        }
+        val request = Prompts.fill(INPUT, replacements)
 
         val replyText = try {
-            val reply = kotlinx.coroutines.withTimeoutOrNull(60_000L) {
-                model.complete(
-                    PROMPT,
-                    listOf(Message(Role.User, listOf(Part.Text(request)), Author.User)),
-                    emptyList(),
-                )
-            } ?: return null
+            val reply = model.complete(PROMPT, listOf(Message(Role.User, listOf(Part.Text(request)), Author.Ezer)), emptyList())
             val text = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
             SkillDrafter.stripFence(text).trim()
         } catch (e: CancellationException) {
@@ -142,9 +135,8 @@ class AppKnowledgeDrafter(private val model: ChatModel) {
         }
 
         if (replyText.isEmpty() || replyText.equals(NOTHING, ignoreCase = true)) return null
-        val cleaned = facts(replyText)
-        if (!valid(cleaned, run.tools)) return null
-        if (current != null && cleaned == current.markdown.trim()) return null
+        val cleaned = replyText.lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
+        if (!valid(cleaned, run.tools) || cleaned == existing) return null
 
         return AppKnowledgeDraft(
             id = id,
@@ -175,8 +167,10 @@ class AppKnowledgeDrafter(private val model: ChatModel) {
         val PROMPT: String by lazy { Prompts.role("app_knowledge") }
         internal val INPUT: String by lazy { Prompts.role("app_knowledge_input") }
 
-        fun facts(raw: String): String =
-            raw.lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
+        /** What is known, one fact a line, from any earlier way of writing it down. */
+        fun facts(markdown: String): String = FrontMatter.parse(markdown).second.lines().map { it.trim() }
+            .filter { it.isNotEmpty() && !it.startsWith("#") }
+            .joinToString("\n") { if (it.startsWith("- ")) it else "- " + it.removePrefix("-").removePrefix("*").trim() }
 
         fun kind(
             end: TaskState,
@@ -194,8 +188,7 @@ class AppKnowledgeDrafter(private val model: ChatModel) {
                 if (okLines >= MIN_DONE_ACTIONS) return AppRunKind.Done
                 return null
             }
-            val notDone = outcome == RunOutcome.Partial ||
-                outcome == RunOutcome.NotPossible ||
+            val notDone = end is TaskState.Succeeded && (outcome == RunOutcome.Partial || outcome == RunOutcome.NotPossible) ||
                 (end is TaskState.Failed && (
                     end.kind == FailKind.GaveUp ||
                         end.kind == FailKind.StepLimit ||

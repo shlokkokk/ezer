@@ -52,17 +52,9 @@ object SkillRepair {
     fun keep(old: String, new: String): String {
         val before = split(old)
         val after = split(new)
-        val stop = before.sections.firstOrNull { isStop(it) }
-        val keptSections = after.sections.filterNot { isStop(it) }.toMutableList()
-        if (stop != null) keptSections.add(stop)
-        val joined = buildString {
-            if (before.head.isNotEmpty()) append(before.head).append('\n')
-            if (after.intro.isNotEmpty()) append(after.intro).append('\n')
-            for (sec in keptSections) {
-                append(sec).append('\n')
-            }
-        }.trimEnd()
-        return if (old.endsWith('\n')) "$joined\n" else joined
+        // When to stop is a safety rule: the user's own words stay, whatever the model wrote.
+        val sections = after.sections.filterNot(::isStop) + before.sections.filter(::isStop)
+        return (listOf(before.head, after.intro) + sections).filter { it.isNotBlank() }.joinToString("\n") { it.trimEnd() }
     }
 
     fun stranger(old: String, new: String, visited: Set<String>): String? {
@@ -72,7 +64,7 @@ object SkillRepair {
         for (raw in addresses(new)) {
             val a = raw.lowercase()
             val ok = known.any { it == a || it.endsWith(".$a") || it.endsWith("/$a") }
-            if (!ok) return raw
+            if (!ok) return a
         }
         return null
     }
@@ -92,7 +84,7 @@ object SkillRepair {
     }
 
     private fun isStop(section: String): Boolean =
-        section.removePrefix("## ").trimStart().startsWith("When to stop and hand over to the user")
+        section.removePrefix("## ").trimStart().startsWith(SkillDrafter.SECTIONS.last())
 
     private fun split(md: String): Parts {
         val normalized = md.replace("\r\n", "\n")
@@ -118,7 +110,7 @@ object SkillRepair {
         var current: MutableList<String>? = null
         for (line in lines) {
             if (line.startsWith("## ")) {
-                current?.let { sections.add(it.joinToString("\n").trimEnd()) }
+                current?.let { sections.add(it.joinToString("\n")) }
                 current = mutableListOf(line)
             } else if (current != null) {
                 current.add(line)
@@ -126,10 +118,10 @@ object SkillRepair {
                 intro.add(line)
             }
         }
-        current?.let { sections.add(it.joinToString("\n").trimEnd()) }
+        current?.let { sections.add(it.joinToString("\n")) }
         return Parts(
             head = head,
-            intro = intro.joinToString("\n").trim(),
+            intro = intro.joinToString("\n"),
             sections = sections,
         )
     }

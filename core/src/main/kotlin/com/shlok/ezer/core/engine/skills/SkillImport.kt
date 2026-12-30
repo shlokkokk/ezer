@@ -2,6 +2,7 @@ package com.shlok.ezer.core.engine.skills
 
 import com.shlok.ezer.core.engine.knowledge.FrontMatter
 
+/** Checks a skill the user pasted or shared, in Ezer's own form. */
 object SkillImport {
     private val LOCAL_FIELDS = listOf("updates", "learned_from", "source")
     private val STANDARD_FIELDS = setOf("name", "description", "license", "compatibility", "allowed-tools", "metadata")
@@ -11,34 +12,16 @@ object SkillImport {
         data class Rejected(val problem: String) : Result
     }
 
-    fun shareable(md: String): String {
-        var out = md
-        for (f in LOCAL_FIELDS) {
-            out = PersonalSkills.withoutField(out, f)
-        }
-        return out
-    }
+    /** Without the lines that mean something only on this phone. */
+    fun shareable(md: String): String = LOCAL_FIELDS.fold(md.replace("\r\n", "\n"), PersonalSkills::withoutField)
 
+    /** The form other assistants read: a field they do not know goes under metadata. A text that needs no change stays as it is. */
     fun standardMarkdown(md: String): String {
-        val parsed = SkillYaml.parse(shareable(md))
-        if (!parsed.hadHeader) return md
-        val out = LinkedHashMap<String, Any?>()
-        val extra = LinkedHashMap<String, Any?>()
-        for ((k, v) in parsed.fields) {
-            if (k in STANDARD_FIELDS) {
-                if (k == "metadata" && v is Map<*, *>) {
-                    for ((mk, mv) in v) {
-                        if (mk != null) extra[mk.toString()] = mv
-                    }
-                } else {
-                    out[k] = v
-                }
-            } else {
-                extra[k] = v
-            }
-        }
-        if (extra.isNotEmpty()) out["metadata"] = extra
-        return SkillYaml.render(out, parsed.body)
+        val parsed = SkillYaml.parse(md)
+        val (known, own) = parsed.fields.entries.partition { it.key in STANDARD_FIELDS }
+        if (own.isEmpty()) return md
+        val metadata = SkillYaml.map(parsed.fields, "metadata").orEmpty() + own.associate { it.toPair() }
+        return SkillYaml.render(known.associate { it.toPair() } + ("metadata" to metadata), parsed.body)
     }
 
     fun prepare(
@@ -51,35 +34,40 @@ object SkillImport {
         id: String,
         now: Long,
     ): Result {
-        if (raw.length > 8000) return Result.Rejected("too_long")
-        val problem = SkillDrafter.validate(raw, toolNames, scriptTool, runnableScripts)
-        if (problem != null) return Result.Rejected(problem)
-        val (fm, _) = FrontMatter.parse(raw)
-        val name = (fm["name"] as? String)?.trim().orEmpty()
+        if (raw.length > SkillDrafter.MAX_CHARS * 2) return Result.Rejected("too_long")
+        val md = PersonalSkills.withField(shareable(SkillDrafter.stripFence(raw)), "source", PersonalSkill.SOURCE_IMPORTED)
+        SkillDrafter.validate(md, toolNames, scriptTool, runnableScripts)?.let { return Result.Rejected(it) }
+        val name = FrontMatter.parse(md).first["name"] as String
         if (name in builtinNames) return Result.Rejected("builtin_name")
-        if (store.pending().any { it.name == name }) return Result.Rejected("draft_pending")
-        val cleaned = PersonalSkills.withField(raw, "source", PersonalSkill.SOURCE_IMPORTED)
+        if (store.pending().any { name == it.name || name == it.replacesDraftOf }) return Result.Rejected("draft_pending")
+        val replaced = store.get(name)
         val skill = PersonalSkill(
             name = name,
-            markdown = cleaned,
+            markdown = md,
             status = SkillStatus.pending,
             learnedFrom = null,
-            replacesDraftOf = null,
+            replacesDraftOf = replaced?.name,
             createdAt = now,
             outcomes = emptyList(),
+            baseHash = replaced?.let { PersonalSkills.fingerprint(it.markdown) },
             source = PersonalSkill.SOURCE_IMPORTED,
         )
-        return Result.Ready(id = id, skill = skill)
+        return Result.Ready(id, skill)
     }
 }
 
+/** Gives a skill found in a repository, archive or folder its place among the user's own. */
 object SkillImporter {
+    private const val BUILTIN_NAME_KEEPS = 55
+    private const val NUMBERED_NAME_KEEPS = 60
+
     data class Placement(
         val name: String,
         val replaces: Boolean,
         val renamed: Boolean,
     )
 
+    /** The same skill from the same place replaces the one that is there. Anything else gets a name of its own. */
     fun place(
         c: ImportCandidate,
         origin: SkillOrigin,
@@ -87,42 +75,16 @@ object SkillImporter {
         builtinNames: Set<String>,
         reserved: Set<String> = emptySet(),
     ): Placement {
-        val base = c.name
-        if (base in builtinNames) {
-            var candidate = "${base.take(55)}-imported"
-            var n = 2
-            while (candidate in reserved || candidate in builtinNames || store.get(candidate) != null) {
-                candidate = "${base.take(55)}-imported-$n"
-                n++
-            }
-            return Placement(name = candidate, replaces = false, renamed = true)
+        val waiting = store.pending().map { it.name }.toSet()
+        fun free(name: String) = name !in reserved && name !in waiting && name !in builtinNames && store.get(name) == null
+        val wanted = if (c.name in builtinNames) "${c.name.take(BUILTIN_NAME_KEEPS)}-imported" else c.name
+        val there = store.get(wanted)?.origin
+        val sameSkill = there?.url != null && there.url == origin.url && there.path == c.path
+        return when {
+            sameSkill && wanted !in reserved -> Placement(wanted, replaces = true, renamed = wanted != c.name)
+            free(wanted) -> Placement(wanted, replaces = false, renamed = wanted != c.name)
+            else -> Placement(generateSequence(2) { it + 1 }.map { "${wanted.take(NUMBERED_NAME_KEEPS)}-$it" }.first(::free), replaces = false, renamed = true)
         }
-        val existing = store.get(base)
-        if (existing != null) {
-            val sameSource = origin.url != null &&
-                existing.origin?.url == origin.url &&
-                existing.origin?.path == origin.path
-            if (sameSource && base !in reserved) {
-                return Placement(name = base, replaces = true, renamed = false)
-            }
-            var n = 2
-            var candidate = "$base-$n"
-            while (candidate in reserved || candidate in builtinNames || store.get(candidate) != null) {
-                n++
-                candidate = "$base-$n"
-            }
-            return Placement(name = candidate, replaces = false, renamed = true)
-        }
-        if (base in reserved) {
-            var n = 2
-            var candidate = "$base-$n"
-            while (candidate in reserved || candidate in builtinNames || store.get(candidate) != null) {
-                n++
-                candidate = "$base-$n"
-            }
-            return Placement(name = candidate, replaces = false, renamed = true)
-        }
-        return Placement(name = base, replaces = false, renamed = false)
     }
 
     fun isEzerFormat(
@@ -132,6 +94,7 @@ object SkillImporter {
         runnableScripts: Set<String>,
     ): Boolean = c.files.isEmpty() && SkillDrafter.validate(c.markdown, toolNames, scriptTool, runnableScripts) == null
 
+    /** A skill in Ezer's form is one text that carries its own name. Any other keeps its text exactly as it came, with its files. */
     fun build(
         c: ImportCandidate,
         origin: SkillOrigin,
@@ -140,29 +103,30 @@ object SkillImporter {
         now: Long,
         ezerFormat: Boolean,
     ): Pair<PersonalSkill, Map<String, ByteArray>> {
-        val md = if (ezerFormat && c.name != name) PersonalSkills.withName(c.markdown, name) else c.markdown
-        val fullOrigin = origin.copy(
-            path = c.path,
-            importedAt = now,
-            treeHash = c.treeHash,
-            license = origin.license ?: c.meta.license,
-            adapters = c.fixes,
-            format = if (ezerFormat) SkillOrigin.FORMAT_EZER else SkillOrigin.FORMAT_STANDARD,
-            display = c.codexDisplay,
-            manualOnly = c.manualOnly,
-            mcp = c.mcp,
-        )
+        val markdown = if (!ezerFormat) c.markdown else {
+            PersonalSkills.withName(PersonalSkills.withField(SkillImport.shareable(c.markdown), "source", PersonalSkill.SOURCE_IMPORTED), name)
+        }
         val skill = PersonalSkill(
             name = name,
-            markdown = md,
+            markdown = markdown,
             status = status,
             learnedFrom = null,
             replacesDraftOf = null,
             createdAt = now,
             outcomes = emptyList(),
             source = PersonalSkill.SOURCE_IMPORTED,
-            origin = fullOrigin,
+            origin = origin.copy(
+                path = c.path,
+                importedAt = now,
+                treeHash = c.treeHash,
+                license = c.meta.license,
+                adapters = c.fixes,
+                format = if (ezerFormat) SkillOrigin.FORMAT_EZER else SkillOrigin.FORMAT_STANDARD,
+                display = c.codexDisplay,
+                manualOnly = c.manualOnly,
+                mcp = c.mcp,
+            ),
         )
-        return skill to c.files
+        return skill to if (ezerFormat) emptyMap() else c.files
     }
 }

@@ -58,21 +58,19 @@ object AppCandidates {
 
     suspend fun resolve(
         text: String,
+        /** Package and name of each app. */
         installed: List<Pair<String, String>>,
         lookup: AppKindLookup?,
         covered: Set<String> = emptySet(),
         otherNames: List<String> = emptyList(),
     ): List<Candidate> {
         val lower = text.lowercase()
-        val usable = installed.filter { it.first.trim().length >= 2 }
-        val byPkg = HashMap<String, String>(usable.size)
-        for ((label, pkg) in usable) {
-            byPkg.putIfAbsent(pkg, label)
-        }
-        val named = usable.filter { it.first.trim().lowercase() !in GENERIC_LABELS }
+        val byPkg = installed.toMap()
+        val usable = installed.filter { (_, label) -> label.trim().length >= 2 }
+        val named = usable.filter { (_, label) -> label.trim().lowercase() !in GENERIC_LABELS }
 
         val raw = ArrayList<Span>()
-        for ((label, pkg) in named) {
+        for ((pkg, label) in named) {
             val term = label.trim().lowercase()
             findSpans(lower, term).forEach { (s, e) ->
                 raw.add(Span(s, e, label.trim(), pkg, null))
@@ -93,11 +91,9 @@ object AppCandidates {
             }
         }
 
-        raw.sortWith(
-            compareByDescending<Span> { it.length }
-                .thenByDescending { it.pkg != null }
-                .thenBy { it.start },
-        )
+        // The longest name says the most.
+        val clearestFirst = compareByDescending<Span> { it.length }.thenByDescending { it.pkg != null }.thenBy { it.start }
+        raw.sortWith(clearestFirst)
 
         val accepted = ArrayList<Span>()
         for (span in raw) {
@@ -125,7 +121,7 @@ object AppCandidates {
             out.putIfAbsent(pkg, Candidate(label, pkg, null))
         }
 
-        val kinds = filtered.mapNotNull { it.kind }.distinct()
+        val kinds = filtered.sortedWith(clearestFirst).mapNotNull { it.kind }.distinct()
         for (kind in kinds) {
             val system = if (lookup != null) {
                 try {
@@ -139,10 +135,10 @@ object AppCandidates {
                 emptyList()
             }.filter { it in byPkg }
 
-            val byName = usable.filter { (label, _) ->
+            val byName = usable.filter { (_, label) ->
                 val l = label.lowercase()
                 kind.words.any { l.contains(it) }
-            }.map { it.second }
+            }.map { it.first }
 
             val combined = (system + byName).distinct()
             if (combined.isEmpty() || combined.size > MAX_PER_KIND) continue
@@ -166,24 +162,6 @@ object AppCandidates {
         }
     }
 
-    private fun findSpans(haystack: String, needle: String): List<Pair<Int, Int>> {
-        if (needle.isEmpty()) return emptyList()
-        val out = ArrayList<Pair<Int, Int>>()
-        var from = 0
-        while (from <= haystack.length - needle.length) {
-            val idx = haystack.indexOf(needle, from)
-            if (idx < 0) break
-            val end = idx + needle.length
-            val leftOk = idx == 0 || !isAsciiAlnum(haystack[idx - 1])
-            val rightOk = end == haystack.length || !isAsciiAlnum(haystack[end])
-            if (leftOk && rightOk) {
-                out.add(idx to end)
-            }
-            from = idx + 1
-        }
-        return out
-    }
-
-    private fun isAsciiAlnum(c: Char): Boolean =
-        c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9'
+    private fun findSpans(text: String, name: String): List<Pair<Int, Int>> =
+        NameInText.places(text, name).map { it.first to it.last + 1 }.toList()
 }

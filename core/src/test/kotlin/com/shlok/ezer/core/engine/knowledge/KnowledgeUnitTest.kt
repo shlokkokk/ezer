@@ -9,6 +9,7 @@ import com.shlok.ezer.core.engine.skills.PersonalSkill
 import com.shlok.ezer.core.engine.skills.PersonalSkills
 import com.shlok.ezer.core.engine.skills.PluginSkills
 import com.shlok.ezer.core.engine.skills.SkillMeta
+import com.shlok.ezer.core.engine.skills.SkillOrigin
 import com.shlok.ezer.core.engine.skills.SkillStatus
 import com.shlok.ezer.core.learn.teach.TeachSkill
 import com.shlok.ezer.core.tool.ToolIndex
@@ -119,7 +120,7 @@ class KnowledgeUnitTest {
 
     @Test
     fun `app candidates disambiguates named and kind spans`() = runBlocking {
-        val installed = listOf("Sky Mail" to "com.sky.mail", "Clock" to "com.sys.clock")
+        val installed = listOf("com.sky.mail" to "Sky Mail", "com.sys.clock" to "Clock")
         val hits = AppCandidates.resolve("open sky mail and clock", installed, lookup = null)
         assertTrue(hits.any { it.pkg == "com.sky.mail" })
         assertNotNull(AppCandidates.line(hits))
@@ -189,6 +190,7 @@ class KnowledgeUnitTest {
             createdAt = 1L,
             outcomes = emptyList(),
             source = PersonalSkill.SOURCE_IMPORTED,
+            origin = SkillOrigin(kind = SkillOrigin.KIND_URL, importedAt = 1L),
         )
         val badUtf8 = byteArrayOf(0xFF.toByte(), 0xFE.toByte(), 0x80.toByte())
         val personal = object : PersonalSkills {
@@ -327,10 +329,10 @@ class KnowledgeUnitTest {
             createdAt = 1L,
             outcomes = emptyList(),
             source = PersonalSkill.SOURCE_IMPORTED,
+            origin = SkillOrigin(kind = SkillOrigin.KIND_URL, importedAt = 1L),
         )
-        val prefixLen = SANDBOX_TOOLS_NOTE.length + 1
         fun sizedSkill(name: String, totalLen: Int): PersonalSkill {
-            val body = "x".repeat(totalLen - prefixLen)
+            val body = "x".repeat(totalLen)
             return PersonalSkill(
                 name = name,
                 markdown = "---\nname: $name\ndisplay: $name\ndescription: Desc\n---\n$body",
@@ -367,7 +369,8 @@ class KnowledgeUnitTest {
         assertTrue(trialInfo.description.startsWith("[unverified: check the result when trying it] "))
         val trialView = catalog.view("personal:trial-skill", note = SANDBOX_TOOLS_NOTE, among = SKILL_KINDS) as GuideView.Found
         assertTrue(trialView.content.startsWith("[Unverified personal skill draft: use it only as a trial; the result must be checked.]\n"))
-        assertTrue(trialView.content.contains(SANDBOX_TOOLS_NOTE))
+        // The user's own skills were written for the tools Ezer has, so they need no note about missing ones.
+        assertFalse(trialView.content.contains(SANDBOX_TOOLS_NOTE))
 
         val expectedImportedNote = ImportedSkillNote.note(
             imported.name,
@@ -391,7 +394,6 @@ class KnowledgeUnitTest {
         val v12001 = catalog.view("personal:len-12001", note = SANDBOX_TOOLS_NOTE, among = SKILL_KINDS) as GuideView.Found
         assertTrue(v12001.truncated)
         assertEquals(VIEW_LIMIT + 1, v12001.totalChars)
-        assertTrue(v12001.content.startsWith(SANDBOX_TOOLS_NOTE))
-        assertTrue(v12001.content.endsWith("…(truncated; use file_path to view the other files)"))
+        assertTrue(v12001.content.endsWith("x\n…(truncated)"))
     }
 }

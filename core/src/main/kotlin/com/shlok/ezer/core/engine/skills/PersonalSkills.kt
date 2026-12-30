@@ -26,7 +26,7 @@ data class PersonalSkill(
     val imported: Boolean get() = source == SOURCE_IMPORTED
 
     fun restoredStatus(): SkillStatus =
-        if ((learnedFrom != null || createdByUser || imported) && "verified" !in outcomes) {
+        if ((learnedFrom != null || createdByUser || imported) && SkillResult.verified.name !in outcomes) {
             SkillStatus.trial
         } else {
             SkillStatus.active
@@ -61,7 +61,9 @@ interface PersonalSkills {
     fun files(name: String): List<String> = emptyList()
     fun readFile(name: String, rel: String): ByteArray? = null
     fun draftFiles(id: String): Map<String, ByteArray> = emptyMap()
-    fun putImported(s: PersonalSkill, files: Map<String, ByteArray>, pendingId: String? = null) {}
+    fun putImported(s: PersonalSkill, files: Map<String, ByteArray>, pendingId: String? = null) {
+        if (pendingId == null) put(s) else putPending(pendingId, s)
+    }
 
     companion object {
         val NAME: Regex = Regex("[a-z0-9]+(?:-[a-z0-9]+)*")

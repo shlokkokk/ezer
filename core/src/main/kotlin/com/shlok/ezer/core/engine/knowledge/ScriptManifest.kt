@@ -39,9 +39,9 @@ object ScriptManifest {
     fun parse(text: String): List<ScriptEntry> = try {
         val raw = json.decodeFromString<List<ScriptEntry>>(text)
         raw.filter { e ->
-            e.file.isNotBlank() &&
-                !e.file.startsWith("/") &&
-                SandboxPaths.normalize("${SandboxPaths.SKILLS}/x/${e.file}") != null
+            // Inside its own folder. "../other/run.sh" would name a script of another guide.
+            e.file.isNotBlank() && !e.file.startsWith("/") &&
+                SandboxPaths.normalize(e.file, "${SandboxPaths.SKILLS}/x")?.startsWith("${SandboxPaths.SKILLS}/x/") == true
         }
     } catch (_: SerializationException) {
         emptyList()

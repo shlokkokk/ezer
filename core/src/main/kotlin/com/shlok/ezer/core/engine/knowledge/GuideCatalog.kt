@@ -11,7 +11,6 @@ import com.shlok.ezer.core.engine.teach.TeachSkill
 import com.shlok.ezer.core.model.takeWhole
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
-import java.nio.charset.CodingErrorAction
 
 const val UNAVAILABLE_TOOLS_NOTE =
     "(Note: scripts mentioned in the text and tools this phone does not have are not available; use only the tools in your tool list.)"
@@ -68,449 +67,282 @@ class GuideCatalog private constructor(
     private val rewrite: (String) -> String = { it },
     private val plugins: PluginSkills? = null,
 ) {
-    private class PersonalEntry(val info: GuideInfo, val body: String)
+    /** A skill of the user, with the text a task gets. Without a text the skill is damaged. */
+    private class Own(val info: GuideInfo, val text: String?)
 
-    private val bundledByKey: Map<String, IndexEntry> = rows.associateBy { "${it.kind}:${it.name}" }
-    private val bundledItems: List<GuideInfo> = rows.map(::info)
+    private val bundled: List<GuideInfo> = rows.map(::info)
+    private val apps = rows.filter { it.kind == KnowledgeIndex.APP }
+    private val sites = rows.filter { it.kind == KnowledgeIndex.SITE }
 
-    private val personalEntries: List<PersonalEntry>
-        get() {
-            val store = personal ?: return emptyList()
-            return store.list()
-                .filter { it.status == SkillStatus.active || it.status == SkillStatus.trial }
-                .mapNotNull { skill -> toPersonalEntry(skill, store) }
-        }
-
-    private val pluginRefs: Map<String, com.shlok.ezer.core.engine.knowledge.GuideInfo> by lazy {
-        val provider = plugins ?: return@lazy emptyMap()
-        val reserved = (personalEntries.map { it.info.name } + rows.map { it.name }).toSet()
-        provider.entries().filter { it.name !in reserved }.associateBy { it.name }
-    }
-
-    private val pluginItems: List<GuideInfo> by lazy {
-        pluginRefs.values.map { p ->
-            GuideInfo(
-                kind = p.kind,
-                name = p.name,
-                display = p.display,
-                description = p.description,
-                aliases = p.aliases,
-                terms = p.terms,
-                files = p.files,
-                apps = p.apps,
-                sites = p.sites,
-                indexed = p.indexed,
-                imported = p.imported,
-            )
-        }
-    }
-
+    /** Read each time: a task can save or change a skill while it runs. The user's own come first and hide others of the same name. */
     val items: List<GuideInfo>
         get() {
-            val shadowed = personalEntries.map { it.info.name }.toSet()
-            return personalEntries.map { it.info } +
-                pluginItems +
-                bundledItems.filter { it.kind != KnowledgeIndex.SKILL || it.name !in shadowed }
+            val own = own().map { it.info }
+            val taken = own.mapTo(HashSet()) { it.name }
+            val shipped = bundled.filterNot { it.name in taken }
+            shipped.forEach { taken += it.name }
+            return own + plugins?.entries().orEmpty().filterNot { it.name in taken } + shipped
         }
 
+    /** Whether a way to use [name] is written down, for the app ("android") or its site ("browser"). */
     fun hasRoute(name: String, route: String): Boolean = when (route) {
-        "android" -> rows.any { it.kind == KnowledgeIndex.APP && it.name == name }
-        "browser" -> rows.any {
-            (it.kind == KnowledgeIndex.SITE && it.name == name) ||
-                (it.kind == KnowledgeIndex.APP && it.name == name && it.sites.isNotEmpty())
-        }
+        "android" -> apps.any { it.name == name }
+        "browser" -> sites.any { it.name == name } || apps.any { it.name == name && it.sites.isNotEmpty() }
         else -> false
     }
 
-    fun find(
-        query: String,
-        kind: String? = null,
-        limit: Int = FIND_LIMIT,
-        minScore: Int = 0,
-        among: Set<String>? = null,
-    ): List<GuideInfo> {
-        val tokens = query.lowercase().split(SPACE).filter { it.isNotEmpty() }
-        if (tokens.isEmpty() || limit <= 0) return emptyList()
-        val pool = items.asSequence()
-            .filter { kind == null || it.kind == kind }
-            .filter { among == null || it.kind in among }
-            .toList()
-        return pool.mapNotNull { item ->
-            val score = score(item, tokens)
-            if (score > 0 && score >= minScore) item to score else null
-        }
-            .sortedByDescending { it.second }
-            .take(limit)
-            .map { it.first }
+    fun find(query: String, kind: String? = null, limit: Int = FIND_LIMIT, minScore: Int = 0, among: Set<String>? = null): List<GuideInfo> {
+        val words = query.lowercase().split(SPACE).filter { it.isNotEmpty() }
+        if (words.isEmpty()) return emptyList()
+        return items.filter { (kind == null || it.kind == kind) && (among == null || it.kind in among) }
+            .map { it to score(it, words) }
+            .filter { (_, score) -> score > 0 && score >= minScore }
+            .sortedByDescending { it.second }.take(limit).map { it.first }
     }
 
-    fun view(
-        name: String,
-        file: String? = null,
-        note: String = UNAVAILABLE_TOOLS_NOTE,
-        among: Set<String>? = null,
-    ): GuideView {
-        val trimmed = name.trim()
-        val colon = trimmed.indexOf(':')
-        val prefix = if (colon > 0) trimmed.substring(0, colon) else null
-        val targetKind = prefix?.takeIf { it in ALL_KINDS }
-        val targetName = if (targetKind != null) trimmed.substring(colon + 1) else trimmed
+    private fun score(info: GuideInfo, words: List<String>): Int {
+        val names = (listOf(info.name, info.display) + info.aliases).map { it.lowercase() }
+        val terms = info.terms.map { it.lowercase() }
+        val description = info.description.lowercase()
+        return words.sumOf { word ->
+            when {
+                word in names -> 100
+                word.length == 1 && word[0].code < 128 -> 0
+                names.any { word in it || it.length >= 2 && it in word } -> 60
+                word in terms -> 50
+                terms.any { word in it } -> 40
+                word in description -> 20
+                else -> 0
+            }.toInt()
+        }
+    }
 
-        val isSkillQuery = among == SKILL_KINDS
-        val named = items.filter { it.name == targetName }
-        val hits = named.filter {
-            (targetKind == null || it.kind == targetKind) &&
-                (among == null || it.kind in among)
-        }
-        if (hits.isEmpty()) {
-            val code = if (among == KNOWLEDGE_KINDS) "knowledge_not_found" else "skill_not_found"
-            val msg = if (isSkillQuery) {
-                if (named.isNotEmpty()) {
-                    "'$targetName' is App or website knowledge, not a skill; read it with knowledge_read."
-                } else {
-                    "No skill named '$targetName'. Use skill_search to find it."
-                }
-            } else {
-                if (named.isNotEmpty()) {
-                    "'$targetName' is a skill, not App or website knowledge; read it with skill_read."
-                } else {
-                    "No App or website knowledge named '$targetName'. Use knowledge_search to find it."
-                }
-            }
-            return GuideView.Failed(code, msg)
-        }
-        if (hits.size > 1) {
-            val code = "ambiguous_skill"
-            val kinds = hits.joinToString { it.kind }
-            val choices = hits.joinToString(" or ") { "${it.kind}:${it.name}" }
-            return GuideView.Failed(code, "'$targetName' exists as $kinds; use $choices.")
-        }
-        val info = hits.single()
-        val path = file?.removePrefix("./")?.takeIf { it.isNotEmpty() } ?: info.files.first()
+    /** Reads a guide by "name" or "kind:name". [among] says whether it was asked for as a skill or as knowledge of an app or site. */
+    fun view(name: String, file: String? = null, note: String = UNAVAILABLE_TOOLS_NOTE, among: Set<String>? = null): GuideView {
+        val asked = name.trim()
+        val kind = asked.substringBefore(':', "").takeIf { it in KNOWLEDGE_KINDS || it in SKILL_KINDS }
+        val named = items.filter { it.name == (if (kind == null) asked else asked.substringAfter(':')) && (kind == null || it.kind == kind) }
+        val fitting = named.filter { among == null || it.kind in among }
+        val knowledge = among == KNOWLEDGE_KINDS
+        if (fitting.isEmpty()) return notFound(asked, knowledge, otherKind = named.isNotEmpty())
+        if (fitting.size > 1) return GuideView.Failed(
+            if (knowledge) "ambiguous_name" else "ambiguous_skill",
+            "'$asked' exists as ${fitting.joinToString { it.kind }}; use ${fitting.joinToString(" or ") { "${it.kind}:${it.name}" }}.",
+        )
+        val info = fitting.single()
+        val main = info.files.first()
+        val path = file?.trim().orEmpty().ifEmpty { main }.removePrefix("./")
         return when (info.kind) {
-            PERSONAL_KIND -> viewPersonal(info, path, note)
+            PERSONAL_KIND -> viewOwn(info, path, note)
             PLUGIN_KIND -> viewPlugin(info, path, note)
             else -> viewBundled(info, path, note)
         }
     }
 
-    fun fullText(info: GuideInfo): String? = when (info.kind) {
-        PERSONAL_KIND -> personalEntries.firstOrNull { it.info.name == info.name }?.body?.let(rewrite)
-        PLUGIN_KIND -> pluginRefs[info.name]?.let { plugins?.read(it, info.files.first()) }
-        else -> readResource("${KnowledgeIndex.dirOf(info.kind)}/${info.name}/${KnowledgeIndex.fileOf(info.kind)}")
-    }
-
-    fun scriptSource(info: GuideInfo): String = when (info.kind) {
-        PLUGIN_KIND -> ""
-        PERSONAL_KIND -> if (info.imported) ImportedSkillNote.scriptSource(info.name) else ""
-        else -> "${KnowledgeIndex.dirOf(info.kind).substringAfterLast('/')}/${info.name}"
-    }
-
-    fun scriptFiles(): Map<String, ByteArray> {
-        val out = LinkedHashMap<String, ByteArray>()
-        for (row in rows) {
-            val dir = KnowledgeIndex.dirOf(row.kind)
-            val prefix = "${dir.substringAfterLast('/')}/${row.name}"
-            for (rel in row.files) {
-                if (!rel.startsWith("scripts/")) continue
-                val bytes = readBytes("$dir/${row.name}/$rel") ?: continue
-                out["$prefix/$rel"] = bytes
-            }
-        }
-        val store = personal ?: return out
-        for (entry in personalEntries) {
-            if (!entry.info.imported) continue
-            val prefix = ImportedSkillNote.scriptSource(entry.info.name)
-            for (rel in store.files(entry.info.name)) {
-                val bytes = store.readFile(entry.info.name, rel) ?: continue
-                out["$prefix/$rel"] = bytes
-            }
-        }
-        return out
-    }
-
-    fun runnableScripts(): Set<String> {
-        val out = LinkedHashSet<String>()
-        for (row in rows) {
-            val dir = KnowledgeIndex.dirOf(row.kind)
-            val prefix = "${dir.substringAfterLast('/')}/${row.name}"
-            val manifestText = readResource("$dir/${row.name}/scripts/manifest.json") ?: continue
-            ScriptManifest.parse(manifestText)
-                .filter { it.runnable }
-                .forEach { out.add("$prefix/${it.file}") }
-        }
-        val store = personal ?: return out
-        for (entry in personalEntries) {
-            if (!entry.info.imported) continue
-            val prefix = ImportedSkillNote.scriptSource(entry.info.name)
-            val manifestBytes = store.readFile(entry.info.name, "scripts/manifest.json") ?: continue
-            ScriptManifest.parse(manifestBytes.toString(Charsets.UTF_8))
-                .filter { it.runnable }
-                .forEach { out.add("$prefix/${it.file}") }
-        }
-        return out
-    }
-
-    fun hasSiteCommands(): Boolean = rows.any { it.commands.isNotEmpty() }
-
-    fun siteCommands(host: String): List<SiteCommand> {
-        val sites = rows.filter { it.kind == KnowledgeIndex.SITE && it.commands.isNotEmpty() }
-        val matched = SiteMatch.best(host, sites) { it.domains }
-        val out = ArrayList<SiteCommand>()
-        for (row in matched) {
-            val dir = "${KnowledgeIndex.dirOf(row.kind)}/${row.name}"
-            for (decl in row.commands) {
-                val body = readResource("$dir/${decl.file}") ?: continue
-                out.add(SiteCommand(row.name, decl, body))
-            }
-        }
-        return out
-    }
-
-    fun sitePace(host: String): String? {
-        val sites = rows.filter { it.kind == KnowledgeIndex.SITE }
-        return SiteMatch.best(host, sites) { it.domains }.firstNotNullOfOrNull { it.pace }
-    }
-
-    fun appPace(packageName: String): String? =
-        rows.firstOrNull { it.kind == KnowledgeIndex.APP && packageName in it.packages }?.pace
-
-    fun carefulApps(): List<String> =
-        rows.filter { it.kind == KnowledgeIndex.APP && it.pace == "careful" }
-            .flatMap { it.packages }
-            .distinct()
-            .sorted()
-
-    fun skillPlaces(name: String): SkillPlaces {
-        val skill = personal?.get(name)
-            ?.takeIf { it.status == SkillStatus.active || it.status == SkillStatus.trial }
-            ?: return SkillPlaces()
-        val (meta, _) = FrontMatter.parse(skill.markdown)
-        val rawApps = asList(meta["apps"])
-        val rawSites = asList(meta["sites"])
-        val rawDomains = asList(meta["domains"])
-        val packages = LinkedHashSet<String>()
-        val domains = LinkedHashSet<String>()
-
-        fun addApp(row: IndexEntry) {
-            packages.addAll(row.packages)
-            for (s in row.sites) {
-                bundledByKey["${KnowledgeIndex.SITE}:$s"]?.let { domains.addAll(it.domains) }
-            }
-        }
-
-        fun addSite(row: IndexEntry) {
-            domains.addAll(row.domains)
-            for (a in row.apps) {
-                bundledByKey["${KnowledgeIndex.APP}:$a"]?.let { packages.addAll(it.packages) }
-            }
-        }
-
-        for (raw in rawApps) {
-            val row = bundledByKey["${KnowledgeIndex.APP}:$raw"]
-            if (row != null) addApp(row) else addRaw(raw, packages, domains)
-        }
-        for (raw in rawSites) {
-            val row = bundledByKey["${KnowledgeIndex.SITE}:$raw"]
-            if (row != null) addSite(row) else addRaw(raw, packages, domains)
-        }
-        for (raw in rawDomains) {
-            val row = rows.firstOrNull { it.kind == KnowledgeIndex.SITE && raw in it.domains }
-            if (row != null) addSite(row) else addRaw(raw, packages, domains)
-        }
-        return SkillPlaces(packages, domains)
-    }
-
-    private fun addRaw(raw: String, packages: MutableSet<String>, domains: MutableSet<String>) {
-        if ('.' in raw && raw.none(Char::isWhitespace)) {
-            packages.add(raw)
-            domains.add(raw)
-        }
-    }
-
-    private fun asList(value: Any?): List<String> = when (value) {
-        is List<*> -> value.mapNotNull { (it as? String)?.trim()?.takeIf(String::isNotEmpty) }
-        is String -> listOfNotNull(value.trim().takeIf(String::isNotEmpty))
-        else -> emptyList()
-    }
+    private fun notFound(asked: String, knowledge: Boolean, otherKind: Boolean) = GuideView.Failed(
+        if (knowledge) "knowledge_not_found" else "skill_not_found",
+        when {
+            knowledge && otherKind -> "'$asked' is a skill, not App or website knowledge; read it with skill_read."
+            knowledge -> "No App or website knowledge named '$asked'. Use knowledge_search to find it."
+            otherKind -> "'$asked' is App or website knowledge, not a skill; read it with knowledge_read."
+            else -> "No skill named '$asked'. Use skill_search to find it."
+        },
+    )
 
     private fun viewBundled(info: GuideInfo, path: String, note: String): GuideView {
-        if (path !in info.files) {
-            return GuideView.Failed(
-                "file_not_found",
-                "No file '$path' in ${info.kind}:${info.name}. Available: ${info.files.joinToString()}.",
-            )
-        }
-        val text = readResource("${KnowledgeIndex.dirOf(info.kind)}/${info.name}/$path")
-            ?: return GuideView.Failed("file_not_found", "File '$path' could not be read.")
-        val body = if (path == KnowledgeIndex.fileOf(info.kind)) FrontMatter.parse(text).second else text
-        return found(info, path, body, "$note\n")
-    }
-
-    private fun viewPersonal(info: GuideInfo, path: String, note: String): GuideView {
-        val store = personal ?: return GuideView.Failed(
-            "personal_skill_invalid",
-            invalidMessage(info.name),
-        )
-        val skill = store.get(info.name) ?: return GuideView.Failed(
-            "personal_skill_invalid",
-            invalidMessage(info.name),
-        )
-        if (path == SKILL_FILE) {
-            val body = personalEntries.firstOrNull { it.info.name == info.name }?.body
-                ?: return GuideView.Failed("personal_skill_invalid", invalidMessage(info.name))
-            val prefix = buildString {
-                if (skill.source == TeachSkill.SOURCE) {
-                    append(TeachSkill.USE_NOTE)
-                    append('\n')
-                }
-                if (skill.status == SkillStatus.trial) {
-                    append(TRIAL_NOTE)
-                }
-                if (info.imported) {
-                    val meta = SkillMeta.of(skill.markdown)
-                    append(ImportedSkillNote.note(info.name, meta, skill.origin, note == SANDBOX_TOOLS_NOTE))
-                    append('\n')
-                    append(ImportedSkillNote.resolvePaths(body, info.name, null))
-                } else {
-                    append(note)
-                    append('\n')
-                    append(rewrite(body))
-                }
-            }
-            return found(info, path, prefix)
-        }
-        if (!info.imported) {
-            return GuideView.Failed("file_not_found", "Personal skill ${info.name} has only SKILL.md.")
-        }
-        if (path !in info.files) {
-            return GuideView.Failed(
-                "file_not_found",
-                "No file '$path' in personal:${info.name}. Available: ${info.files.joinToString()}.",
-            )
-        }
-        val bytes = store.readFile(info.name, path)
-            ?: return GuideView.Failed("file_not_found", "File '$path' could not be read.")
-        if (isBinary(bytes)) {
-            val msg = "(Binary file, ${bytes.size} bytes, at ${ImportedSkillNote.sandboxDir(info.name)}/$path; open it with a script or run_command.)"
-            return GuideView.Found(info, path, msg, truncated = false, totalChars = 0)
-        }
-        return found(info, path, bytes.toString(Charsets.UTF_8))
+        if (path !in info.files) return noFile("${info.kind}:${info.name}", path, info)
+        val text = document(info, path) ?: return unreadable(path)
+        return found(info, path, text, "\n…(truncated; use file_path to view the other files)", before = "$note\n")
     }
 
     private fun viewPlugin(info: GuideInfo, path: String, note: String): GuideView {
+        if (path !in info.files) return noFile("plugin skill ${info.name}", path, info)
+        val text = plugins?.read(info, path)
+            ?: return GuideView.Failed(NO_FILE, "Plugin skill ${info.name} could not be read; the plugin may have been disabled or removed.")
+        return found(info, path, "(third-party plugin skill: ${info.name.substringBefore('/')})\n$note\n$text")
+    }
+
+    private fun viewOwn(info: GuideInfo, path: String, note: String): GuideView {
         if (path !in info.files) {
-            return GuideView.Failed(
-                "file_not_found",
-                "No file '$path' in plugin skill ${info.name}. Available: ${info.files.joinToString()}.",
-            )
+            return if (info.files.size > 1) noFile("$PERSONAL_KIND:${info.name}", path, info)
+            else GuideView.Failed(NO_FILE, "Personal skill ${info.name} has only $SKILL_FILE.")
         }
-        val text = pluginRefs[info.name]?.let { plugins?.read(it, path) } ?: return GuideView.Failed(
-            "file_not_found",
-            "Plugin skill ${info.name} could not be read; the plugin may have been disabled or removed.",
+        if (path != SKILL_FILE) return viewOwnFile(info, path)
+        val skill = personal?.get(info.name)
+        val text = own().firstOrNull { it.info.name == info.name }?.text
+        if (skill == null || text == null) return GuideView.Failed(
+            "personal_skill_invalid",
+            "The user's personal skill '${info.name}' is damaged and cannot be read; do not rely on it. The user can fix or delete it in Settings › Assistant › Skills.",
         )
-        val pluginId = info.name.substringBefore('/')
-        return found(info, path, "(third-party plugin skill: $pluginId)\n$note\n$text")
+        if (!info.imported || !skill.standardImport) return found(info, SKILL_FILE, text)
+        val meta = SkillMeta.of(skill.markdown)
+        val about = ImportedSkillNote.note(info.name, meta, skill.origin, sandbox = note == SANDBOX_TOOLS_NOTE)
+        return found(info, SKILL_FILE, about + "\n" + ImportedSkillNote.resolvePaths(text, info.name, meta.name))
     }
 
-    private fun found(info: GuideInfo, file: String, full: String, prefix: String = ""): GuideView.Found {
-        val truncated = full.length > VIEW_LIMIT
-        val body = if (truncated) full.takeWhole(VIEW_LIMIT) + "\n…(truncated; use file_path to view the other files)" else full
-        return GuideView.Found(info, file, prefix + body, truncated, full.length)
+    private fun viewOwnFile(info: GuideInfo, path: String): GuideView {
+        val bytes = personal?.readFile(info.name, path) ?: return unreadable(path)
+        val place = "${ImportedSkillNote.sandboxDir(info.name)}/$path"
+        val text = text(bytes)
+            ?: return GuideView.Found(info, path, "(Binary file, ${bytes.size} bytes, at $place; open it with a script or run_command.)", truncated = false, totalChars = 0)
+        return found(info, path, text, "\n…(truncated; read the rest with read_file at $place)")
     }
 
-    private fun toPersonalEntry(skill: PersonalSkill, store: PersonalSkills): PersonalEntry? {
-        val (meta, body) = FrontMatter.parse(skill.markdown)
-        val display = (meta["display"] as? String)?.takeIf { it.isNotBlank() } ?: skill.name
-        val baseDesc = (meta["description"] as? String)?.takeIf { it.isNotBlank() } ?: ""
-        val description = if (skill.status == SkillStatus.trial) "$TRIAL_TAG$baseDesc" else baseDesc
-        val aliases = asList(meta["aliases"])
-        val terms = asList(meta["terms"])
-        val apps = asList(meta["apps"])
-        val sites = asList(meta["sites"])
-        val extraFiles = if (skill.imported) store.files(skill.name) else emptyList()
-        val files = (listOf(SKILL_FILE) + extraFiles).distinct()
+    /** The bytes as text. Null when they are none. */
+    private fun text(bytes: ByteArray): String? = try {
+        if (bytes.any { it == 0.toByte() }) null else Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString()
+    } catch (_: CharacterCodingException) {
+        null
+    }
+
+    private fun found(info: GuideInfo, path: String, text: String, more: String = "\n…(truncated)", before: String = ""): GuideView.Found {
+        val cut = text.length > VIEW_LIMIT
+        return GuideView.Found(info, path, before + if (cut) text.takeWhole(VIEW_LIMIT) + more else text, cut, text.length)
+    }
+
+    private fun noFile(owner: String, path: String, info: GuideInfo) =
+        GuideView.Failed(NO_FILE, "No file '$path' in $owner. Available: ${info.files.joinToString()}.")
+
+    private fun unreadable(path: String) = GuideView.Failed(NO_FILE, "File '$path' could not be read.")
+
+    fun fullText(info: GuideInfo): String? = when (info.kind) {
+        PERSONAL_KIND -> own().firstOrNull { it.info.name == info.name }?.text
+        PLUGIN_KIND -> plugins?.read(info, info.files.first())
+        else -> document(info, KnowledgeIndex.fileOf(info.kind))
+    }
+
+    /** The "source" a script of this guide is run with. Empty when it has none. */
+    fun scriptSource(info: GuideInfo): String = when (info.kind) {
+        PLUGIN_KIND -> ""
+        PERSONAL_KIND -> if (info.imported && personal?.get(info.name)?.standardImport == true) ImportedSkillNote.scriptSource(info.name) else ""
+        else -> folder(info).split('/').takeLast(2).joinToString("/")
+    }
+
+    /** The scripts that come with the app, by their path in the sandbox. Only what a manifest names is handed out. */
+    fun scriptFiles(): Map<String, ByteArray> = buildMap {
+        for ((info, manifest) in manifests()) {
+            for (path in listOf(MANIFEST) + manifest.map { it.file }) resource("${folder(info)}/$path")?.let { put("${scriptSource(info)}/$path", it) }
+        }
+    }.toSortedMap()
+
+    fun runnableScripts(): Set<String> = manifests().flatMap { (info, manifest) ->
+        manifest.filter { it.runnable && ScriptManifest.interpreterFor(it.file) != null }.map { "${scriptSource(info)}/${it.file}" }
+    }.toSortedSet()
+
+    private fun manifests(): List<Pair<GuideInfo, List<ScriptEntry>>> =
+        bundled.mapNotNull { info -> resource("${folder(info)}/$MANIFEST")?.let { info to ScriptManifest.parse(it.toString(Charsets.UTF_8)) } }
+
+    fun hasSiteCommands(): Boolean = sites.any { it.commands.isNotEmpty() }
+
+    fun siteCommands(host: String): List<SiteCommand> {
+        val site = siteOf(host) ?: return emptyList()
+        return site.commands.mapNotNull { command ->
+            val source = resource("${folder(info(site))}/${command.file}") ?: return@mapNotNull null
+            SiteCommand(site.name, command, SiteCommandFile.parse(command.file, source.toString(Charsets.UTF_8)).body)
+        }
+    }
+
+    fun sitePace(host: String): String? = siteOf(host)?.pace
+
+    private fun siteOf(host: String): IndexEntry? = SiteMatch.best(host, sites) { it.domains }.firstOrNull()
+
+    fun appPace(packageName: String): String? = apps.firstOrNull { packageName in it.packages }?.pace
+
+    fun carefulApps(): List<String> = apps.filter { it.pace == "careful" }.flatMap { it.packages }.sorted()
+
+    /** The apps and sites a skill of the user is for, each with the other half of the same service. Null when there is no such skill in use. */
+    fun skillPlaces(name: String): SkillPlaces? {
+        val skill = personal?.get(name)?.takeIf(::usable) ?: return null
+        val fields = FrontMatter.parse(skill.markdown).first
+        val entries = PLACE_FIELDS.flatMap { fields.many(it) }
+        val named = entries.map { entry -> entry to rows.filter { it.kind != KnowledgeIndex.SKILL && it.goesBy(entry) } }
+        val ofApps = named.flatMap { it.second }.filter { it.kind == KnowledgeIndex.APP }.toMutableSet()
+        val ofSites = named.flatMap { it.second }.filter { it.kind == KnowledgeIndex.SITE }.toMutableSet()
+        ofApps += ofSites.flatMap { it.apps }.flatMap { app -> apps.filter { it.goesBy(app) } }
+        ofSites += ofApps.flatMap { it.sites }.flatMap { site -> sites.filter { it.goesBy(site) } }
+        val unknown = named.filter { (entry, rows) -> rows.isEmpty() && '.' in entry && entry.none(Char::isWhitespace) }.map { it.first }
+        return SkillPlaces(ofApps.flatMap { it.packages }.toSet() + unknown, ofSites.flatMap { it.domains }.toSet() + unknown)
+    }
+
+    private fun IndexEntry.goesBy(entry: String) =
+        entry in packages || (listOf(name) + aliases + domains).any { it.equals(entry, ignoreCase = true) }
+
+    private fun usable(skill: PersonalSkill) = skill.status == SkillStatus.active || skill.status == SkillStatus.trial
+
+    private fun own(): List<Own> = personal?.list().orEmpty().filter(::usable).map { if (it.standardImport) ownImported(it) else ownWritten(it) }
+
+    private fun ownImported(skill: PersonalSkill): Own {
+        val meta = SkillMeta.of(skill.markdown)
+        val trial = skill.status == SkillStatus.trial
         val info = GuideInfo(
             kind = PERSONAL_KIND,
             name = skill.name,
-            display = display,
-            description = description,
-            aliases = aliases,
-            terms = terms,
-            files = files,
-            apps = apps,
-            sites = sites,
-            indexed = true,
+            display = skill.origin?.display ?: meta.display ?: meta.name ?: skill.name,
+            description = (if (trial) TRIAL_TAG else "") + meta.summary,
+            aliases = meta.aliases,
+            terms = emptyList(),
+            files = listOf(SKILL_FILE) + personal?.files(skill.name).orEmpty(),
+            indexed = skill.origin?.manualOnly != true && !meta.manualOnly,
+            imported = true,
+        )
+        val text = rewrite(meta.body).takeIf { it.isNotBlank() || meta.description.isNotBlank() }
+        return Own(info, text?.let { (if (trial) TRIAL_NOTE else "") + it })
+    }
+
+    private fun ownWritten(skill: PersonalSkill): Own {
+        val (fields, written) = FrontMatter.parse(skill.markdown)
+        val text = rewrite(written)
+        val trial = skill.status == SkillStatus.trial
+        val shown = TeachSkill.isDemonstrated(skill)
+        val domains = fields.many("domains")
+        val info = GuideInfo(
+            kind = PERSONAL_KIND,
+            name = skill.name,
+            display = (fields["display"] as? String).orEmpty().ifEmpty { skill.name },
+            description = (if (trial) TRIAL_TAG else "") + (if (shown) TeachSkill.INDEX_NOTE else "") + (fields["description"] as? String).orEmpty(),
+            aliases = fields.many("aliases"),
+            terms = fields.many("apps") + domains,
+            files = listOf(SKILL_FILE),
+            apps = fields.many("apps"),
+            sites = fields.many("sites") + domains,
             imported = skill.imported,
         )
-        return PersonalEntry(info, body)
+        val whole = fields["name"] == skill.name && text.isNotBlank()
+        return Own(info, if (whole) (if (shown) TeachSkill.USE_NOTE + "\n" else "") + (if (trial) TRIAL_NOTE else "") + text else null)
     }
 
-    private fun score(info: GuideInfo, tokens: List<String>): Int {
-        val names = (listOf(info.name, info.display) + info.aliases).map { it.lowercase() }
-        val terms = info.terms.map { it.lowercase() }
-        val desc = info.description.lowercase()
-        var total = 0
-        for (t in tokens) {
-            total += when {
-                t in names -> 100
-                t.length == 1 && t[0].code < 128 -> 0
-                names.any { it.contains(t) || (it.length >= 2 && t.contains(it)) } -> 60
-                t in terms -> 50
-                terms.any { it.contains(t) } -> 40
-                desc.contains(t) -> 20
-                else -> 0
-            }
-        }
-        return total
+    private fun Map<String, Any>.many(key: String): List<String> = when (val value = this[key]) {
+        is List<*> -> value.filterIsInstance<String>()
+        is String -> listOf(value).filter { it.isNotEmpty() }
+        else -> emptyList()
     }
 
-    private fun isBinary(bytes: ByteArray): Boolean {
-        if (bytes.any { it == 0.toByte() }) return true
-        return try {
-            Charsets.UTF_8.newDecoder()
-                .onMalformedInput(CodingErrorAction.REPORT)
-                .onUnmappableCharacter(CodingErrorAction.REPORT)
-                .decode(ByteBuffer.wrap(bytes))
-            false
-        } catch (_: CharacterCodingException) {
-            true
-        }
-    }
+    private fun folder(info: GuideInfo) = "${KnowledgeIndex.dirOf(info.kind)}/${info.name}"
 
-    private fun invalidMessage(name: String): String =
-        "The user's personal skill '$name' is damaged and cannot be read; do not rely on it. The user can fix or delete it in Settings › Assistant › Skills."
+    /** A text that comes with the app, without its header. */
+    private fun document(info: GuideInfo, path: String): String? =
+        resource("${folder(info)}/$path")?.let { FrontMatter.parse(it.toString(Charsets.UTF_8)).second }
 
-    private fun readResource(path: String): String? =
-        loader.getResourceAsStream(path)?.use { it.bufferedReader(Charsets.UTF_8).readText() }
-
-    private fun readBytes(path: String): ByteArray? =
-        loader.getResourceAsStream(path)?.use { it.readBytes() }
+    private fun resource(path: String): ByteArray? = loader.getResourceAsStream(path)?.use { it.readBytes() }
 
     companion object {
         private const val SKILL_FILE = "SKILL.md"
-        private const val TRIAL_NOTE =
-            "[Unverified personal skill draft: use it only as a trial; the result must be checked.]\n"
+        private const val MANIFEST = "scripts/manifest.json"
+        private const val NO_FILE = "file_not_found"
+        private const val TRIAL_NOTE = "[Unverified personal skill draft: use it only as a trial; the result must be checked.]\n"
         private const val TRIAL_TAG = "[unverified: check the result when trying it] "
+        private val PLACE_FIELDS = listOf("apps", "sites", "domains")
         private val SPACE = Regex("\\s+")
-        private val ALL_KINDS = KNOWLEDGE_KINDS + SKILL_KINDS
 
         fun loadBundled(loader: ClassLoader = GuideCatalog::class.java.classLoader): GuideCatalog {
-            val text = loader.getResourceAsStream(KnowledgeIndex.RESOURCE)
-                ?.use { it.bufferedReader(Charsets.UTF_8).readText() }
-                ?: return GuideCatalog(loader, emptyList())
-            return GuideCatalog(loader, KnowledgeIndex.decode(text))
+            val index = loader.getResourceAsStream(KnowledgeIndex.RESOURCE)?.use { it.readBytes().toString(Charsets.UTF_8) }
+            return GuideCatalog(loader, index?.let(KnowledgeIndex::decode).orEmpty())
         }
 
-        fun withPersonal(
-            bundled: GuideCatalog,
-            personal: PersonalSkills,
-            rewrite: (String) -> String = { it },
-            plugins: PluginSkills? = null,
-        ): GuideCatalog = GuideCatalog(bundled.loader, bundled.rows, personal, rewrite, plugins)
+        fun withPersonal(bundled: GuideCatalog, personal: PersonalSkills, rewrite: (String) -> String = { it }, plugins: PluginSkills? = null): GuideCatalog =
+            GuideCatalog(bundled.loader, bundled.rows, personal, rewrite, plugins)
 
-        fun withPlugins(bundled: GuideCatalog, plugins: PluginSkills): GuideCatalog =
-            GuideCatalog(bundled.loader, bundled.rows, bundled.personal, bundled.rewrite, plugins)
+        fun withPlugins(bundled: GuideCatalog, plugins: PluginSkills): GuideCatalog = GuideCatalog(bundled.loader, bundled.rows, plugins = plugins)
 
         internal fun info(row: IndexEntry): GuideInfo = GuideInfo(
             kind = row.kind,
@@ -522,8 +354,6 @@ class GuideCatalog private constructor(
             files = listOf(KnowledgeIndex.fileOf(row.kind)) + row.files,
             apps = row.apps,
             sites = row.sites,
-            indexed = true,
-            imported = false,
         )
     }
 }

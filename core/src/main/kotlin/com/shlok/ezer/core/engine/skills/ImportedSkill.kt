@@ -29,30 +29,20 @@ data class SkillMeta(
         fun of(markdown: String): SkillMeta {
             val parsed = SkillYaml.parse(markdown)
             val f = parsed.fields
-            val name = SkillYaml.text(f, "name")
-            val display = SkillYaml.text(f, "display", "title", "display_name", "displayName")
-            val description = SkillYaml.text(f, "description", "summary", "desc")
-                ?: firstParagraph(parsed.body)
-            val whenToUse = SkillYaml.text(f, "when_to_use", "when-to-use", "triggers", "use_when")
-            val license = SkillYaml.text(f, "license")
-            val compatibility = SkillYaml.text(f, "compatibility")
-            val allowedTools = SkillYaml.list(f, "allowed-tools", "allowed_tools", "tools")
-            val manualOnly = SkillYaml.flag(f, "disable-model-invocation") == true
-            val argumentHint = SkillYaml.text(f, "argument-hint", "argument_hint")
-            val mcp = readMcp(f)
-            val aliases = SkillYaml.list(f, "aliases", "tags", "keywords")
+            val metadata = SkillYaml.map(f, "metadata").orEmpty()
+            val requires = SkillYaml.map(f, "requires") ?: SkillYaml.map(metadata, "requires").orEmpty()
             return SkillMeta(
-                name = name,
-                display = display,
-                description = description,
-                whenToUse = whenToUse,
-                license = license,
-                compatibility = compatibility,
-                allowedTools = allowedTools,
-                manualOnly = manualOnly,
-                argumentHint = argumentHint,
-                mcp = mcp,
-                aliases = aliases,
+                name = SkillYaml.text(f, "name"),
+                display = SkillYaml.text(f, "display", "title", "display_name", "displayName"),
+                description = oneLine(SkillYaml.text(f, "description", "summary", "desc") ?: firstParagraph(parsed.body)),
+                whenToUse = SkillYaml.text(f, "when_to_use", "when-to-use", "triggers", "use_when")?.let(::oneLine),
+                license = SkillYaml.text(f, "license") ?: SkillYaml.text(metadata, "license"),
+                compatibility = SkillYaml.text(f, "compatibility"),
+                allowedTools = SkillYaml.list(f, "allowed-tools", "allowed_tools", "tools"),
+                manualOnly = SkillYaml.flag(f, "disable-model-invocation") == true,
+                argumentHint = SkillYaml.text(f, "argument-hint", "argument_hint"),
+                mcp = (SkillYaml.list(requires, "mcp") + SkillYaml.list(f, "mcp", "mcp_servers")).distinct(),
+                aliases = SkillYaml.list(f, "aliases", "tags", "keywords"),
                 body = parsed.body,
                 hadHeader = parsed.hadHeader,
                 lenient = parsed.lenient,
@@ -60,41 +50,19 @@ data class SkillMeta(
             )
         }
 
-        fun firstParagraph(body: String): String {
-            var inFence = false
-            val lines = mutableListOf<String>()
-            for (raw in body.replace("\r\n", "\n").replace("\r", "\n").split('\n')) {
-                val t = raw.trim()
-                if (t.startsWith("```") || t.startsWith("~~~")) {
-                    inFence = !inFence
-                    continue
-                }
-                if (inFence) continue
-                if (t.isEmpty()) {
-                    if (lines.isNotEmpty()) break
-                    continue
-                }
-                if (t.startsWith("#") || t.startsWith("<!--") || t.startsWith("![")) {
-                    if (lines.isNotEmpty()) break
-                    continue
-                }
-                lines.add(t)
-            }
-            return lines.joinToString(" ").take(300)
-        }
+        private fun oneLine(text: String) = text.replace(Regex("\\s+"), " ").trim()
 
-        private fun readMcp(fields: Map<String, Any?>): List<String> {
-            SkillYaml.map(fields, "requires")?.let { req ->
-                val list = SkillYaml.list(req, "mcp")
-                if (list.isNotEmpty()) return list
+        /** The first lines of plain text: no headings, comments, pictures or code. */
+        private fun firstParagraph(body: String): String {
+            val found = ArrayList<String>()
+            var code = false
+            for (line in body.lines().map { it.trim() }) {
+                val fence = line.startsWith("```") || line.startsWith("~~~")
+                if (fence) code = !code
+                val text = !fence && !code && line.isNotEmpty() && listOf("#", "<!--", "![").none(line::startsWith)
+                if (text) found += line else if (found.isNotEmpty()) break
             }
-            SkillYaml.map(fields, "metadata")?.let { meta ->
-                SkillYaml.map(meta, "requires")?.let { req ->
-                    val list = SkillYaml.list(req, "mcp")
-                    if (list.isNotEmpty()) return list
-                }
-            }
-            return SkillYaml.list(fields, "mcp", "mcp_servers")
+            return found.joinToString(" ").take(300)
         }
     }
 }

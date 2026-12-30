@@ -3,19 +3,18 @@ package com.shlok.ezer.core.engine.knowledge
 import com.shlok.ezer.core.prompt.Feedback
 
 class KnowledgeStore(
-    bundled: List<KnowledgeEntry>,
+    private val bundled: List<KnowledgeEntry>,
     learnedNotes: Map<String, LearnedNote> = emptyMap(),
 ) {
-    private val bundledByName: Map<String, KnowledgeEntry> = bundled.associateBy { it.name }
     private val entries: List<KnowledgeEntry> = bundled.map { entry ->
         val learned = learnedNotes[entry.name] ?: return@map entry
         val key = if (learned.trial) "knowledge.learned_trial" else "knowledge.learned"
         val note = Feedback.format(key, "notes" to learned.text)
-        val mergedBody = listOfNotNull(entry.body?.takeIf { it.isNotBlank() }, note).joinToString("\n\n")
+        val mergedBody = listOfNotNull(entry.body, note).joinToString("\n\n")
         entry.copy(body = mergedBody, trial = learned.trial)
     }
 
-    fun builtIn(name: String): String? = bundledByName[name]?.body
+    fun builtIn(name: String): String? = bundled.firstOrNull { it.name == name && it.body != null }?.body
 
     fun byPackage(pkg: String): KnowledgeEntry? {
         val matches = entries.filter { pkg in it.packages }
@@ -52,71 +51,21 @@ class KnowledgeStore(
     }
 
     private fun score(entry: KnowledgeEntry, lower: String, labels: List<String>): Int {
-        val terms = (listOf(entry.display, entry.name) + entry.aliases)
-            .map { it.trim().lowercase() }
-            .filter { it.length >= 2 && it !in GENERIC && !(it.length <= 2 && it.all(Char::isDigit)) }
+        val calls = (listOf(entry.display, entry.name) + entry.aliases).map { it.trim().lowercase() }
+        val terms = calls.filter { it.length >= 2 && it !in GENERIC && !(it.length <= 2 && it.all(Char::isDigit)) }
         val followers = if (entry.surface == Surface.Web) APP_KINDS + labels else labels
-        val others = followers.filter { f -> terms.none { it.endsWith(f) } }
-
-        var best = 0
-        for (term in terms) {
-            if (matchTerm(lower, term, isGeneric = term in GENERIC_WORDS, others = others)) {
-                if (term.length > best) best = term.length
-            }
-        }
-        for (domain in entry.domains) {
-            val d = domain.lowercase()
-            if (d.length >= 3 && containsBoundary(lower, d) && d.length > best) {
-                best = d.length
-            }
-        }
-        return best
+        val others = followers.filter { follower -> calls.none { it.endsWith(follower) } }
+        val names = terms.filter { isNamed(lower, it, others) } +
+            entry.domains.map { it.trim().lowercase() }.filter { it.length >= 3 && NameInText.places(lower, it).any() }
+        return names.maxOfOrNull { it.length } ?: 0
     }
 
-    private fun matchTerm(
-        lower: String,
-        term: String,
-        isGeneric: Boolean,
-        others: List<String>,
-    ): Boolean {
-        var from = 0
-        while (from <= lower.length - term.length) {
-            val idx = lower.indexOf(term, from)
-            if (idx < 0) return false
-            val end = idx + term.length
-            val leftOk = idx == 0 || !isAsciiAlnum(lower[idx - 1])
-            val rightOk = end == lower.length || !isAsciiAlnum(lower[end])
-            if (leftOk && rightOk) {
-                val prefixOk = !isGeneric || NAMING_PREFIXES.any { p ->
-                    lower.substring(0, idx).endsWith(p)
-                }
-                val after = lower.substring(end).trimStart()
-                val followerOk = others.none { f ->
-                    after.startsWith(f) && (after.length == f.length || !isAsciiAlnum(after[f.length]))
-                }
-                if (prefixOk && followerOk) return true
-            }
-            from = idx + 1
-        }
-        return false
+    /** Not when another app's name follows: "Demo Calendar" is not Demo. An everyday word counts where it is opened, and only there. */
+    private fun isNamed(text: String, term: String, others: List<String>): Boolean = NameInText.places(text, term).any { place ->
+        if (term in GENERIC_WORDS) return@any NAMING_PREFIXES.any { text.substring(0, place.first).endsWith(it) }
+        val next = (place.last + 1 until text.length).firstOrNull { !text[it].isWhitespace() }
+        next == null || others.none { NameInText.isAt(text, it, next) }
     }
-
-    private fun containsBoundary(lower: String, needle: String): Boolean {
-        var from = 0
-        while (from <= lower.length - needle.length) {
-            val idx = lower.indexOf(needle, from)
-            if (idx < 0) return false
-            val end = idx + needle.length
-            val leftOk = idx == 0 || !isAsciiAlnum(lower[idx - 1])
-            val rightOk = end == lower.length || !isAsciiAlnum(lower[end])
-            if (leftOk && rightOk) return true
-            from = idx + 1
-        }
-        return false
-    }
-
-    private fun isAsciiAlnum(c: Char): Boolean =
-        c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9'
 
     companion object {
         private val GENERIC = setOf("app", "apps", "web", "www", "site", "browser")
