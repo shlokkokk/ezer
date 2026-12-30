@@ -10,7 +10,7 @@ import com.shlok.ezer.channel.ChannelImagePolicy
 import com.shlok.ezer.channel.PreparedInboundImage
 import com.shlok.ezer.channel.prepareInboundImage
 import com.shlok.ezer.cap.sandbox.workspaceKeyOf
-import com.shlok.ezer.core.cap.telegram.TelegramApi
+import com.shlok.ezer.core.engine.channels.TelegramApi
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.workspace.SandboxTree

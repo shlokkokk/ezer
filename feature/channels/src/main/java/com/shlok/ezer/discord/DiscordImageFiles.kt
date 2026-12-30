@@ -8,9 +8,9 @@ import com.shlok.ezer.channel.SavedChannelImage
 import com.shlok.ezer.channel.StoredRemoteImages
 import com.shlok.ezer.channel.prepareInboundImage
 import com.shlok.ezer.channel.withInboundExtension
-import com.shlok.ezer.core.cap.discord.DiscordApi
-import com.shlok.ezer.core.cap.discord.DiscordAttachment
-import com.shlok.ezer.core.cap.discord.DiscordMessage
+import com.shlok.ezer.core.engine.channels.DiscordApi
+import com.shlok.ezer.core.engine.channels.DiscordAttachment
+import com.shlok.ezer.core.engine.channels.DiscordMessage
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.workspace.SandboxTree

@@ -4,8 +4,8 @@ import com.shlok.ezer.diag.EzerLog
 import android.content.Context
 import com.shlok.ezer.channel.ChannelGroups
 import com.shlok.ezer.channel.PendingChannelMessage
-import com.shlok.ezer.core.cap.slack.SlackMessage
-import com.shlok.ezer.core.cap.slack.slackTsAfter
+import com.shlok.ezer.core.engine.channels.SlackMessage
+import com.shlok.ezer.core.engine.channels.slackTsAfter
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.settings.KeyCipher

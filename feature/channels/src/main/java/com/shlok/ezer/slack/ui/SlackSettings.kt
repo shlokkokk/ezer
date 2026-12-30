@@ -34,10 +34,10 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.channel.ui.ChannelDetails
 import com.shlok.ezer.channel.ui.ChannelGroupMentionSection
-import com.shlok.ezer.core.cap.slack.SlackApi
-import com.shlok.ezer.core.cap.slack.SlackAuthException
-import com.shlok.ezer.core.cap.slack.SlackBotIdentity
-import com.shlok.ezer.core.cap.slack.SlackSocketDisabledException
+import com.shlok.ezer.core.engine.channels.SlackApi
+import com.shlok.ezer.core.engine.channels.SlackAuthException
+import com.shlok.ezer.core.engine.channels.SlackBotIdentity
+import com.shlok.ezer.core.engine.channels.SlackSocketDisabledException
 import com.shlok.ezer.channel.ChannelConnectionState
 import com.shlok.ezer.slack.SlackPairingSession
 import com.shlok.ezer.slack.SlackRuntime

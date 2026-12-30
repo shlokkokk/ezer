@@ -6,8 +6,8 @@ import com.shlok.ezer.channel.ChannelInbox
 import com.shlok.ezer.channel.ChannelPlaceholders
 import com.shlok.ezer.channel.PendingChannelMessage
 import com.shlok.ezer.core.agent.AttachmentLines
-import com.shlok.ezer.core.cap.discord.DiscordApi
-import com.shlok.ezer.core.cap.discord.DiscordMessage
+import com.shlok.ezer.core.engine.channels.DiscordApi
+import com.shlok.ezer.core.engine.channels.DiscordMessage
 import com.shlok.ezer.core.run.ChannelPairing
 import com.shlok.ezer.core.run.Channel
 import com.shlok.ezer.core.run.ChannelInputSink

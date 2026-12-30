@@ -1,10 +1,10 @@
 package com.shlok.ezer.channel
 
 import com.shlok.ezer.cap.sandbox.JVM_GATE
-import com.shlok.ezer.core.cap.discord.DiscordAttachment
-import com.shlok.ezer.core.cap.discord.DiscordMessage
-import com.shlok.ezer.core.cap.discord.DiscordReferencedMessage
-import com.shlok.ezer.core.cap.discord.DiscordUser
+import com.shlok.ezer.core.engine.channels.DiscordAttachment
+import com.shlok.ezer.core.engine.channels.DiscordMessage
+import com.shlok.ezer.core.engine.channels.DiscordReferencedMessage
+import com.shlok.ezer.core.engine.channels.DiscordUser
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.workspace.SandboxTree
 import com.shlok.ezer.discord.StoredDiscordImages

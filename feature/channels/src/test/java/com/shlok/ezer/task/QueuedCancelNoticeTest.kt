@@ -1,8 +1,8 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.cap.telegram.TelegramAccount
-import com.shlok.ezer.core.cap.telegram.TelegramApi
+import com.shlok.ezer.core.engine.channels.TelegramAccount
+import com.shlok.ezer.core.engine.channels.TelegramApi
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.DeliveryState

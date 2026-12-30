@@ -6,9 +6,9 @@ import com.shlok.ezer.channel.ChannelInbox
 import com.shlok.ezer.channel.ChannelPlaceholders
 import com.shlok.ezer.channel.PendingChannelMessage
 import com.shlok.ezer.core.agent.AttachmentLines
-import com.shlok.ezer.core.cap.slack.SLACK_MENTION
-import com.shlok.ezer.core.cap.slack.SlackApi
-import com.shlok.ezer.core.cap.slack.SlackMessage
+import com.shlok.ezer.core.engine.channels.SLACK_MENTION
+import com.shlok.ezer.core.engine.channels.SlackApi
+import com.shlok.ezer.core.engine.channels.SlackMessage
 import com.shlok.ezer.core.run.ChannelPairing
 import com.shlok.ezer.core.run.Channel
 import com.shlok.ezer.core.run.ChannelInputSink

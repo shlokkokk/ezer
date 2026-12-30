@@ -2,8 +2,8 @@ package com.shlok.ezer.slack
 
 import com.shlok.ezer.cap.sandbox.JVM_GATE
 import com.shlok.ezer.channel.PreparedInboundImage
-import com.shlok.ezer.core.cap.slack.SlackFile
-import com.shlok.ezer.core.cap.slack.SlackMessage
+import com.shlok.ezer.core.engine.channels.SlackFile
+import com.shlok.ezer.core.engine.channels.SlackMessage
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.workspace.SandboxTree
 import kotlinx.coroutines.runBlocking

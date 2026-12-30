@@ -6,10 +6,10 @@ import com.shlok.ezer.channel.ChannelGroupMentions
 import com.shlok.ezer.channel.ChannelInbox
 import com.shlok.ezer.channel.ChannelPlaceholders
 import com.shlok.ezer.core.agent.AttachmentLines
-import com.shlok.ezer.core.cap.telegram.TelegramAccount
-import com.shlok.ezer.core.cap.telegram.TelegramApi
-import com.shlok.ezer.core.cap.telegram.TelegramMessage
-import com.shlok.ezer.core.cap.telegram.TelegramUpdate
+import com.shlok.ezer.core.engine.channels.TelegramAccount
+import com.shlok.ezer.core.engine.channels.TelegramApi
+import com.shlok.ezer.core.engine.channels.TelegramMessage
+import com.shlok.ezer.core.engine.channels.TelegramUpdate
 import com.shlok.ezer.core.run.ChannelPairing
 import com.shlok.ezer.core.run.Channel
 import com.shlok.ezer.core.run.ChannelInputSink

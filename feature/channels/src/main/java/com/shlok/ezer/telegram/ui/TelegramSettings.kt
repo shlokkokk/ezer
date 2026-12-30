@@ -33,8 +33,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.channel.ui.ChannelDetails
 import com.shlok.ezer.channel.ui.ChannelGroupMentionSection
-import com.shlok.ezer.core.cap.telegram.TelegramApi
-import com.shlok.ezer.core.cap.telegram.TelegramBotInfo
+import com.shlok.ezer.core.engine.channels.TelegramApi
+import com.shlok.ezer.core.engine.channels.TelegramBotInfo
 import com.shlok.ezer.channel.ChannelConnectionState
 import com.shlok.ezer.telegram.TelegramRuntime
 import com.shlok.ezer.ui.QrCodeImage
