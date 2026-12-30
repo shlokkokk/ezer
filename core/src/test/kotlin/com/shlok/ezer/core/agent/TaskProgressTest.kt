@@ -155,6 +155,12 @@ class TaskProgressTest {
         assertEquals("I scheduled a conditional task.", extracted.text)
     }
 
+    @Test
+    fun aMetricBlockThatIsNotClosedIsHiddenToo() {
+        assertEquals("Done.", CompletionPlanBlock.visible("Done.<metric>{\"items saved\":1"))
+        assertEquals("Done. Bye.", CompletionPlanBlock.visible("Done.<metric>{\"items saved\":1} Bye."))
+    }
+
     private fun exec(text: String) = ToolExecution(
         buildJsonObject { put("ok", true) },
         observations = listOf(Observation(ObsKind.Read, text, place = Place.app("example.app"))),

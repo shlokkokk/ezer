@@ -29,6 +29,14 @@ internal object LeakedToolCall {
         LeakedToolMarkup.scan(answer).calls.firstOrNull()?.name
             ?: DEFAULT_API_TAG.find(MarkdownCode.without(answer))?.groupValues?.get(1)
 
-    private val DEFAULT_API_TAG = Regex("<default_api:([A-Za-z0-9_.-]+)")
+    /** [draft] up to where a call written as text begins, for what is shown while the model still writes. */
+    fun beforeCall(draft: String): String {
+        val at = (MARKERS.map { draft.indexOf(it) } + (DEFAULT_API_TAG.find(draft)?.range?.first ?: -1)).filter { it >= 0 }.minOrNull() ?: return draft
+        // Inside code it is a quote. The text without its code then has no call in it.
+        val calls = MarkdownCode.without(draft)
+        return if (MARKERS.any { it in calls } || DEFAULT_API_TAG.containsMatchIn(calls)) draft.substring(0, at) else draft
+    }
+
+    private val DEFAULT_API_TAG = Regex("(?:<|(?<![A-Za-z0-9_])call:|print\\(\\s*)default_api[:.]([A-Za-z0-9_-]+)")
     private fun wholeWord(name: String) = Regex("(?<![A-Za-z0-9_])" + Regex.escape(name) + "(?![A-Za-z0-9_])")
 }

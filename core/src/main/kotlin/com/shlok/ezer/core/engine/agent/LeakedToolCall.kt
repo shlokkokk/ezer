@@ -79,7 +79,7 @@ object LeakedToolCall {
         }
         if (bestMarker == null) {
             val defaultApi = DEFAULT_API_TAG.find(cleaned) ?: return null
-            return Detection("<default_api:", defaultApi.range.first, defaultApi.groupValues[1])
+            return Detection("default_api", defaultApi.range.first, defaultApi.groupValues[1])
         }
 
         val after = cleaned.substring(bestIdx)
@@ -97,7 +97,7 @@ object LeakedToolCall {
         return Detection(bestMarker, bestIdx, bestTool)
     }
 
-    private val DEFAULT_API_TAG = Regex("<default_api:([A-Za-z0-9_.-]+)")
+    private val DEFAULT_API_TAG = Regex("(?:<|(?<![A-Za-z0-9_])call:|print\\(\\s*)default_api[:.]([A-Za-z0-9_-]+)")
 
     fun hasLeak(text: String, toolNames: Collection<String> = emptyList()): Boolean =
         detect(text, toolNames) != null
