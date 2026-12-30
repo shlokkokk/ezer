@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -25,6 +26,7 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -165,5 +167,32 @@ class PageBackTest {
         compose.runOnUiThread { backs.onBackPressed() }
         shows("Settings")
         compose.onNodeWithText("Settings 1").assertExists()
+    }
+
+    @Test
+    fun aPageIsBuiltBeforeItStartsToMove() {
+        stack = listOf("Settings")
+        show()
+        compose.mainClock.autoAdvance = false
+        stack = listOf("Settings", "Voice and calls")
+        val places = List(40) {
+            compose.mainClock.advanceTimeByFrame()
+            compose.onAllNodesWithTag("Voice and calls").fetchSemanticsNodes().firstOrNull()?.positionInRoot?.x
+        }.filterNotNull()
+        assertTrue("it is there and waits: ${places.take(4)}", places.size > 4 && places[0] > 0f && places[0] == places[1])
+        assertTrue("then it moves in steps: $places", places.distinct().size > 6)
+        assertEquals(0f, places.last(), 0.5f)
+    }
+
+    @Test
+    fun goingElsewhereWhileAPageIsBuiltEndsOnTheRightPage() {
+        stack = listOf("Settings")
+        show()
+        compose.mainClock.autoAdvance = false
+        stack = listOf("Settings", "Voice and calls")
+        repeat(2) { compose.mainClock.advanceTimeByFrame() }
+        stack = listOf("Settings")
+        compose.mainClock.autoAdvance = true
+        shows("Settings")
     }
 }

@@ -112,7 +112,15 @@ fun <T> NavSlide(
     LaunchedEffect(targetState, reduce) {
         val began = System.nanoTime()
         val opens = moving.currentState != targetState
-        if (reduce) moving.snapTo(targetState) else moving.animateTo(targetState)
+        if (reduce) moving.snapTo(targetState) else {
+            // The first frame of a page with much on it can take longer than the whole move, which would then be over before
+            // anyone sees it. So a page is built and drawn at its starting place first, and the move begins after that.
+            if (opens && moving.targetState == moving.currentState) {
+                moving.seekTo(0f, targetState)
+                repeat(BUILT_FRAMES) { withFrameNanos {} }
+            }
+            moving.animateTo(targetState)
+        }
         pulled = false
         EzerLog.d(PAGE_TAG) { "page ${pageName(targetState)}" + if (opens) ", there after ${(System.nanoTime() - began) / 1_000_000} ms" else "" }
     }
@@ -219,6 +227,8 @@ private fun pageAside(): ContentTransform {
     )
 }
 
+/** One frame to build and draw the page, one to know that it is done. */
+private const val BUILT_FRAMES = 2
 private const val PAGE_STEP = 7
 private const val PULL_MS = 300
 
