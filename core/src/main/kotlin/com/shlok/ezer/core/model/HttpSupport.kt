@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.model
 
-import com.shlok.ezer.core.net.NetProxy
+import com.shlok.ezer.core.engine.net.NetProxy
 import com.shlok.ezer.core.net.ProxyFailure
 import com.shlok.ezer.core.run.trace.TraceCall
 import com.shlok.ezer.core.model.usage.ModelHttpAttempts

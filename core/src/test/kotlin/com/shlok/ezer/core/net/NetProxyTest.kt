@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.net
 
+import com.shlok.ezer.core.engine.net.NetProxy as AppNetProxy
 import com.shlok.ezer.core.agent.RetryPolicy
 import com.shlok.ezer.core.model.HttpSupport
 import com.shlok.ezer.core.model.ListFailure
@@ -177,7 +178,7 @@ class NetProxyTest {
 
     @Test fun unreachableProxyIsSaidSoAndDirectFailuresStayNetworkErrors() = runTest {
         val port = closedPort()
-        val net = NetProxy { "http://127.0.0.1:$port" }
+        val net = AppNetProxy { "http://127.0.0.1:$port" }
         try {
             HttpSupport.execute(net.client(), Request.Builder().url("https://api.example.test/v1/models").build())
             fail("expected a proxy error")
@@ -194,7 +195,8 @@ class NetProxyTest {
     }
 
     @Test fun modelListSaysWhenTheProxyIsTheProblem() = runTest {
-        val net = NetProxy { "http://127.0.0.1:${closedPort()}" }
+        val port = closedPort()
+        val net = AppNetProxy { "http://127.0.0.1:$port" }
         val r = ModelCatalog(net.client()).openAiCompat("https://api.example.test/v1", "k", emptyMap())
         assertEquals(ListFailure.ProxyUnreachable, (r as ModelListResult.Failed).reason)
         assertEquals(ListFailure.ProxyAuth, ListFailure.of(ModelError.Proxy(ProxyFailure.AuthFailed)))
