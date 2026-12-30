@@ -55,6 +55,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.ui.theme.EzerMotion
@@ -100,7 +102,7 @@ fun StatusPill(text: String, tone: PillTone = PillTone.Neutral, modifier: Modifi
     }
     Text(
         text, modifier.background(bg, EzerShapes.Pill).padding(horizontal = 9.dp, vertical = 3.dp),
-        style = PillText, color = fg, maxLines = 1,
+        style = PillText, color = fg,
     )
 }
 
@@ -163,14 +165,14 @@ fun SegmentedControl(
 ) {
     val c = EzerTheme.colors
     val reduce = EzerTheme.reduceMotion
-    Row(modifier.fillMaxWidth().background(c.fill, SegmentOuter).padding(2.dp)) {
+    SegmentLayout(modifier.fillMaxWidth().background(c.fill, SegmentOuter).padding(2.dp)) {
         options.forEachIndexed { i, label ->
             val on = i == selected
             val interactionSource = remember { MutableInteractionSource() }
             val pillBg by animateColorAsState(if (on) c.surface else Color.Transparent, EzerMotion.switch(reduce), label = "seg-bg")
             val labelColor by animateColorAsState(if (on) c.ink else c.ink2, EzerMotion.switch(reduce), label = "seg-fg")
             Box(
-                Modifier.weight(1f).height(32.dp)
+                Modifier.heightIn(min = 32.dp)
                     .pressScale(interactionSource = interactionSource, targetScale = 0.98f)
                     .then(
                         if (on) Modifier.shadow(1.dp, SegmentInner, clip = false, ambientColor = c.cardShadow, spotColor = c.cardShadow)
@@ -179,11 +181,32 @@ fun SegmentedControl(
                     .background(pillBg, SegmentInner)
                     .clip(SegmentInner)
                     .selectable(on, interactionSource = interactionSource, indication = LocalIndication.current, role = Role.Tab) { onSelect(i) }
-                    .padding(horizontal = 4.dp)
+                    .padding(horizontal = 4.dp, vertical = 4.dp)
                     .then(if (tags != null) Modifier.testTag(tags[i]) else Modifier),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(label, style = SegmentText, color = labelColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(label, style = SegmentText, color = labelColor, textAlign = TextAlign.Center)
+            }
+        }
+    }
+}
+
+/** Equal parts side by side. When a word is wider than its part, the parts stand one above the other, so no word is broken. */
+@Composable
+private fun SegmentLayout(modifier: Modifier, content: @Composable () -> Unit) {
+    Layout(content, modifier) { parts, limits ->
+        val width = limits.maxWidth
+        if (parts.isEmpty()) return@Layout layout(width, 0) {}
+        val share = width / parts.size
+        val stacked = parts.any { it.minIntrinsicWidth(Constraints.Infinity) > share }
+        val each = if (stacked) width else share
+        val height = parts.maxOf { it.minIntrinsicHeight(each) }
+        val placed = parts.map { it.measure(Constraints(each, each, height, Constraints.Infinity)) }
+        layout(width, if (stacked) placed.sumOf { it.height } else placed.maxOf { it.height }) {
+            var at = 0
+            placed.forEach {
+                if (stacked) it.placeRelative(0, at) else it.placeRelative(at, 0)
+                at += if (stacked) it.height else each
             }
         }
     }
@@ -270,12 +293,12 @@ fun SelectChip(
             )
             .clip(shape)
             .selectable(selected, interactionSource = interactionSource, indication = LocalIndication.current, enabled = enabled, role = Role.RadioButton, onClick = onClick)
-            .height(if (small) 28.dp else 34.dp)
-            .padding(horizontal = if (small) 10.dp else 14.dp),
+            .heightIn(min = if (small) 28.dp else 34.dp)
+            .padding(horizontal = if (small) 10.dp else 14.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text, style = if (small) SmallChipText else ChipText, maxLines = 1, softWrap = false,
+            text, style = if (small) SmallChipText else ChipText, textAlign = TextAlign.Center,
             color = fg,
         )
     }
@@ -291,7 +314,7 @@ enum class TagTone { Neutral, Accent }
 fun CapabilityTag(text: String, tone: TagTone = TagTone.Neutral) {
     val c = EzerTheme.colors
     val (bg, fg) = if (tone == TagTone.Accent) c.accentSoft to c.accent else c.greySoft to c.ink2
-    Text(text, Modifier.background(bg, TagShape).padding(horizontal = 7.dp, vertical = 2.dp), style = TagText, color = fg, maxLines = 1)
+    Text(text, Modifier.background(bg, TagShape).padding(horizontal = 7.dp, vertical = 2.dp), style = TagText, color = fg)
 }
 
 private val TagShape = EzerShapes.Tile
