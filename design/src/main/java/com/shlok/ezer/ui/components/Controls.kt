@@ -130,8 +130,10 @@ fun EzerButton(
     val reduce = EzerTheme.reduceMotion
     val shape = size.shape
     val interactionSource = remember { MutableInteractionSource() }
+    // A strong button that cannot be tapped yet must not look as if it could.
+    val waiting = kind == ButtonKind.Primary && !enabled
     val (targetBg, targetFg) = when (kind) {
-        ButtonKind.Primary -> c.ink to c.surface
+        ButtonKind.Primary -> if (waiting) c.fill to c.ink3 else c.ink to c.surface
         ButtonKind.Secondary -> c.surface to c.ink
         ButtonKind.Tonal -> c.fill to c.ink
         ButtonKind.Text -> Color.Transparent to c.ink
@@ -144,7 +146,7 @@ fun EzerButton(
             .then(if (kind == ButtonKind.Secondary) Modifier.cardSurface(c, shape) else Modifier.background(bg, shape))
             .clip(shape)
             .clickable(interactionSource = interactionSource, indication = LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick)
-            .alpha(if (enabled) 1f else 0.45f)
+            .alpha(if (enabled || waiting) 1f else 0.45f)
             .then(
                 if (maxLines == 1) Modifier.height(size.height).padding(horizontal = size.padding)
                 else Modifier.heightIn(min = size.height).padding(horizontal = size.padding, vertical = 4.dp),

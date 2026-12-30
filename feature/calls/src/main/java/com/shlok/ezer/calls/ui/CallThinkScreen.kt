@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -14,7 +15,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelRole
@@ -40,18 +41,22 @@ import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.ensureConfigId
 import com.shlok.ezer.settings.fallbackChain
 import com.shlok.ezer.settings.providerLabel
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.voiceEngine
 import com.shlok.ezer.ui.components.BackupItem
 import com.shlok.ezer.ui.components.BackupList
-import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
+import com.shlok.ezer.ui.components.EzerButton
+import com.shlok.ezer.ui.components.EzerDialog
+import com.shlok.ezer.ui.components.EzerSwitch
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.ListRow
-import com.shlok.ezer.ui.components.EzerButton
-import com.shlok.ezer.ui.components.EzerDialog
-import com.shlok.ezer.ui.components.EzerSwitch
+import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.ui.components.PillTone
 import com.shlok.ezer.ui.components.RadioRow
 import com.shlok.ezer.ui.components.RowChevron
@@ -68,10 +73,6 @@ import com.shlok.ezer.voice.model.VoiceSelections
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.design
-import com.shlok.ezer.strings.voiceEngine
-import com.shlok.ezer.strings.calls
 
 private enum class PickerMode { OwnPrimary, OwnBackup }
 
@@ -362,7 +363,7 @@ private fun ThinkModelPickerDialog(
                     value = query,
                     onValueChange = { query = it },
                     placeholder = S.calls.callThinkSearchModels,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    space = PaddingValues(bottom = 8.dp),
                 )
                 if (grouped.isEmpty()) {
                     Text(

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -83,6 +84,7 @@ fun RowActions(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     ) { content() }
 }
 
+/** [modifier] is for the text itself. The room around the field is [space]. */
 @Composable
 fun SearchField(
     value: String,
@@ -92,10 +94,11 @@ fun SearchField(
     onSubmit: (() -> Unit)? = null,
     onClear: (() -> Unit)? = null,
     clearTag: String? = null,
+    space: PaddingValues = PaddingValues(0.dp),
 ) {
     val c = EzerTheme.colors
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).keepsKeyboard().background(c.fill, EzerShapes.Button).padding(horizontal = 14.dp),
+        Modifier.padding(space).fillMaxWidth().heightIn(min = 48.dp).keepsKeyboard().fieldBox().padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {

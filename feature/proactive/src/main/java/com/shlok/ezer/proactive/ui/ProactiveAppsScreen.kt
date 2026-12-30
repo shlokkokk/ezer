@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,20 +35,20 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.ui.components.LazyPage
-import com.shlok.ezer.ui.components.card
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.proactive
 import com.shlok.ezer.ui.components.AppIcon
-import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.EzerDialog
+import com.shlok.ezer.ui.components.FooterNote
+import com.shlok.ezer.ui.components.LazyPage
+import com.shlok.ezer.ui.components.Link
 import com.shlok.ezer.ui.components.SearchField
+import com.shlok.ezer.ui.components.card
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerSize
-import com.shlok.ezer.ui.components.Link
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.proactive
-import com.shlok.ezer.strings.design
 
 @Composable
 internal fun ProactiveAppsScreen(
@@ -81,7 +82,7 @@ internal fun ProactiveAppsScreen(
 
     LazyPage(S.design.proactiveAppsTitle, onBack, state) {
         item(key = "search", contentType = 3) {
-            SearchField(search, { search = it }, searchHint, Modifier.padding(bottom = 4.dp).testTag("proactive-search"))
+            SearchField(search, { search = it }, searchHint, Modifier.testTag("proactive-search"), space = PaddingValues(bottom = 4.dp))
         }
         if (unreadable) item(key = "unreadable") { FooterNote(unreadableNote) }
         if (unsaved) item(key = "unsaved") { FooterNote(unsavedNote) }

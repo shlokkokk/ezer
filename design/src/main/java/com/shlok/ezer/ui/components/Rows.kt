@@ -1,16 +1,5 @@
 package com.shlok.ezer.ui.components
 
-import androidx.compose.ui.layout.findRootCoordinates
-import androidx.compose.ui.layout.onPlaced
-import androidx.compose.foundation.LocalIndication
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.interaction.InteractionSource
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.runtime.currentCompositeKeyHashCode
-import androidx.compose.ui.semantics.heading
-import com.shlok.ezer.ui.theme.LocalFlatGroup
-import com.shlok.ezer.ui.theme.LocalPageMargin
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -24,10 +13,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,20 +37,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.currentCompositeKeyHashCode
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,21 +59,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.Placeable
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -92,6 +90,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
 import com.shlok.ezer.ui.theme.EzerColors
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerMotion
@@ -99,11 +99,11 @@ import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.ui.theme.LocalFlatGroup
+import com.shlok.ezer.ui.theme.LocalPageMargin
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.design
 
 /** Text between groups starts at the page edge, or in line with the rows of a sheet. */
 @Composable
@@ -574,38 +574,44 @@ fun InputRow(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val c = EzerTheme.colors
-    Row(
+    // Beside the box there is no room for a word in large text, so the label moves above it.
+    val above = LocalDensity.current.fontScale >= LABEL_ABOVE_FROM
+    Column(
         Modifier.fillMaxWidth().topHairline(first, TextStartPlain, c.hair).keepsKeyboard()
             .heightIn(min = EzerTheme.dims.rowMin).padding(horizontal = EzerTheme.rowInset, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
     ) {
-        Text(label, Modifier.width(labelWidth).padding(end = 8.dp), style = EzerType.Body, color = c.ink)
-        // The box is what says that one can write here. All of it opens the keyboard, not only the line of text.
-        val touch = remember { MutableInteractionSource() }
-        val writing by touch.collectIsFocusedAsState()
-        val edge by animateColorAsState(if (writing) c.accent else c.edge, EzerMotion.switch(EzerTheme.reduceMotion), label = "input-edge")
-        Row(
-            Modifier.weight(1f).heightIn(min = 44.dp).background(c.fill, EzerShapes.Button).border(1.dp, edge, EzerShapes.Button),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BasicTextField(
-                value, onChange, modifier.weight(1f).nameWhenEmpty(value, label), singleLine = true, interactionSource = touch,
-                textStyle = EzerType.Body.copy(color = c.ink, textDirection = androidx.compose.ui.text.style.TextDirection.Content),
-                cursorBrush = SolidColor(c.accent),
-                keyboardOptions = KeyboardOptions(keyboardType = keyboard, autoCorrectEnabled = false),
-                visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
-                decorationBox = { inner ->
-                    Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 12.dp, vertical = 8.dp), contentAlignment = Alignment.CenterStart) {
-                        if (value.isEmpty()) Text(placeholder, style = EzerType.Body, color = c.ink3, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                        inner()
-                    }
-                },
-            )
-            if (onClear != null && value.isNotEmpty()) FieldClearButton(clearDescription, onClear, clearModifier.padding(end = 7.dp))
+        if (above) Text(label, style = EzerType.Body, color = c.ink)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (!above) Text(label, Modifier.width(labelWidth).padding(end = 8.dp), style = EzerType.Body, color = c.ink)
+            // The box is what says that one can write here. All of it opens the keyboard, not only the line of text.
+            val touch = remember { MutableInteractionSource() }
+            val writing by touch.collectIsFocusedAsState()
+            Row(
+                Modifier.weight(1f).heightIn(min = 44.dp).fieldBox(writing),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BasicTextField(
+                    value, onChange, modifier.weight(1f).nameWhenEmpty(value, label), singleLine = true, interactionSource = touch,
+                    textStyle = EzerType.Body.copy(color = c.ink, textDirection = androidx.compose.ui.text.style.TextDirection.Content),
+                    cursorBrush = SolidColor(c.accent),
+                    keyboardOptions = KeyboardOptions(keyboardType = keyboard, autoCorrectEnabled = false),
+                    visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
+                    decorationBox = { inner ->
+                        Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 12.dp, vertical = 8.dp), contentAlignment = Alignment.CenterStart) {
+                            if (value.isEmpty()) Text(placeholder, style = EzerType.Body, color = c.ink3, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            inner()
+                        }
+                    },
+                )
+                if (onClear != null && value.isNotEmpty()) FieldClearButton(clearDescription, onClear, clearModifier.padding(end = 7.dp))
+            }
+            if (trailing != null) Box(Modifier.padding(start = 8.dp)) { trailing() }
         }
-        if (trailing != null) Box(Modifier.padding(start = 8.dp)) { trailing() }
     }
 }
+
+private const val LABEL_ABOVE_FROM = 1.3f
 
 @Composable
 fun FieldClearButton(description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
