@@ -19,12 +19,13 @@ const val QUERY_MAX_TOKENS = 2_000
 /** What a mini app answered, in the words the model gets. */
 object MiniAppResults {
     /** Refusals with a text of their own. Any other code gets the general one. */
-    val REJECTIONS: Set<String> = setOf(
-        "no_app", "no_action", "bad_params", "not_write", "not_query", "no_row", "no_batch", "already_undone", "nothing_to_undo", "bad_manifest",
-        "sql_error", "timeout", "multiple_statements", "not_select", "forbidden_keyword", "internal_table", "not_declared", "ask_from_ezer",
-        "needs_gesture", "busy", "ask_failed", "ai_failed", "ai_timeout", "ai_bad_output", "no_sandbox", "script_failed", "script_bad_output",
-        "script_undeclared_write",
-    )
+    val REJECTIONS: Set<String> = listOf(
+        "miniapp.no_app", "miniapp.no_action", "miniapp.bad_params", "miniapp.not_write", "miniapp.not_query", "miniapp.no_row", "miniapp.no_batch",
+        "miniapp.already_undone", "miniapp.nothing_to_undo", "miniapp.bad_manifest", "miniapp.sql_error", "miniapp.timeout",
+        "miniapp.multiple_statements", "miniapp.not_select", "miniapp.forbidden_keyword", "miniapp.internal_table", "miniapp.not_declared",
+        "miniapp.ask_from_ezer", "miniapp.needs_gesture", "miniapp.busy", "miniapp.ask_failed", "miniapp.ai_failed", "miniapp.ai_timeout",
+        "miniapp.ai_bad_output", "miniapp.no_sandbox", "miniapp.script_failed", "miniapp.script_bad_output", "miniapp.script_undeclared_write",
+    ).mapTo(HashSet()) { it.removePrefix("miniapp.") }
 
     fun messageFor(id: String, r: ActionResult.Rejected): String =
         Feedback.format(if (r.code in REJECTIONS) "miniapp.${r.code}" else "miniapp.rejected", "id" to id, "detail" to r.message)
