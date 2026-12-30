@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -99,7 +100,7 @@ internal fun PickerTapTile(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ChipRow(content: @Composable () -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) { content() }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { content() }
 }
 
 @Composable
@@ -155,7 +156,7 @@ internal fun ClockChips(
     ) {
         entries.forEachIndexed { index, time ->
             Row(
-                Modifier.height(48.dp).clip(EzerShapes.Card).background(c.fill),
+                Modifier.heightIn(min = 52.dp).height(IntrinsicSize.Min).clip(EzerShapes.Card).background(c.fill),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
@@ -165,7 +166,7 @@ internal fun ClockChips(
                 ) {
                     Icon(EzerIcons.Clock, null, Modifier.size(14.dp), tint = c.ink3)
                     Spacer(Modifier.width(6.dp))
-                    Text(ClockFormat.formatTime(time, use24Hour, locale), style = EzerType.Body, color = c.ink2)
+                    Text(ClockFormat.formatTime(time, use24Hour, locale), style = EzerType.Heading, color = c.ink)
                 }
                 Box(
                     Modifier.fillMaxHeight().width(48.dp).clickable(role = Role.Button) { onRemove(index) }
@@ -174,7 +175,7 @@ internal fun ClockChips(
                 ) { Icon(EzerIcons.Close, S.task.plansRemoveTime, Modifier.size(14.dp), tint = c.ink3) }
             }
         }
-        Box(Modifier.height(48.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.heightIn(min = 52.dp), contentAlignment = Alignment.Center) {
             EzerButton(
                 "+ " + S.task.plansAddTime,
                 onAdd,

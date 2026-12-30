@@ -157,6 +157,9 @@ fun EzerButton(
     }
 }
 
+/** At night the colour of a card is nearly that of the track, so the chosen part is lightened instead. */
+private const val SEGMENT_AT_NIGHT = 0.16f
+
 @Composable
 fun SegmentedControl(
     options: List<String>,
@@ -171,7 +174,7 @@ fun SegmentedControl(
         options.forEachIndexed { i, label ->
             val on = i == selected
             val interactionSource = remember { MutableInteractionSource() }
-            val pillBg by animateColorAsState(if (on) c.surface else Color.Transparent, EzerMotion.switch(reduce), label = "seg-bg")
+            val pillBg by animateColorAsState(if (!on) Color.Transparent else if (c.isDark) c.ink.copy(alpha = SEGMENT_AT_NIGHT) else c.surface, EzerMotion.switch(reduce), label = "seg-bg")
             val labelColor by animateColorAsState(if (on) c.ink else c.ink2, EzerMotion.switch(reduce), label = "seg-fg")
             Box(
                 Modifier.heightIn(min = 32.dp)

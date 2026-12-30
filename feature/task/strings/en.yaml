@@ -180,7 +180,7 @@ miniapp_plan_belongs:
   text: "Part of {app}"
   args: { app: text }
 plans_empty:
-  text: "No scheduled tasks yet\nTap + to create one, or tell {assistant} in a chat when to remind you or do something for you."
+  text: "No scheduled tasks yet\nOr just tell {assistant} in a chat when to do something."
 plans_footer:
   text: "You can also say “every day at 8…” or “tell me when the price drops” in a chat."
 plans_open_chat:
@@ -205,6 +205,10 @@ plans_content_task:
   text: "What should {assistant} do?"
 plans_content_reminder:
   text: "Reminder text"
+plans_content_task_hint:
+  text: "e.g. Send me the news every morning"
+plans_content_reminder_hint:
+  text: "e.g. Take out the trash"
 plans_repeat_interval:
   text: "Interval"
 plans_repeat_weekly:
@@ -317,6 +321,12 @@ plans_date:
   text: "Date"
 plans_time:
   text: "Time"
+plans_on:
+  text: "On"
+plans_off:
+  text: "Paused or done"
+plans_when:
+  text: "When"
 plans_today:
   text: "Today"
 plans_tomorrow:
@@ -338,9 +348,9 @@ plans_condition_placeholder:
 plans_more_options:
   text: "More options"
 plans_more_sub:
-  text: "Condition, time window, time zone, wait until idle, allow a call"
+  text: "Condition, hours, time zone, wait until free"
 plans_more_sub_reminder:
-  text: "Time zone, wait until idle"
+  text: "Time zone, wait until free"
 plans_timezone:
   text: "Time zone"
 plans_timezone_search:
@@ -350,7 +360,7 @@ plans_timezone_empty:
 plans_screen_off_row:
   text: "May not run on time with the screen off"
 plans_next_in:
-  text: "Runs {time} (in {left})"
+  text: "Next: {time}, in {left}"
   args: { time: text, left: text }
 plans_time_past_hint:
   text: "Selected time is in the past"
@@ -366,15 +376,14 @@ plans_quick_in:
 plans_screen_off_foot:
   text: "Reminders, web and sandbox steps run with the screen off without unlocking. Pattern locks can't be unlocked automatically."
 plans_preauth_call_title:
-  text: "Allow calling one number directly"
+  text: "Call without asking"
 plans_preauth_call_sub:
-  text: "When this task needs to call, it won’t ask you again. Only this number."
-plans_preauth_call_number:
-  text: "Approved number"
-plans_preauth_call_number_hint:
-  text: "e.g. +1 202 555 0123"
-plans_preauth_call_foot:
-  text: "Only this exact number can be dialed automatically when this schedule fires. Any other number still requires live confirmation."
+  text: "For one number only"
+plans_preauth_call_only:
+  text: "Only {number}. {assistant} still asks for any other."
+  args: { number: text }
+plans_preauth_call_who:
+  text: "Who may be called without asking?"
 plans_preauth_call_invalid:
   text: "Enter a phone number: 7–15 digits, optionally starting with +"
 plans_screen_off_pending:
@@ -705,11 +714,11 @@ plans_delete_body:
 recommendations_reset_title:
   text: "Clear all saved tasks?"
 plans_to:
-  text: "To"
+  text: "Who"
 plans_to_hint:
   text: "Name or number"
 plans_to_foot:
-  text: "Only needed when the task writes to or calls somebody. If a name fits several people, this one is meant."
+  text: "Only if the task writes to or calls somebody."
 plans_to_names:
   text: "To {names}"
   args: { names: text }

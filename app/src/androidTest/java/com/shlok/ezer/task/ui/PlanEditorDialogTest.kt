@@ -80,7 +80,7 @@ class PlanEditorDialogTest {
         compose.onNodeWithTag("plan-time-ok").performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag("plan-editor-clock-add").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag("plan-time-ok").performSemanticsAction(SemanticsActions.OnClick)
-        compose.onNodeWithTag("plan-editor-next").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("plan-editor-next").assertIsDisplayed()
         compose.waitForIdle()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val image = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
@@ -103,7 +103,7 @@ class PlanEditorDialogTest {
         compose.onNodeWithTag("plan-editor-interval").performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag("plan-editor-interval-minutes").performScrollTo().performTextClearance()
         compose.onNodeWithTag("plan-editor-interval-minutes").performTextInput("90")
-        compose.onNodeWithTag("plan-editor-next").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("plan-editor-next").assertIsDisplayed()
         compose.onNodeWithTag("plan-editor-save").performSemanticsAction(SemanticsActions.OnClick)
 
         val plan = saved.single()
@@ -204,7 +204,7 @@ class PlanEditorDialogTest {
             }
         }
         compose.onNodeWithTag("plan-editor-save").performSemanticsAction(SemanticsActions.OnClick)
-        compose.onNodeWithTag("plan-editor-error").performScrollTo().assertExists()
+        compose.onNodeWithTag("plan-editor-error").assertIsDisplayed()
         assertTrue(saved.isEmpty())
 
         compose.onNodeWithTag("plan-editor-use-tomorrow").performScrollTo().performClick()
