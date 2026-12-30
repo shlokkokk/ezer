@@ -109,7 +109,6 @@ fun BrowserStart(
     bookmarks: List<PageBookmark> = emptyList(),
     onOpenBookmark: (PageBookmark) -> Unit = {},
     onShowBookmarks: () -> Unit = {},
-    onDownloads: () -> Unit = {},
     tabsCount: Int = 0,
     tabs: List<BrowserTab> = emptyList(),
     onTabs: () -> Unit = {},
@@ -141,7 +140,6 @@ fun BrowserStart(
             })
         } else {
             TopBar(S.design.drawerBrowser, EzerIcons.Back, onBack, S.design.back, right = {
-                BarIconButton(EzerIcons.Download, S.browser.downloads, onDownloads)
                 BarIconButton(EzerIcons.More, S.design.more, onMenu, badge = tabsCount > 0)
             })
         }

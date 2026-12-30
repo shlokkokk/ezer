@@ -149,4 +149,9 @@ class BrowserLookTest {
     @Test fun history() = sheet("browser-history", dark = false, large = false) { HistorySheet(recent, 90_000, {}, {}, {}, {}, face) }
     @Test fun clearData() = sheet("browser-clear-data", dark = false, large = false) { ClearDataSheet({}) { _, _, _ -> } }
     @Test fun clearDataLarge() = sheet("browser-clear-data", dark = true, large = true) { ClearDataSheet({}) { _, _, _ -> } }
+    @Test fun startMenuNamesTheDownloads() {
+        compose.setContent { GalleryFrame(GalleryLook()) { BrowserMenuSheet(0, {}, {}, {}, {}, { done += "downloads" }) } }
+        compose.onNodeWithText("Downloads").performClick()
+        assertEquals(listOf("downloads"), done)
+    }
 }

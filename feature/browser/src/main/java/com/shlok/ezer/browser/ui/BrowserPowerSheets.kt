@@ -70,7 +70,7 @@ import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BrowserMenuSheet(tabsCount: Int, onDismiss: () -> Unit, onTabs: () -> Unit, onHistory: () -> Unit, onClearData: () -> Unit) {
+fun BrowserMenuSheet(tabsCount: Int, onDismiss: () -> Unit, onTabs: () -> Unit, onHistory: () -> Unit, onClearData: () -> Unit, onDownloads: () -> Unit = {}) {
     val c = EzerTheme.colors
     EzerSheet(
         onDismissRequest = onDismiss,
@@ -82,6 +82,7 @@ fun BrowserMenuSheet(tabsCount: Int, onDismiss: () -> Unit, onTabs: () -> Unit, 
                 first = true, onClick = act(onTabs),
             )
             ListRow(EzerIcons.Clock, S.browser.history, onClick = act(onHistory))
+            ListRow(EzerIcons.Download, S.browser.downloads, onClick = act(onDownloads))
             ListRow(EzerIcons.Trash, S.browser.clearData, onClick = act(onClearData))
         }
     }

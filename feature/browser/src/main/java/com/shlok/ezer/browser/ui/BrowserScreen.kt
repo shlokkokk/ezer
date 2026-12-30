@@ -188,7 +188,6 @@ fun BrowserScreen(
                 bookmarks = bookmarks,
                 onOpenBookmark = { b -> browser.open(b.url)?.let(toast) },
                 onShowBookmarks = { bookmarksOpen = true },
-                onDownloads = { downloadsOpen = true },
                 tabsCount = tabs.size, tabs = tabs, onTabs = { tabsOpen = true },
                 onMenu = { menuOpen = true },
                 onHistory = { historyOpen = true },
@@ -341,6 +340,7 @@ fun BrowserScreen(
             onTabs = { menuOpen = false; tabsOpen = true },
             onHistory = { menuOpen = false; historyOpen = true },
             onClearData = { menuOpen = false; clearOpen = true },
+            onDownloads = { menuOpen = false; downloadsOpen = true },
         )
     }
     if (tabsOpen) {
