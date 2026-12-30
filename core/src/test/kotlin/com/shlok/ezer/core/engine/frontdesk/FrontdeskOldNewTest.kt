@@ -99,9 +99,7 @@ class FrontdeskOldNewTest {
             val prev = if (rng.nextBoolean()) states[rng.nextInt(states.size)] else null
             val oldEv = OldDeskEvents.classify("t1", prev, s)
             val newEv = DeskEvents.classify("t1", prev, s)
-            if (prev is TaskState.Terminal && s is TaskState.Terminal && newEv == null) {
-                // Intentional: engine suppresses duplicate terminal events per task (VoiceDeskBridgeTest.terminalSpokenOnce).
-            } else if (oldEventPayload(oldEv) != newEventPayload(newEv)) {
+            if (oldEventPayload(oldEv) != newEventPayload(newEv)) {
                 classifyMismatches += "${prev?.javaClass?.simpleName} -> ${s.javaClass.simpleName}: old=${oldEventPayload(oldEv)}, new=${newEventPayload(newEv)}"
             }
             checks += 2

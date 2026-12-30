@@ -2,7 +2,9 @@ package com.shlok.ezer.core.engine.frontdesk
 
 import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.engine.net.scalar
 import com.shlok.ezer.core.model.ModelName
+import com.shlok.ezer.core.model.takeWhole
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -10,291 +12,141 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
-const val DISPATCH_DEDUPE_MS: Long = 30_000L
+/** The same words again within this time are the model calling twice, not the user asking twice. */
+const val DISPATCH_DEDUPE_MS = 30_000L
 
+/**
+ * Runs the calls of [DeskTools]. A task only ever gets words the user really said, see [DeskWords]: the model may not start or stop
+ * something by itself.
+ */
 class DeskToolExecutor(
     private val tasks: DeskTaskPort,
     private val ledger: DeskLedger,
     private val words: DeskWords,
     private val clock: () -> Long,
-    @Suppress("unused") private val conversationId: String,
+    private val conversationId: String,
     private val onDispatched: (DeskTaskEntry) -> Unit = {},
 ) {
-    private val dispatching = Mutex()
+    private val starting = Mutex()
 
-    suspend fun execute(name: String, args: JsonObject): JsonObject = when (name) {
-        DeskTools.DISPATCH -> dispatch(args)
-        DeskTools.ADD -> add(args)
-        DeskTools.ANSWER -> answer(args)
-        DeskTools.CANCEL -> cancel(args)
-        DeskTools.READ_RESULT -> readResult(args)
-        else -> statusJson("unsupported")
-    }
+    private class Refused(val status: JsonObject) : Exception(null, null, false, false)
 
-    suspend fun dispatchWithFiles(
-        typed: String,
-        title: String,
-        prepare: suspend (String) -> String?,
-    ): JsonObject = dispatching.withLock {
-        val now = clock()
-        val key = typed.trim()
-        if (key.isNotEmpty()) {
-            val existing = ledger.find(key, now - DISPATCH_DEDUPE_MS)
-            if (existing != null && !isFinished(existing.taskId)) {
-                return@withLock buildJsonObject {
-                    put("status", "already_dispatched")
-                    put("task_id", existing.taskId)
-                }
+    suspend fun execute(name: String, args: JsonObject): JsonObject = answering {
+        when (name) {
+            DeskTools.DISPATCH -> dispatch(args)
+            DeskTools.ADD -> {
+                val task = task(args)
+                val with = withResult(args, said(args))
+                with.noted(accepted(tasks.steer(task, with.words)))
             }
-        }
-        val fallbackTitle = if (key.length <= 40) key else {
-            val end = if (Character.isHighSurrogate(key[39])) 39 else 40
-            key.substring(0, end)
-        }
-        val cleanTitle = ModelName.accept(title, ModelName.Title) ?: fallbackTitle.ifEmpty { "Task" }
-        val outcome = try {
-            tasks.dispatchWithFiles(conversationId, prepare)
-        } catch (ce: CancellationException) {
-            throw ce
-        } catch (e: Exception) {
-            return@withLock buildJsonObject {
-                put("status", "failed")
-                put("reason", e.message?.takeIf { it.isNotBlank() } ?: "dispatch_error")
-            }
-        }
-        recordOutcome(outcome, cleanTitle, key, now)
-    }
-
-    private suspend fun dispatch(args: JsonObject): JsonObject = dispatching.withLock {
-        val fragment = args.scalar("words") ?: return@withLock rejectedWords()
-        val verified = words.said(fragment)?.takeIf { it.isNotBlank() } ?: return@withLock rejectedWords()
-        val now = clock()
-        val existing = ledger.find(verified, now - DISPATCH_DEDUPE_MS)
-        if (existing != null && !isFinished(existing.taskId)) {
-            return@withLock buildJsonObject {
-                put("status", "already_dispatched")
-                put("task_id", existing.taskId)
-            }
-        }
-        val rawTitle = args.scalar("title")
-        // Use verified words as fallback, never unverified raw fragment.
-        val title = ModelName.accept(rawTitle, ModelName.Title) ?: verified.trim()
-        val note = args.scalar("note")
-        val refId = args.scalar(DeskTools.RESULT_OF)
-        val composedNote = composeResultOf(refId, note)
-        val missingRef = refId != null && composedNote == null
-        val outcome = try {
-            tasks.dispatch(
-                words = verified,
-                note = composedNote ?: note.orEmpty(),
-                parentConversation = conversationId,
-                resultOf = if (missingRef) null else refId,
-            )
-        } catch (ce: CancellationException) {
-            throw ce
-        } catch (e: Exception) {
-            return@withLock buildJsonObject {
-                put("status", "failed")
-                put("reason", e.message?.takeIf { it.isNotBlank() } ?: "dispatch_error")
-            }
-        }
-        val base = recordOutcome(outcome, title, verified, now)
-        if (missingRef) {
-            buildJsonObject {
-                base.forEach { (k, v) -> put(k, v) }
-                put(DeskTools.RESULT_OF, "not_found")
-            }
-        } else {
-            base
+            DeskTools.ANSWER -> accepted(tasks.answer(task(args), said(args)))
+            // The wish to stop has to be in the last thing the user said.
+            DeskTools.CANCEL -> task(args).let { task -> checked(args, words::saidNow); accepted(tasks.cancel(task)) }
+            DeskTools.READ_RESULT -> read(task(args))
+            else -> status("unsupported")
         }
     }
 
-    private fun recordOutcome(
-        outcome: DispatchOutcome,
-        title: String,
-        wordsText: String,
-        now: Long,
-    ): JsonObject = when (outcome) {
-        is DispatchOutcome.Started -> {
-            val entry = DeskTaskEntry(outcome.taskId, title, wordsText, now)
-            ledger.add(entry)
-            safeNamed(outcome.taskId, title)
-            safeOnDispatched(entry)
-            buildJsonObject {
-                put("status", "started")
-                put("task_id", outcome.taskId)
-            }
-        }
-        is DispatchOutcome.Queued -> {
-            val entry = DeskTaskEntry(outcome.taskId, title, wordsText, now)
-            ledger.add(entry)
-            safeNamed(outcome.taskId, title)
-            safeOnDispatched(entry)
-            buildJsonObject {
-                put("status", "queued")
-                put("task_id", outcome.taskId)
-                put("position", outcome.position)
-            }
-        }
-        is DispatchOutcome.Failed -> buildJsonObject {
-            put("status", "failed")
-            put("reason", outcome.reason.ifBlank { "dispatch_error" })
+    /** Starts a task with files the user attached to [typed]. Sending the same words with another file is a new wish, so nothing is held back here. */
+    suspend fun dispatchWithFiles(typed: String, title: String, prepare: suspend (child: String) -> String?): JsonObject = answering {
+        val said = if (typed.isBlank()) typed else words.said(typed) ?: throw Refused(NOT_SAID)
+        started(tasks.dispatchWithFiles(conversationId, prepare), title.trim().ifEmpty { said }, said, clock())
+    }
+
+    private suspend fun dispatch(args: JsonObject): JsonObject {
+        val said = said(args)
+        val title = ModelName.accept(args.scalar("title"), ModelName.Task) ?: said.trim().lineSequence().first().takeWhole(TITLE_FROM_WORDS)
+        return starting.withLock {
+            val now = clock()
+            val twice = ledger.find(said, since = now - DISPATCH_DEDUPE_MS)?.takeIf { stateOf(it.taskId).let { s -> s != null && s !is TaskState.Terminal } }
+            if (twice != null) return@withLock status("already_dispatched") { put("task_id", twice.taskId) }
+            val with = withResult(args, said)
+            val outcome = tasks.dispatch(with.words, args.scalar("note").orEmpty(), conversationId, resultOf = with.attached)
+            val status = started(outcome, title, said, now)
+            if (outcome is DispatchOutcome.Failed) status else with.noted(status)
         }
     }
 
-    private fun safeNamed(taskId: String, title: String) {
-        try {
-            tasks.named(taskId, title)
-        } catch (ce: CancellationException) {
-            throw ce
-        } catch (_: Exception) {
-            // Naming is best-effort once a task has already started.
+    private fun started(outcome: DispatchOutcome, title: String, said: String, now: Long): JsonObject {
+        val (id, status) = when (outcome) {
+            is DispatchOutcome.Failed -> return failed(outcome.reason)
+            is DispatchOutcome.Started -> outcome.taskId to status("started") { put("task_id", outcome.taskId) }
+            is DispatchOutcome.Queued -> outcome.taskId to status("queued") { put("task_id", outcome.taskId); put("position", outcome.position) }
+        }
+        val entry = DeskTaskEntry(id, title, said, now)
+        ledger.add(entry)
+        // It runs. Whatever goes wrong with its card must not tell the model that it does not, or it is started again.
+        runCatching { tasks.named(id, title) }
+        runCatching { onDispatched(entry) }
+        return status
+    }
+
+    private suspend fun read(task: String): JsonObject {
+        val answer = answerOf(task)
+        val documents = withContext(Dispatchers.IO) { tasks.documents(task) }
+        if (answer == null && documents.isEmpty()) return status("no_result")
+        return status("ok") {
+            answer?.let { put("text", it) }
+            if (documents.isNotEmpty()) put("documents", JsonArray(documents.map { d -> buildJsonObject { put("name", d.name); d.text?.let { put("text", it) } } }))
         }
     }
 
-    private fun safeOnDispatched(entry: DeskTaskEntry) {
-        try {
-            onDispatched(entry)
-        } catch (ce: CancellationException) {
-            throw ce
-        } catch (_: Exception) {
-            // Callback failure must not report a started task as failed.
+    /** The words for a task, with the result of an earlier one quoted before them when the model asked for that. */
+    private class WithResult(val words: String, val attached: String? = null, private val note: String? = null) {
+        fun noted(status: JsonObject): JsonObject = if (note == null) status else buildJsonObject {
+            status.forEach { (key, value) -> put(key, value) }
+            put(DeskTools.RESULT_OF, note)
         }
     }
 
-    private fun add(args: JsonObject): JsonObject {
-        val taskId = args.scalar("task_id") ?: return statusJson("unknown_task")
-        if (ledger.get(taskId) == null) return statusJson("unknown_task")
-        val fragment = args.scalar("words") ?: return rejectedWords()
-        val verified = words.said(fragment)?.takeIf { it.isNotBlank() } ?: return rejectedWords()
-        val refId = args.scalar(DeskTools.RESULT_OF)
-        val composed = composeResultOf(refId, verified)
-        val missingRef = refId != null && composed == null
-        val accepted = try {
-            tasks.steer(taskId, composed ?: verified)
-        } catch (ce: CancellationException) {
-            throw ce
-        } catch (e: Exception) {
-            return failedJson(e, "steer_error")
-        }
-        if (!accepted) return statusJson("not_accepted")
-        return buildJsonObject {
-            put("status", "accepted")
-            put("task_id", taskId)
-            if (missingRef) put(DeskTools.RESULT_OF, "not_found")
-        }
+    private fun withResult(args: JsonObject, said: String): WithResult {
+        val task = args.scalar(DeskTools.RESULT_OF)?.trim()?.ifEmpty { null } ?: return WithResult(said)
+        val answer = task.takeIf { ledger.get(it) != null }?.let(::answerOf) ?: return WithResult(said, note = "not_found")
+        val quote = QuoteMessage.Quote(QuoteMessage.From.Ezer, answer)
+        return WithResult(QuoteMessage.compose(quote, said, max = Int.MAX_VALUE), attached = task, note = "attached")
     }
 
-    private fun answer(args: JsonObject): JsonObject {
-        val taskId = args.scalar("task_id") ?: return statusJson("unknown_task")
-        if (ledger.get(taskId) == null) return statusJson("unknown_task")
-        val fragment = args.scalar("words") ?: return rejectedWords()
-        val verified = words.said(fragment)?.takeIf { it.isNotBlank() } ?: return rejectedWords()
-        val accepted = try {
-            tasks.answer(taskId, verified)
-        } catch (ce: CancellationException) {
-            throw ce
-        } catch (e: Exception) {
-            return failedJson(e, "answer_error")
-        }
-        return if (accepted) {
-            buildJsonObject {
-                put("status", "ok")
-                put("task_id", taskId)
-            }
-        } else {
-            statusJson("not_accepted")
-        }
+    private fun stateOf(task: String): TaskState? = tasks.state(task)?.value
+
+    private fun answerOf(task: String): String? = (stateOf(task) as? TaskState.Succeeded)?.answer?.trim()?.ifEmpty { null }
+
+    // What every call has to have
+
+    private fun task(args: JsonObject): String = args.scalar("task_id")?.takeIf { ledger.get(it) != null } ?: throw Refused(status("unknown_task"))
+
+    private fun said(args: JsonObject): String = checked(args, words::said)
+
+    private fun checked(args: JsonObject, check: (String) -> String?): String =
+        args.scalar("words")?.takeIf(String::isNotBlank)?.let(check)?.takeIf(String::isNotBlank) ?: throw Refused(NOT_SAID)
+
+    // Answers
+
+    /** The model always gets an answer it can go on with. */
+    private inline fun answering(run: () -> JsonObject): JsonObject = try {
+        run()
+    } catch (e: Refused) {
+        e.status
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        failed(e.message ?: e::class.simpleName ?: "error")
     }
 
-    private fun cancel(args: JsonObject): JsonObject {
-        val taskId = args.scalar("task_id") ?: return statusJson("unknown_task")
-        if (ledger.get(taskId) == null) return statusJson("unknown_task")
-        val fragment = args.scalar("words") ?: return rejectedWords()
-        // cancel_task strictly checks words from the current utterance only.
-        val verified = words.saidNow(fragment)?.takeIf { it.isNotBlank() } ?: return rejectedWords()
-        val accepted = try {
-            tasks.cancel(taskId)
-        } catch (ce: CancellationException) {
-            throw ce
-        } catch (e: Exception) {
-            return failedJson(e, "cancel_error")
-        }
-        return if (accepted) {
-            buildJsonObject {
-                put("status", "ok")
-                put("task_id", taskId)
-            }
-        } else {
-            statusJson("not_accepted")
+    private fun accepted(yes: Boolean): JsonObject = status(if (yes) "ok" else "not_accepted")
+
+    private companion object {
+        const val TITLE_FROM_WORDS = 80
+        val NOT_SAID = status("rejected") { put("reason", "words_not_verified") }
+
+        fun failed(reason: String): JsonObject = status("failed") { put("reason", reason) }
+
+        inline fun status(value: String, more: JsonObjectBuilder.() -> Unit = {}): JsonObject = buildJsonObject {
+            put("status", value)
+            more()
         }
     }
-
-    private suspend fun readResult(args: JsonObject): JsonObject {
-        val taskId = args.scalar("task_id") ?: return statusJson("unknown_task")
-        if (ledger.get(taskId) == null) return statusJson("unknown_task")
-        val succeeded = safeState(taskId) as? TaskState.Succeeded
-        val docs = try {
-            withContext(Dispatchers.IO) { tasks.documents(taskId) }
-        } catch (ce: CancellationException) {
-            throw ce
-        } catch (e: Exception) {
-            return failedJson(e, "read_error")
-        }
-        val answer = succeeded?.answer?.takeIf { it.isNotBlank() }
-        if (answer == null && docs.isEmpty()) return statusJson("no_result")
-        return buildJsonObject {
-            put("status", "ok")
-            put("task_id", taskId)
-            if (answer != null) put("answer", answer)
-            if (docs.isNotEmpty()) {
-                put("documents", JsonArray(docs.map { doc ->
-                    buildJsonObject {
-                        put("name", doc.name)
-                        put("text", doc.text)
-                    }
-                }))
-            }
-        }
-    }
-
-    private fun composeResultOf(refId: String?, body: String?): String? {
-        if (refId.isNullOrBlank()) return null
-        if (ledger.get(refId) == null) return null
-        val succeeded = safeState(refId) as? TaskState.Succeeded ?: return null
-        val answer = succeeded.answer.takeIf { it.isNotBlank() } ?: return null
-        return QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Ezer, answer), body.orEmpty())
-    }
-
-    private fun isFinished(taskId: String): Boolean = safeState(taskId) is TaskState.Terminal
-
-    private fun safeState(taskId: String): TaskState? = try {
-        tasks.state(taskId)?.value
-    } catch (ce: CancellationException) {
-        throw ce
-    } catch (_: Exception) {
-        null
-    }
-
-    private fun failedJson(e: Exception, fallback: String): JsonObject = buildJsonObject {
-        put("status", "failed")
-        put("reason", e.message?.takeIf { it.isNotBlank() } ?: fallback)
-    }
-
-    private fun statusJson(status: String): JsonObject = buildJsonObject {
-        put("status", status)
-    }
-
-    private fun rejectedWords(): JsonObject = buildJsonObject {
-        put("status", "rejected")
-        put("reason", "words_not_verified")
-    }
-
-    private fun JsonObject.scalar(key: String): String? =
-        (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
 }

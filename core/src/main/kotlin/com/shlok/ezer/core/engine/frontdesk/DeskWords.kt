@@ -1,73 +1,40 @@
 package com.shlok.ezer.core.engine.frontdesk
 
-import java.util.Locale
-
+/** Checks that the words a model passes on are really the user's. Each returns the user's own sentence, or null. */
 interface DeskWords {
+    /** Said at any time in this conversation. */
     fun said(fragment: String): String?
+
+    /** Said in what the user said last. */
     fun saidNow(fragment: String): String?
 
     companion object {
-        const val MIN_SHARED: Double = 0.6
-
         val None: DeskWords = object : DeskWords {
             override fun said(fragment: String): String? = null
             override fun saidNow(fragment: String): String? = null
         }
 
-        private val NUMBER_WORDS = mapOf(
-            "zero" to "0",
-            "one" to "1",
-            "two" to "2",
-            "three" to "3",
-            "four" to "4",
-            "five" to "5",
-            "six" to "6",
-            "seven" to "7",
-            "eight" to "8",
-            "nine" to "9",
-            "ten" to "10",
-            "eleven" to "11",
-            "twelve" to "12",
-        )
+        /** So much of the words has to be in the sentence. Speech recognition and models both change a letter here and there. */
+        const val MIN_SHARED = 0.6
 
-        private val WORD_TOKEN = Regex("""[a-z]+""")
-        private val NON_ALNUM = Regex("""[^\p{L}\p{N}]+""")
-
-        fun normalize(text: String): String {
-            val lower = text.lowercase(Locale.ROOT)
-            val replaced = WORD_TOKEN.replace(lower) { match ->
-                NUMBER_WORDS[match.value] ?: match.value
-            }
-            return NON_ALNUM.replace(replaced, "")
-        }
-
-        /**
-         * Matches when normalized [fragment] is a substring of normalized [sentence],
-         * or at least [MIN_SHARED] of fragment bigrams match sentence bigrams (multiset count
-         * so repeated bigrams in the fragment cannot be satisfied by a single occurrence).
-         */
         fun matches(sentence: String, fragment: String): Boolean {
-            val frag = normalize(fragment)
-            val sent = normalize(sentence)
-            if (frag.isEmpty() || sent.isEmpty()) return false
-            if (frag in sent) return true
-            if (frag.length < 2 || sent.length < 2) return false
-            val sentCounts = HashMap<String, Int>(sent.length)
-            for (i in 0 until sent.length - 1) {
-                val bg = sent.substring(i, i + 2)
-                sentCounts[bg] = (sentCounts[bg] ?: 0) + 1
-            }
-            val total = frag.length - 1
-            var shared = 0
-            for (i in 0 until total) {
-                val bg = frag.substring(i, i + 2)
-                val avail = sentCounts[bg] ?: 0
-                if (avail > 0) {
-                    shared++
-                    sentCounts[bg] = avail - 1
-                }
-            }
-            return shared.toDouble() / total.toDouble() >= MIN_SHARED
+            val asked = normalize(fragment)
+            val given = normalize(sentence)
+            if (asked.isEmpty() || given.isEmpty()) return false
+            if (asked in given) return true
+            if (asked.length == 1) return false
+            // Each pair of letters in the sentence counts for one pair in the words.
+            val pairs = given.windowed(2).groupingBy { it }.eachCount().toMutableMap()
+            val wanted = asked.windowed(2)
+            val shared = wanted.count { pair -> (pairs[pair] ?: 0).also { pairs[pair] = it - 1 } > 0 }
+            return shared >= wanted.size * MIN_SHARED
         }
+
+        private val NUMBERS = "zero one two three four five six seven eight nine ten eleven twelve".split(' ')
+        private val NUMBER = Regex(NUMBERS.joinToString("|", "\\b(?:", ")\\b"))
+
+        /** Only letters and digits. "Three" and "3" are the same, in any script. */
+        fun normalize(text: String): String = text.lowercase().replace(NUMBER) { "${NUMBERS.indexOf(it.value)}" }
+            .filter(Char::isLetterOrDigit).map { if (it.isDigit()) it.digitToInt().digitToChar() else it }.joinToString("")
     }
 }

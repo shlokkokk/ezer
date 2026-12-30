@@ -1,10 +1,9 @@
 package com.shlok.ezer.core.engine.frontdesk
 
-private val COORD_PAIR = Regex("""[\[(]\s*\d+\s*,\s*\d+\s*[\])]""")
-private val WHITESPACE_RUN = Regex("""\s+""")
+private val SCREEN_POSITION = Regex("""[\[(]\s*\d+\s*,\s*\d+\s*[\])]""")
+private val SPACES = Regex("""\s+""")
 
-fun stripDetails(text: String): String =
-    text.replace(COORD_PAIR, " ").replace(WHITESPACE_RUN, " ").trim()
+/** A step as a person would say it: without positions on the screen, on one line. */
+fun stripDetails(text: String): String = text.replace(SCREEN_POSITION, "").replace(SPACES, " ").trim()
 
-fun deskLine(narration: String?): String? =
-    narration?.let(::stripDetails)?.takeIf { it.isNotEmpty() }
+fun deskLine(narration: String?): String? = stripDetails(narration.orEmpty()).ifEmpty { null }

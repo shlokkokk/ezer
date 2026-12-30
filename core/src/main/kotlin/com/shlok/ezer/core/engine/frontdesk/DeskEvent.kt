@@ -2,12 +2,10 @@ package com.shlok.ezer.core.engine.frontdesk
 
 import com.shlok.ezer.core.agent.TaskState
 
-enum class ActionKind {
-    Confirm,
-    Takeover,
-    Prerequisite,
-}
+/** What the user has to do for a task: allow a step, take over the phone, or put something right first. */
+enum class ActionKind { Confirm, Takeover, Prerequisite }
 
+/** Something that happened to a task. */
 sealed interface DeskEvent {
     val taskId: String
 
@@ -22,36 +20,24 @@ sealed interface DeskEvent {
 }
 
 object DeskEvents {
-    fun classify(taskId: String, previous: TaskState?, next: TaskState): DeskEvent? = when (next) {
-        is TaskState.Idle -> null
-        is TaskState.Running -> when {
-            previous == null || previous is TaskState.Idle || (previous is TaskState.Held && previous.reason.queued) -> DeskEvent.Started(taskId)
-            previous is TaskState.Running -> {
-                val line = deskLine(next.narration)
-                val prevLine = deskLine(previous.narration)
-                if (line != null && line != prevLine) DeskEvent.Progress(taskId, line) else null
-            }
-            else -> null
-        }
-        is TaskState.Held -> {
-            if (previous == next || next.reason.queued || next.reason.waitingSeat) null
-            else if (next.reason.needsYou) DeskEvent.NeedsAction(taskId, ActionKind.Prerequisite)
-            else null
-        }
-        is TaskState.WaitingInput -> {
-            if (previous == next) null
-            else DeskEvent.NeedsAnswer(taskId, next.prompt, next.options)
-        }
-        is TaskState.WaitingConfirmation -> {
-            if (previous is TaskState.WaitingConfirmation && previous.request == next.request) null
-            else DeskEvent.NeedsAction(taskId, ActionKind.Confirm)
-        }
-        is TaskState.WaitingTakeover -> {
-            if (previous is TaskState.WaitingTakeover && previous.reason == next.reason && previous.message == next.message) null
-            else DeskEvent.NeedsAction(taskId, ActionKind.Takeover)
-        }
-        is TaskState.Succeeded -> if (previous is TaskState.Terminal) null else DeskEvent.Succeeded(taskId, next.answer)
-        is TaskState.Failed -> if (previous is TaskState.Terminal) null else DeskEvent.Failed(taskId, next.reason)
-        is TaskState.Cancelled -> if (previous is TaskState.Terminal) null else DeskEvent.Cancelled(taskId)
+    /** What the step from one state to the next means for the user. Null when it means nothing. */
+    fun classify(taskId: String, previous: TaskState?, next: TaskState): DeskEvent? = if (previous == next) null else when (next) {
+        TaskState.Idle -> null
+        is TaskState.Running -> running(taskId, previous, next)
+        is TaskState.Held -> DeskEvent.NeedsAction(taskId, ActionKind.Prerequisite).takeIf { next.reason.needsYou }
+        is TaskState.WaitingInput -> DeskEvent.NeedsAnswer(taskId, next.prompt, next.options)
+        is TaskState.WaitingConfirmation -> DeskEvent.NeedsAction(taskId, ActionKind.Confirm)
+        is TaskState.WaitingTakeover -> DeskEvent.NeedsAction(taskId, ActionKind.Takeover)
+        is TaskState.Succeeded -> DeskEvent.Succeeded(taskId, next.answer)
+        is TaskState.Failed -> DeskEvent.Failed(taskId, next.reason)
+        TaskState.Cancelled -> DeskEvent.Cancelled(taskId)
+    }
+
+    /** Going on after a question or a wait for the user is no news. */
+    private fun running(taskId: String, previous: TaskState?, next: TaskState.Running): DeskEvent? = when (previous) {
+        null, TaskState.Idle -> DeskEvent.Started(taskId)
+        is TaskState.Held -> DeskEvent.Started(taskId).takeIf { previous.reason.queued }
+        is TaskState.Running -> deskLine(next.narration)?.takeIf { it != deskLine(previous.narration) }?.let { DeskEvent.Progress(taskId, it) }
+        else -> null
     }
 }

@@ -2,47 +2,31 @@ package com.shlok.ezer.core.engine.frontdesk
 
 import com.shlok.ezer.core.agent.TaskState
 
-class ReportPolicy(
-    private val clock: () -> Long,
-    private val progressQuietMs: Long = 90_000L,
-) {
-    private val lastReportAt = HashMap<String, Long>()
+/** Decides what the user is told. Steps are told only after a while without news, everything else always. */
+class ReportPolicy(private val clock: () -> Long, private val progressQuietMs: Long = 90_000) {
+    private val lastNews = HashMap<String, Long>()
 
-    @Synchronized
-    fun shouldReport(event: DeskEvent): Boolean {
-        val now = clock()
-        return when (event) {
-            is DeskEvent.Succeeded, is DeskEvent.Failed -> {
-                lastReportAt.remove(event.taskId)
-                true
-            }
-            is DeskEvent.Cancelled -> {
-                lastReportAt.remove(event.taskId)
-                !event.note.isNullOrBlank()
-            }
-            is DeskEvent.Progress -> {
-                val prev = lastReportAt[event.taskId]
-                if (prev != null && now - prev < progressQuietMs) {
-                    false
-                } else {
-                    lastReportAt[event.taskId] = now
-                    true
-                }
-            }
-            is DeskEvent.Started, is DeskEvent.Queued, is DeskEvent.NeedsAnswer, is DeskEvent.NeedsAction -> {
-                lastReportAt[event.taskId] = now
-                true
-            }
+    /** Asking counts as telling: call it only when the event is told if the answer is yes. */
+    @Synchronized fun shouldReport(event: DeskEvent): Boolean = when (event) {
+        is DeskEvent.Succeeded, is DeskEvent.Failed -> true.also { lastNews.remove(event.taskId) }
+        is DeskEvent.Cancelled -> (event.note != null).also { lastNews.remove(event.taskId) }
+        else -> {
+            val now = clock()
+            val quiet = event is DeskEvent.Progress && lastNews[event.taskId]?.let { now - it < progressQuietMs } == true
+            if (!quiet) lastNews[event.taskId] = now
+            !quiet
         }
     }
 
     companion object {
+        /** What is worth a notification while the user is elsewhere. Questions have their own. */
         fun notifies(event: DeskEvent): Boolean = when (event) {
             is DeskEvent.Succeeded, is DeskEvent.Failed -> true
             is DeskEvent.NeedsAction -> event.kind == ActionKind.Prerequisite
-            else -> false
+            is DeskEvent.Started, is DeskEvent.Queued, is DeskEvent.Progress, is DeskEvent.NeedsAnswer, is DeskEvent.Cancelled -> false
         }
 
-        fun saysEnding(end: TaskState.Terminal): Boolean = end !is TaskState.Cancelled
+        /** The user stopped it themselves, so they know. */
+        fun saysEnding(end: TaskState.Terminal): Boolean = end != TaskState.Cancelled
     }
 }
