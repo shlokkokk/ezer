@@ -38,7 +38,8 @@ object SetupFlowModel {
 
     /** While the user pairs again, the old state is of no interest until the new connection starts. */
     fun effectiveStatus(status: BuiltinShellStatus, repair: Boolean): BuiltinShellStatus =
-        if (repair && status != BuiltinShellStatus.Connecting) BuiltinShellStatus.NotPaired else status
+        if ((repair && status != BuiltinShellStatus.Connecting) || (status is BuiltinShellStatus.Failed && status.reason.shizukuOnly))
+            BuiltinShellStatus.NotPaired else status
 
     /** Null means that the phone does not say. */
     fun detected(step: SetupStep, i: SetupInputs): Boolean? = when (step) {

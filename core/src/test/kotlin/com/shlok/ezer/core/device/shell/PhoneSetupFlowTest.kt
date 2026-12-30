@@ -437,4 +437,18 @@ class PhoneSetupFlowTest {
         assertFalse(PhoneSetupFlow.unavailable(noWay.copy(restart = HelperRestart.Shizuku)))
         assertTrue(PhoneSetupFlow.unavailable(true, true, BuiltinShellStatus.NotPaired, HelperRestart.None))
     }
+
+    @Test
+    fun shizukuThatDoesNotRunIsNoPairing() {
+        listOf(BuiltinShellFailure.ShizukuNotRunning, BuiltinShellFailure.ShizukuPermissionNeeded, BuiltinShellFailure.ShizukuNotInstalled).forEach { why ->
+            val failed = BuiltinShellStatus.Failed(why)
+            assertEquals(BuiltinShellStatus.NotPaired, PhoneSetupFlow.effectiveStatus(failed, repair = false))
+            val on = PhoneSetupFlow.view(SetupInputs(true, true, failed))
+            assertEquals(SetupPhase.Guide, on.phase)
+            assertEquals(SetupStep.PairingCode, on.current)
+            assertEquals(StepMark.Current, on.marks[SetupStep.PairingCode])
+            assertEquals(StepMark.Todo, on.marks[SetupStep.Connect])
+            assertEquals(SetupStep.WirelessDebugging, PhoneSetupFlow.view(SetupInputs(true, false, failed)).current)
+        }
+    }
 }

@@ -55,7 +55,10 @@ enum class BuiltinShellFailure(val defaultFix: BuiltinShellFix, val duringPairin
     ShizukuPermissionNeeded(BuiltinShellFix.Retry, duringPairing = false),
     
     ShizukuBindFailed(BuiltinShellFix.Retry, duringPairing = false),
-    Unknown(BuiltinShellFix.Retry, duringPairing = false),
+    Unknown(BuiltinShellFix.Retry, duringPairing = false);
+
+    /** Only Shizuku is not ready. It is looked at only while nothing else can start the helper, so the phone is not paired. */
+    val shizukuOnly: Boolean get() = this == ShizukuNotInstalled || this == ShizukuNotRunning || this == ShizukuPermissionNeeded
 }
 
 enum class BuiltinShellFix {

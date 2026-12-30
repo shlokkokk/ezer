@@ -176,10 +176,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
 
     fun openAccessibility() {
         askedAccessibility = true
-        if (!accessibilityFirst) {
-            onFix(Fix.OpenAccessibility)
-            return
-        }
+        if (!accessibilityFirst) return onFix(Fix.OpenAccessibility)
         navigation?.cancel()
         accessibilityConfirmationPending = true
         pairing.end(keepRepairing = true)
@@ -210,7 +207,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
 
     
     fun startAssist() {
-        val service = ScreenAccessibility.instance.value ?: return
+        val service = ScreenAccessibility.instance.value ?: return openAccessibility()
         assistFailed = false
         manualChosen = false
         accessibilityConfirmationPending = false
@@ -272,9 +269,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         if (!confirmationPending && view.current == SetupStep.PairingCode) pairing.begin()
     }
-    LaunchedEffect(view.current) {
-        if (view.current == SetupStep.PairingCode) accessibilitySkipped = true
-    }
+    LaunchedEffect(view.current) { if (view.current == SetupStep.PairingCode) accessibilitySkipped = true }
     val notificationsOff = view.notifyIssue == PairingNotifyIssue.NotificationsOff
     LaunchedEffect(notificationsOff, activityState) {
         if (!confirmationPending && notificationsOff && !askedNotifications &&
@@ -315,7 +310,10 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
                 SetupStep.DeveloperOptions -> openDeveloperSetting(Fix.OpenAboutPhone)
                 SetupStep.UsbDebugging -> openDeveloperSetting(Fix.OpenUsbDebugging)
                 SetupStep.Accessibility -> openAccessibility()
-                SetupStep.WirelessDebugging -> if (assistPairing) openPairing(true) else onFix(Fix.OpenDeveloperOptions)
+                SetupStep.WirelessDebugging -> if (assistPairing) openPairing(true) else {
+                    if (PhoneSetupFlow.effectiveStatus(shell, repairing) == BuiltinShellStatus.NotPaired) pairing.begin()
+                    onFix(Fix.OpenDeveloperOptions)
+                }
                 SetupStep.PairingCode -> openPairing(assistPairing)
                 SetupStep.Connect -> Unit
             }

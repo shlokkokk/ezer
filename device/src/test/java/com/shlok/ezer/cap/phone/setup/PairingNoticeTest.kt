@@ -190,4 +190,12 @@ class PairingNoticeTest {
             ),
         )
     }
+
+    @Test
+    fun theCodeIsAskedForWhileShizukuDoesNotRun() {
+        val status = BuiltinShellStatus.Failed(BuiltinShellFailure.ShizukuNotRunning)
+        val (notice, done) = PairingNotice.follow(status, PairingDiscovery.Found(4000), repairing = false, submitted = false)
+        assertEquals(PairingNotice.EnterCode(4000), notice)
+        assertEquals(false, done)
+    }
 }
