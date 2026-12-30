@@ -27,6 +27,7 @@ import com.shlok.ezer.core.tool.Verb
 import com.shlok.ezer.core.tool.argStr
 import com.shlok.ezer.core.tool.int
 import com.shlok.ezer.core.tool.str
+import com.shlok.ezer.core.engine.trigger.callNumbers
 import com.shlok.ezer.core.trigger.normalizedCallNumber
 import kotlinx.serialization.json.JsonObject
 
@@ -213,6 +214,6 @@ private class EngineCallTool(
     private fun isPreauthorized(number: String): Boolean {
         val allowed = preauthorizedCallNumber ?: return false
         val normalized = normalizedCallNumber(number) ?: return false
-        return normalized == normalizedCallNumber(allowed)
+        return normalized in callNumbers(allowed)
     }
 }

@@ -190,4 +190,10 @@ class PlanFormTest {
         assertEquals("+919555511111", normalizedCallNumber(" +91 (95555)-111.11 "))
         listOf("112", "*#06#", "555010000a", "1".repeat(16), "555\t0100000", "").forEach { assertNull(it, normalizedCallNumber(it)) }
     }
+
+    @Test fun severalNumbersAreKeptInOneTextAndOneWrongOneSpoilsIt() {
+        assertEquals("+919555511111;5550100000", normalizedCallNumbers("+91 95555 11111; 555-010-0000;+919555511111"))
+        listOf("", ";", "+919555511111;112", "+919555511111;x").forEach { assertNull(it, normalizedCallNumbers(it)) }
+        assertEquals(listOf("+919555511111"), callNumbers("+919555511111;112"))
+    }
 }

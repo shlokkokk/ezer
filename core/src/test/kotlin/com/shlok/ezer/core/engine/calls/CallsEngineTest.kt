@@ -107,6 +107,19 @@ class CallsEngineTest {
     }
 
     @Test
+    fun onlyTheNumbersOfThePlanAreCalledWithoutAsking() {
+        val allowed = "+15550100000;+15550111111"
+        val old = com.shlok.ezer.core.calls.PhoneCallsCapability(FakeCallPort(), "conv-1", allowed).tools()
+        val new = PhoneCallsEngineCapability(FakeCallPort(), ownerConversationId = "conv-1", preauthorizedCallNumber = allowed).tools()
+        for (tools in listOf(old, new)) {
+            val dial = tools.first { it.def.name == "phone_call_dial" }
+            fun asks(number: String) = dial.approvalRisk(buildJsonObject { put("number", number) })!!.ask != null
+            assertEquals(listOf(false, false), listOf("+1 555 010 0000", "+15550111111").map(::asks))
+            assertEquals(listOf(true, true, true), listOf("+15550122222", "+1555010000", "15550100000").map(::asks))
+        }
+    }
+
+    @Test
     fun renderTemplatesFiltersBlankAndClipsSafely() {
         val rendered = PhoneCallsEngineCapability.renderTemplates(
             listOf(

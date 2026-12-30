@@ -46,7 +46,7 @@ private class PlanForm(private val draft: PlanDraft, private val original: Trigg
         val cooldown = if (condition == null || draft.cooldownMinutes.isBlank()) null
             else minutes(draft.cooldownMinutes, shown?.cooldownMinutes, original?.cooldownMs, PlanValidation.InvalidCooldown)
         val call = if (draft.reminder || draft.preauthorizedCallNumber.isBlank()) null
-            else normalizedCallNumber(draft.preauthorizedCallNumber) ?: fail(PlanValidation.InvalidCallNumber)
+            else normalizedCallNumbers(draft.preauthorizedCallNumber) ?: fail(PlanValidation.InvalidCallNumber)
         val base = original ?: TriggerDefinition(newId, newThreadId, content, timing.nextAtMs, source = source)
         return base.copy(
             goal = content, reminderText = content.takeIf { draft.reminder }, conditionGoal = condition,

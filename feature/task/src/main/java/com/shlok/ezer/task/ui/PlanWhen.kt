@@ -98,11 +98,12 @@ internal fun PlanWhen(
             Spacer(Modifier.height(12.dp))
 
             if (draft.repeat in setOf(PlanRepeat.Once, PlanRepeat.Interval)) {
-                StartBoard(
-                    time = parsedFirst.toLocalTime(),
+                TimeBoard(
+                    time = parsedFirst.toLocalTime(), use24Hour = use24Hour, locale = locale, tag = "plan-editor-first-time-pick",
+                    onTap = { pick(TimeTarget.FirstRun(parsedFirst.toLocalDate())) },
+                    onMove = { onChange(draft.copy(firstAt = formatPlanEditorTime(parsedFirst.toLocalDate().atTime(it)))) },
                     date = PlanTimeFormat.formatFriendlyDate(parsedFirst.toLocalDate(), todayInZone, S.task.plansToday, S.task.plansTomorrow, locale),
-                    use24Hour = use24Hour, locale = locale,
-                    onTime = { pick(TimeTarget.FirstRun(parsedFirst.toLocalDate())) }, onDate = pickDate,
+                    onDate = pickDate,
                 )
                 Spacer(Modifier.height(10.dp))
                 QuickTimeChips(pickerZone, use24Hour, locale) { onChange(draft.copy(firstAt = formatPlanEditorTime(it))) }
@@ -157,8 +158,13 @@ internal fun PlanWhen(
             }
 
             if (draft.repeat in setOf(PlanRepeat.Daily, PlanRepeat.Weekly)) {
+                clockEntries.singleOrNull()?.let { only ->
+                    TimeBoard(only, use24Hour, locale, "plan-editor-clock-0", onTap = { pick(TimeTarget.Clock(0)) },
+                        onMove = { onChange(draft.copy(clock = normalizedClockText(listOf(it)))) })
+                    Spacer(Modifier.height(10.dp))
+                }
                 ClockChips(
-                    entries = clockEntries,
+                    entries = clockEntries.takeIf { it.size > 1 }.orEmpty(),
                     use24Hour = use24Hour,
                     locale = locale,
                     onEdit = { pick(TimeTarget.Clock(it)) },
@@ -192,37 +198,6 @@ internal fun PlanWhen(
 
 /** What the editor reads out of a draft before it draws it. */
 internal data class PlanNow(val nowMs: Long, val zone: ZoneId, val today: LocalDate, val first: LocalDateTime, val clocks: List<LocalTime>)
-
-/** The first run: the time rolls to a new one, below it stands the day. Both open their picker. */
-@Composable
-private fun StartBoard(time: LocalTime, date: String, use24Hour: Boolean, locale: Locale, onTime: () -> Unit, onDate: () -> Unit) {
-    val c = EzerTheme.colors
-    Column(Modifier.fillMaxWidth().clip(EzerShapes.Card).background(c.fill)) {
-        Row(
-            Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = S.task.plansPickTime, onClick = onTime).testTag("plan-editor-first-time-pick")
-                .padding(horizontal = EzerTheme.rowInset, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.weight(1f)) {
-                RollingText(ClockFormat.formatTime(time, use24Hour, locale), time.toSecondOfDay().toLong(), EzerType.LargeTitle.copy(fontSize = BOARD_TIME), c.ink)
-            }
-            RowChevron()
-        }
-        Hairline(start = EzerTheme.rowInset)
-        Row(
-            Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onDate).testTag("plan-editor-first-date-pick")
-                .heightIn(min = 48.dp).padding(horizontal = EzerTheme.rowInset, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Icon(EzerIcons.Calendar, S.task.plansDate, Modifier.size(18.dp), tint = c.ink2)
-            Text(date, Modifier.weight(1f), style = EzerType.Body, color = c.ink)
-            RowChevron()
-        }
-    }
-}
-
-/** The size of the time a plan is about. */
-internal val BOARD_TIME = 40.sp
 
 /** The seven days as one row of circles, beginning with the day the week begins with here. */
 @Composable

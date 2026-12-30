@@ -79,6 +79,7 @@ class PlanPeopleTest {
         compose.onNodeWithTag("plan-to-input").performTextInput("+91 97777 77777")
         compose.onNodeWithTag("plan-to-found-0").performClick()
         assertEquals(listOf(Person("+91 97777 77777", listOf("+91 97777 77777"))), draft.people)
+        compose.onNodeWithTag("plan-to-more").performClick()
         compose.onNodeWithTag("plan-to-allow").performClick()
         assertEquals(1, allowed)
     }
@@ -97,6 +98,7 @@ class PlanPeopleTest {
     @Test fun somebodyNewIsAskedAboutRightAwayWhenThePlanSendsWithoutAsking() {
         draft = draft.copy(people = listOf(dash), sendsAllowed = true)
         show(asksFirst = true)
+        compose.onNodeWithTag("plan-to-more").performClick()
         compose.onNodeWithTag("plan-to-input").performTextInput("98765")
         compose.onNodeWithTag("plan-to-found-0").performClick()
         assertEquals("No yes yet, so nothing is allowed", false, draft.sendsAllowed)
@@ -109,6 +111,7 @@ class PlanPeopleTest {
     @Test fun aYesForSomebodyNewKeepsThePlanSending() {
         draft = draft.copy(people = listOf(dash), sendsAllowed = true)
         show(asksFirst = true)
+        compose.onNodeWithTag("plan-to-more").performClick()
         compose.onNodeWithTag("plan-to-input").performTextInput("+91 97777 77777")
         compose.onNodeWithTag("plan-to-found-0").performClick()
         compose.onNodeWithTag("plan-to-also-yes").performClick()
@@ -119,6 +122,7 @@ class PlanPeopleTest {
     @Test fun nothingIsAskedInTheUsualMode() {
         draft = draft.copy(people = listOf(dash))
         show()
+        compose.onNodeWithTag("plan-to-more").performClick()
         compose.onNodeWithTag("plan-to-input").performTextInput("+91 97777 77777")
         compose.onNodeWithTag("plan-to-found-0").performClick()
         compose.onAllNodesWithTag("confirm-dialog").assertCountEquals(0)

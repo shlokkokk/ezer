@@ -1,5 +1,6 @@
 package com.shlok.ezer.task.ui
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -67,5 +68,14 @@ class PlanListTest {
         compose.assertForEveryone()
         compose.onNodeWithTag("plans-first").performClick()
         assertEquals(listOf("new"), done)
+    }
+
+    @Test fun theCardTakesTheColourOfItsHour() {
+        compose.setContent {
+            GalleryFrame(GalleryLook()) {
+                Column { for (h in listOf(9, 14, 19, 23)) PlanList(listOf(news.copy(nextAtMs = at(h))), emptyList(), emptyList(), now, { it.goal }, { null }, {}, { _, _ -> }, {}, use24Hour = false) }
+            }
+        }
+        look("list-hours")
     }
 }

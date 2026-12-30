@@ -3,7 +3,7 @@ package com.shlok.ezer.task
 import com.shlok.ezer.core.trigger.ConditionNotify
 import com.shlok.ezer.core.trigger.ExecutionWindow
 import com.shlok.ezer.core.engine.trigger.PlanBook
-import com.shlok.ezer.core.engine.trigger.normalizedCallNumber
+import com.shlok.ezer.core.engine.trigger.normalizedCallNumbers
 import com.shlok.ezer.core.trigger.TriggerDefinition
 import com.shlok.ezer.core.trigger.TriggerSnapshot
 import com.shlok.ezer.core.trigger.TriggerSource
@@ -143,7 +143,7 @@ private fun TriggerDefinition.withConditionState(state: ConditionPlanState?): Tr
         calendarTimes = times,
         executionWindowZone = executionZone,
         executionWindows = if (executionZone == null) emptyList() else state.executionWindows,
-        preauthorizedCallNumber = state.preauthorizedCallNumber?.let(::normalizedCallNumber),
+        preauthorizedCallNumber = state.preauthorizedCallNumber?.let(::normalizedCallNumbers),
         miniappId = state.miniappId?.takeIf { state.miniappFeed != null },
         miniappFeed = state.miniappFeed?.takeIf { state.miniappId != null },
         channelPeer = state.channelPeer,

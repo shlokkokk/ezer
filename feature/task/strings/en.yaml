@@ -378,12 +378,18 @@ plans_screen_off_foot:
 plans_preauth_call_title:
   text: "Call without asking"
 plans_preauth_call_sub:
-  text: "For one number only"
+  text: "Otherwise {assistant} asks before it dials"
 plans_preauth_call_only:
-  text: "Only {number}. {assistant} still asks for any other."
-  args: { number: text }
-plans_preauth_call_who:
-  text: "Who may be called without asking?"
+  text: "Only {names}. {assistant} still asks for anyone else."
+  args: { names: text }
+plans_call_also_title:
+  text: "Also call {name} without asking?"
+  args: { name: text }
+plans_call_also_body:
+  text: "This plan may call without asking, but {name} was not on it yet."
+  args: { name: text }
+plans_to_more:
+  text: "Add another person"
 plans_preauth_call_invalid:
   text: "Enter a phone number: 7–15 digits, optionally starting with +"
 plans_screen_off_pending:

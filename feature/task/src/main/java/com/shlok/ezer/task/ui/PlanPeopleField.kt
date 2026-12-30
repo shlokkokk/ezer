@@ -42,15 +42,20 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.shlok.ezer.core.person.Person
 import com.shlok.ezer.core.person.PersonSearch
+import com.shlok.ezer.core.engine.trigger.CALL_NUMBER_LIST
+import com.shlok.ezer.core.engine.trigger.callNumbers
 import com.shlok.ezer.core.trigger.PlanDraft
 import com.shlok.ezer.core.trigger.normalizedCallNumber
 import com.shlok.ezer.platform.findActivity
 import com.shlok.ezer.settings.PhoneContacts
 import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
 import com.shlok.ezer.strings.task
-import com.shlok.ezer.ui.components.ActionSheet
 import com.shlok.ezer.ui.components.BarIconButton
 import com.shlok.ezer.ui.components.ConfirmDialog
+import com.shlok.ezer.ui.components.ButtonKind
+import com.shlok.ezer.ui.components.ButtonSize
+import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.EzerSwitch
 import com.shlok.ezer.ui.components.EzerTextField
 import com.shlok.ezer.ui.components.FooterNote
@@ -58,7 +63,6 @@ import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.Question
-import com.shlok.ezer.ui.components.SheetAction
 import com.shlok.ezer.ui.components.keepsKeyboard
 import com.shlok.ezer.ui.components.nameWhenEmpty
 import com.shlok.ezer.ui.components.named
@@ -92,7 +96,9 @@ internal fun PlanPeople(draft: PlanDraft, asksFirst: Boolean, contacts: List<Per
     var typed by rememberSaveable { mutableStateOf("") }
     /** The open name that is being settled. */
     var settling by rememberSaveable { mutableStateOf<String?>(null) }
-    var choosingCall by rememberSaveable { mutableStateOf(false) }
+    /** The box for one more person is open. With somebody chosen it is not, so it does not look as if more were needed. */
+    var adding by rememberSaveable { mutableStateOf(false) }
+    var askCall by rememberSaveable { mutableStateOf<Pair<String, String>?>(null) }
     /** The name of somebody new, while the question about them is open. */
     var askAbout by rememberSaveable { mutableStateOf<String?>(null) }
     fun pick(p: Person) {
@@ -100,13 +106,22 @@ internal fun PlanPeople(draft: PlanDraft, asksFirst: Boolean, contacts: List<Per
         val askAgain = draft.sendsAllowed && p !in draft.people
         onChange(draft.copy(people = (draft.people + p).distinct(), openPeople = draft.openPeople - setOfNotNull(settling),
             sendsAllowed = draft.sendsAllowed && !askAgain))
-        typed = ""; settling = null
+        typed = ""; settling = null; adding = false
         if (askAgain && asksFirst) askAbout = p.name.named()
+        val number = p.callNumber()
+        if (number != null && draft.preauthorizedCallNumber.isNotBlank() && number !in callNumbers(draft.preauthorizedCallNumber)) askCall = p.name.named() to number
     }
     askAbout?.let { name ->
         ConfirmDialog(
             Question(S.task.plansToAlsoTitle(name = name), S.task.plansToAlsoBody(name = name), S.task.plansToAlsoYes, tag = "plan-to-also-yes", danger = false),
             onConfirm = { askAbout = null; onChange(draft.copy(sendsAllowed = true)) }, onDismiss = { askAbout = null }, stay = S.task.plansToAlsoNo,
+        )
+    }
+    if (askAbout == null) askCall?.let { (name, number) ->
+        ConfirmDialog(
+            Question(S.task.plansCallAlsoTitle(name = name), S.task.plansCallAlsoBody(name = name), S.task.plansToAlsoYes, tag = "plan-call-also-yes", danger = false),
+            onConfirm = { askCall = null; onChange(draft.copy(preauthorizedCallNumber = draft.preauthorizedCallNumber + CALL_NUMBER_LIST + number)) },
+            onDismiss = { askCall = null }, stay = S.task.plansToAlsoNo,
         )
     }
     GroupLabel(S.task.plansTo)
@@ -116,7 +131,7 @@ internal fun PlanPeople(draft: PlanDraft, asksFirst: Boolean, contacts: List<Per
                 BarIconButton(EzerIcons.XMark, S.task.plansToRemove(name = p.name), {
                     val left = draft.people - p
                     onChange(draft.copy(people = left, sendsAllowed = draft.sendsAllowed && left.isNotEmpty(),
-                        preauthorizedCallNumber = draft.preauthorizedCallNumber.takeUnless { p.isCalled(draft) }.orEmpty()))
+                        preauthorizedCallNumber = (callNumbers(draft.preauthorizedCallNumber) - setOfNotNull(p.callNumber())).joinToString(CALL_NUMBER_LIST)))
                 }, modifier = Modifier.testTag("plan-to-remove-$i"), tint = c.ink3, iconSize = EzerSize.TileIcon)
             }
         }
@@ -129,7 +144,7 @@ internal fun PlanPeople(draft: PlanDraft, asksFirst: Boolean, contacts: List<Per
                     tint = c.ink3, iconSize = EzerSize.TileIcon)
             }
         }
-        Column(Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 12.dp)) {
+        if (draft.people.isEmpty() || adding || settling != null) Column(Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 12.dp)) {
             EzerTextField(
                 value = typed, onValueChange = { typed = it.take(NAME_MAX); if (it.isBlank()) settling = null },
                 modifier = Modifier.fillMaxWidth().testTag("plan-to-input").keepsKeyboard().nameWhenEmpty(typed, S.task.plansToHint),
@@ -137,10 +152,14 @@ internal fun PlanPeople(draft: PlanDraft, asksFirst: Boolean, contacts: List<Per
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, autoCorrectEnabled = false),
             )
         }
+        else EzerButton(
+            "+ " + S.task.plansToMore, { adding = true }, Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 8.dp).testTag("plan-to-more"),
+            kind = ButtonKind.Tonal, size = ButtonSize.Small, maxLines = 2,
+        )
         val found = remember(typed, contacts, draft.people) { PersonSearch.closest(typed, contacts).filterNot { it in draft.people } }
         val number = PersonSearch.number(typed)?.takeIf { n -> found.none { it.has(n.name) } && draft.people.none { it.has(n.name) } }
         (found + listOfNotNull(number)).forEachIndexed { i, p -> PersonRow(p, "plan-to-found-$i", onClick = { pick(p) }) }
-        if (onAllow != null && number == null) {
+        if (onAllow != null && number == null && (draft.people.isEmpty() || adding || settling != null)) {
             ListRow(EzerIcons.Lock, S.task.plansToAllow, S.task.plansToAllowSub, onClick = onAllow, modifier = Modifier.testTag("plan-to-allow"))
         } else if (typed.isNotBlank() && found.isEmpty() && number == null) {
             Text(S.task.plansToNobody, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).testTag("plan-to-nobody"), style = EzerType.Caption, color = c.ink3)
@@ -153,22 +172,13 @@ internal fun PlanPeople(draft: PlanDraft, asksFirst: Boolean, contacts: List<Per
         // A number allowed before it was chosen here stays visible, so it can be taken back.
         val callable = draft.people.filter { it.callNumber() != null }
         if (callable.isNotEmpty() || draft.preauthorizedCallNumber.isNotBlank()) {
-            val called = draft.preauthorizedCallNumber
-            ListRow(null, S.task.plansPreauthCallTitle, if (called.isBlank()) S.task.plansPreauthCallSub else S.task.plansPreauthCallOnly(
-                number = draft.people.firstOrNull { it.isCalled(draft) }?.let { if (it.name == it.numbers.first()) it.name else "${it.name}, ${it.numbers.first()}" } ?: called)) {
-                EzerSwitch(called.isNotBlank(), { on ->
-                    when {
-                        !on -> onChange(draft.copy(preauthorizedCallNumber = ""))
-                        callable.size > 1 -> choosingCall = true
-                        else -> callable.firstOrNull()?.let { onChange(draft.copy(preauthorizedCallNumber = it.callNumber().orEmpty())) }
-                    }
+            val called = callNumbers(draft.preauthorizedCallNumber)
+            val names = called.map { n -> draft.people.firstOrNull { it.callNumber() == n }?.name ?: n }.joinToString(S.data.listSep)
+            ListRow(null, S.task.plansPreauthCallTitle, if (called.isEmpty()) S.task.plansPreauthCallSub else S.task.plansPreauthCallOnly(names = names)) {
+                EzerSwitch(called.isNotEmpty(), { on ->
+                    onChange(draft.copy(preauthorizedCallNumber = if (on) callable.mapNotNull { it.callNumber() }.distinct().joinToString(CALL_NUMBER_LIST) else ""))
                 }, Modifier.testTag("plan-to-call"))
             }
-            if (choosingCall) ActionSheet(
-                S.task.plansPreauthCallWho,
-                callable.map { p -> SheetAction(if (p.name == p.numbers.first()) p.name else "${p.name}, ${p.numbers.first()}") { onChange(draft.copy(preauthorizedCallNumber = p.callNumber().orEmpty())) } },
-                onDismiss = { choosingCall = false },
-            )
         }
     }
     FooterNote(S.task.plansToFoot)
@@ -176,8 +186,6 @@ internal fun PlanPeople(draft: PlanDraft, asksFirst: Boolean, contacts: List<Per
 
 /** The number a call to them would dial, in the form a plan keeps it. */
 private fun Person.callNumber(): String? = numbers.firstOrNull()?.let(::normalizedCallNumber)
-
-private fun Person.isCalled(draft: PlanDraft): Boolean = callNumber().let { it != null && it == normalizedCallNumber(draft.preauthorizedCallNumber) }
 
 private const val NAME_MAX = 80
 

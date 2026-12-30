@@ -66,7 +66,6 @@ import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.ListRow
-import com.shlok.ezer.ui.components.RollingText
 import com.shlok.ezer.ui.components.SheetAction
 import com.shlok.ezer.ui.components.SubPage
 import com.shlok.ezer.ui.components.named
@@ -76,6 +75,8 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.ui.theme.hourColor
+import com.shlok.ezer.ui.theme.hourGround
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
@@ -274,21 +275,22 @@ private fun NextUp(title: String, text: PlanRowText, at: Long, nowMs: Long, use2
     val c = EzerTheme.colors
     val locale = uiLocale()
     val time = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())
+    val hour = c.hourColor(time.hour * 60 + time.minute)
     val touch = remember { MutableInteractionSource() }
     Column(
-        Modifier.fillMaxWidth().padding(bottom = 8.dp).pressScale(interactionSource = touch).clip(EzerShapes.Card).background(c.ink)
+        Modifier.fillMaxWidth().padding(bottom = 8.dp).pressScale(interactionSource = touch).clip(EzerShapes.Card).background(c.hourGround(hour))
             .clickable(touch, LocalIndication.current, role = Role.Button, onClick = onClick).testTag("plans-next").padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        val soft = c.surface.copy(alpha = 0.72f)
         val day = PlanTimeFormat.formatFriendlyDate(time.toLocalDate(), Instant.ofEpochMilli(nowMs).atZone(time.zone).toLocalDate(), S.task.plansToday, S.task.plansTomorrow, locale)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("$day · ${S.task.plansQuickIn(time = formatDuration(at - nowMs, locale))}", Modifier.weight(1f), style = EzerType.Label, color = soft)
+            Text("$day · ${S.task.plansQuickIn(time = formatDuration(at - nowMs, locale))}", Modifier.weight(1f), style = EzerType.Label, color = c.ink2)
             EzerSwitch(true, onToggle, Modifier.testTag("plans-next-switch").semantics { contentDescription = title }, enabled = canToggle)
         }
-        RollingText(ClockFormat.formatTime(time.toLocalTime(), use24Hour, locale), at, EzerType.LargeTitle.copy(fontSize = BOARD_TIME), c.surface)
-        Text(title, style = EzerType.BodyStrong, color = c.surface, maxLines = 3, overflow = TextOverflow.Ellipsis)
-        Text("${text.schedule}\n${text.detail}", style = EzerType.Caption, color = soft)
+        BigTime(time.toLocalTime(), use24Hour, locale, c.ink, c.ink2)
+        DayLine(time.toLocalTime(), hour, c.ink3.copy(alpha = 0.45f), hour)
+        Text(title, style = EzerType.BodyStrong, color = c.ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text("${text.schedule}\n${text.detail}", style = EzerType.Caption, color = c.ink2)
     }
 }
 

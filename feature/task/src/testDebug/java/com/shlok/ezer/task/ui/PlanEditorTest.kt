@@ -2,30 +2,37 @@ package com.shlok.ezer.task.ui
 
 import android.content.pm.ApplicationInfo
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.shlok.ezer.core.engine.trigger.formatPlanEditorTime
 import com.shlok.ezer.core.person.Person
 import com.shlok.ezer.core.trigger.PlanDraft
 import com.shlok.ezer.core.trigger.PlanRepeat
 import com.shlok.ezer.core.trigger.TriggerDefinition
-import com.shlok.ezer.core.engine.trigger.formatPlanEditorTime
 import com.shlok.ezer.ui.gallery.GalleryFrame
 import com.shlok.ezer.ui.gallery.GalleryLook
 import com.shlok.ezer.ui.gallery.assertForEveryone
+import java.io.File
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -35,9 +42,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
-import java.time.LocalDateTime
-import java.time.ZoneId
 
 /** The whole editor. Its last line names the time that is left, so its pictures go to the build folder and are not compared. */
 @RunWith(RobolectricTestRunner::class)
@@ -110,14 +114,34 @@ class PlanEditorTest {
         assertTrue(saved.isEmpty())
     }
 
-    @Test fun oneOfThePeopleMayBeCalledWithoutAsking() {
+    @Test fun everyoneOnThePlanMayBeCalledWithoutAsking() {
         show(draft().copy(people = listOf(nora, leo)))
-        compose.onNodeWithTag("plan-to-call").performScrollTo().assertIsOff().performClick()
-        compose.onNodeWithText("Leo, +91 91234 56789").performClick()
-        compose.onNodeWithTag("plan-to-call").assertIsOn()
+        compose.onNodeWithTag("plan-to-call").performScrollTo().assertIsOff().performClick().assertIsOn()
         look("plan-people")
         compose.onNodeWithTag("plan-editor-save").performClick()
-        assertEquals("+919123456789", saved.single().preauthorizedCallNumber)
+        assertEquals("+919876543210;+919123456789", saved.single().preauthorizedCallNumber)
+    }
+
+    @Test fun somebodyNewIsOnlyCalledAfterAYesOfTheirOwn() {
+        show(draft().copy(people = listOf(nora), preauthorizedCallNumber = "+919876543210"))
+        compose.onAllNodesWithTag("plan-to-input").assertCountEquals(0)
+        for (answer in listOf("confirm-no", "plan-call-also-yes")) {
+            compose.onNodeWithTag("plan-to-more").performScrollTo().performClick()
+            compose.onNodeWithTag("plan-to-input").performTextInput(if (answer == "confirm-no") "+91 97777 77777" else "+91 91111 11111")
+            compose.onNodeWithTag("plan-to-found-0").performScrollTo().performClick()
+            compose.onNodeWithTag(answer).performClick()
+        }
+        compose.onNodeWithTag("plan-editor-save").performClick()
+        assertEquals("+919876543210;+919111111111", saved.single().preauthorizedCallNumber)
+        assertEquals(3, saved.single().people.size)
+    }
+
+    @Test fun draggingAlongTheDayMovesTheTimeByQuarters() {
+        show(draft())
+        compose.onNodeWithTag("plan-day-line").performTouchInput { swipe(Offset(width * 0.4f, centerY), Offset(width * 0.75f, centerY), 300) }
+        compose.onNodeWithTag("plan-editor-save").performClick()
+        val at = Instant.ofEpochMilli(saved.single().nextAtMs).atZone(ZoneId.systemDefault()).toLocalTime()
+        assertEquals(LocalTime.of(18, 0), at)
     }
 
     @Test fun whoeverIsTakenOffIsNotCalledEither() {

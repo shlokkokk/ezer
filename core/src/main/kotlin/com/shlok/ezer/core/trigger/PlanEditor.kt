@@ -261,7 +261,7 @@ fun editedTrigger(
     } else null
     val reminderText = content.takeIf { draft.reminder }
     val preauthorizedCallNumber = if (draft.reminder) null else draft.preauthorizedCallNumber.trim().ifEmpty { null }
-        ?.let { normalizedCallNumber(it) ?: invalid(PlanValidation.InvalidCallNumber) }
+        ?.let { com.shlok.ezer.core.engine.trigger.normalizedCallNumbers(it) ?: invalid(PlanValidation.InvalidCallNumber) }
     val base = original ?: TriggerDefinition(newId, newThreadId, content, nextAt, source = source)
     val updated = base.copy(
         goal = content,

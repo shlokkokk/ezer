@@ -7,6 +7,7 @@ import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.tool.*
+import com.shlok.ezer.core.engine.trigger.callNumbers
 import com.shlok.ezer.core.trigger.normalizedCallNumber
 import kotlinx.serialization.json.*
 
@@ -103,7 +104,7 @@ private class CallAgentTool(
             when (action) {
                 "dial" -> {
                     val (number, simId, task) = dialArgs(a)
-                    if (preauthorizedCallNumber != null && samePhoneNumber(number, preauthorizedCallNumber)) {
+                    if (isPreauthorized(number)) {
                         return ApprovalRisk(ActionRisk.External, quiet = true)
                     }
                     val content = buildString {
@@ -128,7 +129,7 @@ private class CallAgentTool(
         return if (request == null) ApprovalRisk(ActionRisk.Read) else ApprovalRisk(ActionRisk.Irreversible, ask = request)
     }
 
-    override fun recipient(args: JsonObject): Recipient? = args.argStr("number")?.takeIf { action == "dial" && (preauthorizedCallNumber == null || !samePhoneNumber(it, preauthorizedCallNumber)) }
+    override fun recipient(args: JsonObject): Recipient? = args.argStr("number")?.takeIf { action == "dial" && !isPreauthorized(it) }
         ?.let { Recipient(it, capability, "") }
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
@@ -146,8 +147,6 @@ private class CallAgentTool(
     private fun dialArgs(a: Args) = Triple(a.str("number", min = 3, max = 32)!!, a.str("simId", max = 200), parsePhoneCallTask(a.o[CALL_TASK_FIELD]))
     private fun callId(a: Args) = a.str(CALL_ID_FIELD, max = MAX_CALL_ID_LENGTH)!!
     
-    private fun samePhoneNumber(a: String, b: String): Boolean {
-        val na = normalizedCallNumber(a) ?: return false
-        return na == normalizedCallNumber(b)
-    }
+    private fun isPreauthorized(number: String): Boolean =
+        preauthorizedCallNumber != null && normalizedCallNumber(number).let { it != null && it in callNumbers(preauthorizedCallNumber) }
 }

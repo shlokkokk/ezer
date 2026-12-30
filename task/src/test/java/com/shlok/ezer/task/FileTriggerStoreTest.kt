@@ -417,6 +417,12 @@ class FileTriggerStoreTest {
         Json.decodeFromString<TriggerSnapshot>(file.readText())
     }
 
+    @Test fun severalNumbersSurviveReopen() {
+        val file = Files.createTempDirectory("trigger-preauth").resolve("triggers.json").toFile()
+        FileTriggerStore(file).upsert(TriggerDefinition("call", "thread", "make two calls", 1_000, preauthorizedCallNumber = "+12025550123;+12025550124"))
+        assertEquals("+12025550123;+12025550124", FileTriggerStore(file).get("call")!!.preauthorizedCallNumber)
+    }
+
     @Test fun sourceSurvivesStoreReopenWithoutEnteringTheMainFile() {
         val file = Files.createTempDirectory("trigger-source").resolve("triggers.json").toFile()
         val store = FileTriggerStore(file)
