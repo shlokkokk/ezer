@@ -26,6 +26,7 @@ import com.shlok.ezer.capsule.CapsulePrefs
 import com.shlok.ezer.core.agent.FailureTexts
 import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.engine.net.NetProxy
+import com.shlok.ezer.core.engine.screen.sight.ModelImage as SentImage
 import com.shlok.ezer.core.screen.vision.ModelImage
 import com.shlok.ezer.device.DeviceProfiles
 import com.shlok.ezer.diag.AppHistory
@@ -96,6 +97,7 @@ internal fun EzerApp.startupSteps(): List<StartupStep> = listOf(
     StartupStep("strict mode") { if (BuildConfig.DEBUG && android.app.Application.getProcessName() == packageName) reportSlowMainThread() },
     StartupStep("image reading") {
         ModelImage.installed = BitmapImageOps
+        SentImage.installed = BitmapImageOps
         PhoneOcr.arabicScript = ArabicScriptOcr(this)
     },
     StartupStep("log flush") {
