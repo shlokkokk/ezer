@@ -11,7 +11,8 @@ internal object QueryParams {
         if (raw.isEmpty()) return emptyMap()
         val out = linkedMapOf<String, String>()
         for (part in raw.split('&')) {
-            if (part.isEmpty()) throw MalformedParamException("Malformed query")
+            // A form may end with "&".
+            if (part.isEmpty()) continue
             val eq = part.indexOf('=')
             val rawKey = if (eq >= 0) part.substring(0, eq) else part
             val rawVal = if (eq >= 0) part.substring(eq + 1) else ""

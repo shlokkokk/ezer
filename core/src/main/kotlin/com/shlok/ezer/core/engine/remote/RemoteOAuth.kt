@@ -78,6 +78,7 @@ class RemoteOAuth(
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     private val clientsMap = LinkedHashMap<String, Client>()
     private val pending = LinkedHashMap<String, Pending>()
+    private val savedUse = HashMap<String, Long>()
     private var wrongCount = 0
     private var lockedUntil = 0L
 
@@ -117,7 +118,8 @@ class RemoteOAuth(
     @Synchronized
     fun revokeAll() {
         if (clientsMap.isNotEmpty() || pending.isNotEmpty()) {
-            clientsMap.clear()
+            // Those still asking keep their id, or the page they have open could not go on.
+            clientsMap.values.removeAll { it.approvedAt != null }
             pending.clear()
             persist()
             publish()
@@ -137,7 +139,8 @@ class RemoteOAuth(
 
     @Synchronized
     fun clientFor(token: String): ClientRef? {
-        if (token.isEmpty()) return null
+        // Nobody gets in by a web login while there is no web address.
+        if (token.isEmpty() || issuer() == null) return null
         val h = hash(token)
         val now = clock()
         var found: Client? = null
@@ -148,12 +151,12 @@ class RemoteOAuth(
             }
         }
         val match = found ?: return null
-        val last = match.lastUsedAt
-        if (last == null || now - last >= LAST_USED_THROTTLE_MS) {
-            clientsMap[match.id] = match.copy(lastUsedAt = now)
+        clientsMap[match.id] = match.copy(lastUsedAt = now)
+        if (now - (savedUse[match.id] ?: 0L) >= LAST_USED_THROTTLE_MS) {
+            savedUse[match.id] = now
             persist()
-            publish()
         }
+        publish()
         return ClientRef(match.id, match.name)
     }
 
@@ -162,7 +165,7 @@ class RemoteOAuth(
         val base = issuer()?.trimEnd('/') ?: return oauthError(404, "not_found", "No such endpoint")
         return when (req.path) {
             RESOURCE_METADATA, "$RESOURCE_METADATA$resourcePath" -> {
-                if (req.method != "GET") return oauthError(405, "invalid_request", "Method not allowed")
+                if (req.method != "GET") return notAllowed("GET")
                 jsonResponse(200, buildJsonObject {
                     put("resource", "$base$resourcePath")
                     put("authorization_servers", buildJsonArray { add(JsonPrimitive(base)) })
@@ -170,7 +173,7 @@ class RemoteOAuth(
                 })
             }
             SERVER_METADATA -> {
-                if (req.method != "GET") return oauthError(405, "invalid_request", "Method not allowed")
+                if (req.method != "GET") return notAllowed("GET")
                 jsonResponse(200, buildJsonObject {
                     put("issuer", base)
                     put("authorization_endpoint", "$base$AUTHORIZE")
@@ -187,7 +190,11 @@ class RemoteOAuth(
                 })
             }
             REGISTER -> register(req)
-            AUTHORIZE -> if (req.method == "GET") authorizeGet(req) else if (req.method == "POST") authorizePost(req, base) else oauthError(405, "invalid_request", "Method not allowed")
+            AUTHORIZE -> when (req.method) {
+                "GET" -> authorizeGet(req)
+                "POST" -> authorizePost(req, base)
+                else -> notAllowed("GET, POST")
+            }
             TOKEN -> token(req)
             else -> oauthError(404, "not_found", "No such endpoint")
         }
@@ -195,7 +202,7 @@ class RemoteOAuth(
 
     @Synchronized
     private fun register(req: HttpRequest): HttpResponse {
-        if (req.method != "POST") return oauthError(405, "invalid_request", "Method not allowed")
+        if (req.method != "POST") return notAllowed("POST")
         val obj = try {
             json.parseToJsonElement(req.body.toString(StandardCharsets.UTF_8)).jsonObject
         } catch (_: Exception) {
@@ -251,7 +258,7 @@ class RemoteOAuth(
             return html(400, errorPage("bad_request"))
         }
         val auth = validateAuth(params) ?: return html(400, errorPage(authProblem(params)))
-        return html(200, approvePage(auth, params, error = null))
+        return html(200, approvePage(auth, error = if (lockedUntil > clock()) LOCKED else null))
     }
 
     @Synchronized
@@ -272,16 +279,16 @@ class RemoteOAuth(
         }
         val now = clock()
         if (lockedUntil > now) {
-            return html(400, approvePage(auth, params, error = "Too many wrong codes. Please wait and try again."))
+            return html(400, approvePage(auth, error = LOCKED))
         }
-        val digits = (params["code"] ?: "").filter { it in '0'..'9' }
+        val digits = (params["code"] ?: "").mapNotNull { it.digitToIntOrNull() }.joinToString("")
         if (digits.length != 6 || !RemoteAccess.same(digits, codeFlow.value)) {
             wrongCount++
             if (wrongCount >= maxFailures) {
                 lockedUntil = now + lockMs
                 wrongCount = 0
             }
-            return html(400, approvePage(auth, params, error = "Wrong code. Check the 6-digit code shown on the phone."))
+            return html(400, approvePage(auth, error = WRONG))
         }
         wrongCount = 0
         lockedUntil = 0L
@@ -305,66 +312,32 @@ class RemoteOAuth(
 
     @Synchronized
     private fun token(req: HttpRequest): HttpResponse {
-        if (req.method != "POST") return oauthError(405, "invalid_request", "Method not allowed")
+        if (req.method != "POST") return notAllowed("POST")
         val p = try {
             QueryParams.parse(req.body.toString(StandardCharsets.UTF_8), plusAsSpace = true)
         } catch (_: IllegalArgumentException) {
             return oauthError(400, "invalid_request", "Duplicate or malformed form field")
         }
-        val grantType = p["grant_type"]
         val now = clock()
-        return when (grantType) {
+        val clientId = p["client_id"] ?: return oauthError(400, "invalid_client", "client_id is required")
+        val client = clientsMap[clientId] ?: return oauthError(400, "invalid_client", "Unknown client")
+        return when (p["grant_type"]) {
             "authorization_code" -> {
-                val rawCode = p["code"]
-                if (rawCode.isNullOrEmpty()) {
-                    return oauthError(400, "invalid_grant", "Authorization code is invalid or expired")
-                }
-                val entry = pending.remove(hash(rawCode))
-                if (entry == null || entry.expires <= now) {
-                    return oauthError(400, "invalid_grant", "Authorization code is invalid or expired")
-                }
-                val clientId = p["client_id"]
-                if (clientId.isNullOrEmpty()) {
-                    return oauthError(400, "invalid_client", "client_id is required")
-                }
-                if (clientId != entry.client) {
-                    return oauthError(400, "invalid_client", "Unknown client")
-                }
-                val client = clientsMap[entry.client]
-                    ?: return oauthError(400, "invalid_client", "Unknown client")
-                val redirectUri = p["redirect_uri"]
-                if (entry.hasRedirect && redirectUri == null) {
-                    return oauthError(400, "invalid_grant", "redirect_uri does not match")
-                }
-                if (redirectUri != null && redirectUri != entry.redirect) {
-                    return oauthError(400, "invalid_grant", "redirect_uri does not match")
-                }
-                val verifier = p["code_verifier"]
-                if (verifier.isNullOrEmpty()) {
-                    return oauthError(400, "invalid_grant", "code_verifier is required")
-                }
-                if (!RemoteAccess.same(s256(verifier), entry.challenge)) {
-                    return oauthError(400, "invalid_grant", "PKCE verification failed")
-                }
+                // Taken away at the first try: a code works once, also when that try was wrong.
+                val issued = p["code"]?.let { pending.remove(hash(it)) }?.takeIf { it.expires >= now && it.client == clientId }
+                    ?: return invalidGrant("Authorization code is invalid or expired")
+                val redirect = p["redirect_uri"]
+                // Without it nobody can tell that the code was meant for another address.
+                if (redirect == null && issued.hasRedirect || redirect != null && redirect != issued.redirect) return invalidGrant("redirect_uri does not match")
+                val verifier = p["code_verifier"] ?: return invalidGrant("code_verifier is required")
+                if (!RemoteAccess.same(s256(verifier), issued.challenge)) return invalidGrant("PKCE verification failed")
                 issueTokens(client, now, approve = true)
             }
             "refresh_token" -> {
-                val rt = p["refresh_token"]
-                if (rt.isNullOrEmpty()) {
-                    return oauthError(400, "invalid_grant", "Refresh token is invalid or expired")
-                }
-                val rHash = hash(rt)
-                var found: Client? = null
-                for (c in clientsMap.values) {
-                    val ch = c.refreshHash ?: continue
-                    if (RemoteAccess.same(ch, rHash) && c.refreshExpires > now) {
-                        found = c
-                    }
-                }
-                val client = found ?: return oauthError(400, "invalid_grant", "Refresh token is invalid or expired")
-                val clientId = p["client_id"]
-                if (clientId != null && clientId != client.id) {
-                    return oauthError(400, "invalid_client", "Unknown client")
+                val mine = client.refreshHash
+                val given = p["refresh_token"]?.let(::hash)
+                if (given == null || mine == null || !RemoteAccess.same(given, mine) || client.refreshExpires < now) {
+                    return invalidGrant("Refresh token is invalid or expired")
                 }
                 issueTokens(client, now, approve = false)
             }
@@ -372,12 +345,13 @@ class RemoteOAuth(
         }
     }
 
+    private fun invalidGrant(why: String) = oauthError(400, "invalid_grant", why)
+
     private fun issueTokens(client: Client, now: Long, approve: Boolean): HttpResponse {
         val access = randomToken()
         val refresh = randomToken()
         val updated = client.copy(
             approvedAt = if (approve) (client.approvedAt ?: now) else client.approvedAt,
-            lastUsedAt = now,
             accessHash = hash(access),
             accessExpires = now + ACCESS_TTL,
             refreshHash = hash(refresh),
@@ -398,16 +372,15 @@ class RemoteOAuth(
         val clientId = params["client_id"] ?: return null
         val client = clientsMap[clientId] ?: return null
         val rawRedirect = params["redirect_uri"]
-        val hasRedirect = rawRedirect != null
         val redirect = rawRedirect ?: if (client.redirects.size == 1) client.redirects[0] else return null
         if (redirect !in client.redirects) return null
         if (params["response_type"] != "code") return null
         val challenge = params["code_challenge"] ?: return null
         if (!CHALLENGE_RE.matches(challenge)) return null
         if (params["code_challenge_method"] != "S256") return null
-        val state = params["state"]?.takeIf { it.isNotEmpty() }
+        val state = params["state"]
         if (state != null && state.length > MAX_STATE_LEN) return null
-        return AuthRequest(client, redirect, state, challenge, hasRedirect)
+        return AuthRequest(client, redirect, state, challenge, hasRedirect = rawRedirect != null)
     }
 
     private fun authProblem(params: Map<String, String>): String {
@@ -438,13 +411,14 @@ class RemoteOAuth(
     }
 
     private fun persist() {
-        save(json.encodeToString(Stored(clientsMap.values.toList())))
+        // Holds until the app closes when it cannot be saved.
+        runCatching { save(json.encodeToString(Stored(clientsMap.values.toList()))) }
     }
 
     private fun publish() {
         clientsFlow.value = clientsMap.values
             .filter { it.approvedAt != null }
-            .sortedByDescending { it.lastUsedAt ?: it.approvedAt ?: 0L }
+            .sortedByDescending { it.approvedAt }
             .map {
                 OAuthClientInfo(
                     id = it.id,
@@ -467,26 +441,42 @@ class RemoteOAuth(
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
     }
 
-    private fun approvePage(auth: AuthRequest, params: Map<String, String>, error: String?): String {
-        val host = hostOf(auth.redirect)
-        val hidden = buildString {
-            for (key in listOf("client_id", "redirect_uri", "response_type", "code_challenge", "code_challenge_method", "state")) {
-                val v = params[key] ?: continue
-                append("""<input type="hidden" name="${esc(key)}" value="${esc(v)}">""")
-            }
+    private fun approvePage(auth: AuthRequest, error: String?): String {
+        val title = "Allow “${auth.client.name}” to use Ezer on your phone?"
+        val hidden = buildMap {
+            put("client_id", auth.client.id)
+            put("redirect_uri", auth.redirect)
+            put("response_type", "code")
+            put("code_challenge", auth.challenge)
+            put("code_challenge_method", "S256")
+            auth.state?.let { put("state", it) }
         }
-        val errHtml = if (error != null) """<p class="err">${esc(error)}</p>""" else ""
-        return """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connect to Ezer</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:420px;margin:2rem auto;padding:1rem}.err{color:#b00020}input{font-size:1.2rem;padding:.5rem;width:100%;box-sizing:border-box;margin:.5rem 0}button{padding:.6rem 1.2rem;margin-right:.5rem}</style></head><body><h1>Allow “${esc(auth.client.name)}” to use Ezer on your phone?</h1><p>Returns to: <b>${esc(host)}</b></p>$errHtml<form method="post" action="$AUTHORIZE">$hidden<label>6-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12"></label><div><button type="submit" name="action" value="allow">Allow</button><button type="submit" name="action" value="deny">Deny</button></div></form></body></html>"""
+        return page(title, buildString {
+            append("<p class=\"mark\">Ezer</p><h1>").append(esc(title)).append("</h1>")
+            append("<p class=\"note\">You’ll return to <b>").append(esc(hostOf(auth.redirect)))
+            append("</b> afterwards. If you don’t recognize this site, choose Deny.</p>")
+            if (error == null) ABILITIES.joinTo(this, "", "<ul>", "</ul>") { "<li>${esc(it)}</li>" }
+            append("<form method=\"post\" action=\"$AUTHORIZE\">")
+            hidden.forEach { (name, value) -> append("<input type=\"hidden\" name=\"$name\" value=\"").append(esc(value)).append("\">") }
+            append("<label").append(if (error == null) ">" else " class=\"bad\">").append("Authorization code")
+            append("<input name=\"code\" inputmode=\"numeric\" autocomplete=\"one-time-code\" maxlength=\"7\" placeholder=\"000000\" autofocus></label>")
+            if (error != null) append("<p class=\"error\" role=\"alert\">").append(esc(error)).append("</p>")
+            append("<p class=\"note\">").append(esc(CODE_HELP)).append("</p>")
+            append("<div class=\"choice\"><button name=\"action\" value=\"deny\" class=\"quiet\">Deny</button>")
+            append("<button name=\"action\" value=\"allow\">Allow</button></div></form>")
+        })
     }
 
-    private fun errorPage(problem: String): String {
-        val msg = when (problem) {
-            "unknown_client" -> "This AI's registration has expired. Go back to the AI and connect again."
-            "bad_redirect" -> "The return address doesn't match the registered one. Refused."
-            else -> "Invalid authorization request."
-        }
-        return """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Authorization error</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:420px;margin:2rem auto;padding:1rem}</style></head><body><h1>Cannot connect</h1><p>${esc(msg)}</p></body></html>"""
-    }
+    private fun errorPage(problem: String): String = page("Can’t authorize", "<h1>Can’t authorize</h1><p class=\"note\">" + esc(when (problem) {
+        "unknown_client" -> "This AI’s registration has expired. Go back to the AI and connect again."
+        "bad_redirect" -> "The return address doesn’t match the registered one. Refused."
+        else -> "The authorization request is incomplete. Go back to the AI and connect again."
+    }) + "</p>")
+
+    private fun page(title: String, body: String): String =
+        "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">" +
+            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"referrer\" content=\"no-referrer\">" +
+            "<title>${esc(title)}</title><style>$STYLE</style></head><body><main>$body</main></body></html>"
 
     private fun redirect(base: String, params: List<Pair<String, String>>): HttpResponse {
         val sep = if ('?' in base) '&' else '?'
@@ -514,16 +504,37 @@ class RemoteOAuth(
         private const val MAX_PENDING_CLIENTS = 20
         private const val MAX_PENDING_CODES = 64
 
+        private const val LOCKED = "Too many wrong codes. Wait a minute and try again."
+        private const val WRONG = "That code is wrong. Check the digits currently shown on your phone."
+        private const val CODE_HELP = "Find it in Ezer on your phone: Settings › Connections › Use from other AIs › Remote."
+        private val ABILITIES = listOf(
+            "Hand tasks to Ezer on your phone, answer its questions and get the results",
+            "Read your conversations and tasks in Ezer, also those it did not start",
+            "Payments and steps that need your confirmation still happen only on the phone",
+        )
+        private val STYLE = """
+            :root{color-scheme:light dark;--page:#f2f2f5;--card:#fff;--ink:#1c1c1e;--soft:#6c6d75;--line:#0000001a;--bad:#c92a2a;--quiet:#e3e3e8}
+            @media(prefers-color-scheme:dark){:root{--page:#000;--card:#1c1c1e;--ink:#f2f2f5;--soft:#9a9ba3;--line:#ffffff1f;--bad:#ff7b72;--quiet:#2c2c2e}}
+            *{box-sizing:border-box;margin:0;padding:0}
+            body{background:var(--page);color:var(--ink);font:1rem/1.5 system-ui,-apple-system,Roboto,sans-serif;overflow-wrap:anywhere}
+            main{max-width:26rem;margin:auto;padding:2.5rem 1.25rem}
+            .mark,.note,label{color:var(--soft);font-size:.875rem}.mark{margin-bottom:1rem}.note{margin-bottom:1.25rem}
+            h1{font-size:1.3rem;font-weight:600;line-height:1.35;margin-bottom:.5rem}
+            ul{background:var(--card);border-radius:1rem;padding:.25rem 1rem;margin-bottom:1rem;list-style:none}
+            li{padding:.65rem 0}li+li{border-top:1px solid var(--line)}
+            label{display:block;background:var(--card);border:2px solid transparent;border-radius:1rem;padding:.75rem 1rem;margin-bottom:.5rem}
+            label:focus-within{border-color:var(--ink)}label.bad{border-color:var(--bad)}
+            label input{display:block;width:100%;border:0;outline:0;background:none;color:var(--ink);font:1.5rem system-ui;letter-spacing:.4rem}
+            .error{color:var(--bad);font-size:.875rem;margin-bottom:.5rem}
+            .choice{display:flex;gap:.75rem}
+            button{flex:1;min-height:3rem;border:0;border-radius:1.5rem;background:var(--ink);color:var(--page);font:inherit;cursor:pointer}
+            button.quiet{background:var(--quiet);color:var(--ink)}
+        """.trimIndent().replace("\n", "")
         private val CHALLENGE_RE = Regex("[A-Za-z0-9_-]{43,128}")
         private val LOOPBACK_HOSTS = setOf("localhost", "127.0.0.1", "[::1]", "::1")
 
         fun owns(path: String): Boolean =
-            path == RESOURCE_METADATA ||
-                path.startsWith("$RESOURCE_METADATA/") ||
-                path == SERVER_METADATA ||
-                path == REGISTER ||
-                path == AUTHORIZE ||
-                path == TOKEN
+            path.startsWith(RESOURCE_METADATA) || path == SERVER_METADATA || path.startsWith("/oauth/")
 
         fun hash(s: String): String {
             val digest = MessageDigest.getInstance("SHA-256").digest(s.toByteArray(StandardCharsets.UTF_8))
@@ -574,11 +585,14 @@ class RemoteOAuth(
                 mapOf("Content-Type" to "text/html; charset=utf-8"),
             )
 
-        private fun oauthError(status: Int, code: String, description: String): HttpResponse =
-            jsonResponse(status, buildJsonObject {
+        private fun notAllowed(allow: String): HttpResponse =
+            oauthError(405, "invalid_request", "Method not allowed", mapOf("Allow" to allow))
+
+        private fun oauthError(status: Int, code: String, description: String, headers: Map<String, String> = emptyMap()): HttpResponse =
+            HttpResponse.json(status, buildJsonObject {
                 put("error", code)
                 put("error_description", description)
-            })
+            }.toString(), headers)
 
         private fun esc(s: String): String = buildString(s.length) {
             for (c in s) when (c) {

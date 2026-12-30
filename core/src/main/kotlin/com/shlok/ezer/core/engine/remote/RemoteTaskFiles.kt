@@ -59,7 +59,7 @@ class PendingUploads(
 
     init {
         directory.mkdirs()
-        directory.listFiles()?.forEach { it.delete() }
+        directory.listFiles()?.forEach { if (it.isFile) it.delete() }
     }
 
     override fun scope(owner: String): RemoteUploads = object : RemoteUploads {
@@ -97,7 +97,7 @@ class PendingUploads(
         if (ownerBytes + size > MAX_BYTES || totalBytes + size > MAX_BYTES) {
             throw RemoteTaskError.General(RemoteTaskError.Code.CONFLICT, "Pending attachments exceed the transfer limit")
         }
-        if (reserveFree > 0L && directory.usableSpace - size < reserveFree) {
+        if (directory.usableSpace - size < reserveFree) {
             throw RemoteTaskError.General(RemoteTaskError.Code.CONFLICT, "Not enough free space for this attachment")
         }
         val id = UUID.randomUUID().toString()
@@ -122,8 +122,11 @@ class PendingUploads(
         }
         val file = entry.upload.path
         val len = file.length()
-        if (offset != len || offset + bytes.size > entry.upload.size) {
+        if (offset != len || bytes.size > entry.upload.size - offset) {
             throw RemoteTaskError.General(RemoteTaskError.Code.CONFLICT, "Attachment offset or size changed")
+        }
+        if (directory.usableSpace - bytes.size < reserveFree) {
+            throw RemoteTaskError.General(RemoteTaskError.Code.CONFLICT, "Not enough free space for this attachment")
         }
         RandomAccessFile(file, "rw").use { raf ->
             raf.seek(offset)
@@ -142,7 +145,7 @@ class PendingUploads(
     }
 
     internal fun <T> consumeFor(owner: String, ids: List<String>, use: (List<Upload>) -> T): T {
-        if (ids.size > MAX_FILES || ids.size != ids.toSet().size) {
+        if (ids.size !in 1..MAX_FILES || ids.size != ids.toSet().size) {
             throw RemoteTaskError.General(RemoteTaskError.Code.INVALID_ARGUMENT, "Invalid attachment selection")
         }
         val chosen = synchronized(this) {
@@ -161,7 +164,7 @@ class PendingUploads(
                 throw RemoteTaskError.General(RemoteTaskError.Code.CONFLICT, "Attachments exceed the transfer limit")
             }
             for (e in list) {
-                if (e.upload.path.length() != e.upload.size) {
+                if (!e.upload.path.isFile || e.upload.path.length() != e.upload.size) {
                     throw RemoteTaskError.General(RemoteTaskError.Code.CONFLICT, "Attachment upload is incomplete")
                 }
             }
@@ -181,7 +184,7 @@ class PendingUploads(
         val it = entries.entries.iterator()
         while (it.hasNext()) {
             val e = it.next().value
-            if (current - e.touched >= EXPIRY_MS) {
+            if (current - e.touched > EXPIRY_MS || !e.upload.path.isFile) {
                 e.upload.path.delete()
                 it.remove()
             }

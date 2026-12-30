@@ -21,7 +21,7 @@ data class RemoteConversationPage(
 data class RemoteTurn(
     val index: Int,
     val userText: String,
-    val outcome: String? = null,
+    val outcome: String,
     val status: String,
     val note: String? = null,
     val runId: String? = null,
@@ -77,76 +77,29 @@ object RemoteText {
 }
 
 object RemoteRunningView {
-    fun of(
-        conversationId: String,
-        goal: String,
-        state: TaskState?,
-        runId: String? = null,
-    ): RemoteRunning {
-        val status = RemoteStatus.of(state)
-        val clippedGoal = RemoteText.clip(goal, RemoteCompanion.MAX_GOAL)
-        var step: Int? = null
-        var progress: String? = null
-        var question: String? = null
-        var options: List<String> = emptyList()
-        var needsYou = false
-        var truncated = clippedGoal.truncated
-
-        when (state) {
-            is TaskState.Running -> {
-                step = state.step
-                val text = state.narration?.takeIf { it.isNotBlank() } ?: state.note
-                if (text.isNotBlank()) {
-                    val cp = RemoteText.clip(text, RemoteCompanion.MAX_PROGRESS)
-                    progress = cp.text
-                    truncated = truncated || cp.truncated
-                }
-            }
-            is TaskState.WaitingInput -> {
-                needsYou = true
-                val cq = RemoteText.clip(state.prompt, RemoteCompanion.MAX_PROGRESS)
-                question = cq.text
-                truncated = truncated || cq.truncated
-                options = state.options.orEmpty()
-            }
-            is TaskState.WaitingTakeover -> {
-                needsYou = true
-                if (state.message.isNotBlank()) {
-                    val cp = RemoteText.clip(state.message, RemoteCompanion.MAX_PROGRESS)
-                    progress = cp.text
-                    truncated = truncated || cp.truncated
-                }
-            }
-            is TaskState.WaitingConfirmation -> {
-                needsYou = true
-                val app = state.request.app
-                if (app.isNotBlank()) {
-                    val cp = RemoteText.clip(app, RemoteCompanion.MAX_PROGRESS)
-                    progress = cp.text
-                    truncated = truncated || cp.truncated
-                }
-            }
-            is TaskState.Held -> {
-                needsYou = state.reason.needsYou
-                if (state.reason.why.isNotBlank()) {
-                    val cp = RemoteText.clip(state.reason.why, RemoteCompanion.MAX_PROGRESS)
-                    progress = cp.text
-                    truncated = truncated || cp.truncated
-                }
-            }
-            else -> {}
-        }
+    fun of(conversationId: String, goal: String, state: TaskState, runId: String? = null): RemoteRunning {
+        val shownGoal = RemoteText.clip(goal, RemoteCompanion.MAX_GOAL)
+        val progress = when (state) {
+            is TaskState.Running -> state.narration ?: state.reason ?: state.note
+            is TaskState.Held -> state.reason.why.ifBlank { state.reason.code }
+            is TaskState.WaitingConfirmation -> state.request.app
+            is TaskState.WaitingTakeover -> state.message.ifBlank { state.reason }
+            else -> null
+        }?.let { RemoteText.clip(it, RemoteCompanion.MAX_PROGRESS) }
+        val asking = state as? TaskState.WaitingInput
+        val question = asking?.let { RemoteText.clip(it.prompt, RemoteCompanion.MAX_PROGRESS) }
         return RemoteRunning(
             conversationId = conversationId,
-            goal = clippedGoal.text,
-            status = status,
+            goal = shownGoal.text,
+            status = RemoteStatus.of(state),
             runId = runId,
-            step = step,
-            progress = progress,
-            question = question,
-            options = options,
-            needsYou = needsYou,
-            truncated = truncated,
+            step = (state as? TaskState.Running)?.step,
+            progress = progress?.text,
+            question = question?.text,
+            options = asking?.options.orEmpty().take(RemoteCompanion.MAX_STEERS),
+            needsYou = asking != null || state is TaskState.WaitingConfirmation || state is TaskState.WaitingTakeover ||
+                (state as? TaskState.Held)?.reason?.needsYou == true,
+            truncated = listOfNotNull(shownGoal, progress, question).any { it.truncated },
         )
     }
 }

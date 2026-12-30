@@ -1,21 +1,17 @@
 package com.shlok.ezer.core.engine.remote
 
 import com.shlok.ezer.core.device.DeviceAccess
-import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonArray
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.longOrNull
-import kotlinx.serialization.json.put
+import java.io.IOException
 import java.nio.charset.StandardCharsets
 import java.util.Base64
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
+/** The HTTP interface for tasks. Errors come as `{"error":{"code","message"}}`. */
 class RemoteTaskApi(
     private val service: RemoteTaskService,
     private val serverVersion: String,
@@ -24,19 +20,14 @@ class RemoteTaskApi(
     private val companion: Boolean = false,
     private val phone: PhoneTools? = null,
 ) {
-    private class ApiError(
-        val status: Int,
-        val code: String,
-        message: String,
-        val headers: Map<String, String> = emptyMap(),
-    ) : Exception(message)
-
-    private val json = Json { ignoreUnknownKeys = false }
-
     fun handle(req: HttpRequest): HttpResponse = try {
-        route(req)
+        val r = ApiRequest(req)
+        if (EXPORT.matches(req.path)) r.mustAccept("application/json", "application/x-ndjson") else r.mustAccept("application/json")
+        route(r)
     } catch (e: ApiError) {
-        error(e.status, e.code, e.message ?: e.code, e.headers)
+        error(e.status, e.code, e.message.orEmpty(), e.headers)
+    } catch (e: RemoteToolError) {
+        error(400, "invalid_argument", e.message.orEmpty())
     } catch (e: RemoteTaskError) {
         val status = when (e.code) {
             RemoteTaskError.Code.INVALID_ARGUMENT -> 400
@@ -45,282 +36,180 @@ class RemoteTaskApi(
             RemoteTaskError.Code.CONFLICT -> 409
             RemoteTaskError.Code.UNAVAILABLE -> 503
         }
-        val apiCode = (e as? RemoteTaskError.General)?.apiCode ?: e.code.name.lowercase()
-        error(status, apiCode, e.message ?: apiCode)
+        error(status, (e as? RemoteTaskError.General)?.apiCode ?: e.code.name.lowercase(), e.message.orEmpty())
     }
 
-    private fun route(req: HttpRequest): HttpResponse {
-        val rel = if (req.path == ROOT) "" else if (req.path.startsWith("$ROOT/")) req.path.removePrefix(ROOT) else {
-            throw ApiError(404, "not_found", "No such endpoint")
+    private fun route(r: ApiRequest): HttpResponse {
+        r.query
+        UPLOAD.matchEntire(r.path)?.let { return upload(r, it.groupValues[1], discard = it.groupValues[2].isNotEmpty()) }
+        FILE.matchEntire(r.path)?.let { return file(r, it.groupValues[1], it.groupValues[2]) }
+        if (r.path.startsWith("$ROOT/history/")) return history(r)
+        if (r.path == "$ROOT/tasks") return tasks(r)
+        if (EXPORT.matches(r.path)) return export(r, r.path.removePrefix("$ROOT/tasks/").removeSuffix("/export"))
+        if (r.query.isNotEmpty()) invalid("This endpoint accepts no query parameters")
+        if (r.path == ROOT) {
+            r.method("GET")
+            return ok(capabilities())
         }
-        val isExport = rel.startsWith("/tasks/") && rel.endsWith("/export")
-        val accept = req.header("Accept")
-        if (accept != null && !accepts(accept, allowNdjson = isExport)) {
-            throw ApiError(406, "not_acceptable", "Accept must include application/json")
+        PhoneTools.HTTP_ROUTES[r.path.removePrefix(ROOT)]?.let { (method, tool) ->
+            if (phone?.has(tool) != true) noEndpoint()
+            r.method(method)
+            val args = if (method == "GET") JsonObject(emptyMap()) else r.body()
+            return ok(runBlocking { phone.call(tool, args) })
         }
-        if (rel == "") {
-            requireMethod(req, "GET")
-            return HttpResponse.json(200, capabilities().toString())
+        if (r.path == "$ROOT/device") {
+            r.method("GET")
+            val access = device ?: throw ApiError(503, "device_unavailable", "Device state is unavailable")
+            return ok(runBlocking { DeviceTools(access).call(DeviceTools.STATE, JsonObject(emptyMap())) })
         }
-        if (rel == "/device") {
-            requireMethod(req, "GET")
-            val dev = device ?: throw ApiError(503, "device_unavailable", "Device state is unavailable")
-            val res = runBlocking { DeviceTools(dev).call(DeviceTools.STATE, JsonObject(emptyMap())) }
-            return HttpResponse.json(200, res.toString())
-        }
-        if (rel == "/tasks") {
-            return when (req.method) {
-                "GET" -> listTasks(req)
-                "POST" -> startTask(req)
-                else -> throw ApiError(405, "method_not_allowed", "Method not allowed", mapOf("Allow" to "GET, POST"))
-            }
-        }
-        if (rel == "/uploads") {
-            requireMethod(req, "POST")
-            val body = parseJsonBody(req, setOf("name", "size"))
-            val name = str(body, "name") ?: throw ApiError(400, "invalid_argument", "name is required")
-            val size = long(body, "size") ?: throw ApiError(400, "invalid_argument", "size is required")
-            val id = service.createUpload(name, size)
-            return HttpResponse.json(201, buildJsonObject { put("upload_id", id) }.toString())
-        }
-        if (rel.startsWith("/uploads/")) {
-            val rest = rel.removePrefix("/uploads/")
-            return if (rest.endsWith("/discard")) {
-                requireMethod(req, "POST")
-                parseJsonBody(req, emptySet())
-                service.discardUpload(rest.removeSuffix("/discard"))
-                HttpResponse.json(200, buildJsonObject { put("discarded", true) }.toString())
-            } else {
-                requireMethod(req, "POST")
-                val body = parseJsonBody(req, setOf("offset", "data"))
-                val offset = long(body, "offset") ?: throw ApiError(400, "invalid_argument", "offset is required")
-                val b64 = str(body, "data") ?: throw ApiError(400, "invalid_argument", "data is required")
-                val bytes = try {
-                    Base64.getDecoder().decode(b64)
-                } catch (_: IllegalArgumentException) {
-                    throw ApiError(400, "invalid_argument", "Invalid base64 data")
-                }
-                val next = service.appendUpload(rest, offset, bytes)
-                HttpResponse.json(200, buildJsonObject { put("next_offset", next) }.toString())
-            }
-        }
-        if (rel.startsWith("/tasks/")) {
-            return routeTask(req, rel.removePrefix("/tasks/"))
-        }
-        if (rel.startsWith("/history/")) {
-            return routeHistory(req, rel.removePrefix("/history/"))
-        }
-        val phoneRoute = PhoneTools.HTTP_ROUTES[rel]
-        if (phoneRoute != null && phone != null && phone.has(phoneRoute.second)) {
-            requireMethod(req, phoneRoute.first)
-            val args = if (phoneRoute.first == "POST") parseJsonBody(req, allowedKeys = null) else JsonObject(emptyMap())
-            val out = try {
-                runBlocking { phone.call(phoneRoute.second, args) }
-            } catch (e: RemoteToolError) {
-                throw ApiError(400, "invalid_argument", e.message ?: "invalid_argument")
-            }
-            return HttpResponse.json(200, out.toString())
-        }
-        throw ApiError(404, "not_found", "No such endpoint")
+        val task = TASK.matchEntire(r.path) ?: noEndpoint()
+        return task(r, task.groupValues[1], task.groups[2]?.value)
     }
 
-    private fun routeTask(req: HttpRequest, rest: String): HttpResponse {
-        val parts = rest.split('/')
-        val id = parts[0]
-        if (id.isEmpty()) throw ApiError(404, "not_found", "No such endpoint")
-        return when (parts.size) {
-            1 -> {
-                requireMethod(req, "GET")
-                HttpResponse.json(200, RemoteStatus.describe(service.get(id)).toString())
+    private fun tasks(r: ApiRequest): HttpResponse = when (r.http.method) {
+        "GET" -> {
+            r.onlyQuery("limit", "before", otherwise = "Only limit and before are supported")
+            val page = service.page(whole(r, "limit") ?: RemoteTaskService.DEFAULT_LIST, r.query["before"])
+            ok(buildJsonObject {
+                put("tasks", JsonArray(page.tasks.map(RemoteStatus::describe)))
+                page.nextBefore?.let { put("next_before", it) }
+            })
+        }
+        "POST" -> {
+            if (r.query.isNotEmpty()) invalid("Task submission accepts no query parameters")
+            val body = r.body(setOf("goal", "conversation", "attachments", "request_id"))
+            val uploads = body["attachments"]?.let { list ->
+                (list as? JsonArray ?: invalid("attachments must be an array")).map {
+                    (it as? JsonPrimitive)?.takeIf { id -> id.isString }?.content ?: invalid("Expected upload IDs")
+                }
+            }.orEmpty()
+            // A null here is a mistake: without its id, a repeated request would start the task twice.
+            val requestId = if ("request_id" in body) body.text("request_id").orEmpty() else null
+            ok(RemoteStatus.describe(service.start(body.text("goal").orEmpty(), body.text("conversation"), requestId, uploads)), 201)
+        }
+        else -> r.method("GET, POST").let { noEndpoint() }
+    }
+
+    private fun task(r: ApiRequest, id: String, action: String?): HttpResponse {
+        if (action == null) {
+            r.method("GET")
+            return ok(RemoteStatus.describe(service.get(id)))
+        }
+        if (action !in setOf("wait", "answer", "steer", "cancel")) noEndpoint()
+        r.method("POST")
+        return when (action) {
+            "wait" -> {
+                val seconds = r.body(setOf("timeout_s")).number("timeout_s") ?: RemoteTaskService.DEFAULT_WAIT_S.toLong()
+                val wait = runBlocking { service.wait(id, seconds.coerceIn(-1L, Int.MAX_VALUE.toLong()).toInt()) }
+                ok(JsonObject(RemoteStatus.describe(wait.task) + ("changed" to JsonPrimitive(wait.changed))))
             }
-            2 -> when (parts[1]) {
-                "wait" -> {
-                    requireMethod(req, "POST")
-                    val body = parseJsonBody(req, setOf("timeout_s"))
-                    val timeoutS = int(body, "timeout_s") ?: RemoteTaskService.DEFAULT_WAIT_S
-                    val w = runBlocking { service.wait(id, timeoutS) }
-                    val obj = buildJsonObject {
-                        RemoteStatus.describe(w.task).forEach { (k, v) -> put(k, v) }
-                        put("changed", w.changed)
-                    }
-                    HttpResponse.json(200, obj.toString())
-                }
-                "answer" -> {
-                    requireMethod(req, "POST")
-                    val body = parseJsonBody(req, setOf("answer", "text"))
-                    val text = str(body, "answer") ?: str(body, "text")
-                        ?: throw ApiError(400, "invalid_argument", "answer is required")
-                    service.answer(id, text)
-                    HttpResponse.json(200, buildJsonObject { put("task_id", id); put("accepted", true) }.toString())
-                }
-                "steer" -> {
-                    requireMethod(req, "POST")
-                    val body = parseJsonBody(req, setOf("message", "text"))
-                    val text = str(body, "message") ?: str(body, "text")
-                        ?: throw ApiError(400, "invalid_argument", "message is required")
-                    val receipt = service.steer(id, text)
-                    HttpResponse.json(202, buildJsonObject {
-                        put("task_id", receipt.taskId)
-                        put("message_id", receipt.messageId)
-                        put("accepted", true)
-                    }.toString())
-                }
-                "cancel" -> {
-                    requireMethod(req, "POST")
-                    parseJsonBody(req, emptySet())
-                    val c = service.cancel(id)
-                    if (c.status != null && !c.accepted) {
-                        HttpResponse.json(200, buildJsonObject {
-                            put("task_id", c.taskId)
-                            put("accepted", false)
-                            put("status", c.status)
-                        }.toString())
-                    } else {
-                        HttpResponse.json(202, buildJsonObject {
-                            put("task_id", c.taskId)
-                            put("accepted", c.accepted)
-                        }.toString())
-                    }
-                }
-                "export" -> {
-                    requireMethod(req, "GET")
-                    val q = parseQuery(req.query)
-                    if (q.keys.any { it !in setOf("events", "offset") }) {
-                        throw ApiError(400, "invalid_argument", "Unknown query parameter")
-                    }
-                    if (q["events"] != null && q["events"] != "jsonl") {
-                        throw ApiError(400, "invalid_argument", "Invalid events format")
-                    }
-                    val jsonl = q["events"] == "jsonl"
-                    val offsetStr = q["offset"]
-                    if (offsetStr != null) {
-                        val offset = offsetStr.toLongOrNull()
-                            ?: throw ApiError(400, "invalid_argument", "Invalid export offset")
-                        val chunk = service.exportChunk(id, jsonl, offset)
-                        HttpResponse.json(200, exportChunk(chunk).toString())
-                    } else {
-                        val payload = service.export(id)
-                        if (jsonl) {
-                            HttpResponse(
-                                200,
-                                payload.jsonl.toByteArray(StandardCharsets.UTF_8),
-                                mapOf("Content-Type" to "application/x-ndjson; charset=utf-8"),
-                            )
-                        } else {
-                            HttpResponse.json(200, payload.json.toString())
-                        }
-                    }
-                }
-                else -> throw ApiError(404, "not_found", "No such endpoint")
+            "answer" -> {
+                val text = r.body(setOf("text")).text("text").orEmpty()
+                ok(buildJsonObject {
+                    put("task_id", service.answer(id, text))
+                    put("accepted", true)
+                })
             }
-            3 -> if (parts[1] == "files") {
-                requireMethod(req, "GET")
-                val q = parseQuery(req.query)
-                val offset = q["offset"]?.let {
-                    it.toLongOrNull() ?: throw ApiError(400, "invalid_argument", "Invalid file offset")
-                } ?: 0L
-                HttpResponse.json(200, fileChunk(service.readFile(id, parts[2], offset)).toString())
-            } else {
-                throw ApiError(404, "not_found", "No such endpoint")
+            "steer" -> {
+                val receipt = service.steer(id, r.body(setOf("text")).text("text").orEmpty())
+                ok(buildJsonObject {
+                    put("task_id", receipt.taskId)
+                    put("message_id", receipt.messageId)
+                    put("accepted", true)
+                }, 202)
             }
-            else -> throw ApiError(404, "not_found", "No such endpoint")
+            else -> {
+                r.body(emptySet())
+                val end = service.cancel(id)
+                ok(buildJsonObject {
+                    put("task_id", end.taskId)
+                    put("accepted", end.accepted)
+                    end.status?.let { put("status", it) }
+                }, if (end.accepted) 202 else 200)
+            }
         }
     }
 
-    private fun routeHistory(req: HttpRequest, rest: String): HttpResponse {
-        requireMethod(req, "GET")
-        val h = history ?: throw ApiError(404, "not_found", "No such history endpoint")
-        val parts = rest.split('/')
-        val q = parseQuery(req.query)
-        if (q.keys.any { it !in setOf("offset", "limit") }) {
-            throw ApiError(400, "invalid_argument", "Unknown query parameter")
+    private fun export(r: ApiRequest, id: String): HttpResponse {
+        if (!service.exportEnabled) noEndpoint()
+        r.method("GET")
+        r.onlyQuery("events", "offset", otherwise = "Only events and offset are supported")
+        val lines = r.query["events"]
+        if (lines != null && lines != "jsonl") invalid("events must be jsonl")
+        r.query["offset"]?.let {
+            return ok(exportChunk(service.exportChunk(id, lines != null, it.toLongOrNull() ?: invalid("Invalid export offset"))))
         }
-        val offset = q["offset"]?.let {
-            it.toIntOrNull()?.takeIf { v -> v >= 0 } ?: throw ApiError(400, "invalid_argument", "offset must be >= 0")
-        } ?: 0
-        val out = try {
+        val payload = service.export(id)
+        return if (lines == null) ok(payload.json)
+        else HttpResponse(200, payload.jsonl.toByteArray(StandardCharsets.UTF_8), mapOf("Content-Type" to "application/x-ndjson; charset=utf-8"))
+    }
+
+    private fun file(r: ApiRequest, taskId: String, fileId: String): HttpResponse {
+        r.method("GET")
+        if (r.query.keys != setOf("offset")) invalid("An offset is required")
+        val offset = r.query["offset"]?.toLongOrNull() ?: invalid("Invalid file offset")
+        return ok(fileChunk(service.readFile(taskId, fileId, offset)))
+    }
+
+    private fun upload(r: ApiRequest, id: String, discard: Boolean): HttpResponse {
+        if (r.query.isNotEmpty()) invalid("Uploads do not accept query parameters")
+        r.method("POST")
+        if (id.isEmpty()) {
+            val body = r.body(setOf("name", "size"))
+            val name = body.text("name") ?: invalid("A file name is required")
+            val size = body.number("size") ?: invalid("A file size is required")
+            return ok(buildJsonObject { put("upload_id", service.createUpload(name, size)) }, 201)
+        }
+        if (discard) {
+            r.body(emptySet())
+            service.discardUpload(id)
+            return ok(buildJsonObject { put("discarded", true) })
+        }
+        val body = r.body(setOf("offset", "data"))
+        val offset = body.number("offset") ?: invalid("An offset is required")
+        val data = body.text("data") ?: invalid("A file chunk is required")
+        val bytes = runCatching { Base64.getDecoder().decode(data) }.getOrNull() ?: invalid("Invalid file chunk")
+        return ok(buildJsonObject { put("next_offset", service.appendUpload(id, offset, bytes)) })
+    }
+
+    private fun history(r: ApiRequest): HttpResponse {
+        r.method("GET")
+        val source = history ?: noEndpoint("History is not supported by this phone")
+        r.onlyQuery("offset", "limit", otherwise = "Only offset and limit are supported")
+        val parts = r.path.removePrefix("$ROOT/history/").split('/')
+        if (parts[0] != "conversations" || parts.drop(1).any { !HISTORY_ID.matches(it) }) noEndpoint("No such history endpoint")
+        val runs = parts.getOrNull(2) == "runs"
+        val body = parts.size == 6 && runs && parts[4] == "bodies"
+        val max = if (body) MAX_BODY_CHARS else MAX_ENTRIES
+        val offset = whole(r, "offset") ?: 0
+        val limit = whole(r, "limit") ?: if (body) max else DEFAULT_ENTRIES
+        if (offset !in 0..Int.MAX_VALUE - max || limit !in 1..max) invalid("Invalid page bounds")
+        val found = try {
             when {
-                parts.size == 1 && parts[0] == "conversations" ->
-                    h.conversations(offset, limit(q, 20, 50))
-                parts.size == 2 && parts[0] == "conversations" && ID_RE.matches(parts[1]) ->
-                    h.turns(parts[1], offset, limit(q, 20, 50))
-                parts.size == 4 && parts[0] == "conversations" && parts[2] == "runs" &&
-                    ID_RE.matches(parts[1]) && ID_RE.matches(parts[3]) ->
-                    h.run(parts[1], parts[3], offset, limit(q, 20, 50))
-                parts.size == 6 && parts[0] == "conversations" && parts[2] == "runs" && parts[4] == "bodies" &&
-                    ID_RE.matches(parts[1]) && ID_RE.matches(parts[3]) && SPAN_RE.matches(parts[5]) ->
-                    h.body(parts[1], parts[3], parts[5], offset, limit(q, 3000, 3000))
-                else -> throw ApiError(404, "not_found", "No such history endpoint")
-            } ?: throw ApiError(404, "not_found", "The conversation, run or request is no longer available")
-        } catch (e: ApiError) {
-            throw e
-        } catch (_: NoSuchElementException) {
-            throw ApiError(404, "not_found", "The conversation, run or request is no longer available")
-        } catch (_: Exception) {
+                parts.size == 1 -> source.conversations(offset, limit)
+                parts.size == 2 -> source.turns(parts[1], offset, limit)
+                parts.size == 4 && runs -> source.run(parts[1], parts[3], offset, limit)
+                body && SPAN_ID.matches(parts[5]) -> source.body(parts[1], parts[3], parts[5], offset, limit)
+                else -> noEndpoint("No such history endpoint")
+            }
+        } catch (_: IOException) {
             throw ApiError(503, "history_unavailable", "This record could not be read; try again")
         }
-        return HttpResponse.json(200, out.toString())
-    }
-
-    private fun listTasks(req: HttpRequest): HttpResponse {
-        val q = parseQuery(req.query)
-        if (q.keys.any { it !in setOf("limit", "before") }) {
-            throw ApiError(400, "invalid_argument", "Unknown query parameter")
-        }
-        val lim = limit(q, RemoteTaskService.DEFAULT_LIST, RemoteTaskService.MAX_LIST)
-        val before = q["before"]
-        val page = service.page(lim, before)
-        return HttpResponse.json(200, buildJsonObject {
-            put("tasks", buildJsonArray {
-                for (t in page.tasks) add(RemoteStatus.describe(t))
-            })
-            page.nextBefore?.let { put("next_before", it) }
-        }.toString())
-    }
-
-    private fun startTask(req: HttpRequest): HttpResponse {
-        val body = parseJsonBody(req, setOf("goal", "conversation", "request_id", "attachments"))
-        if ("request_id" in body && body["request_id"] is JsonNull) {
-            throw ApiError(400, "invalid_argument", "request_id must be a canonical lowercase UUID")
-        }
-        val goal = str(body, "goal") ?: ""
-        val conv = str(body, "conversation")
-        val reqId = str(body, "request_id")
-        val attachments = (body["attachments"] as? JsonArray)?.map {
-            (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content
-                ?: throw ApiError(400, "invalid_argument", "attachments must be strings")
-        }.orEmpty()
-        val task = service.start(goal, conv, reqId, attachments)
-        return HttpResponse.json(201, RemoteStatus.describe(task).toString())
+        return ok(found ?: noEndpoint("The conversation, run or request is no longer available"))
     }
 
     private fun capabilities(): JsonObject = buildJsonObject {
         put("api_version", 1)
         put("server_version", serverVersion)
-        put("capabilities", buildJsonArray {
-            add(JsonPrimitive("tasks"))
-            add(JsonPrimitive("task_steer"))
-            add(JsonPrimitive("task_recovery"))
-            if (device != null) {
-                add(JsonPrimitive("device_state"))
-                add(JsonPrimitive("device_control"))
-            }
-            if (phone != null) {
-                if (phone.has(CallTools.STATE)) add(JsonPrimitive("calls"))
-                if (phone.has(MiniAppTools.LIST)) add(JsonPrimitive("miniapps"))
-                if (phone.has(MiniAppTools.IMPORT)) add(JsonPrimitive("miniapp_import"))
-            }
-            if (service.fileAccess != null) add(JsonPrimitive("task_files"))
-            if (service.exportEnabled) {
-                add(JsonPrimitive("run_export"))
-                add(JsonPrimitive("run_export_chunks"))
-            }
-            if (history != null) add(JsonPrimitive("history"))
-            if (companion) {
-                add(JsonPrimitive("conversations"))
-                add(JsonPrimitive("running"))
-            }
-        })
+        put("capabilities", JsonArray(buildList {
+            addAll(listOf("tasks", "task_steer", "task_recovery"))
+            if (device != null) add("device_state")
+            for ((tool, capability) in PHONE_CAPABILITIES) if (phone?.has(tool) == true) add(capability)
+            if (service.fileAccess != null) add("task_files")
+            if (service.exportEnabled) addAll(listOf("run_export", "run_export_chunks"))
+            if (history != null) add("history")
+            if (companion) addAll(listOf("conversations", "running"))
+        }.map(::JsonPrimitive)))
         if (history != null) put("history_enabled", true)
         put("limits", buildJsonObject {
             put("max_wait_s", RemoteTaskService.MAX_WAIT_S)
@@ -330,64 +219,28 @@ class RemoteTaskApi(
         })
     }
 
-    private fun parseJsonBody(req: HttpRequest, allowedKeys: Set<String>?): JsonObject {
-        val ct = req.header("Content-Type")?.substringBefore(';')?.trim()?.lowercase()
-        if (ct != "application/json") {
-            throw ApiError(415, "unsupported_media_type", "Content-Type must be application/json")
-        }
-        val obj = try {
-            val raw = if (req.body.isEmpty()) "{}" else req.body.toString(StandardCharsets.UTF_8)
-            json.parseToJsonElement(raw).jsonObject
-        } catch (_: Exception) {
-            throw ApiError(400, "invalid_argument", "Body must be a JSON object")
-        }
-        if (allowedKeys != null && obj.keys.any { it !in allowedKeys }) {
-            throw ApiError(400, "invalid_argument", "Unsupported request fields")
-        }
-        return obj
-    }
+    private fun whole(r: ApiRequest, key: String): Int? = r.query[key]?.let { it.toIntOrNull() ?: invalid("$key must be an integer") }
 
-    private fun parseQuery(raw: String): Map<String, String> = try {
-        QueryParams.parse(raw, plusAsSpace = false)
-    } catch (_: QueryParams.DuplicateParamException) {
-        throw ApiError(400, "invalid_argument", "Duplicate query parameter")
-    } catch (_: QueryParams.MalformedParamException) {
-        throw ApiError(400, "invalid_argument", "Malformed query")
-    }
-
-    private fun limit(q: Map<String, String>, defaultVal: Int, maxVal: Int): Int =
-        q["limit"]?.let {
-            it.toIntOrNull()?.takeIf { v -> v in 1..maxVal }
-                ?: throw ApiError(400, "invalid_argument", "limit must be between 1 and $maxVal")
-        } ?: defaultVal
-
-    private fun str(obj: JsonObject, key: String): String? =
-        (obj[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
-
-    private fun long(obj: JsonObject, key: String): Long? =
-        (obj[key] as? JsonPrimitive)?.takeIf { !it.isString }?.longOrNull
-
-    private fun integer(obj: JsonObject, key: String): Int? =
-        (obj[key] as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull
-
-    private fun int(obj: JsonObject, key: String): Int? = integer(obj, key)
-
-    private fun requireMethod(req: HttpRequest, expected: String) {
-        if (req.method != expected) {
-            throw ApiError(405, "method_not_allowed", "Method not allowed", mapOf("Allow" to expected))
-        }
-    }
-
-    private fun accepts(accept: String, allowNdjson: Boolean): Boolean = accept.split(',').any { raw ->
-        val media = raw.substringBefore(';').trim().lowercase()
-        media == "application/json" || media == "application/*" || media == "*/*" ||
-            (allowNdjson && media == "application/x-ndjson")
-    }
+    private fun ok(body: JsonObject, status: Int = 200) = HttpResponse.json(status, body.toString())
 
     companion object {
         const val ROOT = "/api/v1"
-        private val ID_RE = Regex("^[A-Za-z0-9_-]{1,80}$")
-        private val SPAN_RE = Regex("^[a-f0-9]{16}$")
+
+        private const val MAX_ENTRIES = 50
+        private const val DEFAULT_ENTRIES = 20
+        private const val MAX_BODY_CHARS = 3_000
+        private val TASK = Regex("$ROOT/tasks/([A-Za-z0-9_-]+)(?:/([^/]*))?")
+        private val EXPORT = Regex("$ROOT/tasks/[A-Za-z0-9_-]+/export")
+        private val FILE = Regex("$ROOT/tasks/([A-Za-z0-9_-]+)/files/([A-Za-z0-9_-]+)")
+        private val UPLOAD = Regex("$ROOT/uploads(?:/([A-Za-z0-9_-]+)(/discard)?)?")
+        private val HISTORY_ID = Regex("[A-Za-z0-9_-]{1,80}")
+        private val SPAN_ID = Regex("[a-f0-9]{16}")
+        private val PHONE_CAPABILITIES = listOf(
+            DeviceTools.WAKE to "device_control",
+            CallTools.STATE to "calls",
+            MiniAppTools.LIST to "miniapps",
+            MiniAppTools.IMPORT to "miniapp_import",
+        )
 
         fun fileChunk(c: RemoteFileChunk): JsonObject = buildJsonObject {
             put("offset", c.offset)

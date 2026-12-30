@@ -2,6 +2,7 @@ package com.shlok.ezer.core.engine.remote
 
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
+import java.io.Closeable
 import java.io.EOFException
 import java.io.IOException
 import java.io.InputStream
@@ -53,7 +54,7 @@ class HttpResponse(
             HttpResponse(
                 status,
                 text.toByteArray(StandardCharsets.UTF_8),
-                mapOf("Content-Type" to "application/json; charset=utf-8") + extra,
+                mapOf("Content-Type" to "application/json") + extra,
             )
 
         fun empty(status: Int, extra: Map<String, String> = emptyMap()): HttpResponse =
@@ -69,23 +70,30 @@ class MiniHttpServer(
     private val readTimeoutMs: Int = 30_000,
     private val onError: (Throwable) -> Unit = {},
     private val newSocket: () -> ServerSocket = ::ServerSocket,
-    private val idleTimeoutMs: Int = minOf(readTimeoutMs, IDLE_KEEPALIVE_MS),
-    private val maxPerAddress: Int = if (maxConnections >= 8) 4 else maxConnections,
+    private val idleTimeoutMs: Int = readTimeoutMs,
+    /** One computer cannot shut out all others. */
+    private val maxPerAddress: Int = if (maxConnections >= 8) maxConnections * 3 / 4 else maxConnections,
 ) {
-    private var serverSocket: ServerSocket? = null
+    @Volatile private var serverSocket: ServerSocket? = null
     private var acceptThread: Thread? = null
     private val running = AtomicBoolean(false)
     private val active = AtomicInteger(0)
     private val perAddress = ConcurrentHashMap<String, AtomicInteger>()
+    private val open: MutableSet<Socket> = ConcurrentHashMap.newKeySet()
 
-    val port: Int get() = serverSocket?.localPort ?: bind.port
+    val port: Int get() = serverSocket?.localPort ?: -1
 
     @Synchronized
     fun start() {
         if (running.get()) return
         val ss = newSocket()
         ss.reuseAddress = true
-        ss.bind(bind, BACKLOG)
+        try {
+            ss.bind(bind, BACKLOG)
+        } catch (e: IOException) {
+            closeQuietly(ss)
+            throw e
+        }
         serverSocket = ss
         running.set(true)
         acceptThread = Thread({ acceptLoop(ss) }, "remote-accept").apply {
@@ -104,6 +112,8 @@ class MiniHttpServer(
         serverSocket = null
         acceptThread?.interrupt()
         acceptThread = null
+        // Switched off means off for those already connected too.
+        open.forEach(::closeQuietly)
     }
 
     private fun acceptLoop(ss: ServerSocket) {
@@ -111,7 +121,7 @@ class MiniHttpServer(
             val socket = try {
                 ss.accept()
             } catch (e: IOException) {
-                if (!running.get()) return
+                if (!running.get() || ss.isClosed) return
                 onError(e)
                 try {
                     Thread.sleep(ACCEPT_RETRY_MS)
@@ -135,12 +145,15 @@ class MiniHttpServer(
                 sendBusy(socket)
                 continue
             }
+            open += socket
+            if (!running.get()) closeQuietly(socket)
             val t = Thread({
                 try {
                     serve(socket, remote)
                 } catch (e: Throwable) {
                     onError(e)
                 } finally {
+                    open -= socket
                     closeQuietly(socket)
                     active.decrementAndGet()
                     decrementAddress(addrKey)
@@ -167,7 +180,7 @@ class MiniHttpServer(
     private fun sendBusy(socket: Socket) {
         try {
             socket.soTimeout = BUSY_TIMEOUT_MS
-            write(socket.getOutputStream(), HttpResponse.json(503, """{"error":"busy"}"""), close = true)
+            write(socket.getOutputStream(), HttpResponse.empty(503), close = true)
         } catch (_: IOException) {
         } finally {
             closeQuietly(socket)
@@ -175,6 +188,7 @@ class MiniHttpServer(
     }
 
     private fun serve(socket: Socket, remote: InetAddress) {
+        socket.tcpNoDelay = true
         val input = BufferedInputStream(socket.getInputStream())
         val output = socket.getOutputStream()
         var first = true
@@ -184,9 +198,8 @@ class MiniHttpServer(
             val req = try {
                 readRequest(input, remote, output) ?: return
             } catch (e: HttpProtocolException) {
-                val resp = HttpResponse(e.status, (e.message ?: "error").toByteArray(StandardCharsets.UTF_8))
                 try {
-                    write(output, resp, close = true)
+                    write(output, HttpResponse.empty(e.status), close = true)
                 } catch (_: IOException) {
                 }
                 return
@@ -198,19 +211,14 @@ class MiniHttpServer(
             socket.soTimeout = readTimeoutMs
             val closeAfter = wantsClose(req)
             val headOnly = req.method.equals("HEAD", ignoreCase = true)
-            var watcher: Watcher? = null
+            val watcher = Watcher(socket, input)
             val resp = try {
-                val watch = ConnectionWatch { w ->
-                    watcher = Watcher(socket, input, w, Watcher.TICK_MS)
-                }
-                try {
-                    handler(req.watched(watch))
-                } finally {
-                    watcher?.stop()
-                }
+                handler(req.watched(watcher.watch))
             } catch (e: Throwable) {
                 onError(e)
                 HttpResponse.empty(500)
+            } finally {
+                watcher.stop()
             }
             try {
                 write(output, resp, close = closeAfter, headOnly = headOnly)
@@ -224,98 +232,51 @@ class MiniHttpServer(
         }
     }
 
-    private fun closeQuietly(socket: Socket) {
+    private fun closeQuietly(socket: Closeable) {
         try {
             socket.close()
         } catch (_: IOException) {
         }
     }
 
-    internal class Watcher(
-        private val socket: Socket,
-        private val input: BufferedInputStream,
-        val watch: ConnectionWatch,
-        private val tickMs: Int = TICK_MS,
-    ) {
-        private val stopped = AtomicBoolean(false)
-        private val soTimeoutLock = Any()
-        private val savedTimeout: Int = try {
-            synchronized(soTimeoutLock) { socket.soTimeout }
+    /** Reads ahead while a request is worked on: only an end of the stream says that the client left. */
+    private class Watcher(private val socket: Socket, private val input: BufferedInputStream) {
+        @Volatile private var ended = false
+        private var thread: Thread? = null
+
+        val watch = ConnectionWatch { w ->
+            synchronized(this) {
+                if (!ended) thread = Thread({ listen(w) }, "remote-watch").apply { isDaemon = true; start() }
+            }
+        }
+
+        private fun listen(watch: ConnectionWatch) = try {
+            socket.soTimeout = TICK_MS
+            var quiet = true
+            while (quiet && !ended) {
+                input.mark(1)
+                try {
+                    if (input.read() < 0) watch.markGone() else input.reset()
+                    quiet = false
+                } catch (_: SocketTimeoutException) {
+                    // Still there.
+                }
+            }
         } catch (_: IOException) {
-            -1
-        }
-        private val thread = Thread({ loop() }, "remote-watch").apply {
-            isDaemon = true
-            start()
+            watch.markGone()
         }
 
-        private fun loop() {
-            if (savedTimeout < 0) {
-                watch.markGone()
-                return
-            }
-            try {
-                while (!stopped.get() && !watch.isGone) {
-                    synchronized(soTimeoutLock) {
-                        if (stopped.get()) return
-                        try {
-                            socket.soTimeout = tickMs
-                        } catch (_: IOException) {
-                            watch.markGone()
-                            return
-                        }
-                    }
-                    try {
-                        input.mark(1)
-                        val b = input.read()
-                        if (b == -1) {
-                            if (!stopped.get()) watch.markGone()
-                            return
-                        }
-                        input.reset()
-                        return
-                    } catch (_: SocketTimeoutException) {
-                        if (stopped.get()) return
-                    } catch (_: IOException) {
-                        if (!stopped.get()) watch.markGone()
-                        return
-                    }
-                }
-            } finally {
-                synchronized(soTimeoutLock) {
-                    if (!stopped.get()) {
-                        try {
-                            socket.soTimeout = savedTimeout
-                        } catch (_: IOException) {
-                        }
-                    }
-                }
-            }
-        }
-
+        /** Waits for the reader, so that it never takes a byte of the next request. */
         fun stop() {
-            val shouldRestore = synchronized(soTimeoutLock) {
-                val first = stopped.compareAndSet(false, true)
-                if (first && savedTimeout >= 0) {
-                    try {
-                        socket.soTimeout = savedTimeout
-                    } catch (_: IOException) {
-                    }
-                }
-                first
+            val reader = synchronized(this) {
+                ended = true
+                thread
             }
-            if (!shouldRestore) return
-            thread.interrupt()
-            try {
-                thread.join(STOP_JOIN_MS)
-            } catch (_: InterruptedException) {
-                Thread.currentThread().interrupt()
-            }
+            reader?.join()
         }
 
-        companion object {
-            const val TICK_MS = 100
-            private const val STOP_JOIN_MS = 250L
+        private companion object {
+            const val TICK_MS = 20
         }
     }
 
@@ -325,7 +286,6 @@ class MiniHttpServer(
         private const val BACKLOG = 32
         private const val ACCEPT_RETRY_MS = 500L
         private const val BUSY_TIMEOUT_MS = 2_000
-        private const val IDLE_KEEPALIVE_MS = 5_000
         private const val MAX_HEADER_COUNT = 100
 
         private val REASONS = mapOf(
@@ -378,7 +338,7 @@ class MiniHttpServer(
                     throw HttpProtocolException(400, "bad header")
                 }
                 val value = line.substring(colon + 1).trim()
-                if (value.any { it.code < 0x20 || it.code == 0x7f }) {
+                if (value.any { it != '\t' && it.code < 0x20 || it.code == 0x7f }) {
                     throw HttpProtocolException(400, "bad header")
                 }
                 val key = name.lowercase()

@@ -24,39 +24,29 @@ class RemoteTaskLog(
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
-    private val entries = mutableListOf<RemoteTaskLogEntry>()
 
-    init {
-        if (file.isFile) {
-            try {
-                val parsed = json.decodeFromString<List<RemoteTaskLogEntry>>(file.readText())
-                entries.addAll(parsed.takeLast(max))
-            } catch (_: Exception) {
-            }
-        }
-    }
-
+    /** Newest first. */
     @Synchronized
-    fun list(): List<RemoteTaskLogEntry> = entries.asReversed().toList()
+    fun list(): List<RemoteTaskLogEntry> = read().asReversed()
 
     @Synchronized
     fun record(transport: RemoteTransport, source: String, goal: String, taskId: String) {
-        if (entries.any { it.taskId == taskId }) return
-        entries.add(RemoteTaskLogEntry(clock(), transport, source, summary(goal), taskId))
-        while (entries.size > max) entries.removeAt(0)
-        persist()
+        val all = read()
+        if (all.any { it.taskId == taskId }) return
+        val next = (all + RemoteTaskLogEntry(clock(), transport, source, summary(goal), taskId)).takeLast(max)
+        file.parentFile?.mkdirs()
+        AtomicFiles.write(file, json.encodeToString(next).toByteArray(Charsets.UTF_8), durable = false,
+            move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.DeleteAndRetry)
     }
 
     @Synchronized
     fun clear() {
-        entries.clear()
-        persist()
+        file.delete()
     }
 
-    private fun persist() {
-        file.parentFile?.mkdirs()
-        AtomicFiles.write(file, json.encodeToString(entries).toByteArray(Charsets.UTF_8), durable = true)
-    }
+    private fun read(): List<RemoteTaskLogEntry> =
+        if (!file.isFile) emptyList()
+        else runCatching { json.decodeFromString<List<RemoteTaskLogEntry>>(file.readText()) }.getOrDefault(emptyList())
 
     companion object {
         const val MAX = 100
@@ -91,7 +81,8 @@ class LoggedRemoteTasks(
     override fun start(goal: String, conversation: String?, requestId: String?, attachments: List<String>): StartOutcome {
         val outcome = delegate.start(goal, conversation, requestId, attachments)
         if (outcome is StartOutcome.Started) {
-            log.record(transport, source, goal, outcome.task.id)
+            // The task runs already: a full disk must not make it look refused.
+            runCatching { log.record(transport, source, goal, outcome.task.id) }
         }
         return outcome
     }

@@ -113,7 +113,7 @@ class RemoteTasksAndServicesTest {
         val st = api.handle(HttpRequest(
             "POST", "/api/v1/tasks/$taskId/steer",
             mapOf("Content-Type" to "application/json"),
-            """{"message":"hurry"}""".toByteArray(), lo,
+            """{"text":"hurry"}""".toByteArray(), lo,
         ))
         assertEquals(409, st.status)
 
@@ -370,14 +370,14 @@ class RemoteTasksAndServicesTest {
             val ansResp = api.handle(HttpRequest(
                 "POST", "/api/v1/tasks/$id/answer",
                 mapOf("Content-Type" to "application/json"),
-                """{"answer":"yes"}""".toByteArray(), lo,
+                """{"text":"yes"}""".toByteArray(), lo,
             ))
             assertEquals(409, ansResp.status)
 
             val steerResp = api.handle(HttpRequest(
                 "POST", "/api/v1/tasks/$id/steer",
                 mapOf("Content-Type" to "application/json"),
-                """{"message":"go ahead"}""".toByteArray(), lo,
+                """{"text":"go ahead"}""".toByteArray(), lo,
             ))
             assertEquals(409, steerResp.status)
         }

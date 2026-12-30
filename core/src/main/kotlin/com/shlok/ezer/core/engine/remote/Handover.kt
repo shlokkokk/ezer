@@ -8,6 +8,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.io.IOException
 
 class Handovers(private val file: File) {
     @Serializable
@@ -113,8 +114,12 @@ class Handovers(private val file: File) {
 
     private fun update(next: State) {
         flow.value = next
-        file.parentFile?.mkdirs()
-        AtomicFiles.write(file, JSON.encodeToString(next).toByteArray(Charsets.UTF_8), durable = true)
+        try {
+            file.parentFile?.mkdirs()
+            AtomicFiles.write(file, JSON.encodeToString(next).toByteArray(Charsets.UTF_8), durable = true)
+        } catch (_: IOException) {
+            // Holds until the app closes. The phone then works on the chat itself again, which is the safe side.
+        }
     }
 
     companion object {

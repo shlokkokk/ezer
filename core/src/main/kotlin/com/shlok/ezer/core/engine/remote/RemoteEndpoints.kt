@@ -61,54 +61,33 @@ class RemoteEndpoints(
         val effInstall = if (deviceAccess) miniappInstall else null
         val phone = PhoneTools(effDevice, effCalls, effMiniapps, effInstall)
 
-        val now = clock()
-        var reportedName: String? = null
-        val onClient: (String?) -> Unit = { rawName ->
-            val clean = if (rawName == null) "" else TokenClients.normalize(rawName)
-            if (clean.isNotEmpty()) {
-                reportedName = clean
-                if (req.accessGrant == null) {
-                    synchronized(this) { names[req.connection] = clean }
-                }
-            }
-        }
-
-        val resp = when {
+        return when {
             protocol != null && req.path == protocol.path ->
-                protocol.handle(req, service, phone, desk, serverVersion, onClient)
-            companion != null && CompanionApi.owns(req.path) ->
-                CompanionApi(companion).handle(req)
+                protocol.handle(req, service, phone, desk, serverVersion) { seen(req, transport, it) }
             req.path == RemoteTaskApi.ROOT || req.path.startsWith("${RemoteTaskApi.ROOT}/") -> {
-                onClient(req.header("x-ezer-client"))
-                RemoteTaskApi(service, serverVersion, effDevice, history, companion != null, phone).handle(req)
+                seen(req, transport, req.header("x-ezer-client"))
+                if (companion != null && CompanionApi.owns(req.path)) CompanionApi(companion).handle(req)
+                else RemoteTaskApi(service, serverVersion, effDevice, history, companion != null, phone).handle(req)
             }
             else -> RemoteTaskApi.error(404, "not_found", "No such endpoint")
         }
-
-        recordActivity(req, now, transport, reportedName)
-        return resp
     }
 
-    private fun recordActivity(req: HttpRequest, now: Long, transport: RemoteTransport, reportedName: String?) {
-        val knownName = synchronized(this) {
-            val chosen = reportedName
-                ?: req.accessClient?.name
-                ?: if (req.accessGrant == null) names[req.connection] else null
-                ?: ""
-            val key = "${req.connection}|$chosen"
-            recent[key] = now
-            recent.entries.removeAll { now - it.value > RemoteHost.RECENT_MS }
+    /** Noted when a request comes in, not when it is answered: a client that waits for a task is there all along. */
+    private fun seen(req: HttpRequest, transport: RemoteTransport, reported: String?) {
+        val now = clock()
+        val name = TokenClients.normalize(reported)
+        val known = synchronized(this) {
+            if (name.isNotEmpty()) names[req.connection] = name
+            val known = name.ifEmpty { names[req.connection].orEmpty() }
+            recent["${req.connection}|$known"] = now
+            recent.values.removeAll { now - it > RemoteHost.RECENT_MS }
             activityFlow.value = RemoteActivity(recent.size, now)
-            chosen
+            known
         }
-        if (tokenClients != null && req.accessClient == null && req.accessOwner != null && (req.accessGrant != null || !knownName.isNullOrEmpty())) {
-            tokenClients.seen(
-                rawName = knownName.orEmpty(),
-                via = transport,
-                grant = req.accessGrant,
-                usb = req.accessOwner == RemoteOwnership.USB,
-            )
-        }
+        if (req.accessClient != null || req.accessOwner == null) return
+        // Several clients can share an address, and a key of its own already says which one it is.
+        tokenClients?.seen(if (req.accessGrant == null) known else name, transport, req.accessGrant, usb = req.accessOwner == RemoteOwnership.USB)
     }
 
     companion object {

@@ -109,7 +109,7 @@ class TokenClients(
     }
 
     @Synchronized
-    fun seen(rawName: String, via: RemoteTransport, grant: String? = null, usb: Boolean = false) {
+    fun seen(rawName: String?, via: RemoteTransport, grant: String? = null, usb: Boolean = false) {
         val name = normalize(rawName)
         val now = clock()
         if (grant != null) {
@@ -126,6 +126,7 @@ class TokenClients(
             publish()
             return
         }
+        if (name.isEmpty()) return
         val kind = if (usb) TokenKind.Usb else TokenKind.Shared
         val id = "${kind.name.lowercase()}:$name"
         val existing = entries[id]
@@ -194,7 +195,8 @@ class TokenClients(
     }
 
     private fun persist() {
-        save(json.encodeToString(Stored(entries.values.toList())))
+        // Holds until the app closes when it cannot be saved.
+        runCatching { save(json.encodeToString(Stored(entries.values.toList()))) }
     }
 
     private fun publish() {
@@ -203,7 +205,7 @@ class TokenClients(
             .sortedByDescending { it.lastAt ?: 0L }
             .map { e ->
                 val via = RemoteTransport.entries.firstOrNull { it.name.equals(e.via, ignoreCase = true) } ?: RemoteTransport.Network
-                val kind = TokenKind.entries.firstOrNull { it.name.equals(e.kind, ignoreCase = true) } ?: TokenKind.Own
+                val kind = TokenKind.entries.firstOrNull { it.name.equals(e.kind, ignoreCase = true) } ?: TokenKind.Shared
                 TokenClientInfo(
                     id = e.id,
                     name = e.name,

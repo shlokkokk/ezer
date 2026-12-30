@@ -1,21 +1,24 @@
 package com.shlok.ezer.core.engine.remote
 
 import com.shlok.ezer.core.device.DeviceAccess
-import com.shlok.ezer.core.device.DeviceAccessResult
+import com.shlok.ezer.core.device.toJson
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 class DeviceTools(private val access: DeviceAccess) {
     val tools: List<RemoteTool> = listOf(
-        RemoteTool(STATE, "Read device power and lock state.", emptySchema(), readOnly = true),
-        RemoteTool(WAKE, "Wake the device screen.", emptySchema(), readOnly = false),
-        RemoteTool(UNLOCK, "Unlock the device when enabled in settings.", emptySchema(), readOnly = false),
+        RemoteTool(STATE, "Read phone screen/lock state and whether local remote-unlock permission is enabled. No credentials are returned.", emptySchema(), readOnly = true),
+        RemoteTool(WAKE, "Wake the main phone screen. Requires the phone's remote wake/unlock setting. Does not unlock it.", emptySchema(), readOnly = false),
+        RemoteTool(UNLOCK, "Wake and unlock the phone using only permission and credentials configured locally on the phone. " +
+            "Call before ezer_run_task, or when a task is paused because the phone is locked. A failed credential attempt blocks further attempts until reconfigured on the phone. " +
+            "Cannot approve payments or bypass authentication.", emptySchema(), readOnly = false),
     )
 
     suspend fun call(name: String, args: JsonObject): JsonObject {
         if (args.isNotEmpty()) {
-            throw RemoteToolError("Unexpected arguments: ${args.keys.joinToString(", ")}")
+            throw RemoteToolError("Device tools accept no arguments; configure credentials on the phone.")
         }
         val res = when (name) {
             STATE -> access.state()
@@ -23,29 +26,13 @@ class DeviceTools(private val access: DeviceAccess) {
             UNLOCK -> access.unlock()
             else -> throw RemoteToolError("Unknown tool: $name")
         }
-        return toJson(res)
-    }
-
-    private fun toJson(res: DeviceAccessResult): JsonObject = buildJsonObject {
-        put("status", res.status)
-        put("enabled", res.enabled)
-        put("credential_configured", res.credentialConfigured)
-        put("attempt_blocked", res.attemptBlocked)
-        put("performed_unlock", res.performedUnlock)
-        res.state?.let { s ->
-            put("interactive", s.interactive)
-            put("keyguard_showing", s.keyguardShowing)
-            put("device_locked", s.deviceLocked)
-            put("secure", s.secure)
-            put("helper_available", s.helperAvailable)
-            put("user_unlocked", s.userUnlocked)
-            put("ready", s.ready)
-        }
+        return res.toJson()
     }
 
     private fun emptySchema(): JsonObject = buildJsonObject {
         put("type", "object")
         put("properties", buildJsonObject {})
+        put("required", buildJsonArray {})
         put("additionalProperties", false)
     }
 

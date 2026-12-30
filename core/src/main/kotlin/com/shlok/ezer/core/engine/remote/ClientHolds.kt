@@ -5,6 +5,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 import java.io.File
+import java.io.IOException
 
 class ClientHolds(private val file: File? = null) {
     private data class Limit(val gaveUpMs: Long, var needed: Int = 1, var waits: Int = 0)
@@ -74,8 +75,12 @@ class ClientHolds(private val file: File? = null) {
 
     private fun persist() {
         val f = file ?: return
-        f.parentFile?.mkdirs()
-        AtomicFiles.write(f, json.encodeToString(gaveUpAfter.toMap()).toByteArray(Charsets.UTF_8), durable = true)
+        try {
+            f.parentFile?.mkdirs()
+            AtomicFiles.write(f, json.encodeToString(gaveUpAfter.toMap()).toByteArray(Charsets.UTF_8), durable = false)
+        } catch (_: IOException) {
+            // Learned again after a restart.
+        }
     }
 
     companion object {

@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.remote
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.shlok.ezer.core.engine.net.awaitBody
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -11,6 +11,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
@@ -69,46 +70,30 @@ class RelayGateway(
         exchange(req, allowUnauthorizedAsOk = true)
     }
 
-    private suspend fun exchange(req: Request, allowUnauthorizedAsOk: Boolean): String = withContext(Dispatchers.IO) {
-        http.newCall(req).execute().use { resp ->
-            when (resp.code) {
-                200, 201, 204 -> {
-                    val bytes = readCapped(resp)
-                    bytes.toString(Charsets.UTF_8)
-                }
-                401, 403 -> {
-                    if (allowUnauthorizedAsOk && resp.code == 401) {
-                        ""
-                    } else {
-                        val err = gatewayError(resp)
-                        throw Failure(
-                            unauthorized = err == REJECTED_PAIRING_CODE || (err == null && resp.code == 401),
-                            rateLimited = err == ACCESS_DENIED,
-                        )
-                    }
-                }
-                429 -> throw Failure(rateLimited = true)
-                else -> throw Failure()
-            }
-        }
+    private suspend fun exchange(req: Request, allowUnauthorizedAsOk: Boolean): String = try {
+        http.newCall(req).awaitBody { read(it, allowUnauthorizedAsOk) }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Failure) {
+        throw e
+    } catch (_: Exception) {
+        throw Failure()
     }
 
-    private fun readCapped(resp: okhttp3.Response): ByteArray {
-        val body = resp.body ?: return ByteArray(0)
-        val stream = body.byteStream()
-        val buf = ByteArray(4096)
-        val out = java.io.ByteArrayOutputStream()
-        while (true) {
-            val r = stream.read(buf)
-            if (r == -1) break
-            if (out.size() + r > MAX_RESPONSE_BYTES) throw Failure()
-            out.write(buf, 0, r)
+    private fun read(resp: Response, allowUnauthorizedAsOk: Boolean): String {
+        if (resp.isSuccessful) {
+            val source = resp.body?.source() ?: return ""
+            if (source.request(MAX_RESPONSE_BYTES + 1L)) throw Failure()
+            return source.readUtf8()
         }
-        return out.toByteArray()
+        if (resp.code == 401 && allowUnauthorizedAsOk) return ""
+        // Only the gateway's own word says that the code was wrong: anything on the way can answer 401.
+        val error = if (resp.code == 401 || resp.code == 403) gatewayError(resp) else null
+        throw Failure(unauthorized = error == REJECTED_PAIRING_CODE, rateLimited = error == ACCESS_DENIED || resp.code == 429)
     }
 
     companion object {
-        private fun gatewayError(resp: okhttp3.Response): String? {
+        private fun gatewayError(resp: Response): String? {
             val text = runCatching { resp.peekBody(MAX_RESPONSE_BYTES.toLong()).string() }.getOrNull() ?: return null
             return runCatching {
                 (Json.parseToJsonElement(text) as? kotlinx.serialization.json.JsonObject)

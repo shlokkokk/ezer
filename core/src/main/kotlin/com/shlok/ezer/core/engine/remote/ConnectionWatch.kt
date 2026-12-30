@@ -3,23 +3,19 @@ package com.shlok.ezer.core.engine.remote
 import kotlinx.coroutines.CompletableDeferred
 import java.util.concurrent.atomic.AtomicBoolean
 
-class ConnectionWatch(begin: (ConnectionWatch) -> Unit) {
-    private val gone = AtomicBoolean(false)
-    private val deferred = CompletableDeferred<Unit>()
+/** Tells a request that takes long when its client has hung up. Watching costs a thread, so [begin] waits for the first who asks. */
+class ConnectionWatch(private val begin: (ConnectionWatch) -> Unit) {
+    private val watching = AtomicBoolean(false)
+    private val gone = CompletableDeferred<Unit>()
 
-    init {
-        begin(this)
-    }
-
-    val isGone: Boolean get() = gone.get()
+    val isGone: Boolean get() = gone.isCompleted
 
     suspend fun awaitGone() {
-        deferred.await()
+        if (!watching.getAndSet(true)) begin(this)
+        gone.await()
     }
 
     fun markGone() {
-        if (gone.compareAndSet(false, true)) {
-            deferred.complete(Unit)
-        }
+        gone.complete(Unit)
     }
 }

@@ -63,8 +63,8 @@ class RemoteHost(
         const val RECENT_MS = 10L * 60_000L
 
         fun bindAddress(allowAllInterfaces: Boolean, port: Int): InetSocketAddress {
-            val addr = if (allowAllInterfaces) InetAddress.getByName("0.0.0.0") else InetAddress.getByName("127.0.0.1")
-            return InetSocketAddress(addr, port)
+            // The wildcard without an address listens on IPv6 as well.
+            return if (allowAllInterfaces) InetSocketAddress(port) else InetSocketAddress(InetAddress.getByName("127.0.0.1"), port)
         }
     }
 }

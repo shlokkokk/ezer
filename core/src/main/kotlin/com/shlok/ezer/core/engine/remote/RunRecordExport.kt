@@ -24,7 +24,11 @@ data class RunExportRecord(
     val runId: String?,
     val summary: RunSummary?,
     val events: List<RunEvent>,
-)
+) {
+    init {
+        require((runId == null) == (summary == null))
+    }
+}
 
 interface RunExportSource {
     fun scope(owner: String): RunExportSource = this
@@ -37,7 +41,6 @@ object RunRecordExport {
 
     data class Payload(val json: JsonObject, val jsonl: String)
 
-    private val jsonCodec = Json { encodeDefaults = false }
     private val pageDataKeys = setOf("argsJson", "resultJson", "detailJson")
 
     fun of(record: RunExportRecord): Payload {
@@ -45,13 +48,13 @@ object RunRecordExport {
         val eventEls = record.events.map { encodeEvent(it) }
         val header = buildJsonObject {
             put("exportFormat", FORMAT)
+            put("partial", partial)
+            put("includesScreenshots", false)
             put("task_id", record.taskId)
             put("conversation_id", record.conversationId)
             put("run_id", record.runId)
-            put("partial", partial)
-            put("includesScreenshots", false)
             put("run", if (record.summary != null) {
-                redact(jsonCodec.encodeToJsonElement(RunSummary.serializer(), record.summary))
+                redact(RunEvent.json.encodeToJsonElement(RunSummary.serializer(), record.summary))
             } else {
                 kotlinx.serialization.json.JsonNull
             })
@@ -96,6 +99,6 @@ object RunRecordExport {
                 put("step", event.step)
             }
         }
-        return redact(jsonCodec.encodeToJsonElement(RunEvent.serializer(), event))
+        return redact(RunEvent.json.encodeToJsonElement(RunEvent.serializer(), event))
     }
 }

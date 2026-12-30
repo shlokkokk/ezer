@@ -331,7 +331,7 @@ class MiniHttpServerTest {
 
     @Test
     fun defaultMaxPerAddressCapsSingleIpBelow16() {
-        val entered = CountDownLatch(4)
+        val entered = CountDownLatch(12)
         val release = CountDownLatch(1)
         val server = MiniHttpServer(
             bind = InetSocketAddress(loopback, 0),
@@ -344,9 +344,9 @@ class MiniHttpServerTest {
             readTimeoutMs = 2_000,
         )
         server.start()
-        val pool = Executors.newFixedThreadPool(4)
+        val pool = Executors.newFixedThreadPool(12)
         try {
-            val holders = (1..4).map {
+            val holders = (1..12).map {
                 pool.submit {
                     Socket("127.0.0.1", server.port).use { s ->
                         s.soTimeout = 3_000

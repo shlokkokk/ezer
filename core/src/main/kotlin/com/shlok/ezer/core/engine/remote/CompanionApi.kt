@@ -2,155 +2,103 @@ package com.shlok.ezer.core.engine.remote
 
 import com.shlok.ezer.core.miniapp.PageValues
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
+/** Lets a computer look at the chats on the phone and at what is running. It cannot change anything. */
 class CompanionApi(private val companion: RemoteCompanion) {
-    private class ApiError(
-        val status: Int,
-        val code: String,
-        message: String,
-        val allow: String? = null,
-    ) : Exception(message)
-
     fun handle(req: HttpRequest): HttpResponse = try {
-        route(req)
+        val r = ApiRequest(req)
+        r.mustAccept("application/json")
+        r.query
+        HttpResponse.json(200, when (r.path) {
+            CONVERSATIONS -> conversations(r)
+            RUNNING -> running(r)
+            else -> conversation(r)
+        }.toString())
     } catch (e: ApiError) {
-        val headers = if (e.allow != null) mapOf("Allow" to e.allow) else emptyMap()
-        RemoteTaskApi.error(e.status, e.code, e.message ?: e.code, headers)
+        RemoteTaskApi.error(e.status, e.code, e.message.orEmpty(), e.headers)
     }
 
-    private fun route(req: HttpRequest): HttpResponse {
-        val accept = req.header("Accept")
-        if (accept != null && !acceptsJson(accept)) {
-            throw ApiError(406, "not_acceptable", "Accept must include application/json")
-        }
-        return when {
-            req.path == CONVERSATIONS -> {
-                if (req.method != "GET") throw ApiError(405, "method_not_allowed", "Method not allowed", "GET")
-                val q = parseQuery(req.query)
-                if (q.keys.any { it != "limit" }) {
-                    throw ApiError(400, "invalid_argument", "Only limit is supported")
-                }
-                val limit = q["limit"]?.let {
-                    it.toIntOrNull()?.takeIf { v -> v in 1..RemoteCompanion.MAX_LIST }
-                        ?: throw ApiError(400, "invalid_argument", "limit must be between 1 and ${RemoteCompanion.MAX_LIST}")
-                } ?: RemoteCompanion.DEFAULT_LIST
-                val items = companion.conversations(limit)
-                HttpResponse.json(200, buildJsonObject {
-                    put("conversations", buildJsonArray {
-                        for (c in items) {
-                            add(buildJsonObject {
-                                put("conversation", c.id)
-                                put("title", RemoteText.clip(c.title, RemoteCompanion.MAX_TITLE).text)
-                                put("updated_at_ms", c.updatedAtMs)
-                                c.pinnedAtMs?.let { put("pinned_at_ms", it) }
-                                put("turn_count", c.turnCount)
-                            })
-                        }
-                    })
-                }.toString())
+    private fun conversations(r: ApiRequest): JsonObject {
+        r.method("GET")
+        r.onlyQuery("limit", otherwise = "Only limit is supported")
+        val found = companion.conversations(limit(r, RemoteCompanion.DEFAULT_LIST, RemoteCompanion.MAX_LIST))
+        return of("conversations", found) { c ->
+            buildJsonObject {
+                put("conversation", c.id)
+                put("title", c.title)
+                put("updated_at_ms", c.updatedAtMs)
+                c.pinnedAtMs?.let { put("pinned_at_ms", it) }
+                put("turn_count", c.turnCount)
             }
-            req.path.startsWith("$CONVERSATIONS/") -> {
-                if (req.method != "GET") throw ApiError(405, "method_not_allowed", "Method not allowed", "GET")
-                val id = req.path.removePrefix("$CONVERSATIONS/")
-                if (!CONV_ID_RE.matches(id)) {
-                    throw ApiError(404, "not_found", "No such conversation")
-                }
-                val q = parseQuery(req.query)
-                if (q.keys.any { it != "from" && it != "limit" }) {
-                    throw ApiError(400, "invalid_argument", "Unsupported query parameter")
-                }
-                val from = if ("from" in q) {
-                    val v = q["from"]?.toIntOrNull()
-                    if (v == null || v < 0) throw ApiError(400, "invalid_argument", "from must be >= 0")
-                    v
-                } else {
-                    RemoteCompanion.TAIL
-                }
-                val limit = q["limit"]?.let {
-                    it.toIntOrNull()?.takeIf { v -> v in 1..RemoteCompanion.MAX_PAGE }
-                        ?: throw ApiError(400, "invalid_argument", "limit must be between 1 and ${RemoteCompanion.MAX_PAGE}")
-                } ?: RemoteCompanion.DEFAULT_PAGE
-                val page = companion.conversation(id, from, limit)
-                    ?: throw ApiError(404, "not_found", "No such conversation")
-                HttpResponse.json(200, buildJsonObject {
-                    put("conversation", page.id)
-                    put("title", RemoteText.clip(page.title, RemoteCompanion.MAX_TITLE).text)
-                    put("total", page.total)
-                    put("from", page.from)
-                    put("turns", buildJsonArray {
-                        for (t in page.turns) {
-                            add(buildJsonObject {
-                                put("index", t.index)
-                                put("user_text", PageValues.plain(RemoteText.clip(t.userText, RemoteCompanion.MAX_USER_TEXT).text))
-                                t.outcome?.let { put("outcome", RemoteText.clip(it, RemoteCompanion.MAX_OUTCOME).text) }
-                                put("status", t.status)
-                                t.note?.let { put("note", RemoteText.clip(it, RemoteCompanion.MAX_NOTE).text) }
-                                t.runId?.let { put("run_id", it) }
-                                if (t.steers.isNotEmpty()) {
-                                    put("steers", JsonArray(t.steers.take(RemoteCompanion.MAX_STEERS).map {
-                                        JsonPrimitive(RemoteText.clip(it, RemoteCompanion.MAX_STEER).text)
-                                    }))
-                                }
-                                put("truncated", t.truncated)
-                            })
-                        }
-                    })
-                }.toString())
-            }
-            req.path == RUNNING -> {
-                if (req.method != "GET") throw ApiError(405, "method_not_allowed", "Method not allowed", "GET")
-                if (req.query.isNotEmpty()) {
-                    throw ApiError(400, "invalid_argument", "Query parameters are not supported")
-                }
-                val items = companion.running().take(RemoteCompanion.MAX_RUNNING)
-                HttpResponse.json(200, buildJsonObject {
-                    put("running", buildJsonArray {
-                        for (r in items) {
-                            add(buildJsonObject {
-                                put("conversation_id", r.conversationId)
-                                put("goal", r.goal)
-                                put("status", r.status)
-                                r.runId?.let { put("run_id", it) }
-                                r.step?.let { put("step", it) }
-                                r.progress?.let { put("progress", it) }
-                                r.question?.let { put("question", it) }
-                                if (r.options.isNotEmpty()) {
-                                    put("options", JsonArray(r.options.map { JsonPrimitive(it) }))
-                                }
-                                put("needs_you", r.needsYou)
-                                put("truncated", r.truncated)
-                            })
-                        }
-                    })
-                }.toString())
-            }
-            else -> throw ApiError(404, "not_found", "No such endpoint")
         }
     }
 
-    private fun parseQuery(raw: String): Map<String, String> = try {
-        QueryParams.parse(raw, plusAsSpace = false)
-    } catch (e: QueryParams.DuplicateParamException) {
-        throw ApiError(400, "invalid_argument", "Duplicate query parameter")
-    } catch (_: QueryParams.MalformedParamException) {
-        throw ApiError(400, "invalid_argument", "Malformed query")
+    private fun running(r: ApiRequest): JsonObject {
+        r.method("GET")
+        if (r.query.isNotEmpty()) invalid("This endpoint accepts no query parameters")
+        return of("running", companion.running()) { run ->
+            buildJsonObject {
+                put("conversation", run.conversationId)
+                put("goal", run.goal)
+                put("status", run.status)
+                run.runId?.let { put("run_id", it) }
+                run.step?.let { put("step", it) }
+                run.progress?.let { put("progress", it) }
+                run.question?.let { put("question", it) }
+                if (run.options.isNotEmpty()) put("options", texts(run.options))
+                put("needs_you", run.needsYou)
+                put("truncated", run.truncated)
+            }
+        }
     }
 
-    private fun acceptsJson(accept: String): Boolean = accept.split(',').any { raw ->
-        val media = raw.substringBefore(';').trim().lowercase()
-        media == "application/json" || media == "application/*" || media == "*/*"
+    private fun conversation(r: ApiRequest): JsonObject {
+        val id = r.path.removePrefix("$CONVERSATIONS/")
+        if (!ID.matches(id)) noEndpoint()
+        r.method("GET")
+        r.onlyQuery("from", "limit", otherwise = "Only from and limit are supported")
+        val from = r.query["from"]?.let { it.toIntOrNull()?.takeIf { at -> at >= 0 } ?: invalid("from must be a non-negative integer") }
+        val limit = limit(r, RemoteCompanion.DEFAULT_PAGE, RemoteCompanion.MAX_PAGE)
+        val page = companion.conversation(id, from ?: RemoteCompanion.TAIL, limit) ?: noEndpoint("No such conversation")
+        val turns = of("turns", page.turns) { turn ->
+            buildJsonObject {
+                put("index", turn.index)
+                put("user_text", PageValues.plain(turn.userText))
+                put("outcome", turn.outcome)
+                put("status", turn.status)
+                turn.note?.let { put("note", it) }
+                turn.runId?.let { put("run_id", it) }
+                if (turn.steers.isNotEmpty()) put("steers", texts(turn.steers))
+                put("truncated", turn.truncated)
+            }
+        }
+        return JsonObject(buildJsonObject {
+            put("conversation", page.id)
+            put("title", page.title)
+            put("total", page.total)
+            put("from", page.from)
+        } + turns)
     }
+
+    private fun limit(r: ApiRequest, usual: Int, max: Int): Int {
+        val limit = r.query["limit"]?.let { it.toIntOrNull()?.takeIf { n -> n >= 1 } ?: invalid("limit must be a positive integer") } ?: usual
+        if (limit > max) invalid("limit must be between 1 and $max")
+        return limit
+    }
+
+    private fun <T> of(name: String, items: List<T>, line: (T) -> JsonObject) = JsonObject(mapOf(name to JsonArray(items.map(line))))
+
+    private fun texts(values: List<String>) = JsonArray(values.map(::JsonPrimitive))
 
     companion object {
-        const val CONVERSATIONS = "/api/v1/conversations"
-        const val RUNNING = "/api/v1/running"
-        private val CONV_ID_RE = Regex("^[A-Za-z0-9_-]+$")
+        const val CONVERSATIONS = "${RemoteTaskApi.ROOT}/conversations"
+        const val RUNNING = "${RemoteTaskApi.ROOT}/running"
+        private val ID = Regex("[A-Za-z0-9_-]+")
 
-        fun owns(path: String): Boolean =
-            path == CONVERSATIONS || path.startsWith("$CONVERSATIONS/") || path == RUNNING
+        fun owns(path: String): Boolean = path == CONVERSATIONS || path == RUNNING || path.startsWith("$CONVERSATIONS/")
     }
 }
