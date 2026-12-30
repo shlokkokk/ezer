@@ -4,7 +4,11 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.shlok.ezer.core.cap.phone.OperatingPace
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.run.PhonePause
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -55,14 +59,26 @@ class PhonePrefs(private val prefs: SharedPreferences) {
         prefs.edit().putBoolean(PERSONA, on).commit()
     }
 
-    fun phoneControlPaused(): Boolean = prefs.getBoolean(PHONE_CONTROL_PAUSED, false)
+    fun phonePause(now: Long = System.currentTimeMillis()): PhonePause? =
+        PhonePause.of(prefs.getBoolean(PHONE_CONTROL_PAUSED, false), prefs.getLong(PHONE_CONTROL_PAUSED_UNTIL, 0L), now)
 
-    fun setPhoneControlPaused(on: Boolean) {
-        prefs.edit().putBoolean(PHONE_CONTROL_PAUSED, on).commit()
+    fun setPhonePause(pause: PhonePause?) {
+        prefs.edit().putBoolean(PHONE_CONTROL_PAUSED, pause != null).putLong(PHONE_CONTROL_PAUSED_UNTIL, pause?.until ?: 0L).commit()
     }
 
-    fun phoneControlPausedChanges(): Flow<Boolean> =
-        prefs.changesFlow(setOf(PHONE_CONTROL_PAUSED), ::phoneControlPaused)
+    /** Also tells when a pause for a while is over. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun phonePauseChanges(): Flow<PhonePause?> =
+        prefs.changesFlow(setOf(PHONE_CONTROL_PAUSED, PHONE_CONTROL_PAUSED_UNTIL)) { phonePause() }.transformLatest { pause ->
+            emit(pause)
+            var now = pause
+            // The clock can be changed while this waits, so it looks again instead of counting on one long wait.
+            while (now?.until != null) {
+                delay(now.left(System.currentTimeMillis())!!.coerceIn(1L, LOOK_MS))
+                now = phonePause()
+                if (now != pause) emit(now)
+            }
+        }
 
     companion object {
         private const val OPERATING_PACE = "operating_pace"
@@ -70,6 +86,8 @@ class PhonePrefs(private val prefs: SharedPreferences) {
         private const val PROACTIVE = "proactive"
         private const val PERSONA = "persona"
         private const val PHONE_CONTROL_PAUSED = "phone_control_paused"
+        private const val PHONE_CONTROL_PAUSED_UNTIL = "phone_control_paused_until"
+        private const val LOOK_MS = 30_000L
 
         fun get(context: Context) = PhonePrefs(FeatureFlags.sharedPrefs(context))
     }

@@ -47,6 +47,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.core.cap.phone.OperatingPace
+import com.shlok.ezer.core.run.PhonePause
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.device
@@ -72,8 +73,8 @@ fun PhoneOpsScreen(
     
     splashSkip: Boolean = true,
     onSplashSkip: ((Boolean) -> Unit)? = null,
-    phoneControlPaused: Boolean = false,
-    onPhoneControlPaused: ((Boolean) -> Unit)? = null,
+    phonePause: PhonePause? = null,
+    onPhonePause: ((PhonePause?) -> Unit)? = null,
     
     folders: List<String>? = null,
     onOpenFolders: () -> Unit = {},
@@ -102,18 +103,11 @@ fun PhoneOpsScreen(
     val check = Prerequisites.check(status, hasMainModel = true)
     PageScaffold(S.device.settingsPhoneOps, onBack, scrollState = scrollState) {
         val modern = status.sdkInt >= Prerequisites.MIN_SDK
-        PhoneOpsStatusCard(status, check.problems, onProblem, phoneControlPaused, onPhoneControlPaused)
-        if (modern && onPhoneControlPaused != null) {
-            GroupCard(Modifier.padding(top = 12.dp)) {
-                val label = S.settings.phoneControlPause
-                ListRow(
-                    EzerIcons.Shield, label, S.settings.phoneControlPauseSub, first = true,
-                    modifier = Modifier.focusHighlightTarget(SettingsFocusKey.PHONE_CONTROL_PAUSED).testTag("phone-control-pause"),
-                ) {
-                    EzerSwitch(phoneControlPaused, onPhoneControlPaused, Modifier.semantics { contentDescription = label })
-                }
-            }
-        }
+        val blocked = check.problems.any { it is Problem.SystemTooOld || it is Problem.PhoneHelper || it is Problem.Accessibility }
+        // The card for a pause also says that all is well, so the status only stands beside it when there is something to say.
+        val canPause = modern && onPhonePause != null && (phonePause != null || !blocked)
+        if (!canPause || (phonePause == null && Problem.FocusMayLeak in check.problems)) PhoneOpsStatusCard(status, check.problems, onProblem)
+        if (canPause) PhonePauseCard(phonePause, if (blocked) null else helperChannel(status), onPhonePause)
         if (modern) {
             Spacer(Modifier.height(12.dp))
             ConnectionRows(status, rootPresent, usbCommand, onCopyUsbCommand, wirelessActions, shizukuActions, onOpenRoot)
@@ -281,21 +275,7 @@ private fun PhoneOpsStatusCard(
     status: SystemStatus,
     problems: List<Problem>,
     onProblem: (Problem) -> Unit,
-    phoneControlPaused: Boolean = false,
-    onPhoneControlPaused: ((Boolean) -> Unit)? = null,
 ) {
-    if (phoneControlPaused) {
-        StateCard(
-            EzerIcons.Shield, S.settings.bannerPaused,
-            S.settings.phoneControlPausedDetail, TileTone.Neutral,
-            Modifier.testTag("phone-ops-status").focusHighlightTarget(SettingsFocusKey.ACCESSIBILITY),
-        ) {
-            onPhoneControlPaused?.let { change ->
-                EzerButton(S.settings.phoneControlResume, { change(false) }, kind = ButtonKind.Tonal, size = ButtonSize.Small)
-            }
-        }
-        return
-    }
     val problem = problems.firstOrNull { it is Problem.SystemTooOld || it is Problem.PhoneHelper || it is Problem.Accessibility }
         ?: problems.firstOrNull { it == Problem.FocusMayLeak }
     if (problem == null) {

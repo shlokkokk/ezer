@@ -7,6 +7,7 @@ import com.shlok.ezer.core.cap.phone.OperatingPace
 import com.shlok.ezer.contracts.SkinSpec
 import com.shlok.ezer.contracts.ThemeAccent
 import com.shlok.ezer.contracts.ThemeMode
+import com.shlok.ezer.core.run.PhonePause
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -60,9 +61,9 @@ class FeatureFlags(internal val prefs: SharedPreferences) {
     fun persona(): Boolean = phone.persona()
     fun setPersona(on: Boolean) = phone.setPersona(on)
 
-    fun phoneControlPaused(): Boolean = phone.phoneControlPaused()
-    fun setPhoneControlPaused(on: Boolean) = phone.setPhoneControlPaused(on)
-    fun phoneControlPausedChanges(): Flow<Boolean> = phone.phoneControlPausedChanges()
+    fun phonePause(): PhonePause? = phone.phonePause()
+    fun setPhonePause(pause: PhonePause?) = phone.setPhonePause(pause)
+    fun phonePauseChanges(): Flow<PhonePause?> = phone.phonePauseChanges()
 
     /** Ids of the settings last opened from the search in the settings, the newest first. */
     fun settingsFound(): List<String> = prefs.getString(SETTINGS_FOUND, null)?.split(',')?.filter { it.isNotEmpty() }.orEmpty()

@@ -224,6 +224,8 @@ takeover_queued:
   text: "Finish the other task’s takeover first, then this one"
 too_old:
   text: "Phone app control needs Android 12 or later. Chat, web and sandbox tasks are still available."
+phone_control_paused_task:
+  text: "You paused phone control. The task goes on when you turn it on again."
 phone_control_paused:
   text: "Phone control is paused in Settings. Chat, web and sandbox tasks are still available."
 shell_died:

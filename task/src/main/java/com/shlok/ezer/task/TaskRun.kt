@@ -603,7 +603,7 @@ class TaskRun(
         val snapshot = env.modelSnapshot(service, session, choice, effort).also { modelSnapshot = it }
         val m = assembleModels(snapshot) ?: return TaskState.Failed(S.taskEngine.failNoMainModel, FailKind.Environment)
         val ph = assemblePhone(a)
-        val taskGate = assembleGate(ph)
+        val taskGate = assembleGate(ph, a.side)
         val rec = assembleRecord(a)
         val mem = assembleMemory(m, ph)
         val web = assembleWeb(a, ph)

@@ -34,6 +34,7 @@ import com.shlok.ezer.cap.phone.display.LazyAgentDisplay
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.settings.Prerequisites
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -115,7 +116,7 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.shlok.e
     val resources = a.resources
     val side = a.side
     if (Build.VERSION.SDK_INT < Prerequisites.MIN_SDK) throw PhoneUnavailable(TaskService.TOO_OLD)
-    if (FeatureFlags.get(service).phoneControlPaused()) throw PhoneUnavailable(S.taskEngine.phoneControlPaused)
+    if (FeatureFlags.get(service).phonePause() != null) throw PhoneUnavailable(S.taskEngine.phoneControlPaused)
     takePhoneSeat()
     val conn = connection ?: phoneServices.sharedShell.acquire().also { connection = it }
     val shell = withTimeoutOrNull(SHELL_WAIT_MS) { conn.shell.filterNotNull().first() }
@@ -256,7 +257,7 @@ internal suspend fun TaskRun.moveBackTarget(ph: RunPhone, fromMainOnly: Boolean 
 internal fun unlockFailureLine(paused: Boolean): String =
     S.taskEngine.deviceLocalUnlockFailed + if (paused) " " + S.taskEngine.deviceLocalUnlockPaused else ""
 
-internal suspend fun TaskRun.assembleGate(ph: RunPhone): TaskGate {
+internal suspend fun TaskRun.assembleGate(ph: RunPhone, side: CoroutineScope): TaskGate {
     val shellUp = ph.shellUp
     val states = ph.states
     val deviceSettings = com.shlok.ezer.settings.DeviceAccessSettings.ofOrNull(service.application)
@@ -267,7 +268,10 @@ internal suspend fun TaskRun.assembleGate(ph: RunPhone): TaskGate {
     fun useLocalUnlock() = (provenance.origin == RunOrigin.Ui || provenance.origin == RunOrigin.Trigger) &&
         deviceSettings?.enabled == true
     var unlockWasLocal = false
-    val taskGate = TaskGate(states.locked, shellUp,
+    val flags = FeatureFlags.get(service)
+    val switchedOff = MutableStateFlow(flags.phonePause() != null)
+    side.launch { flags.phonePauseChanges().collect { switchedOff.value = it != null } }
+    val taskGate = TaskGate(states.locked, shellUp, switchedOff = switchedOff,
         refreshLocked = states::refresh,
         resumeTimeoutMs = TaskGate.resumeTimeoutFor(provenance.attendance),
         unattendedUnlock = unlockAuthorized?.let { authorized ->

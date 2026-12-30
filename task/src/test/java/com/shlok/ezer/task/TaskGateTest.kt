@@ -479,4 +479,35 @@ class TaskGateTest {
         assertTrue(failure is UnattendedLockException)
         assertEquals("credential_required", (failure as UnattendedLockException).status)
     }
+
+    @Test
+    fun aPauseInTheSettingsHoldsTheNextStepUntilItEnds() = runTest {
+        val off = MutableStateFlow(true)
+        val gate = TaskGate(locked, shellUp, switchedOff = off) { true }
+        var passed = false
+        val waiting = launch { gate.pass { reported += it }; passed = true }
+        runCurrent()
+        gate.resume()
+        runCurrent()
+        assertFalse(passed)
+        assertEquals(TaskState.Held(TaskGate.SWITCHED_OFF), reported.last())
+        off.value = false
+        runCurrent()
+        assertTrue(passed)
+        assertNull(reported.last())
+        waiting.join()
+    }
+
+    @Test
+    fun aPauseInTheSettingsLeavesWebStepsAlone() = runTest {
+        TaskGate(locked, shellUp, switchedOff = MutableStateFlow(true)) { true }.pass(phone = { false }) { reported += it }
+        assertEquals(listOf<TaskState?>(null), reported)
+    }
+
+    @Test
+    fun aTaskNobodyWatchesGivesUpOnALongPause() = runTest {
+        val gate = TaskGate(locked, shellUp, resumeTimeoutMs = 60_000L, switchedOff = MutableStateFlow(true)) { true }
+        val end = runCatching { gate.pass { reported += it } }.exceptionOrNull()
+        assertEquals(S.taskEngine.phoneControlPaused, end?.message)
+    }
 }

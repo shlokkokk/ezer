@@ -619,7 +619,7 @@ class TaskService : Service() {
                 state.reason == TaskGate.LOCKED -> S.taskEngine.waitUnlock to S.taskEngine.waitUnlockBody
                 state.reason.queued -> S.taskEngine.chatQueued to state.reason.why
                 state.reason.waitingSeat -> S.taskEngine.running to state.reason.why
-                state.reason.resumable -> S.taskEngine.chatPaused to state.reason.why
+                state.reason.resumable || state.reason.code == TaskGate.SWITCHED_OFF.code -> S.taskEngine.chatPaused to state.reason.why
                 else -> S.taskEngine.chatWaitingForYou to state.reason.why
             }
             is TaskState.WaitingTakeover -> S.device.takeoverTitle to state.message

@@ -1626,11 +1626,20 @@ banner_paused:
 phone_control_pause:
   text: "Pause phone control"
 phone_control_pause_sub:
-  text: "Stop {assistant} from opening apps or tapping the screen until resumed"
+  text: "{assistant} can open apps and tap for you"
+phone_control_on:
+  text: "Phone control is on"
+phone_control_pause_hour:
+  text: "Pause 1 hour"
+phone_control_pause_open:
+  text: "Pause for now"
+phone_control_paused_until:
+  text: "Turns on again at {time}"
+  args: { time: text }
 phone_control_paused_detail:
   text: "Chat, web and sandbox tasks still work while paused"
 phone_control_resume:
-  text: "Resume"
+  text: "Turn on now"
 banner_failed:
   text: "Phone control has a problem"
 fix_it:
