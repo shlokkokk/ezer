@@ -181,7 +181,7 @@ internal fun PlanPeople(draft: PlanDraft, asksFirst: Boolean, contacts: List<Per
             }
         }
     }
-    FooterNote(S.task.plansToFoot)
+    FooterNote(if (draft.people.size > 1) S.task.plansToSeveral else S.task.plansToFoot)
 }
 
 /** The number a call to them would dial, in the form a plan keeps it. */

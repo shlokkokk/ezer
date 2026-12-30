@@ -723,6 +723,8 @@ plans_to:
   text: "Who"
 plans_to_hint:
   text: "Name or number"
+plans_to_several:
+  text: "Say in the task what each of them gets, like \"call both and say hello\"."
 plans_to_foot:
   text: "Only if the task writes to or calls somebody."
 plans_to_names:
