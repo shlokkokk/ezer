@@ -140,7 +140,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
     // the app info page. So the steps for it are of use only after the user has been there once and come back without it.
     var askedAccessibility by rememberSaveable { mutableStateOf(false) }
     var triedAccessibility by rememberSaveable { mutableStateOf(false) }
-    var assistFailed by rememberSaveable { mutableStateOf(false) }
+    var assistStop by rememberSaveable { mutableStateOf<AssistOutcome?>(null) }
     var manualChosen by rememberSaveable { mutableStateOf(false) }
     var assisting by remember { mutableStateOf(false) }
 
@@ -163,7 +163,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
         profileLookup.complete(developerProfile)
         if (developerProfile != null && status.sdkInt >= Build.VERSION_CODES.R) accessibilityFirst = true
     }
-    val assistAvailable = accessibilityFirst && developerProfile != null && !assistFailed && !manualChosen
+    val assistAvailable = accessibilityFirst && developerProfile != null && assistStop == null && !manualChosen
     val assistDeveloperOptions = assistAvailable && inputs.accessibility && !view.revisiting
     val assistPairing = assistDeveloperOptions &&
         (view.current == SetupStep.PairingCode || (view.current == SetupStep.WirelessDebugging &&
@@ -190,7 +190,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
             if (lifecycle.currentState != Lifecycle.State.RESUMED) return@launch
             assisting = true
             try {
-                if (runAssistedDeveloperSetup(phone, context, service, profile) == AssistOutcome.Failed) assistFailed = true
+                assistStop = runAssistedDeveloperSetup(phone, context, service, profile).takeIf { it.failed }
             } finally {
                 assisting = false
             }
@@ -208,7 +208,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
     
     fun startAssist() {
         val service = ScreenAccessibility.instance.value ?: return openAccessibility()
-        assistFailed = false
+        assistStop = null
         manualChosen = false
         accessibilityConfirmationPending = false
         revisit = null
@@ -294,7 +294,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
     }
     BackHandler(onBack = close)
     val auto = assistAvailable && !view.revisiting
-    val canRetryAssist = accessibilityFirst && developerProfile != null && inputs.accessibility && (assistFailed || manualChosen)
+    val canRetryAssist = accessibilityFirst && developerProfile != null && inputs.accessibility && (assistStop != null || manualChosen)
     PhoneSetupContent(
         view = view,
         screen = SetupScreens.pick(view, inputs.wirelessMissing, auto, assisting),
@@ -357,7 +357,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
         assistAccessibility = accessibilityFirst && !view.revisiting,
         assistDeveloperOptions = assistDeveloperOptions,
         onManualDeveloperOptions = { onFix(Fix.OpenAboutPhone) },
-        assistFailed = assistFailed,
+        assistFailed = assistStop != null, assistWhy = assistStop?.why,
     )
     if (diagnosticsOpen) {
         diagnostics(inputs) { diagnosticsOpen = false }
@@ -431,7 +431,7 @@ fun PhoneSetupContent(
     assistAccessibility: Boolean = false,
     assistDeveloperOptions: Boolean = false,
     onManualDeveloperOptions: () -> Unit = {},
-    assistFailed: Boolean = false,
+    assistFailed: Boolean = false, assistWhy: String? = null,
     /** Android did not let the user turn accessibility on. */
     accessibilityBlocked: Boolean = false,
 ) {
@@ -497,7 +497,7 @@ fun PhoneSetupContent(
                     val working = view.phase == SetupPhase.Working
                     if (assistFailed) {
                         Text(
-                            S.settings.phoneAssistFailed, Modifier.padding(start = 6.dp, end = 6.dp, bottom = 12.dp).testTag("setup-assist-failed"),
+                            assistWhy ?: S.settings.phoneAssistFailed, Modifier.padding(start = 6.dp, end = 6.dp, bottom = 12.dp).testTag("setup-assist-failed"),
                             style = EzerType.Caption, color = c.ink2,
                         )
                     }

@@ -7,6 +7,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Resources
 import android.graphics.Rect
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.provider.Settings
 import android.util.Log
@@ -31,6 +33,7 @@ internal object WirelessPairingNavigator {
     private const val MAX_SCROLLS = 10
     private const val MAX_ROW_NODES = 24
     private const val MAX_CLICK_ATTEMPTS = 2
+    private const val MAX_IDLE_CHECKS = 20
 
     private val developerTitles = setOf("Developer options")
     private val wirelessTitles = setOf("Wireless debugging")
@@ -44,11 +47,11 @@ internal object WirelessPairingNavigator {
         context: Context,
         layout: WirelessSetupLayout,
         onConfirmation: (Boolean) -> Unit,
-    ): Boolean = withContext(Dispatchers.Main.immediate) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return@withContext false
-        val service = ScreenAccessibility.instance.value ?: return@withContext false
+    ): AssistOutcome = withContext(Dispatchers.Main.immediate) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return@withContext AssistOutcome.NeedsComputer
+        val service = ScreenAccessibility.instance.value ?: return@withContext AssistOutcome.Stopped
         val pm = context.packageManager
-        val settings = trustedSettingsPackage(pm) ?: return@withContext false
+        val settings = trustedSettingsPackage(pm) ?: return@withContext AssistOutcome.SettingsClosed
         val settingsResources = runCatching { pm.getResourcesForApplication(settings) }.getOrNull()
         val developerLabels = developerTitles + settingsResources.strings(settings, "development_settings_title")
         val wirelessLabels = wirelessTitles + settingsResources.strings(settings, "enable_adb_wireless", "adb_wireless_settings")
@@ -61,6 +64,11 @@ internal object WirelessPairingNavigator {
         var pairingRowVisible = false
         var pairingAttempts = 0
         var scrolls = 0
+        var idle = 0
+        fun stoppedAt(): AssistOutcome = AssistOutcome.wireless(
+            enabled = runCatching { DeveloperSettings.wirelessDebugging(context.contentResolver) }.getOrNull(),
+            tapped = wirelessSwitchTapped, wifi = onWifi(context),
+        )
         withTimeoutOrNull(TIMEOUT_MS) {
             delay(CHECK_INTERVAL_MS)
             while (ScreenAccessibility.instance.value === service) {
@@ -68,7 +76,7 @@ internal object WirelessPairingNavigator {
                 val root = runCatching { window?.root }.getOrNull()
                 val foregroundPackage = root?.packageName?.toString()
                 if (settingsSeen && foregroundPackage != null && foregroundPackage != settings && foregroundPackage !in consentPackages) {
-                    return@withTimeoutOrNull false
+                    return@withTimeoutOrNull AssistOutcome.LeftSettings
                 }
                 val nodes = if (root != null && foregroundPackage == settings) {
                     settingsSeen = true
@@ -79,6 +87,7 @@ internal object WirelessPairingNavigator {
                 val hasDialog = nodes.any { it.isDialogControl() }
                 onConfirmation(hasDialog || foregroundPackage in consentPackages || settingsSeen && wirelessSwitchTapped && nodes.isEmpty())
                 if (nodes.isEmpty() || hasDialog) {
+                    idle = 0
                     pairingRowVisible = false
                     switchWindow = null
                     delay(CHECK_INTERVAL_MS)
@@ -105,6 +114,7 @@ internal object WirelessPairingNavigator {
                             continue
                         }
                         wirelessSwitchTapped = true
+                        idle = 0
                         val tapped = tapWirelessSwitch(service, toggle, settings)
                         Log.i("EzerPairing", "automatic wireless debugging switch tap accepted=$tapped")
                         delay(CHECK_INTERVAL_MS)
@@ -119,8 +129,8 @@ internal object WirelessPairingNavigator {
                     null
                 }
                 if (pairingRow != null && pairingRowVisible) {
-                    if (pairingRow.runAction(AccessibilityNodeInfo.ACTION_CLICK) || tapVisibleNode(service, pairingRow)) return@withTimeoutOrNull true
-                    if (++pairingAttempts == MAX_CLICK_ATTEMPTS) return@withTimeoutOrNull false
+                    if (pairingRow.runAction(AccessibilityNodeInfo.ACTION_CLICK) || tapVisibleNode(service, pairingRow)) return@withTimeoutOrNull AssistOutcome.Done
+                    if (++pairingAttempts == MAX_CLICK_ATTEMPTS) return@withTimeoutOrNull AssistOutcome.PairingRow
                 }
                 pairingRowVisible = pairingRow != null
 
@@ -128,6 +138,7 @@ internal object WirelessPairingNavigator {
                     if (wirelessRow != null || wirelessLabel != null) {
                         if (!listSwitch || enabled == true) {
                             wirelessAttempts++
+                            idle = 0
                             val opened = if (wirelessRow?.hasSeparateSwitch(settings, wirelessLabels) == true) {
                                 wirelessRow.runAction(AccessibilityNodeInfo.ACTION_CLICK)
                             } else if (layout != WirelessSetupLayout.Standard) {
@@ -139,17 +150,26 @@ internal object WirelessPairingNavigator {
                         val list = nodes.firstOrNull { it.isScrollable && it.canScrollForward() }
                         if (list != null) {
                             scrolls++
+                            idle = 0
                             if (!list.runAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)) scrolls = MAX_SCROLLS
                             delay(SCROLL_INTERVAL_MS)
                             continue
                         }
                     }
                 }
+                // A page that shows nothing to do for this long does not change by itself, so say so instead of using up the minute.
+                if (++idle >= MAX_IDLE_CHECKS) return@withTimeoutOrNull stoppedAt()
                 delay(CHECK_INTERVAL_MS)
             }
-            false
-        } ?: false
+            AssistOutcome.Stopped
+        } ?: stoppedAt()
     }
+
+    private fun onWifi(context: Context): Boolean = runCatching {
+        val network = context.getSystemService(ConnectivityManager::class.java)
+        @Suppress("DEPRECATION")
+        network.allNetworks.any { network.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true }
+    }.getOrDefault(true)
 
     private fun trustedSettingsPackage(pm: PackageManager): String? {
         val settings = SystemPickers.settingsPackage(pm) ?: return null

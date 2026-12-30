@@ -472,3 +472,19 @@ web_takeover_waiting:
   args: { reason: text }
 web_reason_security:
   text: "Security check"
+assist_settings_closed:
+  text: "Your phone did not open its Settings page. Follow the steps below."
+assist_left_settings:
+  text: "Setup stopped because another app came to the front. Try again and leave Settings open."
+assist_developer_options:
+  text: "Stopped at Developer options. Turn them on yourself, then continue here."
+assist_usb_debugging:
+  text: "Stopped at USB debugging. Turn it on yourself, then continue here."
+assist_wireless_row:
+  text: "Could not find Wireless debugging in Developer options. Open it yourself, then continue here."
+assist_wireless_switch:
+  text: "Your phone kept Wireless debugging off. Turn it on yourself and allow it on this network."
+assist_no_wifi:
+  text: "Wireless debugging needs Wi-Fi. Connect to a network, then try again."
+assist_pairing_row:
+  text: "Wireless debugging is on. Tap “Pair device with pairing code” to finish."
