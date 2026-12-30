@@ -1,44 +1,35 @@
 package com.shlok.ezer.settings.ui
 
-import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
-import com.shlok.ezer.ui.components.DrawnCheck
-import com.shlok.ezer.ui.components.keepsKeyboard
-import com.shlok.ezer.settings.setupInputs
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.os.Build
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import com.shlok.ezer.ui.components.EzerTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -46,71 +37,69 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.shlok.ezer.core.device.shell.BuiltinShellFailure
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.shlok.ezer.cap.phone.PhoneServices
+import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
+import com.shlok.ezer.cap.phone.setup.AssistOutcome
+import com.shlok.ezer.cap.phone.setup.DeveloperOptionsProfile
+import com.shlok.ezer.cap.phone.setup.DeveloperOptionsProfiles
+import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
+import com.shlok.ezer.cap.phone.setup.runAssistedDeveloperSetup
+import com.shlok.ezer.contracts.AccessibilityState
+import com.shlok.ezer.contracts.Onboarding
+import com.shlok.ezer.contracts.OnboardingStep
 import com.shlok.ezer.core.device.shell.BuiltinShellFix
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.core.device.shell.HelperRestart
 import com.shlok.ezer.core.device.shell.PairingCode
 import com.shlok.ezer.core.device.shell.PairingNotifyIssue
 import com.shlok.ezer.core.device.shell.PhoneSetupFlow
+import com.shlok.ezer.core.device.shell.SetupInputs
 import com.shlok.ezer.core.device.shell.SetupPhase
 import com.shlok.ezer.core.device.shell.SetupStep
 import com.shlok.ezer.core.device.shell.SetupView
 import com.shlok.ezer.core.device.shell.StepMark
-import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.settings.SystemStatus
-import com.shlok.ezer.cap.phone.PhoneServices
-import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
-import com.shlok.ezer.cap.phone.setup.DeveloperOptionsProfile
-import com.shlok.ezer.cap.phone.setup.DeveloperOptionsProfiles
-import com.shlok.ezer.cap.phone.setup.AssistOutcome
-import com.shlok.ezer.cap.phone.setup.runAssistedDeveloperSetup
-import com.shlok.ezer.ui.components.PageBackground
-import com.shlok.ezer.ui.components.GroupCard
-import com.shlok.ezer.ui.components.TopBar
-import com.shlok.ezer.ui.components.Hairline
-import com.shlok.ezer.ui.components.RowChevron
-import com.shlok.ezer.ui.components.BarIconButton
-import com.shlok.ezer.ui.components.ActionSheet
-import com.shlok.ezer.ui.components.SheetAction
-import com.shlok.ezer.ui.components.showNotice
-import com.shlok.ezer.ui.theme.EzerSize
-import com.shlok.ezer.ui.theme.EzerTheme
-import com.shlok.ezer.ui.theme.EzerIcons
-import com.shlok.ezer.ui.components.EzerButton
-import com.shlok.ezer.ui.components.ButtonKind
-import com.shlok.ezer.ui.components.ButtonSize
-import com.shlok.ezer.ui.components.ProgressDots
-import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.ui.theme.EzerShapes
-import androidx.compose.runtime.setValue
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import com.shlok.ezer.settings.setupInputs
 import com.shlok.ezer.settings.ui.models.refresh
-import com.shlok.ezer.contracts.Onboarding
-import com.shlok.ezer.contracts.OnboardingStep
-import com.shlok.ezer.core.device.shell.SetupInputs
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.device
 import com.shlok.ezer.strings.settings
+import com.shlok.ezer.ui.components.ActionSheet
+import com.shlok.ezer.ui.components.BarIconButton
+import com.shlok.ezer.ui.components.ButtonKind
+import com.shlok.ezer.ui.components.ButtonSize
+import com.shlok.ezer.ui.components.DrawnCheck
+import com.shlok.ezer.ui.components.EzerButton
+import com.shlok.ezer.ui.components.GroupCard
+import com.shlok.ezer.ui.components.PageBackground
+import com.shlok.ezer.ui.components.ProgressDots
+import com.shlok.ezer.ui.components.SheetAction
+import com.shlok.ezer.ui.components.TopBar
+import com.shlok.ezer.ui.components.showNotice
+import com.shlok.ezer.ui.theme.EzerIcons
+import com.shlok.ezer.ui.theme.EzerShapes
+import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.ui.theme.EzerType
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private val StepSetSaver = Saver<Set<SetupStep>, String>(
     save = { set -> set.joinToString(",") { it.name } },
@@ -382,7 +371,9 @@ data class AutoProgress(
     val usbDebugging: Boolean = false,
     val wirelessDebugging: Boolean = false,
     val computer: Boolean = false,
-)
+) {
+    val done: Int get() = listOf(developerOptions, usbDebugging, wirelessDebugging).takeWhile { it }.size
+}
 
 internal object SetupScreens {
     
@@ -478,54 +469,46 @@ fun PhoneSetupContent(
                     )
                 }
                 shown == SetupScreen.Start -> Centered(Modifier.weight(1f)) {
-                    Hero({ ArtTile(EzerIcons.Phone, dark = false) }, S.settings.phoneHeroTitle, S.settings.phoneHeroLead, Modifier.testTag("setup-start"))
+                    Hero({ SetupPhone(done = 0, active = 0) }, S.settings.phoneHeroTitle, S.settings.phoneHeroLead, Modifier.testTag("setup-start"))
                     if (accessibilityBlocked) BlockedCard(Modifier.padding(horizontal = 24.dp).padding(top = 20.dp))
                 }
                 shown == SetupScreen.Ready -> Centered(Modifier.weight(1f)) {
                     Hero(
-                        { ArtTile(EzerIcons.Check, dark = true) },
+                        { SetupPhone(done = 1, active = 1) },
                         if (view.canConfirmAccessibility) S.settings.phoneReadyTitle else S.settings.phoneHeroTitle,
                         S.settings.phoneReadyLead, Modifier.testTag("setup-ready"),
                     )
                 }
                 shown == SetupScreen.Running -> Centered(Modifier.weight(1f)) {
-                    Hero({ Ring() }, S.settings.phoneRunningTitle, null, Modifier.testTag("setup-running"))
+                    Hero({ SetupPhone(done = progress.done + 1, active = progress.done + 1) }, S.settings.phoneRunningTitle, null, Modifier.testTag("setup-running"))
                     RunList(progress, view.phase == SetupPhase.Working)
                 }
                 shown == SetupScreen.Computer -> ComputerStart(view, usbCommand!!, onCopyUsbCommand, Modifier.weight(1f))
                 else -> Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 4.dp, bottom = 16.dp)) {
                     val working = view.phase == SetupPhase.Working
-                    if (assistFailed) {
-                        Text(
-                            assistWhy ?: S.settings.phoneAssistFailed, Modifier.padding(start = 6.dp, end = 6.dp, bottom = 12.dp).testTag("setup-assist-failed"),
-                            style = EzerType.Caption, color = c.ink2,
+                    if (assistFailed) Notice(assistWhy ?: S.settings.phoneAssistFailed, "setup-assist-failed")
+                    val stage = if (working) SetupStep.Connect else view.current ?: SetupStep.Connect
+                    SetupRail(view, stage)
+                    StageChange(stage, view) { step, shown ->
+                        val busy = shown.phase == SetupPhase.Working
+                        StageTitle(step)
+                        if (step == SetupStep.Accessibility && step == shown.current && accessibilityBlocked) BlockedCard(Modifier.padding(top = 10.dp))
+                        if (shown.failure == null && shown.suspect == null && !busy && !shown.canConfirmAccessibility) LookFor(step)
+                        if (step == shown.current && !busy) CurrentStepBody(
+                            step, shown, onStepAction, onFailureFix, onAllowNotifications, onOpenPairingChannel, headsUpLowered, onOpenHeadsUp,
+                            onConfirmStep, onSubmit, onAppInfo, onSkipAccessibility, onRevisit, onDiagnostics, onConnectPort,
+                            assistPairing, assistAccessibility, assistDeveloperOptions, onManualDeveloperOptions,
+                            onAskUsb = if (usbCommand != null && !shown.usbFallback) onAskUsb else null,
                         )
+                        if (busy) WorkingLine(scanning)
+                        if (usbCommand != null && shown.usbFallback) UsbStartCard(shown.restart, usbCommand, onCopyUsbCommand)
                     }
-                    GroupCard {
+                    GroupCard(Modifier.padding(top = EzerTheme.dims.sectionGap)) {
                         view.order.forEachIndexed { index, step ->
-                            val mark = view.marks.getValue(step)
-                            val connecting = working && step == SetupStep.Connect
-                            val value = when (mark) {
-                                StepMark.Done -> PhoneSetupCopy.step(step).done
-                                StepMark.Skipped -> PhoneSetupCopy.ACCESSIBILITY_SKIPPED
-                                else -> null
-                            }
                             StepRow(
-                                step, index + 1, mark, expanded = step == view.current || connecting, first = index == 0, value = value,
+                                step, index + 1, view.marks.getValue(step), now = step == stage, first = index == 0,
                                 onClick = if (revisitable(step)) ({ onRevisit(step) }) else null,
-                            ) {
-                                if (step == SetupStep.Accessibility && step == view.current && accessibilityBlocked) BlockedCard(Modifier.padding(top = 10.dp))
-                                if (step == view.current) CurrentStepBody(
-                                    step, view, onStepAction, onFailureFix, onAllowNotifications, onOpenPairingChannel, headsUpLowered, onOpenHeadsUp,
-                                    onConfirmStep, onSubmit, onAppInfo, onSkipAccessibility, onRevisit, onDiagnostics, onConnectPort,
-                                    assistPairing, assistAccessibility, assistDeveloperOptions, onManualDeveloperOptions,
-                                    onAskUsb = if (usbCommand != null && !view.usbFallback) onAskUsb else null,
-                                )
-                                if (connecting) WorkingLine(scanning)
-                                if (usbCommand != null && view.usbFallback && (step == view.current || connecting)) {
-                                    UsbStartCard(view.restart, usbCommand, onCopyUsbCommand)
-                                }
-                            }
+                            )
                         }
                     }
                 }
@@ -610,45 +593,6 @@ private fun ArtTile(icon: ImageVector?, dark: Boolean) {
 }
 
 @Composable
-private fun Ring() {
-    val c = EzerTheme.colors
-    Box(Modifier.size(104.dp), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(Modifier.fillMaxSize(), color = c.ink, trackColor = c.hair, strokeWidth = 3.dp)
-        Icon(EzerIcons.Phone, null, Modifier.size(36.dp), tint = c.ink)
-    }
-}
-
-@Composable
-private fun RunList(p: AutoProgress, connecting: Boolean) {
-    val c = EzerTheme.colors
-    val items = buildList {
-        add(S.settings.phoneRunDev to p.developerOptions)
-        add(S.settings.phoneRunUsb to p.usbDebugging)
-        if (p.computer) add(S.settings.phoneRunComputer to false)
-        else {
-            add(S.settings.phoneRunWireless to (p.wirelessDebugging || connecting))
-            add(S.settings.phoneRunConnect to false)
-        }
-    }
-    val current = items.indexOfFirst { !it.second }
-    Column(Modifier.padding(top = 26.dp).width(220.dp).testTag("setup-run-list"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        items.forEachIndexed { i, (label, done) ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
-                    when {
-                        done -> DoneDot(20.dp)
-                        i == current -> CircularProgressIndicator(Modifier.size(16.dp), color = c.ink, strokeWidth = 2.dp)
-                        else -> Box(Modifier.size(18.dp).border(1.5.dp, c.ink3.copy(alpha = 0.6f), CircleShape))
-                    }
-                }
-                Spacer(Modifier.width(12.dp))
-                Text(label, style = EzerType.Body, color = if (done || i == current) c.ink else c.ink3)
-            }
-        }
-    }
-}
-
-@Composable
 private fun WaitLine(text: String) {
     Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).testTag("setup-waiting"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
         CircularProgressIndicator(Modifier.size(13.dp), color = EzerTheme.colors.ink2, strokeWidth = 2.dp)
@@ -723,292 +667,4 @@ internal fun UsbStartCard(restart: HelperRestart, command: String, onCopy: () ->
         Text(body, Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink2)
         CommandBlock(command, onCopy, Modifier.padding(top = 10.dp))
     }
-}
-
-@Composable
-private fun StepRow(
-    step: SetupStep,
-    number: Int,
-    mark: StepMark,
-    expanded: Boolean,
-    first: Boolean,
-    value: String?,
-    onClick: (() -> Unit)?,
-    body: @Composable () -> Unit,
-) {
-    val c = EzerTheme.colors
-    val title = PhoneSetupCopy.step(step).title
-    Column(Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).testTag("setup-step-${step.name}")) {
-        if (!first) Hairline(start = 60.dp)
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = EzerSize.RowMin).padding(horizontal = EzerTheme.rowInset),
-            verticalAlignment = if (expanded) Alignment.Top else Alignment.CenterVertically,
-        ) {
-            StepMarker(number, mark, expanded)
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f).padding(vertical = if (expanded) 15.dp else 11.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        title, Modifier.weight(1f), style = if (expanded) EzerType.BodyStrong else EzerType.Body,
-                        color = if (mark == StepMark.Todo || mark == StepMark.Skipped) c.ink3 else c.ink,
-                    )
-                    value?.let { Text(it, Modifier.padding(start = 12.dp), style = EzerType.Caption, color = c.ink3) }
-                    if (onClick != null) {
-                        Spacer(Modifier.width(10.dp))
-                        RowChevron()
-                    }
-                }
-                body()
-            }
-        }
-    }
-}
-
-private class StepAction(val text: String, val tag: String, val primary: Boolean, val onClick: () -> Unit)
-
-@Composable
-private fun CurrentStepBody(
-    step: SetupStep,
-    view: SetupView,
-    onStepAction: (SetupStep) -> Unit,
-    onFailureFix: (BuiltinShellFix) -> Unit,
-    onAllowNotifications: () -> Unit,
-    onOpenPairingChannel: () -> Unit,
-    headsUpLowered: Boolean,
-    onOpenHeadsUp: () -> Unit,
-    onConfirmStep: (SetupStep) -> Unit,
-    onSubmit: (String, Int?) -> Unit,
-    onAppInfo: () -> Unit,
-    onSkipAccessibility: () -> Unit,
-    onRevisit: (SetupStep?) -> Unit,
-    onDiagnostics: (() -> Unit)?,
-    onConnectPort: ((Int) -> Unit)?,
-    assistPairing: Boolean,
-    assistAccessibility: Boolean,
-    assistDeveloperOptions: Boolean,
-    onManualDeveloperOptions: () -> Unit,
-    onAskUsb: (() -> Unit)?,
-) {
-    val c = EzerTheme.colors
-    val copy = PhoneSetupCopy.step(step)
-    if (view.canConfirmAccessibility && step == SetupStep.Accessibility) {
-        BodyText(S.settings.phoneStepA11yConfirmBody)
-        StepActions(listOf(StepAction(PhoneSetupCopy.TURNED_ON_NEXT, "setup-confirm", true) { onConfirmStep(step) }))
-        return
-    }
-    val actions = mutableListOf<StepAction>()
-    var manualOpen by rememberSaveable(step) { mutableStateOf(false) }
-    view.failure?.let { f ->
-        val fc = PhoneSetupCopy.failure(f.reason)
-        Column(Modifier.padding(top = 8.dp).fillMaxWidth().background(c.badSoft, EzerShapes.Chip).padding(horizontal = 12.dp, vertical = 9.dp)) {
-            Text(fc.title, style = EzerType.BodyStrong, color = c.bad)
-            Text(fc.body, Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink2)
-        }
-        if (f.fix != BuiltinShellFix.RunUsbCommand || !view.usbFallback) {
-            actions += StepAction(PhoneSetupCopy.fixLabel(f.fix), "setup-fix", true) { onFailureFix(f.fix) }
-        }
-        if (view.phase == SetupPhase.Failed) onDiagnostics?.let { actions += StepAction(PhoneSetupCopy.DIAGNOSTICS, "setup-diagnostics-failed", false, it) }
-    }
-    view.suspect?.let { s ->
-        Notice(PhoneSetupCopy.suspect(s), "setup-suspect")
-        actions += StepAction(PhoneSetupCopy.goBackTo(s.step), "setup-suspect-back", view.failure == null) { onRevisit(s.step) }
-    }
-    val fixNotificationsFirst = step == SetupStep.PairingCode && view.needsNotifications && !view.autoRead
-    if (step == SetupStep.PairingCode) {
-        when (view.notifyIssue) {
-            PairingNotifyIssue.NotificationsOff -> {
-                Notice(PhoneSetupCopy.NEED_NOTIFICATIONS, null)
-                actions += StepAction(PhoneSetupCopy.ALLOW_NOTIFICATIONS, "setup-notify-fix", fixNotificationsFirst, onAllowNotifications)
-            }
-            PairingNotifyIssue.ChannelOff -> {
-                Notice(PhoneSetupCopy.PAIRING_CHANNEL_OFF, null)
-                actions += StepAction(PhoneSetupCopy.OPEN_PAIRING_CHANNEL, "setup-notify-fix", fixNotificationsFirst, onOpenPairingChannel)
-            }
-            PairingNotifyIssue.NotHeadsUp -> if (!view.autoRead) {
-                Notice(PhoneSetupCopy.PAIRING_LOWERED, "setup-pairing-lowered")
-                actions += StepAction(PhoneSetupCopy.OPEN_HEADS_UP, "setup-pairing-lowered-open", false, onOpenPairingChannel)
-            }
-            null -> Unit
-        }
-        if (headsUpLowered && !view.needsNotifications) {
-            Notice(PhoneSetupCopy.HEADS_UP_LOWERED, "setup-heads-up")
-            actions += StepAction(PhoneSetupCopy.OPEN_HEADS_UP, "setup-heads-up-open", false, onOpenHeadsUp)
-        }
-    }
-
-    val assistedDeveloper = assistDeveloperOptions && step == SetupStep.DeveloperOptions
-    val a11y = step == SetupStep.Accessibility
-    when {
-        step == SetupStep.PairingCode && (assistPairing || view.autoRead) -> BodyText(
-            if (assistPairing) S.settings.phoneStepPairAssistedBody else PhoneSetupCopy.AUTO_READ_HINT, "setup-pairing-hint",
-        )
-        step == SetupStep.PairingCode -> NotifyGuide()
-        a11y && assistAccessibility -> BodyText(S.settings.phoneStepA11yAssistedBody)
-        assistedDeveloper -> BodyText(S.settings.phoneStepDevAssistedBody)
-        assistPairing && step == SetupStep.WirelessDebugging -> BodyText(S.settings.phoneStepWirelessAssistedBody)
-        step == SetupStep.Connect && view.failure != null -> Unit
-        else -> BodyText(copy.body)
-    }
-    if (step == SetupStep.PairingCode && view.portFound && !view.autoRead) {
-        Text(PhoneSetupCopy.PORT_FOUND, Modifier.padding(top = 4.dp), style = EzerType.Caption, color = c.ok)
-    }
-
-    val skipFirst = a11y && !assistAccessibility
-    if (skipFirst) actions += StepAction(PhoneSetupCopy.ACCESSIBILITY_SKIP, "setup-skip-a11y", true, onSkipAccessibility)
-    val ownAction = copy.action
-    if (view.failure == null && ownAction != null) {
-        val action = when {
-            assistedDeveloper -> S.settings.phoneStepDevAssistedAction
-            assistPairing -> S.settings.phonePairAssistedAction
-            else -> ownAction
-        }
-        actions += StepAction(action, "setup-action", !skipFirst && !fixNotificationsFirst) { onStepAction(step) }
-        if (assistedDeveloper) actions += StepAction(PhoneSetupCopy.DEV_MANUAL, "setup-dev-manual", false, onManualDeveloperOptions)
-    }
-    if (a11y && view.showAppInfo) actions += StepAction(PhoneSetupCopy.APP_INFO, "setup-app-info", false, onAppInfo)
-    if (a11y && !skipFirst) actions += StepAction(PhoneSetupCopy.ACCESSIBILITY_SKIP_MANUAL, "setup-skip-a11y", false, onSkipAccessibility)
-    if (step in PhoneSetupFlow.CONFIRMABLE) actions += StepAction(PhoneSetupCopy.TURNED_ON_NEXT, "setup-confirm", false) { onConfirmStep(step) }
-    if (step == SetupStep.PairingCode) actions += StepAction(PhoneSetupCopy.MANUAL_TOGGLE, "setup-manual", false) { manualOpen = !manualOpen }
-    if (view.revisiting) actions += StepAction(PhoneSetupCopy.REVISIT_BACK, "setup-revisit-back", false) { onRevisit(null) }
-    StepActions(actions)
-    if (step == SetupStep.WirelessDebugging) onAskUsb?.let { AskLink(PhoneSetupCopy.USB_ASK, "setup-usb-ask", it) }
-
-    if (step == SetupStep.PairingCode && manualOpen) ManualCode(askPort = !view.portFound, onSubmit = onSubmit)
-    if (step == SetupStep.Connect && view.failure?.reason == BuiltinShellFailure.ConnectFailed) onConnectPort?.let { ConnectPort(it) }
-    Trouble(PhoneSetupCopy.trouble(step, assistedDeveloper, view.autoRead))
-}
-
-@Composable
-private fun BodyText(text: String, tag: String? = null) {
-    Text(text, Modifier.padding(top = 6.dp).then(if (tag != null) Modifier.testTag(tag) else Modifier), style = EzerType.Caption, color = EzerTheme.colors.ink2)
-}
-
-@Composable
-private fun Notice(text: String, tag: String?) {
-    Text(
-        text,
-        Modifier.padding(top = 8.dp).fillMaxWidth().background(EzerTheme.colors.warnSoft, EzerShapes.Chip)
-            .padding(horizontal = 12.dp, vertical = 9.dp).then(if (tag != null) Modifier.testTag(tag) else Modifier),
-        style = EzerType.Caption, color = EzerTheme.colors.ink,
-    )
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun StepActions(actions: List<StepAction>) {
-    if (actions.isEmpty()) return
-    val c = EzerTheme.colors
-    val primary = actions.firstOrNull { it.primary }
-    val ordered = listOfNotNull(primary) + actions.filter { it !== primary }
-    FlowRow(
-        Modifier.padding(top = 14.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        ordered.forEach { a ->
-            EzerButton(
-                a.text, a.onClick, Modifier.testTag(a.tag),
-                kind = if (a === primary) ButtonKind.Primary else ButtonKind.Tonal, size = ButtonSize.Medium,
-            )
-        }
-    }
-}
-
-@Composable
-private fun AskLink(text: String, tag: String, onClick: () -> Unit) {
-    val c = EzerTheme.colors
-    Row(Modifier.padding(top = 10.dp).heightIn(min = 36.dp).clickable(onClick = onClick).testTag(tag), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, style = EzerType.Caption, color = c.ink2)
-        Spacer(Modifier.width(6.dp))
-        RowChevron()
-    }
-}
-
-@Composable
-private fun Trouble(lines: List<String>) {
-    if (lines.isEmpty()) return
-    val c = EzerTheme.colors
-    var open by rememberSaveable(lines) { mutableStateOf(false) }
-    Text(
-        PhoneSetupCopy.TROUBLE, Modifier.padding(top = 6.dp).clickable { open = !open }.padding(vertical = 4.dp).testTag("setup-trouble"),
-        style = EzerType.Hint, color = c.ink3,
-    )
-    if (!open) return
-    lines.forEach { Text("· $it", Modifier.padding(top = 2.dp), style = EzerType.Hint, color = c.ink2) }
-}
-
-@Composable
-private fun ManualCode(askPort: Boolean, onSubmit: (String, Int?) -> Unit) {
-    var code by rememberSaveable { mutableStateOf("") }
-    var port by rememberSaveable { mutableStateOf("") }
-    var error by remember { mutableStateOf<String?>(null) }
-    Text(PhoneSetupCopy.MANUAL_HINT, Modifier.padding(top = 4.dp), style = EzerType.Hint, color = EzerTheme.colors.ink3)
-    EzerTextField(
-        code, { code = it; error = null }, Modifier.fillMaxWidth().padding(top = 6.dp).keepsKeyboard().testTag("setup-code"),
-        label = { Text(PhoneSetupCopy.CODE_LABEL) }, singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-    )
-    if (askPort) {
-        EzerTextField(
-            port, { port = it; error = null }, Modifier.fillMaxWidth().padding(top = 6.dp).keepsKeyboard().testTag("setup-port"),
-            label = { Text(PhoneSetupCopy.PORT_LABEL) }, supportingText = { Text(PhoneSetupCopy.PORT_HINT) }, singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        )
-    }
-    error?.let { Text(it, Modifier.padding(top = 4.dp), style = EzerType.Hint, color = EzerTheme.colors.bad) }
-    PillButton(PhoneSetupCopy.SUBMIT, primary = true, tag = "setup-submit") {
-        val c = PairingCode.normalize(code)
-        val p = if (askPort && port.isNotBlank()) PairingCode.port(port) else null
-        error = when {
-            c == null -> PhoneSetupCopy.CODE_INVALID
-            askPort && port.isNotBlank() && p == null -> PhoneSetupCopy.PORT_INVALID
-            else -> null
-        }
-        if (error == null && c != null) onSubmit(c, p)
-    }
-}
-
-internal object ConnectPortInput {
-    fun parse(text: String): Int? {
-        val tail = text.substringAfterLast(':')
-        val digits = tail.filterNot { it.isWhitespace() }
-        return PairingCode.port(digits)
-    }
-}
-
-@Composable
-private fun ConnectPort(onConnect: (Int) -> Unit) {
-    var port by rememberSaveable { mutableStateOf("") }
-    var invalid by remember { mutableStateOf(false) }
-    EzerTextField(
-        port, { port = it; invalid = false }, Modifier.fillMaxWidth().padding(top = 10.dp).keepsKeyboard().testTag("setup-connect-port"),
-        label = { Text(PhoneSetupCopy.CONNECT_PORT_LABEL) },
-        supportingText = { Text(if (invalid) PhoneSetupCopy.PORT_INVALID else PhoneSetupCopy.CONNECT_PORT_HINT, color = if (invalid) EzerTheme.colors.bad else EzerTheme.colors.ink3) },
-        singleLine = true, isError = invalid,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-    )
-    PillButton(PhoneSetupCopy.CONNECT_PORT_SUBMIT, primary = false, tag = "setup-connect-port-submit") {
-        val p = ConnectPortInput.parse(port)
-        invalid = p == null
-        if (p != null) onConnect(p)
-    }
-}
-
-@Composable
-private fun WorkingLine(scanning: Boolean) {
-    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        CircularProgressIndicator(Modifier.size(14.dp), color = EzerTheme.colors.accent, strokeWidth = 2.dp)
-        Text(
-            if (scanning) PhoneSetupCopy.SCANNING_PORTS else PhoneSetupCopy.WORKING, Modifier.testTag("setup-working"),
-            style = EzerType.Caption, color = EzerTheme.colors.ink2,
-        )
-    }
-}
-
-@Composable
-private fun PillButton(text: String, primary: Boolean, tag: String? = null, onClick: () -> Unit) {
-    EzerButton(
-        text, onClick, Modifier.padding(top = 10.dp).then(if (tag != null) Modifier.testTag(tag) else Modifier),
-        kind = if (primary) ButtonKind.Primary else ButtonKind.Tonal, size = ButtonSize.Small,
-    )
 }

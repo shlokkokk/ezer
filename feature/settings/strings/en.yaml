@@ -962,6 +962,20 @@ phone_running_title:
   text: "Setting up"
 phone_running_stop:
   text: "Stop, I’ll do it myself"
+phone_set_up_action:
+  text: "Set it up"
+phone_step_of:
+  text: "Step {step} of {all}"
+  args: { step: number, all: number }
+phone_look_for:
+  text: "In Android’s settings, look for {name}"
+  args: { name: text }
+phone_look_build:
+  text: "Build number"
+phone_look_seven_times:
+  text: "Tap 7 times"
+phone_look_pair:
+  text: "Pair device with pairing code"
 phone_run_dev:
   text: "Developer options"
 phone_run_usb:
