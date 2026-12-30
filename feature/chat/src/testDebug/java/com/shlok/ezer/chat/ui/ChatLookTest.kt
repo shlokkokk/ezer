@@ -210,6 +210,16 @@ class ChatLookTest {
 
     @Test fun appsLargeText() = looks("chat-drawer-apps-large-text", GalleryLook(largeText = true), ::showApps, board())
 
+    /** A long line, as other languages have them, makes every tile taller and is never cut. */
+    @Test fun longLinesInTheTilesCanBeRead() {
+        val long = BoardFacts(mapOf("plans" to "Next: Wednesday at 11:30 in the evening", "channels" to "Telegram, Discord, Slack and two more that are not connected yet"))
+        compose.setContent { GalleryFrame(GalleryLook()) { board(long)() } }
+        showApps()
+        compose.assertForEveryone()
+        val heights = listOf("calls", "plans", "miniapps", "files").map { compose.onNodeWithTag("drawer-$it").fetchSemanticsNode().size.height }
+        assertEquals(1, heights.toSet().size)
+    }
+
     @Test fun appsRightToLeft() = looks("chat-drawer-apps-rtl", GalleryLook(rightToLeft = true), ::showApps, board())
 
     @Test @Config(qualifiers = "w800dp-h360dp-land")

@@ -56,7 +56,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -107,12 +108,20 @@ private fun BoardTiles(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val columns = boardColumns(maxWidth.value, density.fontScale)
     val slots = remember(order.size, columns) { boardSlots(order.size, columns) }
-    val measure = remember(density, maxWidth, columns) {
+    val measurer = rememberTextMeasurer()
+    val texts = entries.values.map { it.short to (facts[it.key] ?: it.about) }
+    // As tall as the longest text needs at this width, in every language and letter size. All of a kind are equal, so nothing jumps while one is carried.
+    val measure = remember(density, maxWidth, columns, texts) {
         with(density) {
-            val words = TileName.lineHeight.toPx() + TileLine.lineHeight.toPx() + 2.dp.toPx()
-            val flat = words + (TileInner * 2 + BoardGap).toPx()
-            val tile = if (columns == 1) flat else flat + (TileIcon + TileBetween).toPx()
-            BoardSize(maxWidth.toPx() / columns, tile, words + (RowInner * 2 + BoardGap).toPx(), SectionText.lineHeight.toPx() + 22.dp.toPx())
+            fun words(width: Dp) = texts.maxOfOrNull { (name, about) ->
+                val room = Constraints(maxWidth = width.roundToPx().coerceAtLeast(1))
+                measurer.measure(name, TileName, constraints = room).size.height + measurer.measure(about, TileLine, constraints = room).size.height
+            }.let { (it ?: 0) + 2.dp.toPx() }
+            val besideIcon = TileIcon + TileBesideIcon
+            val tile = if (columns == 1) maxOf(words(maxWidth - BoardGap - 28.dp - besideIcon), TileIcon.toPx()) + (TileInner * 2 + BoardGap).toPx()
+            else words(maxWidth / columns - BoardGap - TileInner * 2) + (TileInner * 2 + BoardGap + TileIcon + TileBetween).toPx()
+            val row = maxOf(words(maxWidth - BoardGap - 12.dp - besideIcon), TileIcon.toPx()) + (RowInner * 2 + BoardGap).toPx()
+            BoardSize(maxWidth.toPx() / columns, tile + 1f, row + 1f, SectionText.lineHeight.toPx() + 22.dp.toPx())
         }
     }
     var held by remember { mutableStateOf<String?>(null) }
@@ -246,9 +255,9 @@ private fun Tile(entry: DrawerEntry, fact: String?, flat: Boolean, pressed: Bool
     val icon = @Composable { Icon(entry.icon, null, Modifier.size(TileIcon), tint = if (fact != null) c.accent else c.ink) }
     val words = @Composable { at: Modifier ->
         Column(at) {
-            Text(entry.short, style = TileName, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(entry.short, style = TileName, color = c.ink)
             Spacer(Modifier.height(2.dp))
-            Text(fact ?: entry.about, style = TileLine, color = if (fact != null) c.ink2 else c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(fact ?: entry.about, style = TileLine, color = if (fact != null) c.ink2 else c.ink3)
         }
     }
     Box(
@@ -265,7 +274,7 @@ private fun Tile(entry: DrawerEntry, fact: String?, flat: Boolean, pressed: Bool
         },
     ) {
         Crossfade(flat, animationSpec = EzerMotion.quick(EzerTheme.reduceMotion), label = "tile-shape") { isFlat ->
-            if (isFlat) Row(Modifier.fillMaxSize().padding(horizontal = 6.dp + 8.dp * boxed()), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+            if (isFlat) Row(Modifier.fillMaxSize().padding(horizontal = 6.dp + 8.dp * boxed()), Arrangement.spacedBy(TileBesideIcon), Alignment.CenterVertically) {
                 icon()
                 words(Modifier.weight(1f))
             } else Column(Modifier.fillMaxSize().padding(TileInner), Arrangement.spacedBy(TileBetween)) {
@@ -282,5 +291,6 @@ private val TileInner = 14.dp
 private val RowInner = 4.dp
 private val TileIcon = 24.dp
 private val TileBetween = 12.dp
+private val TileBesideIcon = 14.dp
 private val TileName = EzerType.Value.copy(fontWeight = FontWeight.Medium)
 private val TileLine = EzerType.Hint
