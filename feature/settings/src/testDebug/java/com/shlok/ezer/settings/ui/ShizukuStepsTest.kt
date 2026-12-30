@@ -48,7 +48,7 @@ class ShizukuStepsTest {
     private val taps = mutableListOf<String>()
     private val actions = ShizukuActions(
         onGet = { taps += "get" }, onOpen = { taps += "open" }, onWirelessDebugging = { taps += "wireless" },
-        onAllow = { taps += "allow" }, onRetry = { taps += "retry" }, onGuide = { taps += "guide" },
+        onStart = { taps += "start" }, onSetUp = { taps += "setup" }, onAllow = { taps += "allow" }, onRetry = { taps += "retry" }, onGuide = { taps += "guide" },
     )
     private var status by mutableStateOf(status(none, BuiltinShellStatus.NotPaired))
 
@@ -95,8 +95,13 @@ class ShizukuStepsTest {
 
         status = status(installed, BuiltinShellStatus.NotPaired)
         compose.onNodeWithTag("shizuku-get").assertDoesNotExist()
+        tap("shizuku-setup-auto")
+        compose.onNodeWithTag("shizuku-open").assertDoesNotExist()
+        tap("shizuku-by-hand")
         tap("shizuku-open")
         tap("shizuku-wireless")
+        status = status(installed, BuiltinShellStatus.Running)
+        tap("shizuku-start-auto")
 
         status = status(running, BuiltinShellStatus.NotPaired)
         tap("shizuku-allow")
@@ -109,7 +114,7 @@ class ShizukuStepsTest {
         status = status(allowed, BuiltinShellStatus.Running)
         compose.onNodeWithText(S.settings.phoneShizukuStepConnected).assertExists()
         compose.onNodeWithTag("shizuku-guide").assertDoesNotExist()
-        assertEquals(listOf("get", "guide", "open", "wireless", "allow", "retry"), taps)
+        assertEquals(listOf("get", "guide", "setup", "open", "wireless", "start", "allow", "retry"), taps)
     }
 
     @Test
@@ -124,6 +129,8 @@ class ShizukuStepsTest {
     fun startingItIsExplainedStepByStep() {
         status = status(installed, BuiltinShellStatus.NotPaired)
         show()
+        picture("shizuku-start-auto")
+        tap("shizuku-by-hand")
         compose.onNodeWithTag("shizuku-open").assertExists()
         picture("shizuku-start")
     }

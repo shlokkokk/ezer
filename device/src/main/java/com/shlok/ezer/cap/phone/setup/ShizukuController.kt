@@ -21,7 +21,7 @@ import rikka.shizuku.Shizuku
 
 /**
  * Pure official Shizuku API integration for starting and stopping the Shizuku user service.
- * Never uses reflection into private Shizuku internals and never attempts to start Shizuku itself.
+ * Never uses reflection into private Shizuku internals. Starting Shizuku is a separate tap, see [ShizukuStarter].
  */
 class ShizukuController internal constructor(
     private val bridge: Bridge,
@@ -53,6 +53,7 @@ class ShizukuController internal constructor(
         fun addBinderDeadListener(listener: Shizuku.OnBinderDeadListener)
         fun addRequestPermissionResultListener(listener: Shizuku.OnRequestPermissionResultListener)
         fun openShizukuApp(context: Context?): Boolean
+        fun files(): ShizukuStarter.Files? = null
     }
 
     private val lock = Any()
@@ -212,6 +213,14 @@ class ShizukuController internal constructor(
         }
     }
 
+    /** Shizuku's own window that asks the user. Nothing when it has been answered. */
+    fun askPermission() {
+        val now = refresh()
+        if (now.running && !now.permissionGranted) runCatching { bridge.requestPermission(REQUEST_CODE) }
+    }
+
+    internal fun files(): ShizukuStarter.Files? = bridge.files()
+
     fun openGrantPermissionOrApp(activityOrContext: Context): Boolean = openGrantOrApp(activityOrContext)
 
     internal fun openGrantOrApp(activityOrContext: Context?): Boolean {
@@ -247,6 +256,12 @@ class ShizukuController internal constructor(
             }
             true
         }.getOrDefault(false)
+
+        override fun files(): ShizukuStarter.Files? = runCatching {
+            @Suppress("DEPRECATION")
+            val info = app.packageManager.getApplicationInfo(SHIZUKU_PACKAGE, 0)
+            ShizukuStarter.Files("${info.nativeLibraryDir}/libshizuku.so", info.sourceDir)
+        }.getOrNull()
 
         override fun pingBinder(): Boolean = Shizuku.pingBinder()
 

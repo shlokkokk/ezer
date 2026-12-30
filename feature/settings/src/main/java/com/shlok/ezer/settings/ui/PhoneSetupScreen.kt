@@ -205,7 +205,6 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
         if (!view.revisiting && assistAvailable) startAssistedSetup(service)
     }
 
-    
     fun startAssist() {
         val service = ScreenAccessibility.instance.value ?: return openAccessibility()
         assistStop = null
@@ -289,7 +288,8 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
     }
     val close = {
         navigation?.cancel()
-        if (view.phase == SetupPhase.Guide || view.phase == SetupPhase.Failed) pairing.end() else pairing.cancelRepair()
+        val left = view.phase == SetupPhase.Guide || view.phase == SetupPhase.Failed
+        if (left) { pairing.end(); phone.shellManager.shizukuStarter.forget() } else pairing.cancelRepair()
         onClose()
     }
     BackHandler(onBack = close)

@@ -201,6 +201,7 @@ fun SettingsScreen(
     LaunchedEffect(Unit) { webSearch = withContext(Dispatchers.IO) { searchSettings.get() } }
     val searchWrites = remember { Dispatchers.IO.limitedParallelism(1) }
     val flags = remember { FeatureFlags.get(context) }
+    val shizukuStart by shellManager.shizukuStarter.state.collectAsStateWithLifecycle()
     var splashSkip by remember { mutableStateOf(flags.splashSkip()) }
     val phonePause by remember { flags.phonePauseChanges() }.collectAsStateWithLifecycle(remember { flags.phonePause() })
     var operatingPace by remember { mutableStateOf(flags.operatingPace()) }
@@ -343,6 +344,9 @@ fun SettingsScreen(
                     context.showNotice(PhoneSetupCopy.USB_COPIED)
                 },
                 shizukuActions = ShizukuActions(
+                    onStart = shellManager::startShizuku,
+                    onSetUp = { shellManager.startShizuku(); onFix(Fix.OpenPhoneSetup) },
+                    start = shizukuStart,
                     onGet = { slots.onOpenUrl(SHIZUKU_SITE_URL) },
                     onOpen = { if (!shellManager.shizuku.openShizukuApp(context)) slots.onOpenUrl(SHIZUKU_SETUP_GUIDE_URL) },
                     onWirelessDebugging = { onFix(Fix.OpenWirelessDebugging) },

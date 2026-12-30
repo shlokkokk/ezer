@@ -45,6 +45,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
@@ -126,6 +127,18 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
 
     
     val usbScript = UsbStartScript(app, hub)
+
+    val shizukuStarter: ShizukuStarter by lazy {
+        ShizukuStarter(
+            installed = shizuku::files,
+            running = { refreshShizuku().running },
+            connected = { hub.shell.value != null },
+            run = { command -> withTimeoutOrNull(SHIZUKU_START_MS) { commandRunner.exec(command) } },
+            onStarted = shizuku::askPermission,
+        ).also { starter -> scope.launch { hub.shell.filterNotNull().collect { starter.onConnected() } } }
+    }
+
+    fun startShizuku() { scope.launch { shizukuStarter.start() } }
 
     
     fun need() {
@@ -394,6 +407,7 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
         const val MIN_SDK = Build.VERSION_CODES.S
         private const val PREFS = "builtin_shell"
         private const val SHIZUKU_COMMAND_WAIT_MS = 5_000L
+        private const val SHIZUKU_START_MS = 10_000L
         
         private const val PAIRING_TAG = "EzerPairing"
         private const val TAG = "EzerBuiltinShell"

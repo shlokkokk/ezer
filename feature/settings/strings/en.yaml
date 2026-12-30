@@ -857,6 +857,20 @@ phone_shizuku_get:
   text: "Get Shizuku"
 phone_shizuku_step_start:
   text: "Start Shizuku"
+phone_shizuku_start_for_me:
+  text: "Ezer can start it now. No second pairing."
+phone_shizuku_set_up_for_me:
+  text: "Ezer connects phone control first, then starts Shizuku."
+phone_shizuku_starting:
+  text: "Starting Shizuku…"
+phone_shizuku_start_failed:
+  text: "Shizuku did not start. Try again, or start it yourself."
+phone_shizuku_start_action:
+  text: "Start Shizuku"
+phone_shizuku_set_up_action:
+  text: "Set it up for me"
+phone_shizuku_by_hand:
+  text: "Do it myself"
 phone_shizuku_start_wireless:
   text: "1. Stay on Wi-Fi. In Android’s Developer options, turn on Wireless debugging."
 phone_shizuku_start_pair:
