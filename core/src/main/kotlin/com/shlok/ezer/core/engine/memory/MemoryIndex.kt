@@ -48,6 +48,8 @@ class MemoryIndex(private val items: List<MemoryItem>) {
         val item: MemoryItem,
         val tf: Map<String, Int>,
         val keywordTerms: Set<String>,
+        /** Each keyword as written, with its terms. */
+        val keywords: List<Pair<String, List<String>>>,
         val length: Int,
     )
 
@@ -58,15 +60,12 @@ class MemoryIndex(private val items: List<MemoryItem>) {
             counts[t] = (counts[t] ?: 0) + 1
             len++
         }
-        val kw = HashSet<String>()
-        for (k in item.keywords) {
-            for (t in Tokenize.terms(k, withUnigrams = false)) {
-                counts[t] = (counts[t] ?: 0) + KEYWORD_TF
-                kw.add(t)
-                len += KEYWORD_TF
-            }
+        val keywords = item.keywords.map { it.lowercase() to Tokenize.terms(it.lowercase(), withUnigrams = false) }
+        for (t in keywords.flatMap { it.second }) {
+            counts[t] = (counts[t] ?: 0) + KEYWORD_TF
+            len += KEYWORD_TF
         }
-        Doc(item, counts, kw, len)
+        Doc(item, counts, keywords.flatMapTo(HashSet()) { it.second }, keywords, len)
     }
 
     fun search(query: String, limit: Int, includePending: Boolean = false): List<Pair<MemoryItem, Double>> =
@@ -86,7 +85,8 @@ class MemoryIndex(private val items: List<MemoryItem>) {
         if (eligible.isEmpty()) return emptyList()
 
         val qTerms = Tokenize.terms(query, withUnigrams = true).filterNot { it in STOP_TERMS }.distinct()
-        val words = query.trim().lowercase().split(SPACE).filter { it.isNotEmpty() }
+        val asked = query.lowercase()
+        val words = asked.trim().split(SPACE).filter { it.isNotEmpty() }
         if (qTerms.isEmpty() && (!literal || words.isEmpty())) return emptyList()
 
         val df = HashMap<String, Int>()
@@ -107,7 +107,8 @@ class MemoryIndex(private val items: List<MemoryItem>) {
                 doc.item.content.contains(w, ignoreCase = true) ||
                     doc.item.keywords.any { it.contains(w, ignoreCase = true) }
             }
-            val keywordHit = matched.any { it in doc.keywordTerms }
+            // The whole keyword, not one word of it: "new" is no reason to bring up New York.
+            val keywordHit = doc.keywords.any { (keyword, terms) -> keyword in asked || terms.isNotEmpty() && qTerms.containsAll(terms) }
             val nonUnigram = matched.filterNot { Tokenize.isUnigram(it) }
             val singleRareKeyword = nonUnigram.size == 1 &&
                 (df[nonUnigram[0]] ?: 0) == 1 &&

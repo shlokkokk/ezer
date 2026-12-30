@@ -180,7 +180,7 @@ class MemoryUnitTest {
     }
 
     @Test
-    fun `memory store reloadIfNeeded stays unavailable when migration save fails`() {
+    fun `memory store is readable when an old pending item cannot be written back`() {
         val pending = MemoryItem(
             id = "p1",
             kind = MemoryKind.fact,
@@ -199,8 +199,8 @@ class MemoryUnitTest {
         }
         var seq = 0
         val store = MemoryStore(persistence, clock = { 1L }, ids = { "id-${++seq}" })
-        assertFalse(store.available)
-        assertTrue(store.items.value.isEmpty())
+        assertTrue(store.available)
+        assertEquals(listOf(MemoryStatus.active), store.items.value.map { it.status })
     }
 
     @Test

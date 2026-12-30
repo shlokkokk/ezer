@@ -38,12 +38,12 @@ object MemoryContext {
         if (active.isEmpty()) return MemoryBlock(null, emptyList())
         val budget = fullBudget(contextTokens)
         return when (mode) {
-            Mode.Full -> buildFull(active, rewrite, budget)
+            Mode.Full -> buildFull(active, rewrite, budget) ?: buildRelevant(active, goal, lastUserTurn.orEmpty(), rewrite)
             Mode.Auto -> {
                 val orderedAll = ordered(active, emptyMap())
                 val renderedAll = render(orderedAll, rewrite)
                 if (renderedAll != null && TokenEstimate.of(renderedAll) <= budget) {
-                    MemoryBlock(renderedAll, orderedAll.map { it.id })
+                    MemoryBlock(renderedAll, shown(orderedAll))
                 } else {
                     buildRelevant(active, goal, lastUserTurn.orEmpty(), rewrite)
                 }
@@ -56,15 +56,15 @@ object MemoryContext {
         active: List<MemoryItem>,
         rewrite: (String) -> String,
         budget: Int,
-    ): MemoryBlock {
+    ): MemoryBlock? {
         val sorted = ordered(active, emptyMap())
         val facts = sorted.filter { it.kind != MemoryKind.procedure }.toMutableList()
         val procedures = sorted.filter { it.kind == MemoryKind.procedure }.take(MAX_PROCEDURES).toMutableList()
         while (facts.isNotEmpty() || procedures.isNotEmpty()) {
             val combined = facts + procedures
-            val msg = render(combined, rewrite) ?: return MemoryBlock(null, emptyList())
+            val msg = render(combined, rewrite) ?: return null
             if (TokenEstimate.of(msg) <= budget) {
-                return MemoryBlock(msg, combined.map { it.id })
+                return MemoryBlock(msg, shown(combined))
             }
             if (facts.isNotEmpty()) {
                 facts.removeAt(facts.lastIndex)
@@ -72,51 +72,33 @@ object MemoryContext {
                 procedures.removeAt(procedures.lastIndex)
             }
         }
-        return MemoryBlock(null, emptyList())
+        return null
     }
 
     private fun buildRelevant(
         active: List<MemoryItem>,
         goal: String,
-        lastUserTurn: String?,
+        lastUserTurn: String,
         rewrite: (String) -> String,
     ): MemoryBlock {
-        val query = "$goal\n$lastUserTurn"
-        val hits = MemoryIndex(active).search(query, active.size, includePending = false)
+        val hits = MemoryIndex(active).search("$goal\n$lastUserTurn", active.size, includePending = false)
         val scores = hits.associate { it.first.id to it.second }
+        var procedures = 0
+        // Counts only what is kept: a way of doing things that is one too many leaves its place to the next memory.
+        fun fits(item: MemoryItem) = item.kind != MemoryKind.procedure || procedures++ < MAX_PROCEDURES
 
         val pinned = active.filter { it.pinned }
             .sortedWith(compareByDescending<MemoryItem> { scores[it.id] ?: 0.0 }.thenByDescending { it.updatedAt })
-            .take(MAX_PINNED)
-        val pinnedIds = pinned.map { it.id }.toSet()
-
-        val keep = ArrayList<MemoryItem>()
-        var procedureCount = 0
-        for (item in pinned) {
-            if (item.kind == MemoryKind.procedure) {
-                if (procedureCount >= MAX_PROCEDURES) continue
-                procedureCount++
-            }
-            keep.add(item)
-        }
-
-        var relevantCount = 0
-        for ((item, score) in hits) {
-            if (relevantCount >= MAX_RELEVANT) break
-            if (item.id in pinnedIds) continue
-            if (score < MIN_SCORE) continue
-            if (item.kind == MemoryKind.procedure) {
-                if (procedureCount >= MAX_PROCEDURES) continue
-                procedureCount++
-            }
-            keep.add(item)
-            relevantCount++
-        }
+            .asSequence().filter(::fits).take(MAX_PINNED).toList()
+        val relevant = hits.asSequence()
+            .filter { (item, score) -> score >= MIN_SCORE && !item.pinned }.map { it.first }
+            .filter(::fits).take(MAX_RELEVANT).toList()
+        val keep = (pinned + relevant).toMutableList()
 
         while (keep.isNotEmpty()) {
             val msg = render(keep, rewrite) ?: return MemoryBlock(null, emptyList())
             if (TokenEstimate.of(msg) <= MAX_TOKENS) {
-                return MemoryBlock(msg, keep.map { it.id })
+                return MemoryBlock(msg, shown(keep))
             }
             keep.removeAt(keep.lastIndex)
         }
@@ -129,6 +111,9 @@ object MemoryContext {
                 .thenByDescending { scores[it.id] ?: 0.0 }
                 .thenByDescending { it.updatedAt },
         )
+
+    /** In the order they are written: what is known first, then how things are done. */
+    private fun shown(items: List<MemoryItem>) = items.sortedBy { it.kind == MemoryKind.procedure }.map { it.id }
 
     private fun render(items: List<MemoryItem>, rewrite: (String) -> String): String? {
         if (items.isEmpty()) return null

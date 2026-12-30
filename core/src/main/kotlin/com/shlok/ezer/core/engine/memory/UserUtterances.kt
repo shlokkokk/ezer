@@ -17,16 +17,10 @@ class UserUtterances {
         if (text.isNotBlank()) earlier.add(text)
     }
 
-    @Synchronized
-    fun getAll(): List<String> = texts.toList()
+    val all: List<String> @Synchronized get() = texts.toList()
 
-    @Synchronized
-    fun getBefore(): List<String> = earlier.toList()
-
-    @get:JvmName("allList")
-    val all: List<String> get() = getAll()
-    @get:JvmName("beforeList")
-    val before: List<String> get() = getBefore()
+    /** Said before this task, in the same chat. */
+    val before: List<String> @Synchronized get() = earlier.toList()
 
     @Synchronized
     fun addPreviousConfirmation(confirmation: String, proposal: String, proposalStatus: String) {
@@ -53,7 +47,7 @@ class UserUtterances {
 
     @Synchronized
     fun unsupportedEditSpecifics(content: String, quote: String, known: List<String>): List<String> =
-        unsupported(content, said() + known)
+        unsupported(content, said() + known + quote)
 
     @Synchronized
     fun unsupportedMemorySpecifics(content: String, quote: String): List<String> {
@@ -79,18 +73,20 @@ class UserUtterances {
     internal fun matchingCurrentMessages(quote: String): List<String> =
         matchingMessages(texts, quote)
 
+    /** For each message with the quote, the clauses the quote touches. It may begin in one and end in the next. */
     @Synchronized
     internal fun quotedClauses(quote: String): List<List<String>> {
         val target = norm(quote)
-        if (target.length < MIN_QUOTE) return emptyList()
-        val out = ArrayList<List<String>>()
-        for (msg in texts) {
-            if (!norm(msg).contains(target)) continue
-            val clauses = CLAUSE_END.split(msg).map { it.trim() }.filter { it.isNotEmpty() }
-            val matched = clauses.filter { norm(it).contains(target) || target.contains(norm(it)) }
-            if (matched.isNotEmpty()) out.add(matched)
+        return matchingMessages(said(), quote).map { message ->
+            val places = generateSequence(message.indexOf(target)) { message.indexOf(target, it + 1) }.takeWhile { it >= 0 }.toList()
+            clauses(message).filter { clause -> places.any { it <= clause.last && clause.first < it + target.length } }.map(message::substring)
         }
-        return out
+    }
+
+    private fun clauses(message: String): List<IntRange> {
+        val ends = CLAUSE_END.findAll(message).map { it.range }.toList()
+        val starts = listOf(0) + ends.map { it.last + 1 }
+        return starts.zip(ends.map { it.first } + message.length) { from, to -> from until to }.filterNot(IntRange::isEmpty)
     }
 
     private fun said(): List<String> = earlier + texts
@@ -98,14 +94,10 @@ class UserUtterances {
     private fun matchingMessages(sources: List<String>, quote: String): List<String> {
         val target = norm(quote)
         if (target.length < MIN_QUOTE) return emptyList()
-        return sources.filter { norm(it).contains(target) }
+        return sources.map(::norm).filter { target in it }
     }
 
-    private fun containsIn(sources: List<String>, quote: String): Boolean {
-        val target = norm(quote)
-        if (target.length < MIN_QUOTE) return false
-        return sources.any { norm(it).contains(target) }
-    }
+    private fun containsIn(sources: List<String>, quote: String): Boolean = matchingMessages(sources, quote).isNotEmpty()
 
     private fun unsupported(content: String, sources: List<String>): List<String> {
         val cleaned = comparable(content)

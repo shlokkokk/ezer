@@ -4,6 +4,7 @@ import com.shlok.ezer.core.model.takeWhole
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.PlaceKind
+import com.shlok.ezer.core.tool.PACKAGE_NAME_RE
 
 object TaskMemoryRecorder {
     private const val SITE_PREFIX = "Site "
@@ -29,17 +30,15 @@ object TaskMemoryRecorder {
         if (!hasAction && acts.size < 2) return null
 
         val readsByStep = events.filterIsInstance<RunEvent.Observed>()
-            .filter { it.kind == ObsKind.Read.wire }
+            .filter { it.kind == ObsKind.Read.wire && it.text.isNotBlank() }
             .groupBy { it.step }
-            .mapValues { (_, list) -> list.joinToString("\n") { it.text }.trim() }
+            .mapValues { (_, list) -> list.joinToString("\n") { it.text } }
 
         val steps = ArrayList<TaskMemoryStep>()
         var lastObserveLine: String? = null
         val sorted = acts.sortedBy { it.step }
         for (a in sorted) {
-            val where = a.target?.let { t ->
-                if (t.startsWith(SITE_PREFIX)) t else appLabel(t)
-            }
+            val where = a.target?.let { if (PACKAGE_NAME_RE.matches(it)) appLabel(it) else it.removePrefix(SITE_PREFIX).trim() }
             val what = listOfNotNull(
                 label(a.label).takeIf { it.isNotBlank() },
                 where?.takeIf { it.isNotBlank() },
@@ -61,20 +60,12 @@ object TaskMemoryRecorder {
         }
         if (steps.isEmpty()) return null
 
-        val apps = acts.mapNotNull { it.target }
-            .filter { it.isNotBlank() && !it.startsWith(SITE_PREFIX) }
-            .distinct()
-            .take(APP_MAX)
-        val sitesFromActs = acts.mapNotNull { it.target }
-            .filter { it.startsWith(SITE_PREFIX) }
-            .map { it.removePrefix(SITE_PREFIX).trim() }
-            .filter { it.isNotEmpty() }
-        val sitesFromObs = events.filterIsInstance<RunEvent.Observed>()
-            .mapNotNull { it.place }
-            .filter { it.kind == PlaceKind.Site }
-            .map { it.name.trim() }
-            .filter { it.isNotEmpty() }
-        val sites = (sitesFromActs + sitesFromObs).distinct().take(SITE_MAX)
+        val targets = acts.mapNotNull { it.target }
+        val seen = events.filterIsInstance<RunEvent.Observed>().mapNotNull { it.place }
+        fun places(used: List<String>, kind: PlaceKind) = (used + seen.filter { it.kind == kind }.map { it.name.trim() }).filter { it.isNotEmpty() }.distinct()
+        // A target can also be a file, a contact or a search. Those are no apps.
+        val apps = places(targets.filter(PACKAGE_NAME_RE::matches), PlaceKind.App).take(APP_MAX)
+        val sites = places(targets.filter { it.startsWith(SITE_PREFIX) }.map { it.removePrefix(SITE_PREFIX).trim() }, PlaceKind.Site).take(SITE_MAX)
 
         return TaskMemory(
             id = id,

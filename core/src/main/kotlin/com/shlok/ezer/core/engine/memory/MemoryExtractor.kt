@@ -56,7 +56,8 @@ class MemoryExtractor(private val model: ChatModel) {
                 if (idx > 0) append('\n')
                 append("${idx + 1}. $text")
             }
-            if (shown.isNotEmpty()) {
+            if (shown.isEmpty()) append("\n\nExisting related memories: none")
+            else {
                 append("\n\nExisting related memories:\n")
                 shown.forEachIndexed { idx, item ->
                     if (idx > 0) append('\n')
@@ -65,15 +66,8 @@ class MemoryExtractor(private val model: ChatModel) {
             }
         }
         val ops = try {
-            val reply = kotlinx.coroutines.withTimeoutOrNull(60_000L) {
-                model.complete(
-                    PROMPT,
-                    listOf(Message(Role.User, listOf(Part.Text(promptInput)), Author.User)),
-                    emptyList(),
-                )
-            } ?: return emptyList()
-            val text = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
-            parse(text)
+            // Asks once more when the answer cannot be read. How long a silent model is waited for is the model's own setting.
+            ModelJson.completeParsed(model, PROMPT, listOf(Message(Role.User, listOf(Part.Text(promptInput)), Author.Ezer)), ::parse) ?: return emptyList()
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -162,10 +156,9 @@ class MemoryExtractor(private val model: ChatModel) {
             }
         }
 
-        internal fun parse(text: String): List<JsonObject> {
-            val obj = ModelJson.firstObject(text) ?: return emptyList()
-            val arr = (obj["ops"] as? JsonArray) ?: (obj["operations"] as? JsonArray) ?: return emptyList()
-            return arr.mapNotNull { it as? JsonObject }
+        /** Null when there is no list of changes in it. An empty list is an answer: nothing to remember. */
+        internal fun parse(text: String): List<JsonObject>? = with(ModelJson) {
+            (firstObject(text)?.field("ops", "operations") as? JsonArray)?.mapNotNull { it as? JsonObject }
         }
     }
 }

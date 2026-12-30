@@ -31,7 +31,7 @@ class ProfileStore(
     private val capacity: Int = 20,
 ) {
     @Synchronized
-    fun snapshot(): List<ProfileEntry> = backend.read()
+    fun snapshot(): List<ProfileEntry> = backend.read().filter { it.status == ProfileStatus.active }
 
     @Synchronized
     fun add(text: String): ProfileChange {
@@ -93,11 +93,9 @@ class ProfileStore(
     }
 
     private fun findUnique(active: List<ProfileEntry>, segment: String): ProfileEntry? {
-        if (segment.isEmpty()) return null
-        val matches = active.filter { row ->
-            row.text.windowed(segment.length).count { it == segment } == 1
-        }
-        return matches.singleOrNull()
+        if (segment.isBlank()) return null
+        // One sentence that has it once. Twice in another sentence is still not clear.
+        return active.singleOrNull { segment in it.text }?.takeIf { row -> row.text.windowed(segment.length).count { it == segment } == 1 }
     }
 
     private fun valid(text: String): Boolean =

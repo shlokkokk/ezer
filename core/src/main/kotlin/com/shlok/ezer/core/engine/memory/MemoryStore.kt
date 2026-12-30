@@ -41,14 +41,8 @@ class MemoryStore(
     fun reloadIfNeeded(): Boolean = synchronized(lock) {
         if (loaded) return true
         try {
-            val raw = persistence.load()
-            val migrated = raw.map { item ->
-                if (item.status == MemoryStatus.pending) item.copy(status = MemoryStatus.active) else item
-            }
-            if (migrated != raw) {
-                persistence.save(migrated)
-            }
-            _items.value = migrated
+            // Written with the next change. A failed write here would make readable memories unavailable.
+            _items.value = persistence.load().map { if (it.status == MemoryStatus.pending) it.copy(status = MemoryStatus.active) else it }
             loaded = true
             true
         } catch (_: Exception) {
@@ -100,7 +94,7 @@ class MemoryStore(
         id: String,
         content: String,
         keywords: List<String>?,
-        source: MemorySource,
+        source: MemorySource?,
         userAsked: Boolean = false,
     ): Result<Change.Updated> = synchronized(lock) {
         if (!reloadIfNeeded()) return Result.failure(MemoryRejected("unavailable"))
@@ -111,7 +105,7 @@ class MemoryStore(
         val text = clean(content)
         if (text.isEmpty() || text.length > MAX_CONTENT) return Result.failure(MemoryRejected("too_long"))
         val cleanKw = keywords?.let(::cleanKeywords) ?: before.keywords
-        if (!userAsked && isSensitive(text, cleanKw, source.quote)) {
+        if (!userAsked && isSensitive(text, cleanKw, source?.quote)) {
             return Result.failure(MemoryRejected("sensitive"))
         }
         val token = ids()
@@ -124,7 +118,7 @@ class MemoryStore(
         val updated = before.copy(
             content = text,
             keywords = cleanKw,
-            source = source,
+            source = source ?: before.source,
             status = MemoryStatus.active,
             updatedAt = clock(),
             replaces = replaces,
@@ -154,8 +148,8 @@ class MemoryStore(
         val current = _items.value
         val next = when (change) {
             is Change.Added -> {
-                val now = current.firstOrNull { it.id == change.item.id } ?: return false
-                if (!samePayload(now, change.item)) return false
+                val now = current.firstOrNull { it.id == change.item.id }
+                if (now != null && !samePayload(now, change.item)) return false
                 current.filterNot { it.id == change.item.id }
             }
             is Change.Updated -> {
