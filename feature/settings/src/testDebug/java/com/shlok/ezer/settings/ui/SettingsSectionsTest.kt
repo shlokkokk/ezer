@@ -122,7 +122,7 @@ class SettingsSectionsTest {
         show { VoiceCallsSettings(onBack = {}, onOpen = { opened += (it as? SettingsRoute.ModelRoute)?.route?.name ?: "$it" }, values = VoiceChoices("This phone", "gemini-3-flash-tts", "Step by step")) }
         tapAll(
             "Voice input" to "Speech", "Read replies aloud" to "Voice", "Live calls" to "CallMode", "AI phone calls" to "Calls",
-            "Voice services" to "VoiceServices", "Offline voice packs" to "VoicePacks",
+            "Voice services" to "VoiceServices", "Offline listening" to "VoicePacks",
         )
     }
 

@@ -1,50 +1,65 @@
 package com.shlok.ezer.voice.ui
 
-import com.shlok.ezer.ui.components.rememberAsk
-import com.shlok.ezer.ui.components.Question
 import android.content.Context
 import android.text.format.Formatter
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shlok.ezer.download.DownloadPhase
 import com.shlok.ezer.download.DownloadProgress
-import com.shlok.ezer.ui.components.Page
-import com.shlok.ezer.ui.components.FooterNote
-import com.shlok.ezer.ui.components.GroupCard
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.voiceEngine
+import com.shlok.ezer.ui.components.ButtonKind
+import com.shlok.ezer.ui.components.ButtonSize
+import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.EzerDialog
+import com.shlok.ezer.ui.components.FooterNote
+import com.shlok.ezer.ui.components.GroupLabel
+import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.ui.components.PillTone
+import com.shlok.ezer.ui.components.Question
 import com.shlok.ezer.ui.components.StatusPill
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.theme.EzerMotion
+import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.voice.model.VoiceCatalogSnapshot
@@ -53,9 +68,6 @@ import com.shlok.ezer.voice.ondevice.OnDeviceCatalog
 import com.shlok.ezer.voice.ondevice.VoicePackEntry
 import com.shlok.ezer.voice.ondevice.VoicePackStatus
 import java.util.Locale
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.design
-import com.shlok.ezer.strings.voiceEngine
 
 @Composable
 fun VoicePacksScreen(onBack: () -> Unit) {
@@ -88,15 +100,21 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
         notice?.let { n ->
             FooterNote(noticeText(n), Modifier.padding(bottom = 8.dp).testTag("voice-pack-notice"), color = EzerTheme.colors.bad)
         }
-        GroupCard {
-            cards.forEachIndexed { i, card ->
-                VoicePackRow(
-                    card, first = i == 0,
-                    onDownload = { viewModel.download(card.entry) },
-                    onCancel = { viewModel.cancel(card.entry) },
-                    onDelete = { deleting = card.entry },
-                )
-            }
+        val shown = @Composable { card: VoicePackCard ->
+            VoicePackItem(
+                card,
+                onDownload = { viewModel.download(card.entry) },
+                onCancel = { viewModel.cancel(card.entry) },
+                onDelete = { deleting = card.entry },
+            )
+        }
+        // What is on the phone comes first, then the one that suits its language, then the rest.
+        val (here, others) = cards.partition { it.status == VoicePackStatus.Installed || it.status == VoicePackStatus.UpdateAvailable }
+        val (best, rest) = others.partition { it.recommended }
+        for ((label, group) in listOf(S.voiceEngine.packsHere to here, S.voiceEngine.packsBest to best, S.voiceEngine.packsOthers to rest)) {
+            if (group.isEmpty()) continue
+            GroupLabel(label)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { for (card in group) key(card.entry.id) { shown(card) } }
         }
     }
 
@@ -133,14 +151,10 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
     }
 }
 
+/** One pack: what it is good at in plain words, how large it is and which languages it hears. While it loads, the card fills up. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun VoicePackRow(
-    card: VoicePackCard,
-    first: Boolean,
-    onDownload: () -> Unit,
-    onCancel: () -> Unit,
-    onDelete: () -> Unit,
-) {
+private fun VoicePackItem(card: VoicePackCard, onDownload: () -> Unit, onCancel: () -> Unit, onDelete: () -> Unit) {
     val c = EzerTheme.colors
     val context = LocalContext.current
     val entry = card.entry
@@ -149,83 +163,87 @@ private fun VoicePackRow(
     val downloading = progress != null && progress.phase != DownloadPhase.Failed
     val failed = progress?.phase == DownloadPhase.Failed
     val fraction = progress?.fraction()
-    val languages = languagesText(entry)
-    val meta = when (card.status) {
-        VoicePackStatus.Installed -> S.voiceEngine.packRowInstalled(languages = languages)
-        VoicePackStatus.UpdateAvailable -> S.voiceEngine.packRowUpdate(languages = languages)
-        VoicePackStatus.Corrupt -> languages
-        VoicePackStatus.NotInstalled -> S.voiceEngine.packMeta(languages = languages, size = size(context, entry.totalBytes))
-    }
+    val installed = card.status == VoicePackStatus.Installed || card.status == VoicePackStatus.UpdateAvailable
+    val reduce = EzerTheme.reduceMotion
+    var allLanguages by rememberSaveable(id) { mutableStateOf(false) }
     val ask = rememberAsk()
-    Column(
-        Modifier.fillMaxWidth().testTag("voice-pack-$id")
-            .then(if (first) Modifier else Modifier.topDivider(c.hair))
-            .padding(horizontal = EzerTheme.rowInset, vertical = 12.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp),
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(entry.displayName, style = EzerType.Body, color = c.ink)
-                    if (card.recommended) StatusPill(S.voiceEngine.packRecommended, PillTone.Accent, Modifier.testTag("voice-pack-recommended-$id"))
-                }
-                Text(meta, Modifier.padding(top = 2.dp).testTag("voice-pack-status-$id"), style = EzerType.Caption, color = c.ink3)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                when {
-                    downloading -> PackPill(
-                        fraction?.let { S.voiceEngine.packCancelPercent(percent = (it * 100).toInt()) } ?: S.voiceEngine.packCancel,
-                        "voice-pack-cancel-$id",
-                        { ask(Question(S.voiceEngine.packCancelTitle, S.voiceEngine.packCancelBody(pack = entry.displayName), S.voiceEngine.packCancelYes), onCancel) },
-                    )
-                    card.status == VoicePackStatus.Installed -> PackPill(S.voiceEngine.packDelete, "voice-pack-delete-$id", onDelete, c.bad)
-                    card.status == VoicePackStatus.UpdateAvailable -> {
-                        PackPill(S.voiceEngine.packUpdate, "voice-pack-download-$id", onDownload)
-                        PackPill(S.voiceEngine.packDelete, "voice-pack-delete-$id", onDelete, c.bad)
-                    }
-                    card.status == VoicePackStatus.Corrupt -> PackPill(S.voiceEngine.packRedownload, "voice-pack-download-$id", onDownload)
-                    failed -> PackPill(S.voiceEngine.packRetry, "voice-pack-download-$id", onDownload)
-                    else -> PackPill(S.voiceEngine.packDownload, "voice-pack-download-$id", onDownload)
-                }
-            }
-        }
+    val filled by animateFloatAsState(if (downloading) fraction ?: 0f else 0f, EzerMotion.standard(EzerTheme.reduceMotion), label = "pack-fill")
+    Box(Modifier.fillMaxWidth().clip(EzerShapes.Card).background(if (card.recommended && !installed) c.accentSoft else c.fill).testTag("voice-pack-$id")) {
         if (downloading) {
             val name = entry.displayName
-            val state = fraction?.let { S.voiceEngine.packStatusDownloadingPercent(percent = (it * 100).toInt()) }
-                ?: S.voiceEngine.packStatusDownloading
-            val bar = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("voice-pack-progress-$id")
-                .semantics {
-                    contentDescription = name
-                    stateDescription = state
+            val state = fraction?.let { S.voiceEngine.packStatusDownloadingPercent(percent = (it * 100).toInt()) } ?: S.voiceEngine.packStatusDownloading
+            Box(
+                Modifier.matchParentSize().testTag("voice-pack-progress-$id").semantics { contentDescription = name; stateDescription = state }
+                    .drawBehind {
+                        val wide = size.width * filled
+                        drawRect(c.accent.copy(alpha = 0.16f), Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - wide else 0f, 0f), Size(wide, size.height))
+                    },
+            )
+        }
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                Text(goodAt(id) ?: entry.displayName, style = EzerType.BodyStrong, color = c.ink)
+                if (card.recommended) StatusPill(S.voiceEngine.packRecommended, PillTone.Accent, Modifier.testTag("voice-pack-recommended-$id"))
+            }
+            val meta = when (card.status) {
+                VoicePackStatus.Installed -> S.voiceEngine.packStateHere
+                VoicePackStatus.UpdateAvailable -> S.voiceEngine.packStateUpdate
+                else -> size(context, entry.totalBytes)
+            }
+            Text(if (goodAt(id) == null) meta else "${entry.displayName} · $meta", Modifier.testTag("voice-pack-status-$id"), style = EzerType.Caption, color = c.ink2)
+            val many = entry.languages.size > MAX_NAMED_LANGUAGES
+            if (!many) Text(languagesText(entry), style = EzerType.Caption, color = c.ink2)
+            val problem = when {
+                card.status == VoicePackStatus.Corrupt -> S.voiceEngine.packStatusCorrupt
+                failed -> S.voiceEngine.packDownloadFailed
+                else -> null
+            }
+            problem?.let { Text(it, Modifier.testTag("voice-pack-failed-$id"), style = EzerType.Caption, color = c.bad) }
+            FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val load = @Composable { label: String ->
+                    EzerButton(label, onDownload, Modifier.testTag("voice-pack-download-$id"), kind = if (card.recommended) ButtonKind.Primary else ButtonKind.Secondary, size = ButtonSize.Small, maxLines = 2)
                 }
-            if (fraction != null) LinearProgressIndicator(progress = { fraction }, modifier = bar)
-            else LinearProgressIndicator(modifier = bar)
-        }
-        val problem = when {
-            card.status == VoicePackStatus.Corrupt -> S.voiceEngine.packStatusCorrupt
-            failed -> S.voiceEngine.packDownloadFailed
-            else -> null
-        }
-        problem?.let {
-            Text(it, Modifier.padding(top = 6.dp).testTag("voice-pack-failed-$id"), style = EzerType.Caption, color = c.bad)
+                val delete = @Composable { EzerButton(S.voiceEngine.packDelete, onDelete, Modifier.testTag("voice-pack-delete-$id"), kind = ButtonKind.Secondary, size = ButtonSize.Small, maxLines = 2) }
+                when {
+                    downloading -> EzerButton(
+                        fraction?.let { S.voiceEngine.packCancelPercent(percent = (it * 100).toInt()) } ?: S.voiceEngine.packCancel,
+                        { ask(Question(S.voiceEngine.packCancelTitle, S.voiceEngine.packCancelBody(pack = entry.displayName), S.voiceEngine.packCancelYes), onCancel) },
+                        Modifier.testTag("voice-pack-cancel-$id"), kind = ButtonKind.Secondary, size = ButtonSize.Small, maxLines = 2,
+                    )
+                    card.status == VoicePackStatus.Installed -> delete()
+                    card.status == VoicePackStatus.UpdateAvailable -> { load(S.voiceEngine.packUpdate); delete() }
+                    card.status == VoicePackStatus.Corrupt -> load(S.voiceEngine.packRedownload)
+                    failed -> load(S.voiceEngine.packRetry)
+                    else -> load(S.voiceEngine.packDownload)
+                }
+                if (many) EzerButton(languagesText(entry), { allLanguages = !allLanguages }, Modifier.testTag("voice-pack-languages-$id"), kind = ButtonKind.Text, size = ButtonSize.Small, maxLines = 2)
+            }
+            if (many) AnimatedVisibility(
+                allLanguages, enter = expandVertically(EzerMotion.expressive(reduce)) + fadeIn(EzerMotion.quick(reduce)),
+                exit = shrinkVertically(EzerMotion.standard(reduce)) + fadeOut(EzerMotion.quick(reduce)),
+            ) { Text(languageNames(entry), Modifier.padding(top = 4.dp), style = EzerType.Caption, color = c.ink2) }
         }
     }
 }
 
-@Composable
-private fun PackPill(label: String, tag: String, onClick: () -> Unit, color: Color = EzerTheme.colors.ink) {
-    Text(
-        label,
-        Modifier.clip(RoundedCornerShape(15.dp)).background(EzerTheme.colors.fill).clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp).testTag(tag),
-        style = EzerType.Label, color = color, maxLines = 1,
-    )
+/** What a pack is good at. The name of a model says nothing to most people, so it stands below. A pack not known here shows its name. */
+private fun goodAt(id: String): String? = when (id) {
+    "sensevoice-small-int8" -> S.voiceEngine.packGoodSensevoice
+    "dolphin-base-ctc-int8" -> S.voiceEngine.packGoodDolphinBase
+    "dolphin-small-ctc-int8" -> S.voiceEngine.packGoodDolphinSmall
+    "whisper-base-int8" -> S.voiceEngine.packGoodWhisperBase
+    "whisper-small-int8" -> S.voiceEngine.packGoodWhisperSmall
+    else -> null
 }
 
-private fun Modifier.topDivider(color: Color): Modifier = drawBehind {
-    drawLine(color, Offset(16.dp.toPx(), 0f), Offset(this.size.width, 0f), 0.5.dp.toPx())
+/** Every language of a pack in the words of the app's language, in its order. */
+@Composable
+private fun languageNames(entry: VoicePackEntry): String {
+    val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
+    return remember(entry, locale) {
+        entry.languages.map { Locale.forLanguageTag(it).getDisplayLanguage(locale).ifBlank { it } }
+            .sortedWith(java.text.Collator.getInstance(locale)).joinToString(if (locale.language == "ja") "\u3001" else ", ")
+    }
 }
 
 @Composable

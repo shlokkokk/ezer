@@ -158,7 +158,7 @@ class SettingsScreenTest {
             SettingsPage.Assistant to listOf("Name and personality" to "personas", "Memory" to "memory", "Skills" to "skills", "Saved tasks" to "Recommendations", "Read notifications" to "Proactive"),
             SettingsPage.VoiceCalls to listOf(
                 "Voice input" to "Speech", "Read replies aloud" to "Voice", "Live calls" to "CallMode", "AI phone calls" to "Calls",
-                "Voice services" to "VoiceServices", "Offline voice packs" to "VoicePacks",
+                "Voice services" to "VoiceServices", "Offline listening" to "VoicePacks",
             ),
             SettingsPage.Connections to listOf("Messaging channels" to "MessagingChannels", "Use from other AIs" to "ComputerAccess", "MCP servers" to "McpServers"),
             SettingsPage.Safety to listOf("Permissions" to "Permissions", "App access" to "AppAccess", "People you picked" to "People"),

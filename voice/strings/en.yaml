@@ -402,17 +402,34 @@ voice_id:
 list_refresh:
   text: "Refresh"
 packs_title:
-  text: "Offline voice packs"
+  text: "Offline listening"
 packs_lead:
-  text: "Download one to turn speech into text without internet."
+  text: "A voice pack lets {assistant} understand your speech without internet. It does not change how {assistant} speaks. One is enough."
+packs_here:
+  text: "On this phone"
+packs_best:
+  text: "Best for your language"
+packs_others:
+  text: "Other packs"
+pack_good_sensevoice:
+  text: "Fast and accurate"
+pack_good_dolphin_base:
+  text: "Smallest download"
+pack_good_dolphin_small:
+  text: "Many languages, more accurate"
+pack_good_whisper_base:
+  text: "Most languages"
+pack_good_whisper_small:
+  text: "Most languages, more accurate, slower"
+pack_state_here:
+  text: "Downloaded"
+pack_state_update:
+  text: "New version available"
 pack_recommended:
   text: "Recommended"
 pack_languages_count:
   text: "{count} languages"
   args: { count: number }
-pack_meta:
-  text: "{languages} · {size}"
-  args: { languages: text, size: text }
 pack_status_downloading:
   text: "Downloading"
 pack_status_downloading_percent:
@@ -462,12 +479,6 @@ on_device_failed:
   text: "Offline recognition failed. Try again."
 go_voice_packs:
   text: "Download an offline voice pack"
-pack_row_installed:
-  text: "{languages} · Downloaded"
-  args: { languages: text }
-pack_row_update:
-  text: "{languages} · New version"
-  args: { languages: text }
 pack_cancel_percent:
   text: "{percent}% · Cancel"
   args: { percent: number }
