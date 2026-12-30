@@ -78,4 +78,10 @@ class SecretTextTest {
     }
 
     @Test fun aStandInNobodyGaveStaysAsItIs() = assertEquals("see [code 7] and [note 1]", SecretText().apply { code("482913") }.fill("see [code 7] and [note 1]"))
+
+    @Test fun aDateOrAPriceNextToACodeDoesNotShowIt() {
+        for (t in listOf("OTP 482913 - 30 Dec", "Your code 482913 - 10 minutes", "OTP for 1500 rupees is 482913", "OTP: 482913 Rs 500"))
+            assertEquals(t, t.replace("482913", "[code 1]"), SecretText().hide(t))
+        for (t in listOf("Your code is \u0967\u0968\u0969\u096A\u096B\u096C")) assertTrue(t, "\u0967\u0968" !in SecretText().hide(t))
+    }
 }

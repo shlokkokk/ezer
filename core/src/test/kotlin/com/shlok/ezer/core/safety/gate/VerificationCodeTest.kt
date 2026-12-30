@@ -41,4 +41,21 @@ class VerificationCodeTest {
         assertEquals("482913", VerificationCode.find("Rs.1500 OTP is 482913"))
         assertEquals("482913", VerificationCode.find("482913 is the OTP for your payment of ₹2500"))
     }
+
+    @Test fun aNumberAfterTheCodeDoesNotHideIt() {
+        for (t in listOf("OTP 482913 - 30 Dec 2026", "Code 482913 - 10 minutes", "Your login code is 482913 2026-12-30 10:15", "482913 5 min valid, your OTP", "Step 2 - your code 482913", "Order 2 - 482913 is your OTP",
+            "Your code is 482913 Rs 500 will be charged", "482913 $20 payment, your OTP"))
+            assertEquals(t, "482913", VerificationCode.find(t))
+        assertEquals("4821", VerificationCode.find("OTP 4821 2026-12-30"))
+    }
+
+    @Test fun aPriceIsNotTheCodeHoweverItIsWritten() {
+        for (t in listOf("OTP for 1500 rupees is 482913", "OTP for 1500 Rs. is 482913", "OTP for 1500/- is 482913", "OTP for INR  12500 is 482913", "OTP for Rs.\u00A01500 is 482913", "Code for 2500\u20AC: 482913", "OTP for USD 1500 is 482913"))
+            assertEquals(t, "482913", VerificationCode.find(t))
+    }
+
+    @Test fun aCardOrPhoneNumberHoldsNoCode() {
+        for (t in listOf("code for card 4111 1111 1111 1111", "code: call 98765 43210", "code 4111-1111-1111-1111", "code +91 98765 43210"))
+            assertNull(t, VerificationCode.find(t))
+    }
 }

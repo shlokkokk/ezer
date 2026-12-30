@@ -57,17 +57,9 @@ class SecretText {
     }
 
     private fun codeIn(line: String): String? {
-        OTP.findAll(line).forEach { m ->
-            VerificationCode.find(line)?.let { return it }
-            val hit = m.groups.drop(1).firstOrNull { it != null } ?: return@forEach
-            val before = line.substring((hit.range.first - 10).coerceAtLeast(0), hit.range.first)
-            if (PRICE.containsMatchIn(before)) return@forEach
-            return hit.value.filter(Char::isDigit)
-        }
+        OTP.find(line)?.let { m -> return VerificationCode.find(line) ?: m.groupValues.drop(1).first(String::isNotEmpty).filter(Char::isDigit) }
         if (!LearnText.authCode(POSTAL.replace(line, " "))) return null
-        return VerificationCode.find(line) ?: SOME_CODE.findAll(line).firstOrNull { m ->
-            !PRICE.containsMatchIn(line.substring((m.range.first - 10).coerceAtLeast(0), m.range.first))
-        }?.value?.let { if (SPLIT.matches(it)) it.filter(Char::isDigit) else it }
+        return VerificationCode.find(line) ?: SOME_CODE.find(line)?.value?.let { if (SPLIT.matches(it)) it.filter(Char::isDigit) else it }
     }
 
     /** Puts the real values back. */
@@ -101,7 +93,7 @@ class SecretText {
         const val STAND_IN_MARK = "\uE000"
         val WHITESPACE = Regex("\\s+")
         val HOST = Regex("[\\p{L}\\p{N}-]+\\.\\p{L}{2,}|(?<!\\d)\\d{1,3}(?:\\.\\d{1,3}){3}(?!\\d)")
-        val SPLIT = Regex("\\p{Nd}{3}[ -]\\p{Nd}{3}|\\p{Nd}{4}[ -]\\p{Nd}{4}")
+        val SPLIT = Regex("\\p{Nd}{3,4}[ -]\\p{Nd}{3,4}")
         const val SHORTEST = 4
         const val SHORT = 4
         const val MOST_IN_LINE = 4
@@ -109,10 +101,10 @@ class SecretText {
         val ADDRESS = Regex("://|^\\s*www\\.|^\\s*[\\w-]+(?:\\.[\\w-]+)+[/?]", RegexOption.IGNORE_CASE)
         val HINT = Regex("\\p{Nd}")
         val KEYS = Redactor.KEYS
-        private val PRICE = Regex("(?:Rs\\.?|INR|USD|EUR|GBP|[$€£₹])\\s?$", RegexOption.IGNORE_CASE)
-        private const val DIGITS = "(?<![\\d.,])(?<!(?:Rs\\.?|INR|USD|EUR|GBP|[$€£₹]) ?)(?<![0-9][ -]{1,3})([0-9]{3}[ -][0-9]{3}|[0-9]{4}[ -][0-9]{4}|[0-9]{4,8})(?![\\d]|[.,]\\d)(?![ -]{1,3}[0-9])"
+        /** Not a part of "3.1500" or "1500.00" either. */
+        private const val DIGITS = "(?<!\\.)${CodeNumbers.CODE}(?![.,][0-9])"
         val OTP = Regex("(?<![a-z])OTP(?![a-z])[^\\n\\[]{0,40}?$DIGITS|$DIGITS[^0-9\\n\\[]{0,24}?(?<![a-z])OTP(?![a-z])", RegexOption.IGNORE_CASE)
-        val SOME_CODE = Regex("(?<![\\p{L}\\p{N}\\[])(?<!\\p{Nd}[ -]{1,3})(?:\\p{Nd}{3}[ -]\\p{Nd}{3}|\\p{Nd}{4}[ -]\\p{Nd}{4}|(?:[A-Za-z]{1,3}-)?\\p{Nd}{4,8})(?!\\p{N})(?![ -]{1,3}\\p{Nd})")
+        val SOME_CODE = Regex("(?<![\\p{L}\\p{N}\\[])(?:[A-Za-z]{1,3}-)?${CodeNumbers.CODE}(?!\\p{N})", RegexOption.IGNORE_CASE)
 
         /** "PIN 560001" is an Indian postal code. */
         private val POSTAL = Regex("(?<![a-z])pin(?:\\s*code)?\\s*[:=-]?\\s*[1-9][0-9]{5}(?!\\d)", RegexOption.IGNORE_CASE)
