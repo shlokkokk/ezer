@@ -2,12 +2,13 @@ package com.shlok.ezer.core.engine.media
 
 import com.shlok.ezer.core.action.ActionRisk
 import com.shlok.ezer.core.action.Risk as ApprovalRisk
-import com.shlok.ezer.core.media.AudioPort
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.CapabilityKey
 import com.shlok.ezer.core.capability.CapabilityStatus
 import com.shlok.ezer.core.capability.PromptEnv
+import com.shlok.ezer.core.media.AudioPort
 import com.shlok.ezer.core.model.TtsRequest
+import com.shlok.ezer.core.model.takeWhole
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
@@ -31,6 +32,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 
 private const val AUDIO = "audio"
+private val FORMATS = listOf("wav", "mp3")
 
 internal class AudioState(
     val port: AudioPort,
@@ -112,6 +114,8 @@ internal object AudioGenerateTool : AgentTool {
     override val entry: Entry = Entry.Opens
     override val label: String = "Generate speech"
 
+    override fun available(ctx: ToolContext): Boolean = ctx[AudioCapability.KEY] != null
+
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? = MediaShared.logged(o, "text")
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
@@ -124,10 +128,8 @@ internal object AudioGenerateTool : AgentTool {
         if (speedDouble != null && (speedDouble < 0.25 || speedDouble > 4.0)) {
             throw ArgError("speed", "must be between 0.25 and 4.0")
         }
-        val format = a.str("format", min = 1, max = 16)?.lowercase() ?: "wav"
-        if (format !in setOf("wav", "mp3")) {
-            throw ArgError("format", "must be 'wav' or 'mp3'")
-        }
+        val format = a.str("format", min = 1, max = 16)?.lowercase() ?: FORMATS.firstOrNull { it in caps.formats } ?: "wav"
+        if (format !in FORMATS) throw ArgError("format", "must be 'wav' or 'mp3'")
         if (caps.formats.isNotEmpty() && format !in caps.formats.map { it.lowercase() }) {
             throw ArgError("format", "unsupported format '$format' for ${state.port.modelName}")
         }
@@ -155,7 +157,7 @@ internal object AudioGenerateTool : AgentTool {
         } catch (c: CancellationException) {
             throw c
         } catch (e: Throwable) {
-            fail("audio_failed", "The speech was made and may be billed, but it could not be stored: ${e.message?.take(300) ?: "unknown reason"}", true)
+            fail("audio_failed", "The speech was made and may be billed, but it could not be stored: ${e.message?.takeWhole(300) ?: "unknown reason"}", true)
         }
     }
 }
@@ -169,6 +171,8 @@ internal class AudioSaveTool(private val askBeforeSave: Boolean = true) : AgentT
     override val logged: Boolean = true
     override val label: String = "Save audio"
 
+    override fun available(ctx: ToolContext): Boolean = ctx[AudioCapability.KEY]?.saveEnabled == true
+
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? =
         (o["path"] as? JsonPrimitive)?.contentOrNull
 
@@ -177,7 +181,7 @@ internal class AudioSaveTool(private val askBeforeSave: Boolean = true) : AgentT
         if (!askBeforeSave) return ApprovalRisk(ActionRisk.Change)
         val rawName = (args["name"] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
         val rawPath = (args["path"] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
-        val label = (rawName ?: rawPath.substringAfterLast('/').ifEmpty { "audio" }).take(120)
+        val label = (rawName ?: rawPath.substringAfterLast('/').ifEmpty { "audio" }).takeWhole(120)
         return ApprovalRisk(
             level = ActionRisk.Change,
             ask = ConfirmationRequest(
@@ -219,6 +223,8 @@ internal object SpeakTool : AgentTool {
     override val risk = Risk.Read
     override val entry: Entry = Entry.Opens
     override val label: String = "Speak"
+
+    override fun available(ctx: ToolContext): Boolean = ctx[AudioCapability.KEY]?.speakTool == true
 
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? = MediaShared.logged(o, "text")
 

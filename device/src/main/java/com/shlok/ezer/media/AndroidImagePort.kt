@@ -5,7 +5,6 @@ import android.graphics.BitmapFactory
 import com.shlok.ezer.cap.image.ImageExporter
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.contracts.WorkspaceKey
-import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.contracts.WorkspaceLookup
 import com.shlok.ezer.core.media.ImagePort
 import com.shlok.ezer.core.media.SavedImage
@@ -55,7 +54,7 @@ class AndroidImagePort(
     }
 
     override suspend fun store(image: GeneratedImage, nameHint: String?, prompt: String): StoredImage {
-        val name = baseName(nameHint, prompt, image.mime)
+        val name = MadeFileName.of(nameHint, prompt, extensionOf(image.mime))
         return dirs.tree.shared {
             withContext(Dispatchers.IO) {
                 val (actual, g) = dirs.gate.createNumbered(workspace, DIRECTORY, name)
@@ -99,12 +98,6 @@ class AndroidImagePort(
     }
 
     
-    private fun baseName(hint: String?, prompt: String, mime: String): String {
-        val raw = hint?.takeIf { it.isNotBlank() } ?: prompt.lineSequence().firstOrNull().orEmpty().take(24)
-        val safe = AttachmentRules.safeName(raw).ifBlank { "image" }
-        return if (safe.substringAfterLast('.', "").isEmpty()) "$safe.${extensionOf(mime)}" else safe
-    }
-
     private fun imageMime(bytes: ByteArray): String? {
         val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)

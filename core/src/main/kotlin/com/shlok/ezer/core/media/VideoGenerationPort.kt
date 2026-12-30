@@ -17,6 +17,8 @@ class VideoGenerationRequest(
     val aspect: String,
     val resolution: String,
     val firstFramePath: String? = null,
+    /** What the file is to be called. Null: after the [prompt]. */
+    val name: String? = null,
 )
 
 interface VideoGenerationPort {

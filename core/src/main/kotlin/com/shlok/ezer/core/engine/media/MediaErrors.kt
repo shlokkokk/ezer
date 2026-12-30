@@ -1,15 +1,17 @@
 package com.shlok.ezer.core.engine.media
 
-import com.shlok.ezer.core.model.TtsError
-import com.shlok.ezer.core.model.ImageError
 import com.shlok.ezer.core.media.TranscribeError
 import com.shlok.ezer.core.media.VideoError
-import com.shlok.ezer.core.model.VideoModelError
 import com.shlok.ezer.core.model.BackupStopped
+import com.shlok.ezer.core.model.ImageError
 import com.shlok.ezer.core.model.ModelError
+import com.shlok.ezer.core.model.TtsError
+import com.shlok.ezer.core.model.VideoModelError
+import com.shlok.ezer.core.model.takeWhole
 import com.shlok.ezer.core.net.neverSent
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.fail
+import kotlinx.serialization.json.JsonPrimitive
 
 /** What the model reads when a media service fails. The texts say what the user can do about it, so they are part of the behaviour. */
 internal object MediaErrors {
@@ -122,7 +124,15 @@ internal object MediaErrors {
         else -> fail("video_failed", e.said("Video operation failed."))
     }
 
-    fun videoJob(e: Throwable): ToolExecution = when (e) {
+    /** [ordered]: the service took the job. Only one that it calls failed costs nothing, so any other end must not lead to a second order. */
+    fun videoJob(e: Throwable, ordered: Boolean = false): ToolExecution {
+        val said = videoJobSaid(e)
+        if (!ordered || e is VideoModelError.Failed || e is VideoModelError.Unconfirmed || e is BackupStopped) return said
+        val why = (said.content["message"] as? JsonPrimitive)?.content.orEmpty()
+        return fail((said.content["error"] as JsonPrimitive).content, "$why The video was already ordered and may be billed. Do not order it again unless the user asks.", recoverable = false)
+    }
+
+    private fun videoJobSaid(e: Throwable): ToolExecution = when (e) {
         is VideoModelError.Unsupported -> fail("video_unsupported", e.said("This video model does not support that request."))
         is VideoModelError.BadResponse -> fail("video_bad_response", e.said(VIDEO.garbled))
         is VideoModelError.Timeout -> fail("video_timeout", e.said("The video job timed out."))
@@ -163,5 +173,5 @@ internal object MediaErrors {
         }
     }
 
-    private fun Throwable.said(otherwise: String): String = message?.takeIf { it.isNotBlank() }?.take(DETAIL) ?: otherwise
+    private fun Throwable.said(otherwise: String): String = message?.takeIf { it.isNotBlank() }?.takeWhole(DETAIL) ?: otherwise
 }

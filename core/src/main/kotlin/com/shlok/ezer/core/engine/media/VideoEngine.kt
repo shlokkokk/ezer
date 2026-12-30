@@ -2,13 +2,14 @@ package com.shlok.ezer.core.engine.media
 
 import com.shlok.ezer.core.action.ActionRisk
 import com.shlok.ezer.core.action.Risk as ApprovalRisk
-import com.shlok.ezer.core.media.VideoGenerationPort
-import com.shlok.ezer.core.media.VideoGenerationRequest
-import com.shlok.ezer.core.media.VideoPort
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.CapabilityKey
 import com.shlok.ezer.core.capability.CapabilityStatus
 import com.shlok.ezer.core.capability.PromptEnv
+import com.shlok.ezer.core.media.VideoGenerationPort
+import com.shlok.ezer.core.media.VideoGenerationRequest
+import com.shlok.ezer.core.media.VideoPort
+import com.shlok.ezer.core.model.BackupStopped
 import com.shlok.ezer.core.model.VideoJobStage
 import com.shlok.ezer.core.model.VideoModelError
 import com.shlok.ezer.core.prompt.Prompts
@@ -129,6 +130,8 @@ internal object VideoFramesTool : AgentTool {
     override val concurrency: Concurrency = Concurrency.ParallelSafe
     override val label: String = "Look at video"
 
+    override fun available(ctx: ToolContext): Boolean = ctx[VideoCapability.KEY] != null
+
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? =
         (o["path"] as? JsonPrimitive)?.contentOrNull
 
@@ -185,6 +188,8 @@ internal object VideoInfoTool : AgentTool {
     override val concurrency: Concurrency = Concurrency.ParallelSafe
     override val label: String = "Video info"
 
+    override fun available(ctx: ToolContext): Boolean = ctx[VideoCapability.KEY] != null
+
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? =
         (o["path"] as? JsonPrimitive)?.contentOrNull
 
@@ -218,6 +223,8 @@ internal object VideoSaveTool : AgentTool {
     override val risk = Risk.Write
     override val logged: Boolean = true
     override val label: String = "Save video"
+
+    override fun available(ctx: ToolContext): Boolean = ctx[VideoCapability.KEY] != null
 
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? =
         (o["path"] as? JsonPrimitive)?.contentOrNull
@@ -266,7 +273,7 @@ internal object VideoGenerateTool : AgentTool {
 
         // Keep pre-pay validation checks before reserving allowance.
         val prompt = a.str("prompt", min = 1, max = 4000)!!.trim()
-        MediaShared.optionalName(a.o, "name")
+        val nameHint = MediaShared.optionalName(a.o, "name")
         val rawFirstFrame = a.o["first_frame_path"]?.let { el ->
             if (el is JsonNull) null
             else {
@@ -321,6 +328,7 @@ internal object VideoGenerateTool : AgentTool {
                     aspect = aspect,
                     resolution = resolution,
                     firstFramePath = rawFirstFrame,
+                    name = nameHint,
                 ),
             ) { stage ->
                 if (stage == VideoJobStage.Submitted || stage == VideoJobStage.Queued || stage == VideoJobStage.Running) {
@@ -344,12 +352,16 @@ internal object VideoGenerateTool : AgentTool {
             throw c
         } catch (e: Throwable) {
             // A lost answer to the order may have started a paid job. Once ordered, only a job the service calls failed is free.
-            val free = if (submitted.get()) e is VideoModelError.Failed else e !is VideoModelError.Unconfirmed
-            if (free) state.allowance.refund(1)
-            MediaErrors.videoJob(e)
+            val ordered = submitted.get()
+            if (if (ordered) e is VideoModelError.Failed else !maybeOrdered(e)) state.allowance.refund(1)
+            MediaErrors.videoJob(e, ordered)
         }
     }
 }
+
+/** With backup models this has to be asked of each model that was tried. */
+private fun maybeOrdered(e: Throwable): Boolean =
+    e is VideoModelError.Unconfirmed || e is BackupStopped && maybeOrdered(e.reason) || e.suppressed.any(::maybeOrdered)
 
 internal object VideoGroup {
     val tools: List<AgentTool> = listOf(VideoFramesTool, VideoInfoTool, VideoSaveTool, VideoGenerateTool)

@@ -1,13 +1,13 @@
 package com.shlok.ezer.core.engine.media
 
-import com.shlok.ezer.core.model.ImageError
 import com.shlok.ezer.core.capability.PromptEnv
 import com.shlok.ezer.core.model.BackupStopped
+import com.shlok.ezer.core.model.ImageError
 import com.shlok.ezer.core.model.ModelError
+import com.shlok.ezer.core.model.takeWhole
 import com.shlok.ezer.core.net.neverSent
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.tool.ArgError
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -57,20 +57,6 @@ internal object MediaShared {
         if (trimmed.isEmpty()) return null
         if (trimmed.length > maxLen) throw ArgError(field, "must be at most $maxLen characters")
         return trimmed
-    }
-
-    fun optionalStringList(rawArgs: JsonObject, field: String, maxItems: Int, itemMax: Int = 4096): List<String>? {
-        val el = rawArgs[field] ?: return null
-        if (el is JsonNull) return null
-        val arr = el as? JsonArray ?: throw ArgError(field, "must be an array of strings")
-        if (arr.size > maxItems) throw ArgError(field, "must have at most $maxItems items")
-        return arr.map { item ->
-            val prim = item as? JsonPrimitive
-            if (prim == null || !prim.isString || prim.content.isBlank() || prim.content.length > itemMax) {
-                throw ArgError(field, "items must be non-blank strings up to $itemMax characters")
-            }
-            prim.content.trim()
-        }
     }
 
     /**
@@ -131,5 +117,5 @@ internal object MediaShared {
     }
 
     /** What the log shows of a long text argument. */
-    fun logged(args: JsonObject, field: String): String? = (args[field] as? JsonPrimitive)?.contentOrNull?.take(200)
+    fun logged(args: JsonObject, field: String): String? = (args[field] as? JsonPrimitive)?.contentOrNull?.takeWhole(200)
 }

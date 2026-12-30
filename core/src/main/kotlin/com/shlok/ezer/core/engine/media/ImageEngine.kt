@@ -2,16 +2,17 @@ package com.shlok.ezer.core.engine.media
 
 import com.shlok.ezer.core.action.ActionRisk
 import com.shlok.ezer.core.action.Risk as ApprovalRisk
-import com.shlok.ezer.core.media.ImagePort
-import com.shlok.ezer.core.media.StoredImage
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.CapabilityKey
 import com.shlok.ezer.core.capability.CapabilityStatus
 import com.shlok.ezer.core.capability.PromptEnv
+import com.shlok.ezer.core.media.ImagePort
+import com.shlok.ezer.core.media.StoredImage
 import com.shlok.ezer.core.model.ImageAspect
 import com.shlok.ezer.core.model.ImageCapabilities
 import com.shlok.ezer.core.model.ImageReference
 import com.shlok.ezer.core.model.ImageRequest
+import com.shlok.ezer.core.model.takeWhole
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
@@ -123,7 +124,7 @@ private suspend fun runPaidImageCall(
         } catch (c: CancellationException) {
             throw c
         } catch (e: Throwable) {
-            storeFailure = "Could not store image ${idx + 1} of ${response.images.size}: ${e.message?.take(300) ?: "unknown reason"}"
+            storeFailure = "Could not store image ${idx + 1} of ${response.images.size}: ${e.message?.takeWhole(300) ?: "unknown reason"}"
             break
         }
     }
@@ -160,8 +161,8 @@ private suspend fun runPaidImageCall(
                 },
             )
         }.content,
-        // Give ALL made pictures to a model that can see.
-        images = if (ctx.config.visionEnabled) response.images.map { it.bytes } else emptyList(),
+        // A model that can see gets each picture that has a path, no other.
+        images = if (ctx.config.visionEnabled) response.images.take(stored.size).map { it.bytes } else emptyList(),
     )
 }
 
@@ -210,6 +211,8 @@ internal object ImageGenerateTool : AgentTool {
     override val wideTarget: Boolean = true
     override val entry: Entry = Entry.Opens
     override val label: String = "Generate image"
+
+    override fun available(ctx: ToolContext): Boolean = ctx[ImageCapability.KEY] != null
 
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? = MediaShared.logged(o, "prompt")
 
@@ -277,6 +280,8 @@ internal class ImageSaveTool(private val askBeforeSave: Boolean = true) : AgentT
     override val logged: Boolean = true
     override val label: String = "Save image"
 
+    override fun available(ctx: ToolContext): Boolean = ctx[ImageCapability.KEY]?.saveEnabled == true
+
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? =
         (o["path"] as? JsonPrimitive)?.contentOrNull
 
@@ -285,7 +290,7 @@ internal class ImageSaveTool(private val askBeforeSave: Boolean = true) : AgentT
         if (!askBeforeSave) return ApprovalRisk(ActionRisk.Change)
         val rawName = (args["name"] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
         val rawPath = (args["path"] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
-        val label = (rawName ?: rawPath.substringAfterLast('/').ifEmpty { "image" }).take(120)
+        val label = (rawName ?: rawPath.substringAfterLast('/').ifEmpty { "image" }).takeWhole(120)
         return ApprovalRisk(
             level = ActionRisk.Change,
             ask = ConfirmationRequest(

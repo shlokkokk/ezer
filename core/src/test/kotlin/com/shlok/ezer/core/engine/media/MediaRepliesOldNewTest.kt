@@ -210,6 +210,11 @@ class MediaRepliesOldNewTest {
         for ((step, faults) in plan) for ((name, error) in faults) for (submitted in listOf(false, true)) {
             if (submitted && step.first != "video_generate") continue
             val (old, new) = pair(step.first, step.second, Fault(step.third, error(), submitted))
+            if (submitted && step.third == "make" && name !in setOf("failed", "stopped", "cancel", "unsure")) {
+                // The service has the job: the same text, but no second order.
+                assertTrue("$name $new", "recoverable=false" in new && "Do not order it again" in new)
+                continue
+            }
             if (!same(old to new) && "${step.first} $name" !in WANTED) different += "${step.first} at ${step.third}: $name\n  old $old\n  new $new"
         }
         assertTrue(different.joinToString("\n"), different.isEmpty())
@@ -228,6 +233,20 @@ class MediaRepliesOldNewTest {
             }
             assertEquals(name, left(Ports(f, false).old()), left(Ports(f, false).new()))
         }
+    }
+
+    /** A stop of the backup after an order that may have gone through: the video may be there, so it stays counted. */
+    @Test fun aVideoThatMayExistStaysCounted() {
+        val unsure = VideoModelError.Unconfirmed(IOException("x"))
+        fun again(error: Throwable) = runBlocking {
+            val ctx = newTestContext(false)
+            val cap = VideoCapability(Ports(Fault(), false).video, Ports(Fault("make", error), false).film).also { it.onTaskStart(ctx) }
+            val t = cap.tools().first { it.name == "video_generate" }
+            List(2) { t.execute(Args(t.def, Json.parseToJsonElement("""{"prompt":"p"}""") as JsonObject), ctx).content["error"].toString() }.last()
+        }
+        for (e in listOf(unsure, BackupStopped(unsure, "m"), ModelError.Auth().apply { addSuppressed(unsure) })) assertEquals("\"task_video_limit_reached\"", again(e))
+        assertEquals("\"video_auth_failed\"", again(ModelError.Auth()))
+        assertEquals("\"video_stopped_by_user\"", again(BackupStopped(ModelError.Auth(), "m")))
     }
 
     @Test fun aPaidResultThatCannotBeStoredSaysSo() {
