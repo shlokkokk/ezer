@@ -7,20 +7,19 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.shlok.ezer.core.trigger.TriggerDefinition
 import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.ui.gallery.GalleryFrame
 import com.shlok.ezer.ui.gallery.GalleryLook
 import com.shlok.ezer.ui.gallery.assertForEveryone
 import org.junit.Assert.assertEquals
+import com.shlok.ezer.ui.gallery.saveLook
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -45,7 +44,7 @@ class PlanListTest {
         }
     }
 
-    private fun look(name: String) { compose.waitForIdle(); compose.onRoot().captureRoboImage(File("build/looks/$name.png")) }
+    private fun look(name: String) { compose.waitForIdle(); compose.onRoot().saveLook(name) }
 
     @Test fun whatRunsNextStandsOnTop() {
         show(listOf(water, news), listOf(old))

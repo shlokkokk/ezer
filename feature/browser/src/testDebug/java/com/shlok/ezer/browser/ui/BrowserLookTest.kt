@@ -13,7 +13,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.shlok.ezer.browser.BrowserTab
 import com.shlok.ezer.browser.CustomSearchEngine
 import com.shlok.ezer.browser.FavoriteSite
@@ -27,6 +26,7 @@ import com.shlok.ezer.ui.gallery.GalleryFrame
 import com.shlok.ezer.ui.gallery.GalleryLook
 import com.shlok.ezer.ui.gallery.assertForEveryone
 import org.junit.Assert.assertEquals
+import com.shlok.ezer.ui.gallery.saveLook
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -68,7 +68,7 @@ class BrowserLookTest {
         }
     }
 
-    private fun look(name: String) { compose.waitForIdle(); compose.onRoot().captureRoboImage(File("build/looks/$name.png")) }
+    private fun look(name: String) { compose.waitForIdle(); compose.onRoot().saveLook(name) }
 
     @Test fun startPage() {
         show(open = tabs)
@@ -135,7 +135,7 @@ class BrowserLookTest {
         RuntimeEnvironment.setFontScale(if (large) 2f else 1f)
         compose.setContent { GalleryFrame(GalleryLook(dark = dark, largeText = large)) { content() } }
         compose.waitForIdle()
-        compose.onNodeWithTag(name).captureRoboImage(File("build/looks/$name${if (large) "-large" else ""}.png"))
+        compose.onNodeWithTag(name).saveLook("$name${if (large) "-large" else ""}")
         compose.assertForEveryone()
     }
 

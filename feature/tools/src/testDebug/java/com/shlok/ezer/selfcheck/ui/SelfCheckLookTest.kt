@@ -6,18 +6,17 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.shlok.ezer.ui.gallery.GalleryFrame
 import com.shlok.ezer.ui.gallery.GalleryLook
 import com.shlok.ezer.ui.gallery.assertForEveryone
 import org.junit.Assert.assertEquals
+import com.shlok.ezer.ui.gallery.saveLook
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
 import androidx.compose.ui.test.assertTextEquals
 import com.shlok.ezer.core.engine.selfcheck.SelfCheckEngineState
 import com.shlok.ezer.core.selfcheck.Advice
@@ -49,7 +48,7 @@ class SelfCheckLookTest {
         SelfCheck.STAYS_ALIVE to CheckResult(SelfCheck.STAYS_ALIVE, CheckStatus.Fail, "", Advice.FramesStopped),
     ))
 
-    private fun look(name: String) { compose.waitForIdle(); compose.onRoot().captureRoboImage(File("build/looks/$name.png")) }
+    private fun look(name: String) { compose.waitForIdle(); compose.onRoot().saveLook(name) }
 
     @Test fun before() { show(SelfCheckEngineState()); look("check-1"); compose.assertForEveryone(); compose.onNodeWithTag("selfcheck-start").performClick(); assertEquals(listOf("start"), done) }
 
@@ -57,7 +56,7 @@ class SelfCheckLookTest {
         compose.mainClock.autoAdvance = false
         show(half())
         compose.mainClock.advanceTimeBy(1_500)
-        compose.onRoot().captureRoboImage(File("build/looks/check-2.png"))
+        compose.onRoot().saveLook("check-2")
         compose.onNodeWithTag("selfcheck-verdict").assertTextEquals("Reading the screen")
         compose.onNodeWithText("5 of 12 done").assertExists()
     }

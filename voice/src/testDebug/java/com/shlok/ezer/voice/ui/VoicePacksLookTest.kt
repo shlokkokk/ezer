@@ -6,18 +6,17 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.shlok.ezer.ui.gallery.GalleryFrame
 import com.shlok.ezer.ui.gallery.GalleryLook
 import com.shlok.ezer.ui.gallery.assertForEveryone
 import org.junit.Assert.assertEquals
+import com.shlok.ezer.ui.gallery.saveLook
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.test.core.app.ApplicationProvider
@@ -62,7 +61,7 @@ class VoicePacksLookTest {
         }
     }
 
-    private fun look(name: String) { compose.waitForIdle(); compose.onRoot().captureRoboImage(File("build/looks/$name.png")) }
+    private fun look(name: String) { compose.waitForIdle(); compose.onRoot().saveLook(name) }
 
     @Test fun nothingYet() {
         val ops = Ops(packs)

@@ -19,7 +19,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.shlok.ezer.core.engine.trigger.formatPlanEditorTime
 import com.shlok.ezer.core.person.Person
 import com.shlok.ezer.core.trigger.PlanDraft
@@ -28,13 +27,13 @@ import com.shlok.ezer.core.trigger.TriggerDefinition
 import com.shlok.ezer.ui.gallery.GalleryFrame
 import com.shlok.ezer.ui.gallery.GalleryLook
 import com.shlok.ezer.ui.gallery.assertForEveryone
-import java.io.File
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import com.shlok.ezer.ui.gallery.saveLook
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -64,7 +63,7 @@ class PlanEditorTest {
 
     private fun look(name: String) {
         compose.waitForIdle()
-        compose.onNode(isRoot() and hasAnyDescendant(hasTestTag("plan-editor-save"))).captureRoboImage(File("build/looks/$name.png"))
+        compose.onNode(isRoot() and hasAnyDescendant(hasTestTag("plan-editor-save"))).saveLook(name)
     }
 
     @Test fun onceIsReadAtAGlanceAndSavedFromTheBar() {
