@@ -39,6 +39,8 @@ class AndroidPhoneCallPort(private val runtime: CallRuntime) : PhoneCallPort {
         state.callId?.let { put("call_id", it) }
         state.number?.let { put("number", it) }
         state.detail?.let { put("detail", it.model) }
+        if (runtime.work != null) put("ending", state.callId == null)
+        runtime.lastEnd?.let { put("last_call", it.json()) }
         putJsonArray("sims") {
             state.simOptions.forEach { sim -> add(buildJsonObject {
                 put("id", sim.id); put("label", sim.label); put("default", sim.isDefault)

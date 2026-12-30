@@ -577,6 +577,10 @@ result_busy:
   text: "Line busy · call ended"
 result_missed:
   text: "Missed call"
+result_not_answered:
+  text: "Not answered"
+result_declined:
+  text: "Declined"
 result_failed:
   text: "Android reported the call failed"
 result_handed_off_to_dialer:

@@ -143,6 +143,9 @@ class CallRuntime(internal val app: Application, internal val appVisible: StateF
     internal var configuring = false
     internal var detail: CallText? = null
     internal var work: Work? = null
+
+    /** How the last call of this process ended. The history is saved later and may be cleared. */
+    @Volatile internal var lastEnd: LastCall? = null
     internal var audioReady = false
     internal var audioDetail: CallText? = null
     internal var probeEpoch = 0

@@ -319,6 +319,10 @@ internal suspend fun CallRuntime.runWork(w: Work) {
                         System.currentTimeMillis(), reason.model, w.transcript.toList(), task = w.task, resultText = reason,
                         audioReport = w.mediaCounters.recordReport(), audioFailed = w.audioFailed,
                         summaryStatus = if (summaryRequested) SummaryStatus.PENDING else SummaryStatus.NOT_REQUESTED)
+                    lastEnd = LastCall(it.id, it.number, w.direction, reason,
+                        connected = w.activeAt != null || (it.call.details?.connectTimeMillis ?: 0L) > 0L,
+                        seconds = w.activeAt?.let { at -> ((record.endedAtMs - at) / 1_000).coerceAtLeast(0) },
+                        spoke = w.transcript.any { line -> line.role == "caller" })
                     scope.launch {
                         records.append(record)
                         if (answeredByAi) notifications.completed(w.id, record.number, w.direction,

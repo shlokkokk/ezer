@@ -46,6 +46,8 @@ enum class CallMsg(val text: String, val shown: (values: List<String>) -> String
     BUSY("Line busy · call ended", { S.calls.resultBusy }),
     FAILED("Android reported the call failed", { S.calls.resultFailed }),
     MISSED("Missed call", { S.calls.resultMissed }),
+    NOT_ANSWERED("Not answered", { S.calls.resultNotAnswered }),
+    DECLINED("Declined", { S.calls.resultDeclined }),
     USER_HANGUP("Hung up by you", { S.calls.resultUserHangup }),
     ANDROID_CONFIRMED("Call ended", { S.calls.resultAndroidEnded }),
     FAREWELL_ENDED("Call wrapped up · ended by Android", { S.calls.resultFarewellEnded }),
