@@ -1,7 +1,5 @@
 package com.shlok.ezer.browser.ui
 
-import com.shlok.ezer.ui.components.nameWhenEmpty
-import com.shlok.ezer.ui.components.EzerSheet
 import android.graphics.BitmapFactory
 import android.util.LruCache
 import androidx.compose.foundation.Image
@@ -11,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -24,8 +23,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -35,7 +34,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import com.shlok.ezer.ui.components.EzerTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,6 +52,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -65,37 +66,41 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shlok.ezer.browser.AddressInput
-import com.shlok.ezer.browser.SearchEngine
-import com.shlok.ezer.browser.SearchEngineSpec
 import com.shlok.ezer.browser.BrowserPage
 import com.shlok.ezer.browser.PageBookmark
+import com.shlok.ezer.browser.SearchEngine
+import com.shlok.ezer.browser.SearchEngineSpec
 import com.shlok.ezer.browser.SiteFace
 import com.shlok.ezer.core.cap.web.WebUrlPolicy
-import com.shlok.ezer.ui.components.BarIconButton
-import com.shlok.ezer.ui.components.ButtonSize
-import com.shlok.ezer.ui.components.Hairline
-import com.shlok.ezer.ui.components.ListRow
-import com.shlok.ezer.ui.components.EzerButton
-import com.shlok.ezer.ui.components.EzerDialog
-import com.shlok.ezer.ui.theme.EzerIcons
-import com.shlok.ezer.ui.theme.EzerShapes
-import com.shlok.ezer.ui.theme.EzerSize
-import com.shlok.ezer.ui.theme.EzerTheme
-import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.ui.theme.EzerRadius
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.browser
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.device
 import com.shlok.ezer.strings.taskEngine
+import com.shlok.ezer.ui.components.BarIconButton
+import com.shlok.ezer.ui.components.ButtonSize
+import com.shlok.ezer.ui.components.EzerButton
+import com.shlok.ezer.ui.components.EzerDialog
+import com.shlok.ezer.ui.components.EzerSheet
+import com.shlok.ezer.ui.components.EzerTextField
+import com.shlok.ezer.ui.components.Hairline
+import com.shlok.ezer.ui.components.ListRow
+import com.shlok.ezer.ui.components.nameWhenEmpty
+import com.shlok.ezer.ui.components.readable
+import com.shlok.ezer.ui.theme.EzerIcons
+import com.shlok.ezer.ui.theme.EzerRadius
+import com.shlok.ezer.ui.theme.EzerShapes
+import com.shlok.ezer.ui.theme.EzerSize
+import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.ui.theme.EzerType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 val BROWSER_DESKTOP_TAG: String get() = S.browser.desktop
 val BROWSER_LOGIN_DONE: String get() = S.browser.loginDone
@@ -104,7 +109,8 @@ internal val MiniShape = EzerShapes.Tile
 internal val InitialSmall = EzerType.Caption.copy(fontWeight = FontWeight.Bold)
 
 @Composable
-fun SiteTile(face: SiteFace, size: Dp, shape: Shape, initialStyle: TextStyle) {
+fun SiteTile(face: SiteFace, plainSize: Dp, shape: Shape, initialStyle: TextStyle) {
+    val size = plainSize * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
     val c = EzerTheme.colors
     val icon = rememberSiteIcon(face)
     if (icon != null) {
@@ -112,8 +118,10 @@ fun SiteTile(face: SiteFace, size: Dp, shape: Shape, initialStyle: TextStyle) {
             Image(icon, null, Modifier.size(size * 0.62f))
         }
     } else {
-        Box(Modifier.size(size).background(c.fill, shape), contentAlignment = Alignment.Center) {
-            Text(face.initial, style = initialStyle, color = c.ink2, maxLines = 1)
+        val own = Color(face.color)
+        val ground = own.copy(alpha = 0.14f).compositeOver(c.surface)
+        Box(Modifier.size(size).background(ground, shape), contentAlignment = Alignment.Center) {
+            Text(face.initial, style = initialStyle, color = remember(own, ground, c.ink) { readable(own, ground, c.ink) }, maxLines = 1)
         }
     }
 }
@@ -186,7 +194,7 @@ private fun AddressPill(page: BrowserPage, face: SiteFace?, engines: List<Search
     val query = AddressInput.searchQuery(page.url, engines)
     val shown = query ?: face?.name ?: page.url
     Row(
-        modifier.height(40.dp).clip(EzerShapes.Pill).background(c.fill)
+        modifier.heightIn(min = 44.dp).clip(EzerShapes.Pill).background(c.fill)
             .clickable(onClickLabel = S.browser.editUrl, role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp).testTag("browser-address-pill"),
         verticalAlignment = Alignment.CenterVertically,
@@ -215,7 +223,7 @@ private fun AddressEditor(url: String, modifier: Modifier, onGo: (String) -> Uni
     var text by remember { mutableStateOf(TextFieldValue(url, TextRange(0, url.length))) }
     LaunchedEffect(Unit) { focus.requestFocus() }
     Row(
-        modifier.height(40.dp).background(c.surface, EzerShapes.Pill).border(1.5.dp, c.accent, EzerShapes.Pill).padding(horizontal = 14.dp),
+        modifier.heightIn(min = 44.dp).background(c.surface, EzerShapes.Pill).border(1.5.dp, c.accent, EzerShapes.Pill).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -316,34 +324,56 @@ fun BrowserMoreSheet(
                 }
             }
             fun act(f: () -> Unit): () -> Unit = { onDismiss(); f() }
-            Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
-                ListRow(EzerIcons.Refresh, S.design.refresh, first = true, onClick = act(onReload))
-                ListRow(EzerIcons.Search, S.browser.find, onClick = act(onFind))
-                ListRow(EzerIcons.Copy, S.browser.copyLink, onClick = act(onCopy))
-                ListRow(EzerIcons.External, S.browser.openOutside, onClick = act(onOpenOutside))
-                ListRow(
-                    EzerIcons.Bookmark,
-                    if (bookmarked) S.browser.bookmarkRemove else S.browser.bookmarkAdd,
-                    onClick = act(onToggleBookmark),
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                QuickActions(
+                    listOfNotNull(
+                        QuickAction(EzerIcons.Bookmark, if (bookmarked) S.browser.bookmarkRemove else S.browser.bookmarkAdd, bookmarked, act(onToggleBookmark)),
+                        if (host == null) null else QuickAction(EzerIcons.Star, if (favorite) S.browser.unfavorite else S.browser.favorite, favorite, act(onToggleFavorite)),
+                        QuickAction(EzerIcons.Copy, S.browser.copyLink, false, act(onCopy)),
+                        QuickAction(EzerIcons.Search, S.browser.find, false, act(onFind)),
+                    ),
                 )
-                ListRow(EzerIcons.Download, S.browser.downloads, onClick = act(onDownloads))
+                if (host != null) {
+                    ListRow(
+                        if (desktop) EzerIcons.Phone else EzerIcons.Desktop,
+                        if (desktop) S.browser.toMobile else S.browser.toDesktop,
+                        subtitle = if (desktop) S.browser.keepMobile else S.browser.keepDesktop,
+                        first = true, onClick = act(onToggleDesktop),
+                    )
+                }
+                ListRow(EzerIcons.External, S.browser.openOutside, first = host == null, onClick = act(onOpenOutside))
+                ListRow(EzerIcons.Refresh, S.design.refresh, onClick = act(onReload))
                 ListRow(
                     EzerIcons.Apps, S.browser.tabs, detail = tabsCount.takeIf { it > 0 }?.toString(),
                     onClick = act(onTabs),
                 )
                 ListRow(EzerIcons.Clock, S.browser.history, onClick = act(onHistory))
-                if (host != null) {
-                    ListRow(EzerIcons.Star, if (favorite) S.browser.unfavorite else S.browser.favorite, onClick = act(onToggleFavorite))
-                    ListRow(
-                        if (desktop) EzerIcons.Phone else EzerIcons.Desktop,
-                        if (desktop) S.browser.toMobile else S.browser.toDesktop,
-                        subtitle = if (desktop) S.browser.keepMobile else S.browser.keepDesktop,
-                        onClick = act(onToggleDesktop),
-                    )
-                }
+                ListRow(EzerIcons.Download, S.browser.downloads, onClick = act(onDownloads))
                 ListRow(EzerIcons.Trash, S.browser.clearData, onClick = act(onClearData))
             }
             Spacer(Modifier.height(4.dp))
+        }
+    }
+}
+
+private class QuickAction(val icon: ImageVector, val label: String, val on: Boolean, val run: () -> Unit)
+
+/** What is done with a page again and again, side by side above the rest. Large letters get two rows. */
+@Composable
+private fun QuickActions(actions: List<QuickAction>) {
+    val c = EzerTheme.colors
+    val columns = if (LocalDensity.current.fontScale >= 1.3f) 2 else actions.size
+    Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (line in actions.chunked(columns)) Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (a in line) Column(
+                Modifier.weight(1f).fillMaxHeight().clip(EzerShapes.Card).background(if (a.on) c.accentSoft else c.fill)
+                    .clickable(role = Role.Button, onClick = a.run).padding(horizontal = 6.dp, vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(a.icon, null, Modifier.size(22.dp), tint = if (a.on) c.accent else c.ink)
+                Text(a.label, style = EzerType.Hint, color = c.ink, textAlign = TextAlign.Center)
+            }
+            repeat(columns - line.size) { Spacer(Modifier.weight(1f)) }
         }
     }
 }
@@ -373,7 +403,7 @@ fun BookmarksSheet(
                 if (bookmarks.isNotEmpty()) {
                     Text(
                         if (editing) S.device.done else S.browser.edit,
-                        Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button) { editing = !editing }.padding(horizontal = 10.dp, vertical = 8.dp),
+                        Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button) { editing = !editing }.heightIn(min = 48.dp).wrapContentHeight().padding(horizontal = 12.dp),
                         style = EzerType.BodyStrong, color = c.accent,
                     )
                 }
@@ -384,7 +414,7 @@ fun BookmarksSheet(
                     style = EzerType.Body, color = c.ink3,
                 )
             }
-            Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 bookmarks.forEachIndexed { i, b ->
                     if (i > 0) Hairline(start = 56.dp)
                     val host = WebUrlPolicy.host(b.url)
@@ -400,11 +430,7 @@ fun BookmarksSheet(
                         },
                         trailing = {
                             if (editing) {
-                                val remove = S.browser.removeSite(site = b.title.ifBlank { site })
-                                Box(
-                                    Modifier.size(36.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = remove) { onRemove(b) },
-                                    contentAlignment = Alignment.Center,
-                                ) { Icon(EzerIcons.Close, remove, Modifier.size(16.dp), tint = c.ink3) }
+                                CrossButton(S.browser.removeSite(site = b.title.ifBlank { site })) { onRemove(b) }
                             }
                         },
                     )

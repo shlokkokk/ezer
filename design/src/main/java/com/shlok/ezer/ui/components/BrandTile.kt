@@ -51,6 +51,9 @@ internal val LOGOS = mapOf(
     "jina" to Logo(R.drawable.logo_jina),
     "ollama" to Logo(R.drawable.logo_ollama),
     "ollama-cloud" to Logo(R.drawable.logo_ollama),
+    "google" to Logo(R.drawable.logo_google, many = true),
+    "bing" to Logo(R.drawable.logo_bing, Color(0xFF0C8484)),
+    "duckduckgo" to Logo(R.drawable.logo_duckduckgo, Color(0xFFDE5833)),
 )
 
 /** The logo of a service, or its first letter where there is none. The name stands beside it, so it says nothing itself. */
@@ -70,7 +73,7 @@ fun BrandTile(id: String?, name: String, modifier: Modifier = Modifier) {
 }
 
 /** [color] moved towards [ink] until it can be told from [ground], so a dark blue does not vanish at night. */
-internal fun readable(color: Color, ground: Color, ink: Color): Color {
+fun readable(color: Color, ground: Color, ink: Color): Color {
     fun contrast(a: Color): Float {
         val (low, high) = listOf(a.luminance(), ground.luminance()).sorted()
         return (high + 0.05f) / (low + 0.05f)

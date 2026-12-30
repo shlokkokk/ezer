@@ -189,7 +189,7 @@ fun BrowserScreen(
                 onOpenBookmark = { b -> browser.open(b.url)?.let(toast) },
                 onShowBookmarks = { bookmarksOpen = true },
                 onDownloads = { downloadsOpen = true },
-                tabsCount = tabs.size,
+                tabsCount = tabs.size, tabs = tabs, onTabs = { tabsOpen = true },
                 onMenu = { menuOpen = true },
                 onHistory = { historyOpen = true },
                 engine = searchEngines.selected,
@@ -349,7 +349,7 @@ fun BrowserScreen(
             onDismiss = { tabsOpen = false },
             onSelect = { id -> tabsOpen = false; browser.selectTab(id) },
             onClose = browser::closeTab,
-            onNew = { tabsOpen = false; browser.newTab() },
+            onNew = { tabsOpen = false; browser.newTab() }, face = face,
         )
     }
     if (historyOpen) {
@@ -358,7 +358,7 @@ fun BrowserScreen(
             onDismiss = { historyOpen = false },
             onOpen = { r -> historyOpen = false; browser.open(r.url)?.let(toast) },
             onRemove = { r -> browser.recent.remove(r.url) },
-            onClear = browser.recent::clear,
+            onClear = browser.recent::clear, face = face,
         )
     }
     if (clearOpen) {

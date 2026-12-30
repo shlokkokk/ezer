@@ -1,10 +1,7 @@
 package com.shlok.ezer.browser.ui
 
-import com.shlok.ezer.ui.components.nameWhenEmpty
-import com.shlok.ezer.ui.components.named
-import com.shlok.ezer.ui.components.rememberAsk
-import com.shlok.ezer.ui.components.Question
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -17,6 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,18 +27,17 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import com.shlok.ezer.ui.components.EzerTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,19 +47,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.shlok.ezer.browser.BrowserTab
 import com.shlok.ezer.browser.CustomSearchEngine
 import com.shlok.ezer.browser.FavoriteSite
 import com.shlok.ezer.browser.PageBookmark
@@ -73,30 +69,29 @@ import com.shlok.ezer.browser.SiteFace
 import com.shlok.ezer.browser.StartPageModel
 import com.shlok.ezer.browser.Suggestion
 import com.shlok.ezer.core.cap.web.WebUrlPolicy
-import com.shlok.ezer.ui.components.BarIconButton
-import com.shlok.ezer.ui.components.GroupCard
-import com.shlok.ezer.ui.components.Hairline
-import com.shlok.ezer.ui.components.EzerDialog
-import com.shlok.ezer.ui.components.RadioRow
-import com.shlok.ezer.ui.components.TopBar
-import com.shlok.ezer.ui.components.cardSurface
-import com.shlok.ezer.ui.components.keepsKeyboard
-import com.shlok.ezer.ui.theme.EzerIcons
-import com.shlok.ezer.ui.theme.EzerShapes
-import com.shlok.ezer.ui.theme.EzerSpace
-import com.shlok.ezer.ui.theme.EzerTheme
-import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.browser
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.device
+import com.shlok.ezer.ui.components.BarIconButton
+import com.shlok.ezer.ui.components.GroupCard
+import com.shlok.ezer.ui.components.Hairline
+import com.shlok.ezer.ui.components.SegmentedControl
+import com.shlok.ezer.ui.components.TopBar
+import com.shlok.ezer.ui.components.fieldBox
+import com.shlok.ezer.ui.components.keepsKeyboard
+import com.shlok.ezer.ui.components.nameWhenEmpty
+import com.shlok.ezer.ui.components.pressScale
+import com.shlok.ezer.ui.theme.EzerIcons
+import com.shlok.ezer.ui.theme.EzerMotion
+import com.shlok.ezer.ui.theme.EzerShapes
+import com.shlok.ezer.ui.theme.EzerSpace
+import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.ui.theme.EzerType
 
 val BROWSER_SEARCH_HINT: String get() = S.browser.searchHint
 val BROWSER_LOGIN_LEGEND: String get() = S.browser.loginLegend
 val BROWSER_ADD_HINT: String get() = S.browser.addHint
-private const val COLUMNS = 4
-
 private const val MAX_BOOKMARKS = 5
 
 @Composable
@@ -116,6 +111,8 @@ fun BrowserStart(
     onShowBookmarks: () -> Unit = {},
     onDownloads: () -> Unit = {},
     tabsCount: Int = 0,
+    tabs: List<BrowserTab> = emptyList(),
+    onTabs: () -> Unit = {},
     onMenu: () -> Unit = {},
     onHistory: () -> Unit = {},
     engine: SearchEngineSpec = SearchEngine.Bing,
@@ -130,14 +127,15 @@ fun BrowserStart(
     var editing by rememberSaveable { mutableStateOf(false) }
     var pickingEngine by rememberSaveable { mutableStateOf(false) }
     var addingEngine by rememberSaveable { mutableStateOf(false) }
-    BackHandler(enabled = editing || query.isNotEmpty()) {
-        if (editing) editing = false else query = ""
+    var showBookmarks by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = editing || pickingEngine || query.isNotEmpty()) {
+        if (editing) editing = false else if (query.isNotEmpty()) query = "" else pickingEngine = false
     }
     Column(Modifier.fillMaxSize()) {
         if (editing) {
             TopBar(S.browser.editFavorites, right = {
                 Text(
-                    S.device.done, Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button) { editing = false }.padding(horizontal = 12.dp, vertical = 8.dp),
+                    S.device.done, Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button) { editing = false }.heightIn(min = 48.dp).wrapContentHeight().padding(horizontal = 12.dp),
                     style = EzerType.BodyStrong, color = c.ink,
                 )
             })
@@ -163,16 +161,22 @@ fun BrowserStart(
                         query = ""
                         onSubmit(q)
                     }
-                })
+                }) { go ->
+                    EngineSwitch(
+                        engine, custom, pickingEngine, onOpen = { pickingEngine = it },
+                        onPick = { pickingEngine = false; onPickEngine(it) }, onAdd = { addingEngine = true }, onRemove = onRemoveEngine, end = go,
+                    )
+                }
                 if (query.isBlank()) {
-                    EngineNote(engine) { pickingEngine = true }
+                    if (tabs.isNotEmpty()) OpenTabs(tabs, face, onTabs)
                     SectionHeader(S.browser.favorites, if (sites.isEmpty()) null else S.browser.edit) { editing = true }
                     SiteGrid(sites, face, editing = false, onOpen = onOpenSite, onRemove = {}, onEdit = { editing = true }, onAdd = onAddHint)
                     if (sites.any { it.loggedIn }) Legend(BROWSER_LOGIN_LEGEND, dot = true)
-                    SectionHeader(S.browser.bookmarks, if (bookmarks.isEmpty()) null else S.browser.all, onShowBookmarks)
-                    BookmarkCard(bookmarks, face, onOpenBookmark)
-                    SectionHeader(S.browser.recentSource, if (recent.isEmpty()) null else S.browser.all, onHistory)
-                    RecentCard(recent, face, now, onOpenUrl)
+                    Spacer(Modifier.height(EzerSpace.S24))
+                    SegmentedControl(listOf(S.browser.recentSource, S.browser.bookmarks), if (showBookmarks) 1 else 0, { showBookmarks = it == 1 })
+                    Spacer(Modifier.height(10.dp))
+                    if (showBookmarks) BookmarkCard(bookmarks, face, onOpenBookmark, onShowBookmarks)
+                    else RecentCard(recent, face, now, onOpenUrl, onHistory)
                 } else {
                     val suggestions = remember(query, recent, engine) { StartPageModel.suggestions(query, recent, engine) }
                     SuggestionCard(suggestions, face) { s ->
@@ -184,58 +188,53 @@ fun BrowserStart(
             }
             Spacer(Modifier.height(EzerSpace.S24))
         }
-        if (pickingEngine) {
-            EnginePicker(
-                engine, custom,
-                onPick = { pickingEngine = false; onPickEngine(it) },
-                onAdd = { pickingEngine = false; addingEngine = true },
-                onRemove = onRemoveEngine,
-                onDismiss = { pickingEngine = false },
-            )
-        }
         if (addingEngine) {
             CustomEngineDialog(
-                onSave = { addingEngine = false; onAddEngine(it) },
+                onSave = { addingEngine = false; pickingEngine = false; onAddEngine(it) },
                 onDismiss = { addingEngine = false },
             )
         }
     }
 }
 
+/** What to look for, and below it who looks for it and the button that starts it: one box, like the one of the chat. */
 @Composable
-private fun BigSearchField(value: String, onChange: (String) -> Unit, onGo: () -> Unit) {
+private fun BigSearchField(value: String, onChange: (String) -> Unit, onGo: () -> Unit, engine: @Composable (go: @Composable () -> Unit) -> Unit) {
     val c = EzerTheme.colors
-    var focused by remember { mutableStateOf(false) }
-    Row(
-        Modifier.fillMaxWidth().height(48.dp).keepsKeyboard().cardSurface(c, EzerShapes.Pill)
-            .then(if (focused) Modifier.border(1.5.dp, c.ink, EzerShapes.Pill) else Modifier)
-            .padding(start = 18.dp, end = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Icon(EzerIcons.Search, null, Modifier.size(20.dp), tint = c.ink3)
-        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            if (value.isEmpty()) Text(BROWSER_SEARCH_HINT, style = BigText, color = c.ink3, maxLines = 1)
-            BasicTextField(
-                value, onChange,
-                Modifier.fillMaxWidth().testTag("browser-search").nameWhenEmpty(value, BROWSER_SEARCH_HINT).onFocusChanged { focused = it.isFocused },
-                singleLine = true,
-                textStyle = BigText.copy(color = c.ink, textDirection = androidx.compose.ui.text.style.TextDirection.Content),
-                cursorBrush = SolidColor(c.accent),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go, autoCorrectEnabled = false),
-                keyboardActions = KeyboardActions(onGo = { onGo() }),
-            )
+    Column(Modifier.fillMaxWidth().keepsKeyboard().fieldBox().padding(8.dp)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                if (value.isEmpty()) Text(BROWSER_SEARCH_HINT, style = BigText, color = c.ink3)
+                BasicTextField(
+                    value, onChange,
+                    Modifier.fillMaxWidth().testTag("browser-search").nameWhenEmpty(value, BROWSER_SEARCH_HINT),
+                    singleLine = true,
+                    textStyle = BigText.copy(color = c.ink, textDirection = androidx.compose.ui.text.style.TextDirection.Content),
+                    cursorBrush = SolidColor(c.accent),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go, autoCorrectEnabled = false),
+                    keyboardActions = KeyboardActions(onGo = { onGo() }),
+                )
+            }
+            if (value.isNotEmpty()) {
+                Box(
+                    Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = S.browser.clearInput, role = Role.Button) { onChange("") },
+                    contentAlignment = Alignment.Center,
+                ) { Icon(EzerIcons.Close, S.browser.clearInput, Modifier.size(16.dp), tint = c.ink2) }
+            }
         }
-        if (value.isNotEmpty()) {
+        engine {
+            val ready = value.isNotBlank()
+            val ground by animateColorAsState(if (ready) c.ink else c.surface, EzerMotion.switch(EzerTheme.reduceMotion), label = "go-ground")
             Box(
-                Modifier.size(36.dp).clip(CircleShape).clickable(onClickLabel = S.browser.clearInput, role = Role.Button) { onChange("") },
+                Modifier.size(48.dp).pressScale(ready).clip(CircleShape).background(ground)
+                    .clickable(enabled = ready, onClickLabel = S.browser.go, role = Role.Button, onClick = onGo).testTag("browser-go"),
                 contentAlignment = Alignment.Center,
-            ) { Icon(EzerIcons.Close, S.browser.clearInput, Modifier.size(16.dp), tint = c.ink3) }
+            ) { Icon(EzerIcons.Search, S.browser.go, Modifier.size(22.dp), tint = if (ready) c.surface else c.ink3) }
         }
     }
 }
 
-private val BigText = EzerType.Body
+private val BigText = EzerType.Title.copy(fontWeight = FontWeight.Normal)
 
 @Composable
 private fun Caption(text: String) {
@@ -245,107 +244,14 @@ private fun Caption(text: String) {
 }
 
 @Composable
-private fun EngineNote(engine: SearchEngineSpec, onClick: () -> Unit) {
-    val c = EzerTheme.colors
-    Text(
-        S.browser.engineNote(engine = engine.displayName),
-        Modifier.fillMaxWidth().clip(EzerShapes.Pill)
-            .clickable(role = Role.Button, onClickLabel = S.browser.engineChoose, onClick = onClick)
-            .padding(top = 8.dp, bottom = 2.dp).testTag("browser-engine"),
-        style = EzerType.Hint, color = c.ink3, textAlign = TextAlign.Center,
-    )
-}
-
-@Composable
-private fun EnginePicker(
-    engine: SearchEngineSpec,
-    custom: List<CustomSearchEngine>,
-    onPick: (SearchEngineSpec) -> Unit,
-    onAdd: () -> Unit,
-    onRemove: (CustomSearchEngine) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val c = EzerTheme.colors
-    val engines: List<SearchEngineSpec> = SearchEngine.entries + custom
-    val ask = rememberAsk()
-    EzerDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(S.browser.engineChoose) },
-        text = {
-            Column(Modifier.testTag("browser-engine-picker")) {
-                engines.forEachIndexed { i, e ->
-                    RadioRow(
-                        e.displayName, selected = e.id == engine.id, onClick = { onPick(e) }, first = i == 0,
-                        trailing = {
-                            if (e is CustomSearchEngine) {
-                                val remove = S.browser.engineCustomRemove(engine = e.displayName)
-                                Box(
-                                    Modifier.size(36.dp).clip(CircleShape)
-                                        .clickable(role = Role.Button, onClickLabel = remove) {
-                                            ask(Question(S.browser.engineRemoveTitle(engine = e.displayName.named()), S.browser.engineRemoveBody, S.browser.engineRemove)) { onRemove(e) }
-                                        }
-                                        .testTag("browser-engine-remove"),
-                                    contentAlignment = Alignment.Center,
-                                ) { Icon(EzerIcons.Close, remove, Modifier.size(16.dp), tint = c.ink3) }
-                            }
-                        },
-                    )
-                }
-                TextButton(onClick = onAdd, modifier = Modifier.testTag("browser-engine-add")) {
-                    Text(S.browser.engineCustomAdd)
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(S.device.done) } },
-    )
-}
-
-@Composable
-private fun CustomEngineDialog(onSave: (CustomSearchEngine) -> Unit, onDismiss: () -> Unit) {
-    val c = EzerTheme.colors
-    var name by rememberSaveable { mutableStateOf("") }
-    var url by rememberSaveable { mutableStateOf("") }
-    var invalid by rememberSaveable { mutableStateOf(false) }
-    EzerDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(S.browser.engineCustomAdd) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                EzerTextField(
-                    name, { name = it; invalid = false }, Modifier.fillMaxWidth().testTag("browser-engine-name"),
-                    singleLine = true, placeholder = { Text(S.browser.engineCustomName) },
-                )
-                EzerTextField(
-                    url, { url = it; invalid = false }, Modifier.fillMaxWidth().testTag("browser-engine-url"),
-                    singleLine = true, placeholder = { Text(S.browser.engineCustomUrl) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
-                )
-                Text(S.browser.engineCustomHint, style = EzerType.Hint, color = c.ink3)
-                if (invalid) Text(S.browser.engineCustomInvalid, style = EzerType.Hint, color = c.warn)
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    val engine = CustomSearchEngine.create(name, url)
-                    if (engine == null) invalid = true else onSave(engine)
-                },
-                modifier = Modifier.testTag("browser-engine-save"),
-            ) { Text(S.design.add) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(S.design.cancel) } },
-    )
-}
-
-@Composable
 private fun SectionHeader(title: String, action: String? = null, onAction: () -> Unit = {}) {
     val c = EzerTheme.colors
-    Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f), style = EzerType.Label, color = c.ink3)
+    Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, Modifier.weight(1f), style = EzerType.Label, color = c.ink2)
         if (action != null) {
             Text(
-                action, Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button, onClick = onAction).padding(horizontal = 6.dp, vertical = 2.dp),
-                style = EzerType.Label, color = c.ink,
+                action, Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button, onClick = onAction).sizeIn(minWidth = 48.dp, minHeight = 48.dp).wrapContentHeight().padding(horizontal = 12.dp),
+                style = EzerType.BodyStrong, color = c.accent, textAlign = TextAlign.Center,
             )
         }
     }
@@ -371,18 +277,46 @@ private fun SiteGrid(
     onAdd: (() -> Unit)?,
 ) {
     val cells: List<FavoriteSite?> = sites + if (onAdd != null) listOf(null) else emptyList()
-    Column(Modifier.fillMaxWidth().testTag("browser-sites"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        cells.chunked(COLUMNS).forEachIndexed { row, chunk ->
-            Row(Modifier.fillMaxWidth()) {
-                chunk.forEachIndexed { col, site ->
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
-                        if (site == null) AddCell(onAdd!!)
-                        else SiteCell(site, face(site.host), editing, (row * COLUMNS + col) % 2 == 0, { onOpen(site) }, { onRemove(site) }, onEdit)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // As many as fit with room for a name, so a wide window shows more and large text fewer.
+        val columns = (maxWidth / (CellWidth * LocalDensity.current.fontScale.coerceAtMost(1.6f))).toInt().coerceIn(2, 10)
+        Column(Modifier.fillMaxWidth().testTag("browser-sites"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            cells.chunked(columns).forEachIndexed { row, chunk ->
+                Row(Modifier.fillMaxWidth()) {
+                    chunk.forEachIndexed { col, site ->
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
+                            if (site == null) AddCell(onAdd!!)
+                            else SiteCell(site, face(site.host), editing, (row * columns + col) % 2 == 0, { onOpen(site) }, { onRemove(site) }, onEdit)
+                        }
                     }
+                    repeat(columns - chunk.size) { Spacer(Modifier.weight(1f)) }
                 }
-                repeat(COLUMNS - chunk.size) { Spacer(Modifier.weight(1f)) }
             }
         }
+    }
+}
+
+private val CellWidth = 78.dp
+
+/** The pages left open, their sites lying over each other. It leads to all of them. */
+@Composable
+private fun OpenTabs(tabs: List<BrowserTab>, face: (String) -> SiteFace, onClick: () -> Unit) {
+    val c = EzerTheme.colors
+    Row(
+        Modifier.padding(top = 16.dp).fillMaxWidth().clip(EzerShapes.Card).background(c.accentSoft)
+            .clickable(role = Role.Button, onClick = onClick).testTag("browser-open-tabs").heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        val hosts = tabs.mapNotNull { it.host }.distinct().take(3)
+        if (hosts.isEmpty()) SearchMini(EzerIcons.Globe)
+        else Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
+            for (host in hosts) Box(Modifier.background(c.bg, MiniShape).padding(1.5.dp)) { SiteTile(face(host), 28.dp, MiniShape, InitialSmall) }
+        }
+        Column(Modifier.weight(1f)) {
+            Text(S.browser.openTabs(count = tabs.size), style = EzerType.BodyStrong, color = c.ink)
+            Text((tabs.firstOrNull { it.active } ?: tabs.last()).title.ifBlank { S.browser.newTab }, style = EzerType.Caption, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Icon(EzerIcons.Chevron, null, Modifier.size(18.dp), tint = c.ink2)
     }
 }
 
@@ -413,12 +347,12 @@ private fun SiteCell(
                 onClick = { if (!editing) onOpen() },
                 onLongClick = { if (!editing) onEdit() },
             )
-            .padding(horizontal = 2.dp, vertical = 4.dp),
+            .padding(horizontal = 4.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         Box {
-            SiteTile(face, 54.dp, TileShape, InitialLarge)
+            SiteTile(face, 56.dp, TileShape, InitialLarge)
             if (site.loggedIn) {
                 Box(
                     Modifier.align(Alignment.BottomEnd).offset(3.dp, 3.dp).size(15.dp)
@@ -427,14 +361,14 @@ private fun SiteCell(
             }
             if (editing) {
                 Box(
-                    Modifier.align(Alignment.TopStart).offset((-6).dp, (-6).dp).size(22.dp).clip(CircleShape)
-                        .background(c.ink2).clickable(onClickLabel = S.browser.removeSite(site = face.name), role = Role.Button, onClick = onRemove)
+                    Modifier.align(Alignment.TopStart).offset((-14).dp, (-14).dp).size(48.dp).clip(CircleShape)
+                        .clickable(onClickLabel = S.browser.removeSite(site = face.name), role = Role.Button, onClick = onRemove)
                         .testTag("browser-site-remove"),
                     contentAlignment = Alignment.Center,
-                ) { Icon(EzerIcons.Close, S.browser.removeSite(site = face.name), Modifier.size(11.dp), tint = c.bg) }
+                ) { Icon(EzerIcons.Close, S.browser.removeSite(site = face.name), Modifier.background(c.ink, CircleShape).padding(6.dp).size(12.dp), tint = c.bg) }
             }
         }
-        Text(face.name, style = EzerType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+        Text(face.name, style = EzerType.Hint, color = c.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
 }
 
@@ -443,19 +377,19 @@ private fun AddCell(onAdd: () -> Unit) {
     val c = EzerTheme.colors
     Column(
         Modifier.clip(EzerShapes.Chip).clickable(onClickLabel = S.browser.addFavorite, role = Role.Button, onClick = onAdd)
-            .padding(horizontal = 2.dp, vertical = 4.dp),
+            .padding(horizontal = 4.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(7.dp),
     ) {
-        Box(Modifier.size(54.dp).cardSurface(c, TileShape), contentAlignment = Alignment.Center) {
-            Icon(EzerIcons.Plus, null, Modifier.size(24.dp), tint = c.ink3)
+        Box(Modifier.size(56.dp).border(1.dp, c.edge, TileShape), contentAlignment = Alignment.Center) {
+            Icon(EzerIcons.Plus, null, Modifier.size(24.dp), tint = c.ink2)
         }
         Text(S.design.add, style = EzerType.Hint, color = c.ink2, maxLines = 1)
     }
 }
 
 @Composable
-private fun RecentCard(recent: List<RecentItem>, face: (String) -> SiteFace, now: Long, onOpen: (String) -> Unit) {
+private fun RecentCard(recent: List<RecentItem>, face: (String) -> SiteFace, now: Long, onOpen: (String) -> Unit, onAll: () -> Unit) {
     val c = EzerTheme.colors
     GroupCard {
         if (recent.isEmpty()) {
@@ -469,11 +403,12 @@ private fun RecentCard(recent: List<RecentItem>, face: (String) -> SiteFace, now
                 trailing = { Text(StartPageModel.relativeTime(r.openedAtMs, now), style = EzerType.Hint, color = c.ink3, maxLines = 1) },
             )
         }
+        if (recent.isNotEmpty()) AllRow(onAll)
     }
 }
 
 @Composable
-private fun BookmarkCard(bookmarks: List<PageBookmark>, face: (String) -> SiteFace, onOpen: (PageBookmark) -> Unit) {
+private fun BookmarkCard(bookmarks: List<PageBookmark>, face: (String) -> SiteFace, onOpen: (PageBookmark) -> Unit, onAll: () -> Unit) {
     val c = EzerTheme.colors
     GroupCard {
         if (bookmarks.isEmpty()) {
@@ -488,6 +423,20 @@ private fun BookmarkCard(bookmarks: List<PageBookmark>, face: (String) -> SiteFa
                 lead = { if (host != null) SiteTile(face(host), 28.dp, MiniShape, InitialSmall) else SearchMini(EzerIcons.Bookmark) },
             )
         }
+        if (bookmarks.isNotEmpty()) AllRow(onAll)
+    }
+}
+
+@Composable
+private fun AllRow(onClick: () -> Unit) {
+    val c = EzerTheme.colors
+    Hairline(start = EzerTheme.rowInset)
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = EzerTheme.rowInset),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(S.browser.all, style = EzerType.BodyStrong, color = c.accent)
+        Icon(EzerIcons.Chevron, null, Modifier.size(18.dp), tint = c.ink3)
     }
 }
 
@@ -520,6 +469,8 @@ internal fun SmallRow(
     trailing: @Composable () -> Unit = {},
 ) {
     val c = EzerTheme.colors
+    // Large letters need the whole width for the title.
+    val below = LocalDensity.current.fontScale >= 1.3f
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 56.dp).padding(horizontal = EzerTheme.rowInset),
         verticalAlignment = Alignment.CenterVertically,
@@ -527,15 +478,16 @@ internal fun SmallRow(
     ) {
         lead()
         Column(Modifier.weight(1f).padding(vertical = 9.dp)) {
-            Text(title, style = EzerType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (subtitle.isNotEmpty()) Text(subtitle, Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink3, maxLines = 1)
+            Text(title, style = EzerType.Body, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (subtitle.isNotEmpty()) Text(subtitle, Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink3, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (below) Row { trailing() }
         }
-        trailing()
+        if (!below) trailing()
     }
 }
 
 @Composable
-private fun SearchMini(icon: ImageVector = EzerIcons.Search) {
+internal fun SearchMini(icon: ImageVector = EzerIcons.Search) {
     val c = EzerTheme.colors
     Box(Modifier.size(28.dp).background(c.neutralSoft, MiniShape), contentAlignment = Alignment.Center) {
         Icon(icon, null, Modifier.size(16.dp), tint = c.ink2)

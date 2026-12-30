@@ -7,7 +7,7 @@ engine_duckduckgo:
 engine_choose:
   text: "Search engine"
 engine_custom_add:
-  text: "Custom search engine"
+  text: "Add your own"
 engine_custom_name:
   text: "Name"
 engine_custom_url:
@@ -152,6 +152,10 @@ search_hint:
 engine_note:
   text: "Search with {engine}"
   args: { engine: text }
+go:
+  text: "Search or open"
+open_tabs:
+  text: "{count, plural, one {# open tab} other {# open tabs}}"
 typing_note:
   text: "URLs open directly; anything else is searched with {engine}"
   args: { engine: text }
