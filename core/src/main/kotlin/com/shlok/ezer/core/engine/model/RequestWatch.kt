@@ -13,7 +13,7 @@ abstract class RequestWatch : AbstractCoroutineContextElement(Key) {
     companion object Key : CoroutineContext.Key<RequestWatch>
 
     /** Right before each HTTP request. [attempt] starts at 1 for each call of the model. May throw to forbid the request. */
-    open fun sending(attempt: Int, protocol: ModelProtocol, body: JsonObject) = Unit
+    open fun sending(attempt: Int, protocol: ModelProtocol, host: String, body: JsonObject) = Unit
     open fun answered(status: Int) = Unit
 
     /** One event of a stream, or a whole reply. */

@@ -65,7 +65,7 @@ internal class ModelLine(
                 if (accept != null) request.header("Accept", accept)
                 if (!key.isNullOrEmpty()) request.login(key)
                 val secrets = (headers.values + key.orEmpty()).filter { it.length >= MIN_SECRET }
-                watch?.sending(++attempts, protocol, body)
+                watch?.sending(++attempts, protocol, url.host, body)
                 exchange(request.build()) { answer ->
                     watch?.answered(answer.status)
                     if (!answer.ok) throw refusal(answer, secrets)

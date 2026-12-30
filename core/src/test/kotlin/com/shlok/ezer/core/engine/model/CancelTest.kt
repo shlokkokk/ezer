@@ -80,7 +80,7 @@ class CancelTest {
 
     private class Log : RequestWatch() {
         val lines: MutableList<String> = Collections.synchronizedList(ArrayList())
-        override fun sending(attempt: Int, protocol: ModelProtocol, body: JsonObject) { lines += "send $attempt $protocol" }
+        override fun sending(attempt: Int, protocol: ModelProtocol, host: String, body: JsonObject) { lines += "send $attempt $protocol" }
         override fun answered(status: Int) { lines += "$status" }
         override fun refused(text: String) { lines += text }
         @Volatile var moves = 0
@@ -96,7 +96,7 @@ class CancelTest {
     }
 
     @Test fun `the watch can forbid a request`() = everyService {
-        val no = object : RequestWatch() { override fun sending(attempt: Int, protocol: ModelProtocol, body: JsonObject): Unit = throw IllegalStateException("limit") }
+        val no = object : RequestWatch() { override fun sending(attempt: Int, protocol: ModelProtocol, host: String, body: JsonObject): Unit = throw IllegalStateException("limit") }
         val seen = runCatching { runBlocking { withContext(no) { model.complete("", hello, emptyList()) } } }.exceptionOrNull()
         assertEquals("limit", seen?.message)
         assertEquals(0, server.requestCount)

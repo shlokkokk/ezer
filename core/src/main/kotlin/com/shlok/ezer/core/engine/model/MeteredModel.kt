@@ -84,9 +84,9 @@ internal class CountingWatch(private val outer: RequestWatch?, private val befor
     @Volatile var answering = false
         private set
 
-    override fun sending(attempt: Int, protocol: ModelProtocol, body: JsonObject) {
+    override fun sending(attempt: Int, protocol: ModelProtocol, host: String, body: JsonObject) {
         if (sent > 0) beforeAgain(sent)
-        outer?.sending(attempt, protocol, body)
+        outer?.sending(attempt, protocol, host, body)
         answering = false
         sent++
     }
