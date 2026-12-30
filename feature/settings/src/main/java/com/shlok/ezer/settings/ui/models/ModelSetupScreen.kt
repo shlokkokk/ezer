@@ -527,7 +527,7 @@ fun ModelSetupContent(
             TopBar(if (onboarding) ModelSetupCopy.TITLE else ModelsCopy.TITLE, EzerIcons.Back, onBack, S.design.back)
             Column(Modifier.weight(1f).verticalScroll(scrollState).padding(horizontal = EzerTheme.rowInset)) {
                 if (onboarding) {
-                    PageIntro(ModelSetupCopy.LEAD)
+                    if (ui.providers.isEmpty()) PageIntro(ModelSetupCopy.LEAD) else ReadyCard(ui)
                 }
                 if (onboarding) {
                     ProvidersSection(ui, actions)
@@ -587,8 +587,6 @@ object ModelSetupCopy {
     val PICK_MAIN: String get() = S.settings.modelPickMain
     val SELF_HOSTED_NOTE: String get() = S.settings.modelSelfHostedNote
     val MODEL_NAME: String get() = S.settings.modelManualName
-    val MANUAL_ON: String get() = S.settings.modelManualOn
-    val MANUAL_OFF: String get() = S.settings.modelManualOff
     val SAVE_UNTESTED: String get() = S.settings.modelSaveUntested
     val SAVE_UNTESTED_TITLE: String get() = S.settings.modelSaveUntestedTitle
     val SAVE_UNTESTED_BODY: String get() = S.settings.modelSaveUntestedBody

@@ -267,6 +267,9 @@ licenses_note_voice_pack:
 licenses_note_models_dev:
   text: "The built-in model facts (context, vision, tool calls, reasoning) are generated from its data. {copyright}"
   args: { copyright: text }
+licenses_note_lobe_icons:
+  text: "Logos of AI services. The logos belong to their owners. {copyright}"
+  args: { copyright: text }
 update_download_size:
   text: "Download update · {size}"
   args: { size: text }

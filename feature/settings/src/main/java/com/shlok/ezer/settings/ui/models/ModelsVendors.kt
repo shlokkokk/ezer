@@ -1,31 +1,34 @@
 package com.shlok.ezer.settings.ui.models
 
-import androidx.compose.foundation.layout.Arrangement
-import com.shlok.ezer.ui.components.pressScale
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.Alignment
-import androidx.compose.material3.Text
-import androidx.compose.material3.Icon
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.settings.Ability
@@ -34,15 +37,22 @@ import com.shlok.ezer.settings.Vendor
 import com.shlok.ezer.settings.Vendors
 import com.shlok.ezer.settings.WebSearchConfig
 import com.shlok.ezer.settings.canGenerateImages
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
+import com.shlok.ezer.ui.components.BrandTile
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel
+import com.shlok.ezer.ui.components.Hairline
 import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.PillTone
 import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.SearchField
 import com.shlok.ezer.ui.components.SelectChip
 import com.shlok.ezer.ui.components.StatusPill
+import com.shlok.ezer.ui.components.pressScale
 import com.shlok.ezer.ui.theme.EzerIcons
+import com.shlok.ezer.ui.theme.EzerShapes
+import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.voice.model.SttSelectionController
@@ -50,8 +60,6 @@ import com.shlok.ezer.voice.model.VoiceAccount
 import com.shlok.ezer.voice.model.VoiceCatalogSnapshot
 import com.shlok.ezer.voice.model.VoiceVendors
 import kotlinx.coroutines.flow.MutableStateFlow
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.settings
 
 private val VOICE = setOf(Ability.Listen, Ability.Speak, Ability.Realtime)
 
@@ -92,8 +100,8 @@ internal fun UnconnectedVendors(
     GroupLabel(S.settings.vendorUnconnected)
     GroupCard {
         missing.forEachIndexed { i, v ->
-            ListRow(null, v.name, abilityLine(v.abilities), first = i == 0,
-                onClick = { onAsk(VendorDirectoryRequest.Ask(ability, v.id)) }, modifier = Modifier.testTag("unconnected-${v.id}")) { RowChevron() }
+            VendorRow(v, abilityLine(v.abilities), first = i == 0,
+                onClick = { onAsk(VendorDirectoryRequest.Ask(ability, v.id)) }, modifier = Modifier.testTag("unconnected-${v.id}"))
         }
     }
 }
@@ -184,19 +192,24 @@ class VendorDirectoryActions(
     val custom: () -> Unit,
 )
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun VendorDirectoryContent(added: AddedVendors, initial: VendorFilter, actions: VendorDirectoryActions) {
+internal fun VendorDirectoryContent(added: AddedVendors, initial: VendorFilter, actions: VendorDirectoryActions, firstVisit: Boolean = false) {
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(initial) }
     androidx.compose.runtime.LaunchedEffect(initial) {
         filter = initial
         query = ""
     }
-    SearchField(query, { query = it }, S.settings.vendorSearchHint, Modifier.padding(top = 4.dp, bottom = 10.dp),
-        onClear = { query = "" })
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    if (firstVisit) {
+        WaysIn(actions)
+        GroupLabel(S.settings.vendorWithKey, Modifier.padding(top = 6.dp))
+    }
+    SearchField(query, { query = it }, S.settings.vendorSearchHint,
+        onClear = { query = "" }, space = PaddingValues(top = 4.dp, bottom = 12.dp))
+    if (!firstVisit) FlowRow(
+        Modifier.fillMaxWidth().padding(bottom = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         VendorFilter.entries.forEach { f ->
             SelectChip(filterName(f), filter == f, { filter = f }, Modifier.testTag("vendor-filter-${f.name}"))
@@ -204,17 +217,23 @@ internal fun VendorDirectoryContent(added: AddedVendors, initial: VendorFilter, 
     }
     val q = query.trim()
     val ways = OtherWay.entries.filter { w -> w.abilities.any { it in filter.abilities } }
-    if (q.isEmpty() && ways.isNotEmpty()) OtherWaysRow(ways, actions, Modifier.padding(bottom = 14.dp))
+    if (!firstVisit && q.isEmpty() && ways.isNotEmpty()) GroupCard(Modifier.padding(bottom = EzerTheme.dims.sectionGap / 2)) {
+        ways.forEachIndexed { i, w ->
+            ListRow(w.icon, w.title, w.hint, first = i == 0, onClick = { w.open(actions) }, modifier = Modifier.testTag(w.tag)) { RowChevron() }
+        }
+    }
     val shown = Vendors.all.filter { v ->
         v.abilities.any { it in filter.abilities } && (q.isEmpty() || v.name.contains(q, ignoreCase = true) ||
             v.presets.any { it.contains(q, ignoreCase = true) })
-    }
+    }.sortedBy { v -> FAMILIAR.indexOf(v.id).let { if (it < 0) FAMILIAR.size else it } }
     if (shown.isEmpty()) {
         com.shlok.ezer.ui.components.FooterNote(S.settings.vendorNone)
         if (OtherWay.Custom in ways) GroupCard(Modifier.padding(top = 12.dp)) {
             ListRow(EzerIcons.Link, S.settings.vendorCustom, S.settings.vendorCustomSub, first = true,
                 onClick = actions.custom, modifier = Modifier.testTag("vendor-custom")) { RowChevron() }
         }
+    } else if (firstVisit) {
+        VendorTiles(shown, actions.pick)
     } else {
         GroupCard {
             shown.forEachIndexed { i, v ->
@@ -222,44 +241,107 @@ internal fun VendorDirectoryContent(added: AddedVendors, initial: VendorFilter, 
                 val sub = abilityLine(v.abilities) + if (separate.isNotEmpty()) {
                     "\n" + S.settings.vendorSeparate(abilities = separate.map { abilityName(it) }.joinToString(" · "))
                 } else ""
-                ListRow(null, v.name, sub, first = i == 0, onClick = { actions.pick(v) },
-                    modifier = Modifier.testTag("vendor-${v.id}")) {
+                VendorRow(v, sub, first = i == 0, onClick = { actions.pick(v) }, modifier = Modifier.testTag("vendor-${v.id}")) {
                     if (added.has(v)) StatusPill(S.settings.vendorAdded, PillTone.Neutral)
-                    RowChevron()
                 }
             }
         }
     }
 }
 
-private enum class OtherWay(val abilities: Set<Ability>) {
-    SignIn(setOf(Ability.Chat)), Local(setOf(Ability.Chat)), Custom(setOf(Ability.Chat, Ability.Image))
+@Composable
+private fun VendorRow(v: Vendor, line: String, first: Boolean, onClick: () -> Unit, modifier: Modifier, trailing: @Composable () -> Unit = {}) {
+    val c = EzerTheme.colors
+    Column(modifier.clickable(onClick = onClick)) {
+        if (!first) Hairline(start = EzerTheme.rowInset + EzerSize.Tile + 14.dp)
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = EzerSize.RowMin).padding(horizontal = EzerTheme.rowInset, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            BrandTile(v.id, v.name)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(v.name, style = EzerType.Body, color = c.ink)
+                Text(line, style = EzerType.Caption, color = c.ink3)
+            }
+            trailing()
+            RowChevron()
+        }
+    }
 }
 
+/** Names most people have heard of come first. The rest keep their order. */
+private val FAMILIAR = listOf("openai", "gemini", "anthropic", "xai", "groq", "openrouter", "deepseek", "mistral")
+
+private enum class OtherWay(val abilities: Set<Ability>, val icon: ImageVector, val tag: String) {
+    SignIn(setOf(Ability.Chat), EzerIcons.Person, "vendor-signin"),
+    Local(setOf(Ability.Chat), EzerIcons.Desktop, "vendor-local"),
+    Custom(setOf(Ability.Chat, Ability.Image), EzerIcons.Link, "vendor-custom");
+
+    val title: String get() = when (this) {
+        SignIn -> S.settings.vendorSignin
+        Local -> S.settings.vendorLocal
+        Custom -> S.settings.vendorCustom
+    }
+    val hint: String get() = when (this) {
+        SignIn -> S.settings.vendorSigninSub
+        Local -> S.settings.vendorLocalSub
+        Custom -> S.settings.vendorCustomSub
+    }
+
+    fun open(actions: VendorDirectoryActions) = when (this) {
+        SignIn -> actions.signIn()
+        Local -> actions.local()
+        Custom -> actions.custom()
+    }
+}
+
+/** How a new user can get going without a key. Signing in is the shortest way, so it stands out. */
 @Composable
-private fun OtherWaysRow(ways: List<OtherWay>, actions: VendorDirectoryActions, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ways.forEach { w ->
-            when (w) {
-                OtherWay.SignIn -> WayButton(EzerIcons.Person, S.settings.vendorSignin, actions.signIn, "vendor-signin")
-                OtherWay.Local -> WayButton(EzerIcons.Phone, S.settings.vendorLocal, actions.local, "vendor-local")
-                OtherWay.Custom -> WayButton(EzerIcons.Link, S.settings.vendorCustom, actions.custom, "vendor-custom")
+private fun WaysIn(actions: VendorDirectoryActions) {
+    val c = EzerTheme.colors
+    Column(Modifier.fillMaxWidth().padding(bottom = EzerTheme.dims.sectionGap / 2), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        OtherWay.entries.forEach { way ->
+            val lead = way == OtherWay.SignIn
+            val ink = if (lead) c.surface else c.ink
+            Row(
+                Modifier.fillMaxWidth().pressScale().clip(EzerShapes.Card).background(if (lead) c.ink else c.fill)
+                    .clickable { way.open(actions) }.testTag(way.tag)
+                    .padding(horizontal = EzerTheme.rowInset, vertical = if (lead) 20.dp else 14.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Icon(way.icon, null, Modifier.size(24.dp), tint = ink)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(way.title, style = EzerType.BodyStrong, color = ink)
+                    Text(way.hint, style = EzerType.Caption, color = if (lead) ink.copy(alpha = 0.78f) else c.ink2)
+                }
+                Icon(EzerIcons.Chevron, null, Modifier.size(16.dp), tint = ink.copy(alpha = 0.6f))
             }
         }
-        repeat(OtherWay.entries.size - ways.size) { Spacer(Modifier.weight(1f)) }
     }
 }
 
+/** Two providers beside each other, or one where the text is large. */
 @Composable
-private fun RowScope.WayButton(icon: ImageVector, label: String, onClick: () -> Unit, tag: String) {
+private fun VendorTiles(vendors: List<Vendor>, onPick: (Vendor) -> Unit) {
     val c = EzerTheme.colors
-    Row(
-        Modifier.weight(1f).height(40.dp).pressScale().clip(RoundedCornerShape(12.dp)).background(c.surface)
-            .clickable(onClick = onClick).padding(horizontal = 6.dp).testTag(tag),
-        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, null, Modifier.size(16.dp), tint = c.ink2)
-        Text(label, style = EzerType.Label, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    val across = if (LocalDensity.current.fontScale >= ONE_COLUMN_FROM) 1 else 2
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        vendors.chunked(across).forEach { line ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                line.forEach { v ->
+                    Row(
+                        Modifier.weight(1f).fillMaxHeight().heightIn(min = EzerTheme.dims.rowMin).pressScale().clip(EzerShapes.Card)
+                            .border(1.dp, c.hair, EzerShapes.Card).clickable { onPick(v) }.testTag("vendor-${v.id}").padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        BrandTile(v.id, v.name)
+                        Text(v.name, Modifier.weight(1f), style = EzerType.Label, color = c.ink)
+                    }
+                }
+                repeat(across - line.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
     }
 }
+
+private const val ONE_COLUMN_FROM = 1.3f

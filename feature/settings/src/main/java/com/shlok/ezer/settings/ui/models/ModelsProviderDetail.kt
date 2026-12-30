@@ -1,11 +1,5 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.ui.components.rememberReveal
-import com.shlok.ezer.ui.components.nameWhenEmpty
-import com.shlok.ezer.ui.components.rememberAsk
-import com.shlok.ezer.ui.components.Question
-import com.shlok.ezer.ui.components.keepsKeyboard
-import com.shlok.ezer.ui.components.KeyboardDismissArea
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,8 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import com.shlok.ezer.ui.components.EzerDialog
-import com.shlok.ezer.ui.components.EzerTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,38 +24,47 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.shlok.ezer.core.engine.net.LocalHosts
 import com.shlok.ezer.core.model.ApiKeyText
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.OpenAiServiceTier
-import com.shlok.ezer.core.engine.net.LocalHosts
 import com.shlok.ezer.settings.BaseUrlUpdate
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderConfig
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.canEditBaseUrl
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
 import com.shlok.ezer.ui.components.BarIconButton
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.EzerButton
+import com.shlok.ezer.ui.components.EzerDialog
+import com.shlok.ezer.ui.components.EzerTextField
 import com.shlok.ezer.ui.components.FieldClearButton
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel
+import com.shlok.ezer.ui.components.KeyboardDismissArea
+import com.shlok.ezer.ui.components.Link
 import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.Page
+import com.shlok.ezer.ui.components.Question
 import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.components.ValueTone
+import com.shlok.ezer.ui.components.fieldBox
+import com.shlok.ezer.ui.components.keepsKeyboard
+import com.shlok.ezer.ui.components.nameWhenEmpty
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.rememberReveal
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
-import com.shlok.ezer.ui.components.Link
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.voice.model.VoiceModelRef
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.design
-import com.shlok.ezer.strings.settings
 
 class ProviderDetailActions(
     val refresh: () -> Unit = {},
@@ -295,7 +296,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                 KeyboardDismissArea {
                     Column(Modifier.fillMaxWidth()) {
                         Row(
-                            Modifier.fillMaxWidth().keepsKeyboard().background(c.fill, EzerShapes.Button)
+                            Modifier.fillMaxWidth().keepsKeyboard().fieldBox()
                                 .padding(start = 12.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -378,7 +379,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                         )
                         Box(
                             Modifier.fillMaxWidth().keepsKeyboard()
-                                .background(c.fill, EzerShapes.Button)
+                                .fieldBox()
                                 .padding(horizontal = 12.dp, vertical = 10.dp)
                         ) {
                             if (newKeyText.isEmpty()) {

@@ -712,11 +712,11 @@ video_test_note:
 video_choice_stale:
   text: "The service you chose before can no longer generate videos (it was removed or its address changed). Pick one below; until then Ezer won’t generate videos."
 provider_nickname_label:
-  text: "Account nickname"
+  text: "Nickname"
 provider_rename_title:
   text: "Rename account"
 provider_nickname_hint:
-  text: "Optional, e.g. Work or Personal"
+  text: "Optional, e.g. Work"
 provider_edit_url_title:
   text: "Edit base URL"
 provider_url_edit_hint:
@@ -1404,7 +1404,9 @@ sandbox_aliases:
 model_setup_title:
   text: "Set up a model"
 model_setup_lead:
-  text: "{assistant} thinks with your own model service. Connect a provider first; once it's connected, the main model is picked for you."
+  text: "{assistant} needs an AI model to think with. One is enough to start."
+model_setup_ready:
+  text: "Ready to go"
 model_setup_onboarding_note:
   text: "Only the main model is required; the vision model can wait."
 model_kind:
@@ -1420,7 +1422,9 @@ model_key_hint:
 model_key_optional:
   text: "Optional for local services"
 model_key_pool_hint:
-  text: "Paste your API key\nSeveral keys: one per line, or with commas between them"
+  text: "Paste your API key"
+model_key_several:
+  text: "Several keys? One per line, or commas between them."
 model_key_clear:
   text: "Clear"
 model_key_invisible_removed:
@@ -1491,9 +1495,9 @@ model_manual_name:
 model_no_catalog_note:
   text: "This provider returned no models. Enter a model ID, choose “Don’t test, save anyway”, then set its role in the provider details."
 model_manual_on:
-  text: "Enter a model name yourself"
-model_manual_off:
-  text: "Don’t enter a model name"
+  text: "My model is not in the list"
+model_manual_sub:
+  text: "Type its name yourself"
 model_manual_catalog_note:
   text: "Enter the model ID from the provider’s documentation. After saving, choose its role in the provider details."
 model_save_untested:
@@ -1917,7 +1921,7 @@ vendor_filter_all:
 vendor_filter_voice:
   text: "Voice"
 vendor_can:
-  text: "Can do: {abilities}"
+  text: "{abilities}"
   args: { abilities: text }
 vendor_device:
   text: "This phone · free"
@@ -1930,8 +1934,14 @@ vendor_separate:
   args: { abilities: text }
 vendor_signin:
   text: "Sign in with an account"
+vendor_signin_sub:
+  text: "A plan or balance you already pay for. No key needed."
 vendor_local:
   text: "Local models"
+vendor_local_sub:
+  text: "Run on your own computer with Ollama or LM Studio"
+vendor_with_key:
+  text: "Or use an API key"
 vendor_custom:
   text: "Custom endpoint"
 vendor_custom_sub:

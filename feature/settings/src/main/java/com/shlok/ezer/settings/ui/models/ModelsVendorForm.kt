@@ -1,12 +1,15 @@
 package com.shlok.ezer.settings.ui.models
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -14,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -26,26 +30,27 @@ import com.shlok.ezer.settings.Ability
 import com.shlok.ezer.settings.ModelOption
 import com.shlok.ezer.settings.ModelOptions
 import com.shlok.ezer.settings.ProviderKeySites
-import com.shlok.ezer.settings.ProviderPresets
 import com.shlok.ezer.settings.Vendor
-import com.shlok.ezer.ui.components.ButtonKind
-import com.shlok.ezer.ui.components.ButtonSize
-import com.shlok.ezer.ui.components.FooterNote
-import com.shlok.ezer.ui.components.GroupCard
-import com.shlok.ezer.ui.components.GroupLabel
-import com.shlok.ezer.ui.components.InputRow
-import com.shlok.ezer.ui.components.ListRow
-import com.shlok.ezer.ui.components.EzerButton
-import com.shlok.ezer.ui.components.EzerDialog
-import com.shlok.ezer.ui.components.SelectChip
-import com.shlok.ezer.ui.openInSystemBrowser
-import com.shlok.ezer.ui.components.Link
-import com.shlok.ezer.ui.theme.EzerTheme
-import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.device
 import com.shlok.ezer.strings.settings
+import com.shlok.ezer.ui.components.ButtonKind
+import com.shlok.ezer.ui.components.ButtonSize
+import com.shlok.ezer.ui.components.DrawnCheck
+import com.shlok.ezer.ui.components.EzerButton
+import com.shlok.ezer.ui.components.EzerDialog
+import com.shlok.ezer.ui.components.EzerSwitch
+import com.shlok.ezer.ui.components.FooterNote
+import com.shlok.ezer.ui.components.GroupCard
+import com.shlok.ezer.ui.components.GroupLabel
+import com.shlok.ezer.ui.components.Hairline
+import com.shlok.ezer.ui.components.InputRow
+import com.shlok.ezer.ui.components.ListRow
+import com.shlok.ezer.ui.components.SelectChip
+import com.shlok.ezer.ui.openInSystemBrowser
+import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.ui.theme.EzerType
 
 internal class VendorFormActions(
     val useCustomUrl: () -> Unit,
@@ -79,7 +84,17 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
         f.preset == vendor.presets.first() -> abilityLine(vendor.abilities.filter(vendor::sharesKey))
         else -> abilityLine(listOf(Ability.Chat))
     }
-    hint?.let { Text(it, Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = if (presets.size > 1 || customUrlChip) 0.dp else 4.dp, bottom = 10.dp).testTag("vendor-hint"), style = EzerType.Caption, color = c.ink2) }
+    hint?.let { Text(it, Modifier.padding(top = if (presets.size > 1 || customUrlChip) 0.dp else 4.dp, bottom = 10.dp).testTag("vendor-hint"), style = EzerType.Caption, color = c.ink2) }
+    val context = LocalContext.current
+    val keyUrl = vendor?.keyUrl ?: ProviderKeySites.forBaseUrl(if (f.urlEditable) f.baseUrl else AddForm.presetFor(f.preset).baseUrl)
+    // Someone without a key has to get one first.
+    keyUrl?.let { url ->
+        EzerButton(
+            ModelSetupCopy.KEY_WEBSITE + " ↗", { openInSystemBrowser(context, url) },
+            Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag("setup-key-website"), kind = ButtonKind.Tonal, size = ButtonSize.Medium, maxLines = 3,
+        )
+    }
+    val fixedAddress = !f.isCloudflare && !f.urlEditable
     GroupCard {
         if (f.isCustom) KindRow(f, actions.setKind)
         when {
@@ -88,15 +103,8 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
                 ModelSetupCopy.BASE_URL, f.baseUrl, actions.setBaseUrl, "https://…", first = !f.isCustom,
                 keyboard = KeyboardType.Uri, modifier = Modifier.testTag("setup-base-url"),
             )
-            else -> Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 12.dp)) {
-                Text(ModelSetupCopy.BASE_URL, style = EzerType.Body, color = c.ink)
-                Text(
-                    f.baseUrl, Modifier.padding(top = 4.dp).testTag("vendor-base-url"),
-                    style = EzerType.Caption, fontFamily = FontFamily.Monospace, color = c.ink2,
-                )
-            }
         }
-        ApiKeyField(f, actions.setApiKey, topHairline = true, keySite = false)
+        ApiKeyField(f, actions.setApiKey, topHairline = !fixedAddress, keySite = false)
         if (f.isCustom) {
             InputRow(
                 ModelSetupCopy.NAME, f.name, actions.setName,
@@ -115,10 +123,16 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
                 keyboard = KeyboardType.Uri, modifier = Modifier.testTag("setup-model"),
             )
         }
-    }
-    val context = LocalContext.current
-    (vendor?.keyUrl ?: ProviderKeySites.forBaseUrl(if (f.urlEditable) f.baseUrl else AddForm.presetFor(f.preset).baseUrl))?.let { url ->
-        Link(ModelSetupCopy.KEY_WEBSITE + " ↗", { openInSystemBrowser(context, url) }, Modifier.padding(start = 8.dp, bottom = 8.dp).testTag("setup-key-website"))
+        if (fixedAddress) {
+            Hairline()
+            Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 12.dp)) {
+                Text(ModelSetupCopy.BASE_URL, style = EzerType.Body, color = c.ink)
+                Text(
+                    f.baseUrl, Modifier.padding(top = 4.dp).testTag("vendor-base-url"),
+                    style = EzerType.Caption, color = c.ink2,
+                )
+            }
+        }
     }
     f.urlProblem?.takeIf { f.urlEditable && f.baseUrl.isNotBlank() }?.let { FooterNote(it, color = c.bad) }
     f.suggestedPreset?.let { preset -> PresetSuggestion(f, preset.label) { actions.selectPreset(preset.label) } }
@@ -134,13 +148,13 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
     )
     if (running) TestSteps(f.progress) else if (f.test !is ListState.Failed) {
         Text(
-            S.settings.vendorTestReadsAll, Modifier.fillMaxWidth().padding(top = 8.dp, start = 16.dp, end = 16.dp),
+            S.settings.vendorTestReadsAll, Modifier.fillMaxWidth().padding(top = 8.dp),
             style = EzerType.Caption, color = c.ink3,
         )
     }
     (f.test as? ListState.Failed)?.let { failed ->
         Text(
-            ModelSetupCopy.failed(failed.message), Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 10.dp).testTag("setup-test-failed"),
+            ModelSetupCopy.failed(failed.message), Modifier.padding(top = 10.dp).testTag("setup-test-failed"),
             style = EzerType.Caption, color = c.bad,
         )
         EzerButton(
@@ -149,11 +163,11 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
             kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = f.canSaveUntested,
         )
     }
-    if (!f.noList && !running) {
-        Link(
-            if (f.manual) ModelSetupCopy.MANUAL_OFF else ModelSetupCopy.MANUAL_ON, { actions.setManual(!f.manual) },
-            Modifier.padding(start = 8.dp, top = 6.dp).testTag("setup-manual-model"),
-        )
+    // For a provider that does not list the model one wants.
+    if (!f.noList && !running) GroupCard(Modifier.padding(top = 16.dp)) {
+        ListRow(null, S.settings.modelManualOn, S.settings.modelManualSub, first = true) {
+            EzerSwitch(f.manual, actions.setManual, Modifier.testTag("setup-manual-model"))
+        }
     }
     if (confirmUntested) EzerDialog(
         onDismissRequest = { confirmUntested = false },
@@ -168,17 +182,28 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
 private fun TestSteps(p: TestProgress?) {
     val c = EzerTheme.colors
     val lines = buildList {
+        val listed = p?.listed
         add(
             when {
-                p?.listed == null -> "…  " + S.settings.vendorStepListing
-                p.fromCatalog -> "✓  " + S.settings.vendorStepCatalog(count = p.listed)
-                else -> "✓  " + S.settings.vendorStepListed(count = p.listed)
+                p == null || listed == null -> false to S.settings.vendorStepListing
+                p.fromCatalog -> true to S.settings.vendorStepCatalog(count = listed)
+                else -> true to S.settings.vendorStepListed(count = listed)
             }
         )
-        p?.trying?.let { add("…  " + S.settings.vendorStepTrying(model = it)) }
+        p?.trying?.let { add(false to S.settings.vendorStepTrying(model = it)) }
     }
-    Column(Modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 10.dp).testTag("vendor-steps")) {
-        lines.forEach { Text(it, Modifier.padding(vertical = 3.dp), style = EzerType.Caption, color = c.ink2) }
+    Column(
+        Modifier.fillMaxWidth().padding(top = 14.dp).testTag("vendor-steps"),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        lines.forEach { (done, line) ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
+                    if (done) DrawnCheck(c.ok, Modifier.size(20.dp)) else CircularProgressIndicator(Modifier.size(16.dp), color = c.ink, strokeWidth = 2.dp)
+                }
+                Text(line, Modifier.weight(1f), style = EzerType.Caption, color = c.ink2)
+            }
+        }
     }
 }
 

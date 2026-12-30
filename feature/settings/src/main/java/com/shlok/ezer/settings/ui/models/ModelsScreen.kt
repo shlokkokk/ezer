@@ -1,17 +1,11 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.strings.settings
-import com.shlok.ezer.strings.S
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,18 +14,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderStore
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
+import com.shlok.ezer.ui.components.BrandTile
 import com.shlok.ezer.ui.components.Hairline
-import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.ListRow
+import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.RowValue
-import com.shlok.ezer.ui.theme.EzerShapes
-import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 
@@ -56,6 +49,8 @@ internal fun RoleCard(icon: ImageVector, label: String, line: ModelsCopy.RoleLin
     }
 }
 
+private const val LOCAL_LOGO = "ollama"
+
 @Composable
 internal fun ProviderRow(p: Provider, line: String, first: Boolean, warning: String? = null, onClick: () -> Unit) {
     val c = EzerTheme.colors
@@ -66,9 +61,7 @@ internal fun ProviderRow(p: Provider, line: String, first: Boolean, warning: Str
             Modifier.fillMaxWidth().clickable(onClick = onClick).testTag("provider-${p.name}").padding(horizontal = EzerTheme.rowInset).padding(vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Box(Modifier.size(EzerSize.Tile).background(c.neutralSoft, EzerShapes.Tile), contentAlignment = Alignment.Center) {
-                Text(shownName.take(1).uppercase(), style = EzerType.Caption.copy(fontWeight = FontWeight.Bold), color = c.ink)
-            }
+            BrandTile(com.shlok.ezer.settings.Vendors.of(p)?.id ?: LOCAL_LOGO.takeIf { com.shlok.ezer.settings.ProviderPresets.forBaseUrl(p.baseUrl)?.label == "Ollama" }, shownName)
             Column(Modifier.weight(1f)) {
                 Text(shownName, style = EzerType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val poolCount = com.shlok.ezer.core.model.KeyPoolManager.shared.keyCount(p.id)
