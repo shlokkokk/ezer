@@ -88,7 +88,12 @@ internal fun SettingsContent(
                 RowValue(mainModel ?: S.design.settingsNotSet)
                 RowChevron()
             }
-            ListRow(EzerIcons.Wave, S.settings.sectionVoice, S.settings.sectionVoiceSub, onClick = { onOpenSection(SettingsPage.VoiceCalls) }, modifier = tag(SettingsPage.VoiceCalls)) {
+            val voice = when {
+                summaries.callStepsLeft > 0 -> S.settings.callsNeedSteps(count = summaries.callStepsLeft)
+                summaries.wakeBlocked -> S.settings.wakeCannotListen
+                else -> null
+            }
+            ListRow(EzerIcons.Wave, S.settings.sectionVoice, S.settings.sectionVoiceSub.takeIf { voice == null }, detail = voice, detailColor = EzerTheme.colors.warn, onClick = { onOpenSection(SettingsPage.VoiceCalls) }, modifier = tag(SettingsPage.VoiceCalls)) {
                 RowChevron()
             }
         }

@@ -140,6 +140,7 @@ class CallRuntime(internal val app: Application, internal val appVisible: StateF
     internal var sims: List<CarrierSim> = emptyList()
     internal var shell: IEzerShell? = null
     internal var armed = false
+    internal var restoring: Job? = null
     internal var configuring = false
     internal var detail: CallText? = null
     internal var work: Work? = null
@@ -208,7 +209,7 @@ class CallRuntime(internal val app: Application, internal val appVisible: StateF
                 publish()
                 if (settings.state.value.enabled && current != null) probeAudio()
                 maybeStartAutoAnswer()
-                restorePrepareAfterRestart()
+                restoreSetup()
             }
         }
         scope.launch {
@@ -292,7 +293,7 @@ class CallRuntime(internal val app: Application, internal val appVisible: StateF
             readSims()
             publish()
             maybeStartAutoAnswer()
-            restorePrepareAfterRestart()
+            restoreSetup()
         }
         scope.launch {
             val resume = CallStandbyResumeGate()
@@ -318,20 +319,6 @@ class CallRuntime(internal val app: Application, internal val appVisible: StateF
         maybeStartAutoAnswer()
         if (state.value.prepared) ok(CallMsg.REFRESH_READY())
         else fail(CallMsg.NOT_READY())
-    }
-
-    /**
-     * Android forgets the call-companion setup on every restart. When AI calls were set up before and
-     * not turned off since, redo it quietly once the on-device helper is back, instead of waiting for
-     * the user to find the checklist. A failed attempt rolls the record back, so it is not retried in a loop.
-     */
-    private fun restorePrepareAfterRestart() {
-        if (!settings.state.value.enabled || shell == null || armed || configuring || work != null) return
-        scope.launch {
-            if (!withContext(Dispatchers.IO) { access.preparedOnEarlierBoot() }) return@launch
-            if (liveCalls().isNotEmpty()) return@launch
-            prepare()
-        }
     }
 
     suspend fun prepare(): CallActionResult = onMain {

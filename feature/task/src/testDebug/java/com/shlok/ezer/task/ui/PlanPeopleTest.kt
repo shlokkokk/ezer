@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -42,10 +43,10 @@ class PlanPeopleTest {
     private var draft by mutableStateOf(PlanDraft("text nora good night", firstAt = "2026-12-24 23:00", zone = "UTC"))
     private var allowed = 0
 
-    private fun show(asksFirst: Boolean = false, contacts: List<Person> = listOf(nora, dash), mayRead: Boolean = true, callsOn: Boolean = true) = compose.setContent {
+    private fun show(asksFirst: Boolean = false, contacts: List<Person> = listOf(nora, dash), mayRead: Boolean = true, callsOn: Boolean = true, callSteps: Int = 0) = compose.setContent {
         GalleryFrame(GalleryLook()) {
             Column(Modifier.testTag("page").width(360.dp).background(EzerTheme.colors.bg).padding(horizontal = EzerTheme.rowInset)) {
-                PlanPeople(draft, asksFirst, contacts, { draft = it }, onAllow = { allowed++; Unit }.takeIf { !mayRead }, callsOn = callsOn)
+                PlanPeople(draft, asksFirst, contacts, { draft = it }, onAllow = { allowed++; Unit }.takeIf { !mayRead }, callsOn = callsOn, callSteps = callSteps)
             }
         }
     }
@@ -104,6 +105,15 @@ class PlanPeopleTest {
         looks("plan-to-calls-off")
         draft = draft.copy(content = "text nora", preauthorizedCallNumber = "+919123456789")
         compose.onAllNodesWithTag("plan-to-calls-off").assertCountEquals(1)
+    }
+
+    @Test fun aPlanThatCallsSaysWhatIsLeftToSetUp() {
+        draft = draft.copy(people = listOf(dash), content = "call nora and say hello")
+        show(callSteps = 2)
+        compose.onNodeWithTag("plan-to-calls-off").assertTextContains("Steps left: 2", substring = true)
+        looks("plan-to-calls-steps")
+        draft = draft.copy(content = "text nora")
+        compose.onAllNodesWithTag("plan-to-calls-off").assertCountEquals(0)
     }
 
     @Test fun somebodyNewIsAskedAboutRightAwayWhenThePlanSendsWithoutAsking() {

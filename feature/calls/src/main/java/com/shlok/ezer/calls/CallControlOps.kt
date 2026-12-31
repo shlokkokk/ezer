@@ -21,6 +21,7 @@ suspend fun CallRuntime.dial(
     } catch (e: IllegalArgumentException) {
         return@onMain report(e.callText() ?: CallMsg.TASK_INVALID())
     }
+    ensureSetup()
     prerequisite()?.let { return@onMain report(it) }
     if (lockedDial != null) return@onMain report(CallMsg.CANCEL_LOCKED_DIAL_FIRST())
     val normalized = CallPolicy.outgoingNumber(number) ?: return@onMain report(CallMsg.NUMBER_NOT_ALLOWED())

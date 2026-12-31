@@ -26,6 +26,7 @@ import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.core.action.ApprovalMode
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.settings.Problem
+import com.shlok.ezer.strings.voiceEngine
 import com.shlok.ezer.settings.SystemStatus
 import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.ValueTone
@@ -103,6 +104,30 @@ class SettingsSectionsTest {
         compose.onNode(hasText("Discord is disconnected", substring = true) and hasClickAction()).assertExists()
         looks("home-needs-you")
         assertEquals("2 channels are disconnected", channelsNeedYou(listOf("Discord", "Slack")))
+    }
+
+    /** Calls that cannot work say so on the way to them, and a tap leads to what is left. */
+    @Test fun callsSayWhatIsLeftAndOpenIt() {
+        val routes = mutableListOf<SettingsRoute>()
+        show {
+            VoiceCallsSettings(onBack = {}, onOpen = { routes += it }, values = VoiceChoices("This phone", com.shlok.ezer.strings.S.voiceEngine.hubNone, "Step by step"),
+                callsOn = true, callStepsLeft = 2)
+        }
+        compose.onNodeWithTag("phone-calls-row").performScrollTo().performClick()
+        assertEquals(listOf<SettingsRoute>(SettingsRoute.CallsAt("Checklist")), routes)
+        compose.onNode(hasText("2 to finish")).assertExists()
+        looks("voice-calls-left")
+    }
+
+    @Test fun homeSaysThatCallsCannotWork() {
+        show {
+            SettingsContent(
+                status = ready, androidRelease = "14", mainModel = "DeepSeek V3", onBack = {}, onProblem = {}, onOpenModels = {},
+                summaries = summaries.copy(callsOn = true, callStepsLeft = 1),
+            )
+        }
+        compose.onNode(hasText("AI phone calls can’t work yet. Steps left: 1", substring = true) and hasClickAction()).assertExists()
+        looks("home-calls-left")
     }
 
     @Test fun assistantRowsOpenTheirPages() {

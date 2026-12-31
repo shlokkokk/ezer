@@ -25,6 +25,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -83,7 +84,8 @@ internal fun PlanPeopleField(draft: PlanDraft, asksFirst: Boolean, onChange: (Pl
     var refused by rememberSaveable { mutableStateOf(false) }
     LifecycleResumeEffect(Unit) { allowed = contacts.allowed; onPauseOrDispose {} }
     var callsOn by remember { mutableStateOf(callsOn(context)) }
-    LifecycleResumeEffect(Unit) { callsOn = callsOn(context); onPauseOrDispose {} }
+    var callSteps by remember { mutableIntStateOf(callSteps(context)) }
+    LifecycleResumeEffect(Unit) { callsOn = callsOn(context); callSteps = callSteps(context); onPauseOrDispose {} }
     val people by produceState(emptyList<Person>(), allowed) { value = contacts.all() }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = it; refused = !it }
     PlanPeople(draft, asksFirst, people, onChange, onAllow = {
@@ -91,16 +93,19 @@ internal fun PlanPeopleField(draft: PlanDraft, asksFirst: Boolean, onChange: (Pl
         if (refused && context.findActivity()?.shouldShowRequestPermissionRationale(Manifest.permission.READ_CONTACTS) == false) {
             context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + context.packageName)))
         } else launcher.launch(Manifest.permission.READ_CONTACTS)
-    }.takeIf { !allowed }, callsOn = callsOn)
+    }.takeIf { !allowed }, callsOn = callsOn, callSteps = callSteps)
 }
 
 /** A plan can only call by itself while calls are switched on in the settings. */
 private fun callsOn(context: Context): Boolean =
     (context.applicationContext as? SystemPermissionAccess.Owner)?.systemPermissionAccess?.callsEnabled() != false
 
+private fun callSteps(context: Context): Int =
+    (context.applicationContext as? SystemPermissionAccess.Owner)?.systemPermissionAccess?.callStepsLeft() ?: 0
+
 /** [onAllow] is null when the contacts may be read. */
 @Composable
-internal fun PlanPeople(draft: PlanDraft, asksFirst: Boolean, contacts: List<Person>, onChange: (PlanDraft) -> Unit, onAllow: (() -> Unit)?, callsOn: Boolean = true) {
+internal fun PlanPeople(draft: PlanDraft, asksFirst: Boolean, contacts: List<Person>, onChange: (PlanDraft) -> Unit, onAllow: (() -> Unit)?, callsOn: Boolean = true, callSteps: Int = 0) {
     val c = EzerTheme.colors
     var typed by rememberSaveable { mutableStateOf("") }
     /** The open name that is being settled. */
@@ -188,8 +193,8 @@ internal fun PlanPeople(draft: PlanDraft, asksFirst: Boolean, contacts: List<Per
                     onChange(draft.copy(preauthorizedCallNumber = if (on) callable.mapNotNull { it.callNumber() }.distinct().joinToString(CALL_NUMBER_LIST) else ""))
                 }, Modifier.testTag("plan-to-call"))
             }
-            if (!callsOn && (called.isNotEmpty() || CALLS.containsMatchIn(draft.content))) Text(
-                tapPaths(S.task.plansCallsOff), Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, bottom = 12.dp).testTag("plan-to-calls-off"),
+            if ((!callsOn || callSteps > 0) && (called.isNotEmpty() || CALLS.containsMatchIn(draft.content))) Text(
+                tapPaths(if (callsOn) S.task.plansCallsSteps(count = callSteps) else S.task.plansCallsOff), Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, bottom = 12.dp).testTag("plan-to-calls-off"),
                 style = EzerType.Caption, color = c.warn,
             )
         }

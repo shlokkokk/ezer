@@ -54,6 +54,11 @@ data class SettingsRowSummaries(
     val readNotices: Boolean = false,
     /** Reading is on, but Android took the access away. */
     val noticesBlocked: Boolean = false,
+    /** Null while it is not known. */
+    val callsOn: Boolean? = null,
+    val callStepsLeft: Int = 0,
+    /** The wake-up phrase is chosen, but the phone does not let Ezer listen. */
+    val wakeBlocked: Boolean = false,
     val computerAccess: Boolean? = null,
     val connectedAis: Int = 0,
     val mcpServersCount: Int? = null,
