@@ -2,9 +2,9 @@ package com.shlok.ezer.task
 
 import com.shlok.ezer.core.engine.run.ManualControl
 import android.os.SystemClock
-import com.shlok.ezer.core.device.DeviceAccess
+import com.shlok.ezer.core.engine.device.PhoneAccessEngine
 import com.shlok.ezer.core.cap.phone.AppPacePlan
-import com.shlok.ezer.core.device.shell.AccessibilityRepair
+import com.shlok.ezer.core.engine.device.AccessibilityRepairEngine
 import com.shlok.ezer.core.device.shell.HelperRestart
 import com.shlok.ezer.i18n.TaskStatusCopy
 import android.hardware.display.DisplayManager
@@ -130,7 +130,7 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.shlok.e
                 },
             )
         }
-    val a11y = AccessibilityRepair.awaitService(ScreenAccessibility.instance, phoneServices.recovery.accessibilityRepair.phase, A11Y_WAIT_MS)
+    val a11y = AccessibilityRepairEngine.awaitService(ScreenAccessibility.instance, phoneServices.recovery.accessibilityRepair.phase, A11Y_WAIT_MS)
         ?: throw PhoneUnavailable(TaskStatusCopy.accessibilityUnavailable(phoneServices.recovery.accessibility.value.enabled))
     startWatch?.onShell(shell)
     recovery.beginRun(shell, key)
@@ -276,7 +276,7 @@ internal suspend fun TaskRun.assembleGate(ph: RunPhone, side: CoroutineScope): T
         resumeTimeoutMs = TaskGate.resumeTimeoutFor(provenance.attendance),
         unattendedUnlock = unlockAuthorized?.let { authorized ->
             {
-                if (AccessibilityRepair.awaitService(ScreenAccessibility.instance,
+                if (AccessibilityRepairEngine.awaitService(ScreenAccessibility.instance,
                         phoneServices.recovery.accessibilityRepair.phase, A11Y_WAIT_MS) == null) {
                     states.refresh()
                     "accessibility_unavailable"
@@ -308,7 +308,7 @@ internal suspend fun TaskRun.assembleGate(ph: RunPhone, side: CoroutineScope): T
             val local = provenance.origin == RunOrigin.Ui || unlockWasLocal
             val config = deviceSettings?.config?.value
             when {
-                status == DeviceAccess.KEYS_REFUSED -> unlockKeysRefusedMessage()
+                status == PhoneAccessEngine.KEYS_REFUSED -> unlockKeysRefusedMessage()
                 else -> unlockFailureLine(paused = if (local) config?.localBlocked == true else config?.blocked == true)
             }
         },

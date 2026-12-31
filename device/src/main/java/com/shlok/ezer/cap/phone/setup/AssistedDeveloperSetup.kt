@@ -6,7 +6,7 @@ import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.core.device.shell.BuiltinShellFix
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
-import com.shlok.ezer.core.device.shell.PhoneSetupFlow
+import com.shlok.ezer.core.engine.device.SetupFlowModel
 import com.shlok.ezer.cap.phone.shell.SystemIntents
 
 suspend fun runAssistedDeveloperSetup(
@@ -47,7 +47,7 @@ private suspend fun assist(
             from = service
         }
 
-        fun needsPairing(): Boolean = when (val status = PhoneSetupFlow.effectiveStatus(phone.shellControl.status.value, phone.pairing.repairing.value)) {
+        fun needsPairing(): Boolean = when (val status = SetupFlowModel.effectiveStatus(phone.shellControl.status.value, phone.pairing.repairing.value)) {
             BuiltinShellStatus.NotPaired -> true
             is BuiltinShellStatus.Failed -> status.reason.duringPairing || status.fix == BuiltinShellFix.RePair
             else -> false

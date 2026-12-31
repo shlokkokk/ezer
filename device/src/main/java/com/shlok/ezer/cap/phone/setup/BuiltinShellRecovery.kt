@@ -17,18 +17,18 @@ import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.contracts.RecoveryAccess
 import com.shlok.ezer.core.device.shell.A11yLossRecord
 import com.shlok.ezer.core.device.shell.A11yObservation
-import com.shlok.ezer.core.device.shell.A11yStartCheck
-import com.shlok.ezer.core.device.shell.AccessibilityList
-import com.shlok.ezer.core.device.shell.AccessibilityRepair
-import com.shlok.ezer.core.device.shell.BootRestore
+import com.shlok.ezer.core.engine.device.A11yStartCheckEngine
+import com.shlok.ezer.core.engine.device.AccessibilityListOps
+import com.shlok.ezer.core.engine.device.AccessibilityRepairEngine
+import com.shlok.ezer.core.engine.device.BootRestoreGate
 import com.shlok.ezer.core.device.shell.BuiltinShellControl
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
-import com.shlok.ezer.core.device.shell.PermissionCommands
+import com.shlok.ezer.core.engine.device.CommandQuoting
 import com.shlok.ezer.core.device.shell.PermissionResult
 import com.shlok.ezer.core.device.shell.RecoveryCapability
 import com.shlok.ezer.core.device.shell.RecoveryInputs
-import com.shlok.ezer.core.device.shell.RecoveryPermissions
-import com.shlok.ezer.core.device.shell.RecoveryPolicy
+import com.shlok.ezer.core.engine.device.RecoveryPermissionsEngine
+import com.shlok.ezer.core.engine.device.RecoveryPolicyEngine
 import com.shlok.ezer.core.device.shell.RestoreOutcome
 import com.shlok.ezer.core.device.shell.ShellCommandRunner
 import kotlinx.coroutines.CoroutineScope
@@ -55,24 +55,25 @@ class BuiltinShellRecovery(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var started = false
 
-    val permissions: RecoveryPermissions by lazy {
-        RecoveryPermissions({ runner.takeIf { control.status.value == BuiltinShellStatus.Running || control.paired } }, settings, app.packageName)
+    val permissions: RecoveryPermissionsEngine by lazy {
+        RecoveryPermissionsEngine({ runner.takeIf { control.status.value == BuiltinShellStatus.Running || control.paired } }, settings, app.packageName)
     }
 
     
-    val accessibilityRepair = AccessibilityRepair(
+    val accessibilityRepair = AccessibilityRepairEngine(
         restart = { gap -> if (canWriteSecure()) restartDirectly(gap) else permissions.restartAccessibility(gap) },
         consent = { settings.consent.value },
         direct = ::canWriteSecure,
+        switchedByUser = { on -> permissions.accessibilitySwitchedByUser(on) },
     )
 
     private fun canWriteSecure() =
-        app.checkSelfPermission(PermissionCommands.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
+        app.checkSelfPermission(CommandQuoting.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
 
     
     private suspend fun restartDirectly(gapMs: Long): PermissionResult = withContext(Dispatchers.IO) {
         val cr = app.contentResolver
-        val me = PermissionCommands.accessibilityService(app.packageName)
+        val me = CommandQuoting.accessibilityService(app.packageName)
         fun read() = Settings.Secure.getString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
         fun write(list: String) {
             Settings.Secure.putString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, list.ifEmpty { null })
@@ -80,19 +81,19 @@ class BuiltinShellRecovery(
         }
         try {
             val current = read()
-            if (AccessibilityList.contains(current, me)) {
-                write(AccessibilityList.without(current, me))
+            if (AccessibilityListOps.contains(current, me)) {
+                write(AccessibilityListOps.without(current, me))
                 withContext(NonCancellable) {
                     delay(gapMs)
                     try {
-                        write(AccessibilityList.with(read(), me))
+                        write(AccessibilityListOps.with(read(), me))
                     } catch (e: Exception) {
                         runCatching { write(current.orEmpty()) }
                         throw e
                     }
                 }
             } else {
-                write(AccessibilityList.with(current, me))
+                write(AccessibilityListOps.with(current, me))
             }
             PermissionResult.Done
         } catch (e: CancellationException) {
@@ -112,8 +113,8 @@ class BuiltinShellRecovery(
         val initial = service.value
         val seen = settings.accessibilitySeen
         scope.launch {
-            val connected = withTimeoutOrNull(A11yStartCheck.CONNECT_WAIT_MS) { service.first { it.connected } } != null
-            A11yStartCheck.loss(initial, connected, seen)?.let {
+            val connected = withTimeoutOrNull(A11yStartCheckEngine.CONNECT_WAIT_MS) { service.first { it.connected } } != null
+            A11yStartCheckEngine.loss(initial, connected, seen)?.let {
                 settings.recordA11yLoss(A11yLossRecord(it, System.currentTimeMillis()))
             }
         }
@@ -141,8 +142,8 @@ class BuiltinShellRecovery(
 
     private fun serviceObservations(): StateFlow<A11yObservation> {
         val cr = app.contentResolver
-        val me = PermissionCommands.accessibilityService(app.packageName)
-        fun enabled() = AccessibilityList.contains(Settings.Secure.getString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES), me)
+        val me = CommandQuoting.accessibilityService(app.packageName)
+        fun enabled() = AccessibilityListOps.contains(Settings.Secure.getString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES), me)
         val listChanges = callbackFlow {
             val observer = object : ContentObserver(null) {
                 override fun onChange(selfChange: Boolean) { trySend(Unit) }
@@ -158,18 +159,18 @@ class BuiltinShellRecovery(
     
     suspend fun restoreAfterBoot(): RestoreOutcome? {
         if (!control.paired || control.rootStart || control.shizukuStart) return null
-        val holds = app.checkSelfPermission(PermissionCommands.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
-        when (BootRestore.gate(Build.VERSION.SDK_INT, settings.consent.value, holds)) {
-            BootRestore.Gate.Skip -> return null
-            BootRestore.Gate.PermissionMissing -> return RestoreOutcome.PermissionMissing.also(settings::recordRestore)
-            BootRestore.Gate.Act -> Unit
+        val holds = app.checkSelfPermission(CommandQuoting.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
+        when (BootRestoreGate.gate(Build.VERSION.SDK_INT, settings.consent.value, holds)) {
+            BootRestoreGate.Gate.Skip -> return null
+            BootRestoreGate.Gate.PermissionMissing -> return RestoreOutcome.PermissionMissing.also(settings::recordRestore)
+            BootRestoreGate.Gate.Act -> Unit
         }
         val cr = app.contentResolver
         val written = DeveloperSettings.turnOnWirelessDebugging(cr) && DeveloperSettings.wirelessDebugging(cr)
         if (!written) return RestoreOutcome.SettingUnavailable.also(settings::recordRestore)
 
         val outcome = withTimeoutOrNull(BOOT_BUDGET_MS) {
-            RecoveryPolicy.recover(
+            RecoveryPolicyEngine.recover(
                 inputs = {
                     RecoveryInputs(
                         paired = control.paired,

@@ -14,19 +14,19 @@ import android.view.accessibility.AccessibilityWindowInfo
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.core.device.CredentialKind
 import com.shlok.ezer.core.device.CredentialProbe
-import com.shlok.ezer.core.device.DeviceAccess
+import com.shlok.ezer.core.engine.device.PhoneAccessEngine
 import com.shlok.ezer.core.device.DeviceAccessPort
 import com.shlok.ezer.core.device.DeviceAccessStore
 import com.shlok.ezer.core.device.DeviceCredential
 import com.shlok.ezer.core.device.DeviceState
-import com.shlok.ezer.core.device.shell.KeyInjection
+import com.shlok.ezer.core.engine.device.KeyInjectionDiag
 import com.shlok.ezer.shell.IEzerShell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 class AndroidDeviceAccess(context: Context, settings: DeviceAccessStore, helper: () -> IEzerShell?) {
-    val access = DeviceAccess(AndroidDeviceAccessPort(context, helper), settings)
+    val access = PhoneAccessEngine(AndroidDeviceAccessPort(context, helper), settings)
 
     interface Owner {
         val deviceAccess: AndroidDeviceAccess
@@ -277,7 +277,7 @@ internal class AndroidDeviceAccessPort(context: Context, private val helper: () 
 
     
     override suspend fun keysRefused(): Boolean = withContext(Dispatchers.IO) {
-        runCatching { helper()?.keyInjectState() }.getOrNull() == KeyInjection.DENIED
+        runCatching { helper()?.keyInjectState() }.getOrNull() == KeyInjectionDiag.DENIED
     }
 
     

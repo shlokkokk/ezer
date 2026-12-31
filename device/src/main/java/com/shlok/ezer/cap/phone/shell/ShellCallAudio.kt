@@ -1,5 +1,6 @@
 package com.shlok.ezer.cap.phone.shell
 
+import com.shlok.ezer.core.engine.device.PhoneIdentityResolver
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
@@ -649,7 +650,7 @@ internal class ShellCallAudio(private val context: Context) {
         private const val ROUTE_TIMEOUT_MS = 700L
 
         private val MUTE_SILENCES_UPLINK: Boolean by lazy {
-            DeviceProfile.family(Build.MANUFACTURER, Build.BRAND, Build.PRODUCT).callMuteSilencesInjectedUplink
+            PhoneIdentityResolver.family(Build.MANUFACTURER, Build.BRAND, Build.PRODUCT).callMuteSilencesInjectedUplink
         }
         private const val MAX_CAPTURE_STALL_MS = 500L
         internal const val MAX_CAPTURE_SILENCED_MS = 2_000L

@@ -4,7 +4,7 @@ import com.shlok.ezer.core.device.adb.ConnectCandidates
 import com.shlok.ezer.core.device.shell.BuiltinShellFailure
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.core.device.shell.HelperRestart
-import com.shlok.ezer.core.device.shell.KeyInjection
+import com.shlok.ezer.core.engine.device.KeyInjectionDiag
 import com.shlok.ezer.core.device.shell.PairingChannelHealth
 import com.shlok.ezer.core.device.shell.PairingDiscovery
 import com.shlok.ezer.core.device.shell.RecoveryCapability
@@ -160,12 +160,12 @@ class DiagnosticsTest {
     @Test
     fun keyInjectionDenialShowsInPhoneControl() {
         val snap = snapshot()
-        val denied = Diagnostics.render(snap.copy(phone = snap.phone.copy(keyInjection = KeyInjection.diagnostics(KeyInjection.DENIED))))
+        val denied = Diagnostics.render(snap.copy(phone = snap.phone.copy(keyInjection = KeyInjectionDiag.diagnostics(KeyInjectionDiag.DENIED))))
         assertTrue(denied, denied.contains("key injection: DENIED by Android (helper lacks INJECT_EVENTS"))
-        val offline = Diagnostics.render(snap.copy(phone = snap.phone.copy(keyInjection = KeyInjection.diagnostics(null))))
+        val offline = Diagnostics.render(snap.copy(phone = snap.phone.copy(keyInjection = KeyInjectionDiag.diagnostics(null))))
         assertTrue(offline, offline.contains("key injection: unknown (helper not connected)"))
-        assertTrue(KeyInjection.diagnostics(KeyInjection.NOT_GRANTED).contains("lacks INJECT_EVENTS"))
-        assertEquals("ok", KeyInjection.diagnostics(KeyInjection.OK))
+        assertTrue(KeyInjectionDiag.diagnostics(KeyInjectionDiag.NOT_GRANTED).contains("lacks INJECT_EVENTS"))
+        assertEquals("ok", KeyInjectionDiag.diagnostics(KeyInjectionDiag.OK))
     }
 
     

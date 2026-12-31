@@ -15,7 +15,7 @@ object PhoneIdentityResolver {
             Skin(SystemSkin.MIUI, "ro.miui.ui.version.name"),
         ),
         VendorFamily.Oplus to listOf(
-            Skin(SystemSkin.RealmeUI, "ro.build.version.realmeui", readsDisplay = false),
+            Skin(SystemSkin.RealmeUI, "ro.build.version.realmeui"),
             Skin(SystemSkin.OxygenOS, "ro.oxygen.version"),
             Skin(
                 SystemSkin.ColorOS, "ro.build.version.oplusrom.display", "ro.product.version",
@@ -65,7 +65,7 @@ object PhoneIdentityResolver {
             VendorFamily.Vivo -> vivo(listOfNotNull(read("ro.vivo.os.build.display.id"), display.trim()))
             else -> SKINS[family].orEmpty().firstNotNullOfOrNull { skin ->
                 val version = skin.properties.firstNotNullOfOrNull(read)
-                    ?: display.trim().takeIf { skin.readsDisplay && it.startsWith(skin.kind.label, ignoreCase = true) }
+                    ?: display.trim().takeIf { skin.readsDisplay && it.startsWith(writtenName(skin.kind), ignoreCase = true) }
                 version?.let {
                     val major = major(it, skin.kind) ?: if (skin.kind == SystemSkin.MIUI) major(incremental, skin.kind) else null
                     DeviceProfile(family, skin.kind, it, major)
@@ -95,14 +95,16 @@ object PhoneIdentityResolver {
         return "${profile.family.name}, ${details.joinToString(" ")}"
     }
 
+    /** The name in the build's texts. Only realme shows its users another one. */
+    private fun writtenName(skin: SystemSkin): String = if (skin == SystemSkin.RealmeUI) "RealmeUI" else skin.label
+
     /** Only a number at the start counts, after the name of this very skin: a guess would tap at the wrong place. */
     private fun major(version: String, skin: SystemSkin): Int? {
         val names = when (skin) {
             SystemSkin.EMUI -> listOf(skin.label, "EmotionUI")
-            SystemSkin.RealmeUI -> emptyList()
-            else -> listOf(skin.label)
+            else -> listOf(writtenName(skin))
         }
         val name = names.firstOrNull { version.startsWith(it, ignoreCase = true) }.orEmpty()
-        return MAJOR.find(version.drop(name.length).trimStart(' ', '_'))?.groupValues?.get(1)?.toInt()
+        return MAJOR.find(version.drop(name.length).trimStart(' ', '_', '-'))?.groupValues?.get(1)?.toInt()
     }
 }

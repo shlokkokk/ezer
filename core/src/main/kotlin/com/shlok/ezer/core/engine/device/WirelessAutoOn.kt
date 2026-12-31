@@ -36,8 +36,10 @@ class WirelessAutoOn(
     private var lastWriteAt = 0L
 
     @Synchronized
-    fun gate(wifi: Boolean): AutoOnGate =
-        decide(wants(), canWrite(), wifi, _blocked.value, writes, if (writes == 0) 0L else now() - lastWriteAt, usable())
+    fun gate(wifi: Boolean): AutoOnGate {
+        if (writes >= MAX_WRITES && _blocked.value == null) _blocked.value = AutoOnBlock.GaveUp
+        return decide(wants(), canWrite(), wifi, _blocked.value, writes, if (writes == 0) 0L else now() - lastWriteAt, usable())
+    }
 
     /** True when the switch stayed on. */
     suspend fun turnOn(): Boolean {
@@ -47,7 +49,7 @@ class WirelessAutoOn(
             if (!wrote()) return false
             var waited = 0L
             while (true) {
-                if (read() != true) {
+                if (read() == false) {
                     // Android took it back: this Wi-Fi is not one the user allowed.
                     _blocked.value = AutoOnBlock.NotAllowedHere
                     return false

@@ -35,7 +35,7 @@ class AdbPortScanner(
     private val scanner: LocalPortScanner,
     private val hosts: () -> List<String>,
     private val range: () -> IntRange,
-    private val ownPorts: () -> Set<Int>,
+    private val ownPorts: () -> Set<Int> = OwnListeningPortsRegistry::snapshot,
     private val budgetMs: Long = 10_000L,
     private val probeTimeoutMs: Int = 1_000,
     private val now: () -> Long = { System.nanoTime() / 1_000_000L },

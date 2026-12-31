@@ -145,6 +145,8 @@ class PhoneAccessEngine(
                 ways += TAP to { port.revealCredentialFallback() }
             }
             var looked = false
+            // The page needs a moment to appear, and somebody may just be unlocking the phone by hand.
+            var nextWayAt = monotonicMillis() + pollMs
             while (true) {
                 state = read() ?: state
                 val now = state
@@ -163,19 +165,28 @@ class PhoneAccessEngine(
                     fieldNotes = seen.diagnostics
                     // An answer from after the end of the budget is too old to act on.
                     if (seen.ready && monotonicMillis() <= deadline) return null
-                    while (monotonicMillis() < deadline) {
-                        val (name, go) = ways.removeFirstOrNull() ?: break
-                        if (!allowed) return end(DISABLED)
-                        if (steps.take(name, go)) break
+                    if (ways.isNotEmpty() && monotonicMillis() >= nextWayAt && stillLocked()) {
+                        while (monotonicMillis() < deadline) {
+                            val (name, go) = ways.removeFirstOrNull() ?: break
+                            if (!allowed) return end(DISABLED)
+                            if (steps.take(name, go)) break
+                        }
+                        nextWayAt = monotonicMillis() + pollMs
                     }
                 }
-                delay(pollMs)
+                delay(minOf(pollMs, maxOf(deadline - monotonicMillis(), 0L)))
             }
             val now = state
             val active = now != null && now.interactive && now.keyguardShowing
             if (!looked && !active) fieldNotes = listOf("keyguard_not_active")
             val other = seenKind
             return end(if (active && now.deviceLocked && other != null && other != wanted) CREDENTIAL_KIND_MISMATCH else UNSUPPORTED_KEYGUARD)
+        }
+
+        /** A swipe on an open phone would land in the app of the user. */
+        private suspend fun stillLocked(): Boolean {
+            val now = read() ?: return false
+            return !now.ready && now.interactive
         }
 
         /** The only place that types. Between the reservation and the typing nothing may give it back. */

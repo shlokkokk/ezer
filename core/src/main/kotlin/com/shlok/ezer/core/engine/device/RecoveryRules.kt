@@ -9,6 +9,7 @@ import com.shlok.ezer.core.device.shell.RecoveryInputs
 import com.shlok.ezer.core.device.shell.RecoveryOutcome
 import com.shlok.ezer.core.device.shell.RestoreWish
 import com.shlok.ezer.core.device.shell.StopReason
+import kotlinx.coroutines.delay
 import kotlin.math.abs
 
 /** Brings the helper back after a reboot or before a task. */
@@ -44,7 +45,7 @@ object RecoveryPolicyEngine {
     suspend fun recover(
         inputs: suspend () -> RecoveryInputs,
         attempt: suspend () -> Unit,
-        sleep: suspend (Long) -> Unit,
+        sleep: suspend (Long) -> Unit = { delay(it) },
     ): RecoveryOutcome {
         var used = 0
         while (true) {

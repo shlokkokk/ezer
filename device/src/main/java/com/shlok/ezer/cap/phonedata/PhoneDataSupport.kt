@@ -7,7 +7,7 @@ import android.os.Build
 import android.os.Process
 import com.shlok.ezer.core.device.shell.ShellCommandRunner
 import com.shlok.ezer.shell.IEzerShell
-import com.shlok.ezer.core.device.shell.PermissionCommands
+import com.shlok.ezer.core.engine.device.CommandQuoting
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -40,7 +40,7 @@ internal enum class Access(val permissions: List<String>, val appOps: List<Strin
     
     Apps(emptyList(), vendorPermissions = APP_LIST_PERMISSIONS),
     Phone(listOf(Manifest.permission.READ_PHONE_STATE)),
-    Settings(listOf(PermissionCommands.WRITE_SECURE_SETTINGS), listOf("WRITE_SETTINGS")),
+    Settings(listOf(CommandQuoting.WRITE_SECURE_SETTINGS), listOf("WRITE_SETTINGS")),
     Health(HealthData.permissions),
     None(emptyList());
 }
@@ -78,13 +78,13 @@ internal class ShellBroker(
         currentCoroutineContext().ensureActive()
         val r = runner ?: return null
         val out = try {
-            r.exec(PermissionCommands.checked(command))
+            r.exec(CommandQuoting.checked(command))
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
             return null
         }
-        return PermissionCommands.exitCode(out) to PermissionCommands.written(out).trim()
+        return CommandQuoting.exitCode(out) to CommandQuoting.body(out).trim()
     }
 
     suspend fun ok(command: String): Boolean = run(command)?.first == 0

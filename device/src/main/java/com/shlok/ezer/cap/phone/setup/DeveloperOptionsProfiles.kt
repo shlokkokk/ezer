@@ -1,5 +1,6 @@
 package com.shlok.ezer.cap.phone.setup
 
+import com.shlok.ezer.core.engine.device.PhoneIdentityResolver
 import com.shlok.ezer.core.device.DeviceProfile
 import com.shlok.ezer.core.device.SystemSkin
 import com.shlok.ezer.core.device.VendorFamily
@@ -72,7 +73,7 @@ object DeveloperOptionsProfiles {
         display: String,
         incremental: String,
         property: (String) -> String?,
-    ): DeveloperOptionsProfile? = forProfile(DeviceProfile.resolve(manufacturer, null, product, display, incremental, property))
+    ): DeveloperOptionsProfile? = forProfile(PhoneIdentityResolver.resolve(manufacturer, null, product, display, incremental, property))
 
     internal fun forProfile(device: DeviceProfile): DeveloperOptionsProfile? {
         val major = device.skinMajor

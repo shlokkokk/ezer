@@ -17,11 +17,11 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Process
 import android.util.Log
-import com.shlok.ezer.core.device.shell.AccessibilityList
-import com.shlok.ezer.core.device.shell.HelperHandoff
-import com.shlok.ezer.core.device.shell.HelperRestorePolicy
-import com.shlok.ezer.core.device.shell.PermissionCommands
-import com.shlok.ezer.core.device.shell.RestoreCommands
+import com.shlok.ezer.core.engine.device.AccessibilityListOps
+import com.shlok.ezer.core.engine.device.HandoffProtocol
+import com.shlok.ezer.core.engine.device.HelperRestorePolicyEngine
+import com.shlok.ezer.core.engine.device.CommandQuoting
+import com.shlok.ezer.core.engine.device.RestoreWishEngine
 import com.shlok.ezer.core.device.shell.RestoreWish
 import java.io.File
 import java.lang.reflect.Proxy
@@ -45,7 +45,7 @@ object HelperProcess {
             EzerLog.e(TAG, "no nonce on stdin")
             exitProcess(2)
         }
-        if (HelperHandoff.mustDropRoot(Process.myUid())) relaunchAsShell(packageName, appUid, certPin, launchNonce)
+        if (HandoffProtocol.mustDropRoot(Process.myUid())) relaunchAsShell(packageName, appUid, certPin, launchNonce)
         Looper.prepareMainLooper()
         val service = ShellService(allowedUid = appUid)
         service.recoverMuted()
@@ -57,12 +57,12 @@ object HelperProcess {
     
     private fun relaunchAsShell(packageName: String, appUid: Int, certPin: String, nonce: String): Nothing {
         try {
-            android.system.Os.setgid(HelperHandoff.SHELL_UID)
-            android.system.Os.setuid(HelperHandoff.SHELL_UID)
-            val child = ProcessBuilder(HelperHandoff.helperArgs(packageName, appUid, certPin))
+            android.system.Os.setgid(HandoffProtocol.SHELL_UID)
+            android.system.Os.setuid(HandoffProtocol.SHELL_UID)
+            val child = ProcessBuilder(HandoffProtocol.helperArgs(packageName, appUid, certPin))
                 .redirectOutput(File("/dev/null")).redirectError(File("/dev/null"))
                 .start()
-            child.outputStream.use { it.write(HelperHandoff.stdinLine(nonce)) }
+            child.outputStream.use { it.write(HandoffProtocol.stdinLine(nonce)) }
         } catch (t: Throwable) {
             EzerLog.e(TAG, "could not relaunch the helper as shell", t)
             exitProcess(1)
@@ -77,7 +77,7 @@ object HelperProcess {
         private val certPin: String,
     ) {
         private val context: Context = ShellContext.create()
-        private val authority = HelperHandoff.authority(packageName)
+        private val authority = HandoffProtocol.authority(packageName)
         private val userId = appUid / PER_USER_RANGE
         
         private val worker = Handler(HandlerThread("helper-handoff").apply { start() }.looper)
@@ -88,14 +88,14 @@ object HelperProcess {
         private var retrying = false
         
         private var wish = RestoreWish.NONE
-        private val restorePolicy = HelperRestorePolicy()
+        private val restorePolicy = HelperRestorePolicyEngine()
         
         private var deaths = 0
 
         init {
             service.onRestoreWish = { flags ->
                 worker.post {
-                    val next = RestoreWish.fromFlags(flags)
+                    val next = RestoreWishEngine.fromFlags(flags)
                     if (next != wish) Log.i(TAG, "restore wish: $next")
                     wish = next
                 }
@@ -143,15 +143,15 @@ object HelperProcess {
                 }
                 val provider = holder.javaClass.getField("provider").get(holder)!!
                 val extras = Bundle().apply {
-                    putString(HelperHandoff.KEY_NONCE, n)
-                    putBinder(HelperHandoff.KEY_BINDER, service)
-                    putInt(HelperHandoff.KEY_UID, Process.myUid())
-                    putInt(HelperHandoff.KEY_PID, Process.myPid())
-                    putString(HelperHandoff.KEY_APK, System.getProperty("java.class.path"))
+                    putString(HandoffProtocol.KEY_NONCE, n)
+                    putBinder(HandoffProtocol.KEY_BINDER, service)
+                    putInt(HandoffProtocol.KEY_UID, Process.myUid())
+                    putInt(HandoffProtocol.KEY_PID, Process.myPid())
+                    putString(HandoffProtocol.KEY_APK, System.getProperty("java.class.path"))
                     restorePolicy.report(System.currentTimeMillis()).takeUnless { it.empty }?.let { r ->
-                        putLong(HelperHandoff.KEY_RESTORED_AT, r.lastRestoredAtMs)
-                        putInt(HelperHandoff.KEY_RESTORES, r.recent)
-                        putLong(HelperHandoff.KEY_GAVE_UP_AT, r.gaveUpAtMs)
+                        putLong(HandoffProtocol.KEY_RESTORED_AT, r.lastRestoredAtMs)
+                        putInt(HandoffProtocol.KEY_RESTORES, r.recent)
+                        putLong(HandoffProtocol.KEY_GAVE_UP_AT, r.gaveUpAtMs)
                     }
                 }
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
@@ -162,13 +162,13 @@ object HelperProcess {
                     it.name == "call" && it.parameterTypes.size == 5 && it.parameterTypes[0] == AttributionSource::class.java
                 }
                 val caller = AttributionSource.Builder(Process.myUid()).setPackageName(ShellContext.SHELL_PACKAGE).build()
-                val result = call.invoke(provider, caller, authority, HelperHandoff.METHOD_ATTACH, null, extras) as Bundle?
-                if (result?.getBoolean(HelperHandoff.KEY_ACCEPTED) != true) {
-                    EzerLog.w(TAG, "handoff rejected: ${result?.getString(HelperHandoff.KEY_REASON)}")
+                val result = call.invoke(provider, caller, authority, HandoffProtocol.METHOD_ATTACH, null, extras) as Bundle?
+                if (result?.getBoolean(HandoffProtocol.KEY_ACCEPTED) != true) {
+                    EzerLog.w(TAG, "handoff rejected: ${result?.getString(HandoffProtocol.KEY_REASON)}")
                     return Outcome.Rejected
                 }
-                val appBinder = result.getBinder(HelperHandoff.KEY_TOKEN) ?: return Outcome.Rejected
-                nonce = result.getString(HelperHandoff.KEY_NEXT)
+                val appBinder = result.getBinder(HandoffProtocol.KEY_TOKEN) ?: return Outcome.Rejected
+                nonce = result.getString(HandoffProtocol.KEY_NEXT)
                 appToken = appBinder
                 try {
                     appBinder.linkToDeath({ worker.post { onAppDied(appBinder) } }, 0)
@@ -200,15 +200,15 @@ object HelperProcess {
             }
             Log.i(TAG, "$packageName died; waiting for it to come back")
             val death = ++deaths
-            worker.postDelayed({ if (death == deaths) maybeRestore() }, HelperRestorePolicy.GRACE_MS)
+            worker.postDelayed({ if (death == deaths) maybeRestore() }, HelperRestorePolicyEngine.GRACE_MS)
         }
 
         
         private fun maybeRestore() {
             val now = System.currentTimeMillis()
             when (val d = restorePolicy.decide(wish, appBack = appToken != null || retrying, now, forceStopped = forceStopped())) {
-                HelperRestorePolicy.Decision.Restore -> Unit
-                HelperRestorePolicy.Decision.AppBack -> return
+                HelperRestorePolicyEngine.Decision.Restore -> Unit
+                HelperRestorePolicyEngine.Decision.AppBack -> return
                 else -> {
                     Log.i(TAG, "not restoring $packageName: $d")
                     return
@@ -231,13 +231,13 @@ object HelperProcess {
 
         
         private fun restoreAccessibility() {
-            val me = PermissionCommands.accessibilityService(packageName)
-            val current = AccessibilityList.read(service.runCommand(PermissionCommands.checked(PermissionCommands.READ_ACCESSIBILITY)).getString("output").orEmpty())
+            val me = CommandQuoting.accessibilityService(packageName)
+            val current = AccessibilityListOps.read(service.runCommand(CommandQuoting.checked(CommandQuoting.READ_ACCESSIBILITY)).getString("output").orEmpty())
             if (current == null) {
                 EzerLog.w(TAG, "restore accessibility: the list could not be read, nothing written")
                 return
             }
-            for (cmd in RestoreCommands.accessibility(current, me)) {
+            for (cmd in AccessibilityListOps.restore(current, me)) {
                 val r = service.runCommand(cmd)
                 if (r.getInt("exitCode", -1) != 0) {
                     EzerLog.w(TAG, "restore accessibility: '$cmd' failed: ${r.getString("output")?.trim()}")
@@ -305,7 +305,7 @@ object HelperProcess {
             else pm.javaClass.getMethod("getPackageInfoAsUser", String::class.java, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType)
                 .invoke(pm, packageName, flags, userId) as PackageInfo
             val signers = info.signingInfo?.apkContentsSigners?.map { it.toByteArray() }
-            info.applicationInfo?.uid == appUid && HelperHandoff.certPin(signers) == certPin
+            info.applicationInfo?.uid == appUid && HandoffProtocol.certPin(signers) == certPin
         }.getOrElse { t ->
             EzerLog.w(TAG, "cannot read signing info of $packageName", t)
             false
@@ -314,7 +314,7 @@ object HelperProcess {
         
         private fun killOtherInstances() {
             val me = Process.myPid()
-            val name = HelperHandoff.processName(packageName)
+            val name = HandoffProtocol.processName(packageName)
             File("/proc").listFiles()?.forEach { dir ->
                 val pid = dir.name.toIntOrNull() ?: return@forEach
                 if (pid == me) return@forEach

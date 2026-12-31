@@ -3,7 +3,6 @@ package com.shlok.ezer.core.engine.device
 import com.shlok.ezer.core.device.shell.BuiltinShellFailure
 import com.shlok.ezer.core.device.shell.BuiltinShellFix
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
-import com.shlok.ezer.core.device.shell.KeyInjection
 import com.shlok.ezer.core.device.shell.PairingAttempt
 import com.shlok.ezer.core.device.shell.PairingScreenReading
 import com.shlok.ezer.core.device.shell.RootGrant
@@ -122,11 +121,17 @@ object SuProbeHelper {
 
 /** Diagnostics text for the key injection number that the helper reports. */
 object KeyInjectionDiag {
+    /** Part of the helper's answers, also of an older helper. */
+    const val UNKNOWN = 0
+    const val OK = 1
+    const val DENIED = 2
+    const val NOT_GRANTED = 3
+
     fun diagnostics(state: Int?): String = when (state) {
         null -> "unknown (helper not connected)"
-        KeyInjection.OK -> "ok"
-        KeyInjection.DENIED -> "DENIED by Android (helper lacks INJECT_EVENTS; a Developer options security switch is off)"
-        KeyInjection.NOT_GRANTED -> "not tried yet; helper lacks INJECT_EVENTS (key presses will likely be refused)"
+        OK -> "ok"
+        DENIED -> "DENIED by Android (helper lacks INJECT_EVENTS; a Developer options security switch is off)"
+        NOT_GRANTED -> "not tried yet; helper lacks INJECT_EVENTS (key presses will likely be refused)"
         else -> "not tried yet"
     }
 }

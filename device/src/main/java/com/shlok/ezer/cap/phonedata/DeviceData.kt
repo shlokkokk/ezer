@@ -27,7 +27,7 @@ import android.os.UserHandle
 import android.provider.MediaStore
 import android.provider.Settings
 import android.telephony.SubscriptionManager
-import com.shlok.ezer.core.device.shell.PermissionCommands
+import com.shlok.ezer.core.engine.device.CommandQuoting
 import com.shlok.ezer.device.MainScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
@@ -239,7 +239,7 @@ internal class DeviceData(private val context: Context, private val shell: Shell
         val key = args.s("target") ?: args.s("key") ?: return failResult("missing_target", "target is the setting key.")
         val value = args.s("value")
         val before = setting(ns, key)
-        val cmd = if (value == null) "settings delete $ns ${PermissionCommands.quote(key)}" else "settings put $ns ${PermissionCommands.quote(key)} ${PermissionCommands.quote(value)}"
+        val cmd = if (value == null) "settings delete $ns ${CommandQuoting.quote(key)}" else "settings put $ns ${CommandQuoting.quote(key)} ${CommandQuoting.quote(value)}"
         if (!shell.ok(cmd)) runCatching {
             when (ns) {
                 "secure" -> Settings.Secure.putString(resolver, key, value)

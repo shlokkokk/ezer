@@ -30,7 +30,7 @@ object EzerLinks {
     fun issueFields(d: Device): Map<String, String> {
         return linkedMapOf(
             "ezer-version" to "${d.versionName} (${d.build})",
-            "model" to com.shlok.ezer.core.device.DeviceIdentity.modelName(d.manufacturer, d.model),
+            "model" to com.shlok.ezer.core.engine.device.PhoneIdentityResolver.modelName(d.manufacturer, d.model),
             "system" to "${d.androidRelease} (SDK ${d.sdk})",
         )
     }

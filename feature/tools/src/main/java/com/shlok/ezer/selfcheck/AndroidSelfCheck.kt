@@ -46,8 +46,8 @@ import com.shlok.ezer.core.selfcheck.SelfCheck
 import com.shlok.ezer.core.selfcheck.SelfCheckDiagnostics
 import com.shlok.ezer.core.selfcheck.SelfCheckPort
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
-import com.shlok.ezer.core.device.shell.KeyInjection
-import com.shlok.ezer.core.device.shell.PhoneSetupFlow
+import com.shlok.ezer.core.engine.device.KeyInjectionDiag
+import com.shlok.ezer.core.engine.device.SetupFlowModel
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
@@ -105,7 +105,7 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
             wirelessDebugging = !wirelessMissing,
             appVersion = com.shlok.ezer.platform.AppInfo.of(app).versionName, appBuild = com.shlok.ezer.platform.AppInfo.of(app).gitHash,
             developerOptionsPage = !devPageMissing,
-            phoneControlUnavailable = PhoneSetupFlow.unavailable(devPageMissing, wirelessMissing, st.builtinShell, st.helperRestart),
+            phoneControlUnavailable = SetupFlowModel.unavailable(devPageMissing, wirelessMissing, st.builtinShell, st.helperRestart),
             rom = com.shlok.ezer.device.DeviceProfiles.current.rom,
         )
     }
@@ -501,7 +501,7 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
         sampleMain(sh, "actions")
 
         val keyDenied = bad.isNotEmpty() &&
-            withContext(Dispatchers.IO) { runCatching { sh.keyInjectState() }.getOrNull() } == KeyInjection.DENIED
+            withContext(Dispatchers.IO) { runCatching { sh.keyInjectState() }.getOrNull() } == KeyInjectionDiag.DENIED
         val detail = (ok.map { "$it ok" } + bad.map { "$it failed" }).joinToString(", ") +
             if (keyDenied) "; key presses refused by Android: helper lacks INJECT_EVENTS" else ""
         val advice = if (keyDenied) Advice.KeyInjectDenied else Advice.ActionFailed

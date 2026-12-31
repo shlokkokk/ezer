@@ -17,7 +17,7 @@ import android.provider.ContactsContract.CommonDataKinds
 import android.provider.Telephony
 import android.telephony.SmsManager
 import androidx.core.content.ContextCompat
-import com.shlok.ezer.core.device.shell.PermissionCommands
+import com.shlok.ezer.core.engine.device.CommandQuoting
 import com.shlok.ezer.core.engine.safety.gate.VerificationCode
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
@@ -132,7 +132,7 @@ internal class CommsData(private val context: Context, private val shell: ShellB
         var id = uri?.lastPathSegment?.takeIf { it.toLongOrNull()?.let { n -> n > 0 } == true && smsRow(it) != null }
         if (id == null) {
             val binds = listOf("address:s:$address", "body:s:$body", "date:l:$date", "type:i:$box", "read:i:1", "seen:i:1")
-                .joinToString(" ") { "--bind " + PermissionCommands.quote(it) }
+                .joinToString(" ") { "--bind " + CommandQuoting.quote(it) }
             shell.run("content insert --uri content://sms $binds")
             id = query(Telephony.Sms.CONTENT_URI, smsCols, listOf("${Telephony.Sms.ADDRESS} = ?", "${Telephony.Sms.DATE} = ?"), listOf(address, date.toString()),
                 "${Telephony.Sms._ID} DESC", 1, ::smsJson).firstOrNull()?.let { (it["id"] as JsonPrimitive).content }
@@ -148,7 +148,7 @@ internal class CommsData(private val context: Context, private val shell: ShellB
         fun unread() = query(Telephony.Sms.CONTENT_URI, arrayOf(Telephony.Sms._ID), listOf(where, "${Telephony.Sms.READ} = 0"), listOf(id), null, 500) { JsonPrimitive(it.long(Telephony.Sms._ID)) }.size
         val before = unread()
         runCatching { resolver.update(Telephony.Sms.CONTENT_URI, ContentValues().apply { put(Telephony.Sms.READ, 1); put(Telephony.Sms.SEEN, 1) }, where, arrayOf(id)) }
-        if (unread() > 0) shell.run("content update --uri content://sms --bind read:i:1 --bind seen:i:1 --where ${PermissionCommands.quote(where.replace("?", "'$id'"))}")
+        if (unread() > 0) shell.run("content update --uri content://sms --bind read:i:1 --bind seen:i:1 --where ${CommandQuoting.quote(where.replace("?", "'$id'"))}")
         return readback(JsonPrimitive(before), JsonPrimitive(unread()), JsonPrimitive(0)) { put("unit", "unread messages") }
     }
 
@@ -227,7 +227,7 @@ internal class CommsData(private val context: Context, private val shell: ShellB
         val id = args.s("id") ?: return failResult("missing_id", "Give a call id.")
         val before = callRow(id) ?: return failResult("not_found", "No call with id $id.")
         runCatching { resolver.delete(CallLog.Calls.CONTENT_URI, "${CallLog.Calls._ID} = ?", arrayOf(id)) }
-        if (callRow(id) != null) shell.run("content delete --uri content://call_log/calls --where ${PermissionCommands.quote("_id=$id")}")
+        if (callRow(id) != null) shell.run("content delete --uri content://call_log/calls --where ${CommandQuoting.quote("_id=$id")}")
         return readback(before, callRow(id) ?: JsonNull, JsonNull)
     }
 

@@ -103,7 +103,7 @@ class RemoteDoorsOldNewTest {
         }
         val access = DeviceAccess(port, store, pollMs = 1, waitMs = 5)
         val old = OldDeviceTools(access)
-        val new = DeviceTools(access)
+        val new = DeviceTools(com.shlok.ezer.core.engine.device.PhoneAccessEngine(port, store, pollMs = 1, waitMs = 5))
         assertEquals(old.tools.map { "${it.name} ${it.description} ${it.schema} ${it.readOnly}" }, new.tools.map { "${it.name} ${it.description} ${it.schema} ${it.readOnly}" })
         for (now in listOf(true, false)) for (name in new.tools.map { it.name }) {
             on = now

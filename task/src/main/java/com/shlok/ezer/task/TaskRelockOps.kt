@@ -1,6 +1,6 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.core.device.DeviceAccess
+import com.shlok.ezer.core.engine.device.PhoneAccessEngine
 import android.app.Notification
 import android.app.NotificationManager
 import com.shlok.ezer.design.R as DesignR
@@ -101,7 +101,7 @@ internal fun TaskService.notifyRelockFailed() {
 internal fun TaskService.notifyUnlockRecoveryNeeded(conversationId: String, status: String) {
     ensureChannels(this)
     val safeStatus = status.takeIf { it.matches(Regex("[a-z_]{1,50}")) }.orEmpty()
-    val message = if (safeStatus == DeviceAccess.KEYS_REFUSED) unlockKeysRefusedMessage()
+    val message = if (safeStatus == PhoneAccessEngine.KEYS_REFUSED) unlockKeysRefusedMessage()
         else S.taskEngine.unlockRecoveryBody + if (safeStatus.isBlank()) "" else " ($safeStatus)"
     runCatching {
         getSystemService(NotificationManager::class.java).notify(nextResultId(),

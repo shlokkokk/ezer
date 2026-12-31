@@ -37,11 +37,11 @@ class DeviceOldNewTest {
 
     @Test
     fun `phones are recognized as before`() {
-        val d = Differences("phones", "a One UI number below 1.0 is no version")
+        val d = Differences("phones", "a One UI number below 1.0 is no version", "EMUI by its short name")
         val makers = listOf("Samsung", " samsung ", "Google", "Xiaomi", "Redmi", "POCO", "OPPO", "OnePlus", "realme", "vivo", "iQOO", "HONOR", "HUAWEI", "Nokia", "", null, "Xiaomi Inc.", "notgoogle", "samsung-x")
         val versions = listOf(
             "OS2.0.1", "OS1", "V14.0.5", "V140", "14", "MIUI 13", "60101", "50100", "9999", "70000", "OriginOS 4", "OriginOS Ocean", "OriginOS", "Ocean 3",
-            "EmotionUI_11.0.0", "4.2.0", " ", "", null, "V12", "13.1", "MagicOS 8.0", "realme UI 5.0", "x15.0", "15-1", "HyperOS 2", "ColorOS 14", "OxygenOS 13.1", "V816.0.1", "100.2", "1 2",
+            "EmotionUI_11.0.0", "4.2.0", " ", "", null, "V12", "13.1", "MagicOS 8.0", "realme UI 5.0", "RealmeUI 5.0", "RealmeUI-4", "realmeui_3.1", "MIUI-12", "ColorOS-_ 9", "HyperOS1.0", "OxygenOS", "EMUI 12", "HarmonyOS 3.0", "MagicOS_7", "x15.0", "15-1", "HyperOS 2", "ColorOS 14", "OxygenOS 13.1", "V816.0.1", "100.2", "1 2",
         )
         val keys = listOf(
             "ro.build.version.oneui", "ro.mi.os.version.name", "ro.miui.ui.version.name", "ro.build.version.realmeui", "ro.oxygen.version",
@@ -57,7 +57,13 @@ class DeviceOldNewTest {
             val build = one(versions).orEmpty()
             val old = DeviceProfile.resolve(maker, brand, product, display, build, props::get)
             val new = PhoneIdentityResolver.resolve(maker, brand, product, display, build, props::get)
-            d.same("profile", old, new, listOf(maker, brand, product, display, build, props.filterValues { it != null })) { "a One UI number below 1.0 is no version".takeIf { old.skinMajor == 0 && new.skin == null } }
+            d.same("profile", old, new, listOf(maker, brand, product, display, build, props.filterValues { it != null })) {
+                when {
+                    old.skinMajor == 0 && new.skin == null -> "a One UI number below 1.0 is no version"
+                    old.skinVersion.orEmpty().startsWith("EMUI") && old == new.copy(skinMajor = null) -> "EMUI by its short name"
+                    else -> null
+                }
+            }
             if (old == new) d.same("rom", old.rom, PhoneIdentityResolver.formatRom(old), old)
             val model = one("X1", "samsung S24", "SAMSUNG", "", " a ", "Pixel 8")
             d.same("model", DeviceIdentity.modelName(maker.orEmpty(), model), PhoneIdentityResolver.modelName(maker.orEmpty(), model), listOf(maker, model))
@@ -67,22 +73,18 @@ class DeviceOldNewTest {
     }
 
     @Test
-    fun `apps are blocked as before, and an unreadable list also stops sharing`() {
-        val d = Differences("access", "no sharing while the list is unreadable")
-        val apps = listOf("com.a", "com.b", "com.c", "", "  ")
-        repeat(1_000) {
-            val state = AppAccessState(apps.filter { flag() }.toSet(), apps.filter { flag() }.toSet(), r.nextInt(5) != 0)
-            val app = one(apps + null)
-            val old = state.denial(app)
-            val new = AppAccessGuard.denial(state, app)
-            d.same("denial", old?.run { listOf(code, packageName, message) }, new?.run { listOf(code, packageName, message) }, state to app)
-            d.same("share", state.canShare(app.orEmpty()), AppAccessGuard.canShare(state, app.orEmpty()), state to app) {
-                "no sharing while the list is unreadable".takeIf { !state.available }
-            }
-        }
-        for (code in listOf("app_blocked", "app_access_unverified", "app_access_protected", "app_access_unreadable", "app_access_", "app_access", "blocked", "app_blocked2", ""))
-            d.same("code", AppAccessDenied.isAppAccessCode(code), AppAccessGuard.isAppAccessCode(code), code)
-        d.check()
+    fun `only what is known to be allowed is allowed`() {
+        val own = AppAccessState(blocked = setOf("com.a", "com.b"), shareAllowed = setOf("com.b"))
+        fun code(state: AppAccessState, app: String?) = state.denial(app)?.code
+        assertEquals(listOf("app_blocked", "app_blocked", null, "app_access_unverified", "app_access_unverified"), listOf("com.a", "com.b", "com.c", "  ", null).map { code(own, it) })
+        assertEquals(listOf(null, null), listOf("com.a", null).map { code(AppAccessState(), it) })
+        assertEquals(listOf(false, true, true), listOf("com.a", "com.b", "com.c").map(own::canShare))
+        val unreadable = own.copy(available = false)
+        assertEquals(List(3) { "app_access_unreadable" }, listOf("com.a", "com.c", null).map { code(unreadable, it) })
+        assertEquals(List(3) { false }, listOf("com.a", "com.b", "com.c").map(unreadable::canShare))
+        assertEquals("com.a", own.denial("com.a")?.packageName)
+        for (code in listOf("app_blocked", "app_access_unverified", "app_access_protected", "app_access_unreadable")) assertEquals(true, AppAccessDenied.isAppAccessCode(code))
+        for (code in listOf("app_access", "blocked", "app_blocked2", "")) assertEquals(false, AppAccessDenied.isAppAccessCode(code))
     }
 
     @Test
@@ -184,19 +186,23 @@ class DeviceOldNewTest {
             d.same("pin", HelperHandoff.certPin(certs), HandoffProtocol.certPin(certs))
             fun someUid() = one(0, 2_000, 1_002_000, 10_123, 1_010_123, -1, -98_000, 1_000, 20_000, 100_000, 99_999, r.nextInt())
             val caller = someUid()
-            d.same("class", HelperHandoff.callerClass(caller), HandoffProtocol.callerClass(caller), caller)
+            d.same("class", HelperHandoff.callerClass(caller).name, HandoffProtocol.callerClass(caller).name, caller)
             d.same("root?", HelperHandoff.mustDropRoot(caller), HandoffProtocol.mustDropRoot(caller), caller)
             val (told, pid, toldPid) = Triple(one(caller, someUid()), r.nextInt(3), r.nextInt(3))
             val (theirs, binder) = one("/a.apk", "/b.apk", null) to flag()
             d.same(
-                "check", HelperHandoff.check(caller, pid, told, toldPid, theirs, "/a.apk", binder),
-                HandoffProtocol.check(caller, pid, told, toldPid, theirs, "/a.apk", binder), listOf(caller, pid, told, toldPid, theirs, binder),
+                "check", HelperHandoff.check(caller, pid, told, toldPid, theirs, "/a.apk", binder)?.name,
+                HandoffProtocol.check(caller, pid, told, toldPid, theirs, "/a.apk", binder)?.name, listOf(caller, pid, told, toldPid, theirs, binder),
             )
             val (oldNote, newNote) = HandoffDiagnostics() to HandoffDiag()
             val why = one(HelperHandoff.Reject.entries)
-            oldNote.reject(why, caller); newNote.reject(why, caller)
+            oldNote.reject(why, caller); newNote.reject(HandoffProtocol.Reject.valueOf(why.name), caller)
             d.same("note", oldNote.lastRejection, newNote.lastRejection, why to caller)
         }
+        d.same("reasons", HelperHandoff.Reject.entries.map { it.name }, HandoffProtocol.Reject.entries.map { it.name })
+        fun constants(of: Any) = of.javaClass.declaredFields.filter { java.lang.reflect.Modifier.isPublic(it.modifiers) && it.name != "INSTANCE" }.associate { it.name to it.get(null) }
+        d.same("fixed names", constants(HelperHandoff), constants(HandoffProtocol))
+        d.same("key numbers", constants(KeyInjection), constants(KeyInjectionDiag))
         d.same("names", HelperHandoff.authority("a") to HelperHandoff.processName("a"), HandoffProtocol.authority("a") to HandoffProtocol.processName("a"))
         d.check()
     }

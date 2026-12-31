@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.engine.remote
 
+import com.shlok.ezer.core.engine.device.PhoneAccessEngine
 import com.shlok.ezer.core.calls.PhoneCallPort
 import com.shlok.ezer.core.calls.PhoneCallTask
 import com.shlok.ezer.core.device.CredentialKind
@@ -78,7 +79,7 @@ class RemoteHttpFlowTest {
         override fun load(id: String) = if (fake.tasks.containsKey(id))
             RunExportLookup.Found(RunExportRecord(id, "mcp-c", null, null, events)) else RunExportLookup.Missing
     }
-    private val endpoints by lazy { RemoteEndpoints(tasks, "test", device = DeviceAccess(device, store), calls = calls,
+    private val endpoints by lazy { RemoteEndpoints(tasks, "test", device = PhoneAccessEngine(device, store), calls = calls,
         records = records) }
 
     private fun http(method: String, path: String, body: String? = null): Pair<Int, JsonObject> {

@@ -150,12 +150,14 @@ class ShellScriptsTest {
     // Starting the helper
 
     /** Stand-ins for `id`, `setsid` and `app_process` that write down what they were given. */
-    private fun fakePhone(uid: Int): Pair<String, File> {
+    private fun fakePhone(uid: Int, helperRuns: Boolean = true): Pair<String, File> {
         val dir = folder.newFolder()
         val seen = File(dir, "seen")
         fun program(name: String, text: String) = File(dir, name).apply { writeText("#!/bin/sh\n$text\n"); setExecutable(true) }
         program("setsid", "exec \"\$@\"")
         program("id", "echo $uid")
+        program("sleep", "")
+        program("pidof", "[ \"\$1\" = com.shlok.ezer:helper ] && $helperRuns")
         program(
             "app_process",
             "read -r n; { printf 'CLASSPATH=%s\\nstdin=%s\\n' \"\$CLASSPATH\" \"\$n\"; printf '%s\\n' \"\$@\"; } > '${seen.path}.part'; mv '${seen.path}.part' '${seen.path}'",
@@ -222,6 +224,18 @@ class ShellScriptsTest {
         assertTrue("secret" in file(connected = false))
         val stub = run(file(connected = true), path = path)
         assertEquals(0, stub.code)
-        assertTrue(stub.out, "already connected" in stub.out)
+        assertTrue(stub.out, "already running" in stub.out)
+        val gone = run(file(connected = true), path = fakePhone(2_000, helperRuns = false).first)
+        assertEquals(1, gone.code)
+        assertTrue(gone.out, "not running" in gone.out)
+    }
+
+    @Test
+    fun `the USB file says whether the helper came up, and gives the whole command for the next time`() {
+        val ran = run(usb(apk), path = fakePhone(2_000).first)
+        assertTrue(ran.out, "is starting" in ran.out && "After a restart" in ran.out)
+        val dead = run(usb(apk), path = fakePhone(2_000, helperRuns = false).first)
+        assertEquals(1, dead.code)
+        assertTrue(dead.out, "did not start" in dead.out && "adb tcpip 5555; " in dead.out)
     }
 }

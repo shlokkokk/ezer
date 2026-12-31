@@ -1,13 +1,13 @@
 package com.shlok.ezer.core.engine.remote
 
-import com.shlok.ezer.core.device.DeviceAccess
-import com.shlok.ezer.core.device.toJson
+import com.shlok.ezer.core.engine.device.PhoneAccessEngine
+import com.shlok.ezer.core.engine.device.toAccessJson
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-class DeviceTools(private val access: DeviceAccess) {
+class DeviceTools(private val access: PhoneAccessEngine) {
     val tools: List<RemoteTool> = listOf(
         RemoteTool(STATE, "Read phone screen/lock state and whether local remote-unlock permission is enabled. No credentials are returned.", emptySchema(), readOnly = true),
         RemoteTool(WAKE, "Wake the main phone screen. Requires the phone's remote wake/unlock setting. Does not unlock it.", emptySchema(), readOnly = false),
@@ -26,7 +26,7 @@ class DeviceTools(private val access: DeviceAccess) {
             UNLOCK -> access.unlock()
             else -> throw RemoteToolError("Unknown tool: $name")
         }
-        return res.toJson()
+        return res.toAccessJson()
     }
 
     private fun emptySchema(): JsonObject = buildJsonObject {

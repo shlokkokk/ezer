@@ -235,7 +235,7 @@ class ManifestProvidersTest {
     
     @Test
     fun helperEntryClassExists() {
-        val c = Class.forName(com.shlok.ezer.core.device.shell.HelperHandoff.HELPER_CLASS, false, javaClass.classLoader)
+        val c = Class.forName(com.shlok.ezer.core.engine.device.HandoffProtocol.HELPER_CLASS, false, javaClass.classLoader)
         assertTrue(c.methods.any { it.name == "main" && java.lang.reflect.Modifier.isStatic(it.modifiers) })
     }
 

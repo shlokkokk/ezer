@@ -22,7 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import com.shlok.ezer.core.mcp.McpUsb
-import com.shlok.ezer.core.device.shell.HelperHandoff
+import com.shlok.ezer.core.engine.device.HandoffProtocol
 import com.shlok.ezer.device.AndroidDeviceAccess
 import com.shlok.ezer.core.engine.remote.RemoteTasks
 import com.shlok.ezer.core.engine.remote.RunExportSource
@@ -262,7 +262,7 @@ class McpRuntime(
         val f = File(dir, McpUsb.SCRIPT)
         val text = McpUsb.script(
             scriptPath = shortPath(f.absolutePath),
-            helperScript = File(dir, HelperHandoff.USB_SCRIPT).absolutePath,
+            helperScript = File(dir, HandoffProtocol.USB_SCRIPT).absolutePath,
             infoPath = File(dir, McpUsb.INFO_FILE).absolutePath,
             component = "${context.packageName}/${McpService::class.java.name}",
             onAction = McpModes.ACTION_USB_ON, offAction = McpModes.ACTION_USB_OFF, port = settings.port,
@@ -303,7 +303,7 @@ class McpRuntime(
         private const val TOKEN_CLIENTS_FILE = "token-clients.json"
 
         
-        private fun shortPath(path: String) = HelperHandoff.usbScriptCommand(path).removePrefix("adb shell sh ")
+        private fun shortPath(path: String) = HandoffProtocol.usbScriptCommand(path).removePrefix("adb shell sh ")
 
         
         fun addresses(): List<String> = runCatching {

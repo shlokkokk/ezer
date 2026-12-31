@@ -4,7 +4,7 @@ import com.shlok.ezer.core.device.adb.ConnectCandidates
 import com.shlok.ezer.diag.LogRedaction
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.core.device.shell.PairingDiscovery
-import com.shlok.ezer.core.device.shell.PhoneSetupFlow
+import com.shlok.ezer.core.engine.device.SetupFlowModel
 import com.shlok.ezer.core.device.shell.A11yLossRecord
 import com.shlok.ezer.core.device.shell.HelperRestart
 import com.shlok.ezer.core.device.shell.HelperRestoreReport
@@ -146,7 +146,7 @@ object Diagnostics {
 
         section("Device")
         val d = s.device
-        line("model", com.shlok.ezer.core.device.DeviceIdentity.modelName(d.manufacturer, d.model))
+        line("model", com.shlok.ezer.core.engine.device.PhoneIdentityResolver.modelName(d.manufacturer, d.model))
         line("android", "${d.androidRelease} (SDK ${d.sdk})")
         d.rom?.let { line("rom", it) }
         line("abi", d.abis.joinToString(", ").ifEmpty { "unknown" })
@@ -239,7 +239,7 @@ object Diagnostics {
     private fun StringBuilder.phone(s: DiagnosticsSnapshot) {
         val i = s.setup
         val p = s.phone
-        val view = PhoneSetupFlow.view(i)
+        val view = SetupFlowModel.view(i)
         line("helper", shell(i.status))
         line("helper restart", when (i.restart) {
             HelperRestart.Wireless -> "wireless debugging (paired)"

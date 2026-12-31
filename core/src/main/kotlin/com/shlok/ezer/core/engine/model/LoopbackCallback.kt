@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.engine.model
 
+import com.shlok.ezer.core.engine.device.OwnListeningPortsRegistry
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
@@ -25,6 +26,9 @@ class LoopbackCallback private constructor(private val server: ServerSocket) : C
     val port: Int = server.localPort
     val redirectUri: String = redirectUri(HOST)
     private val open = ConcurrentHashMap.newKeySet<Socket>()
+
+    /** A search for the adb port must not knock here and use up the sign-in. */
+    init { OwnListeningPortsRegistry.add(port) }
 
     fun redirectUri(host: String): String = "http://$host:$port$PATH"
 
@@ -70,6 +74,7 @@ class LoopbackCallback private constructor(private val server: ServerSocket) : C
         }
 
     override fun close() {
+        OwnListeningPortsRegistry.remove(port)
         server.close()
         for (socket in open) try { socket.close() } catch (e: IOException) { }
     }

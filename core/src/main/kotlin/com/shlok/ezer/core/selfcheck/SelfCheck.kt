@@ -167,7 +167,7 @@ data class DeviceFacts(
     val rom: String? = null,
 ) {
     
-    val modelName: String get() = com.shlok.ezer.core.device.DeviceIdentity.modelName(manufacturer, model)
+    val modelName: String get() = com.shlok.ezer.core.engine.device.PhoneIdentityResolver.modelName(manufacturer, model)
 
     val arm64: Boolean get() = ARM64 in abis
 

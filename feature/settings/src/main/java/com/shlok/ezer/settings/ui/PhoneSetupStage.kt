@@ -63,9 +63,9 @@ import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
 import com.shlok.ezer.cap.phone.setup.SettingsWords
 import com.shlok.ezer.core.device.shell.BuiltinShellFailure
 import com.shlok.ezer.core.device.shell.BuiltinShellFix
-import com.shlok.ezer.core.device.shell.PairingCode
+import com.shlok.ezer.core.engine.device.PairingCodeParser
 import com.shlok.ezer.core.device.shell.PairingNotifyIssue
-import com.shlok.ezer.core.device.shell.PhoneSetupFlow
+import com.shlok.ezer.core.engine.device.SetupFlowModel
 import com.shlok.ezer.core.device.shell.SetupPhase
 import com.shlok.ezer.core.device.shell.SetupStep
 import com.shlok.ezer.core.device.shell.SetupView
@@ -377,7 +377,7 @@ internal fun CurrentStepBody(
     }
     if (a11y && view.showAppInfo) actions += StepAction(PhoneSetupCopy.APP_INFO, "setup-app-info", false, onAppInfo)
     if (a11y && !skipFirst) actions += StepAction(PhoneSetupCopy.ACCESSIBILITY_SKIP_MANUAL, "setup-skip-a11y", false, onSkipAccessibility)
-    if (step in PhoneSetupFlow.CONFIRMABLE) actions += StepAction(PhoneSetupCopy.TURNED_ON_NEXT, "setup-confirm", false) { onConfirmStep(step) }
+    if (step in SetupFlowModel.CONFIRMABLE) actions += StepAction(PhoneSetupCopy.TURNED_ON_NEXT, "setup-confirm", false) { onConfirmStep(step) }
     if (step == SetupStep.PairingCode) actions += StepAction(PhoneSetupCopy.MANUAL_TOGGLE, "setup-manual", false) { manualOpen = !manualOpen }
     if (view.revisiting) actions += StepAction(PhoneSetupCopy.REVISIT_BACK, "setup-revisit-back", false) { onRevisit(null) }
     StepActions(actions)
@@ -463,8 +463,8 @@ private fun ManualCode(askPort: Boolean, onSubmit: (String, Int?) -> Unit) {
     }
     error?.let { Text(it, Modifier.padding(top = 4.dp), style = EzerType.Hint, color = EzerTheme.colors.bad) }
     PillButton(PhoneSetupCopy.SUBMIT, primary = true, tag = "setup-submit") {
-        val c = PairingCode.normalize(code)
-        val p = if (askPort && port.isNotBlank()) PairingCode.port(port) else null
+        val c = PairingCodeParser.normalize(code)
+        val p = if (askPort && port.isNotBlank()) PairingCodeParser.port(port) else null
         error = when {
             c == null -> PhoneSetupCopy.CODE_INVALID
             askPort && port.isNotBlank() && p == null -> PhoneSetupCopy.PORT_INVALID
@@ -478,7 +478,7 @@ internal object ConnectPortInput {
     fun parse(text: String): Int? {
         val tail = text.substringAfterLast(':')
         val digits = tail.filterNot { it.isWhitespace() }
-        return PairingCode.port(digits)
+        return PairingCodeParser.port(digits)
     }
 }
 

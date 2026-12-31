@@ -2,6 +2,7 @@ package com.shlok.ezer.device
 
 import android.os.Build
 import com.shlok.ezer.core.device.DeviceIdentity
+import com.shlok.ezer.core.engine.device.PhoneIdentityResolver
 import com.shlok.ezer.core.device.DeviceProfile
 import com.shlok.ezer.core.device.VendorFamily
 import java.util.concurrent.TimeUnit
@@ -10,11 +11,11 @@ object DeviceProfiles {
     private const val PROPERTY_TIMEOUT_MS = 500L
 
     
-    val family: VendorFamily by lazy { DeviceProfile.family(Build.MANUFACTURER, Build.BRAND, Build.PRODUCT) }
+    val family: VendorFamily by lazy { PhoneIdentityResolver.family(Build.MANUFACTURER, Build.BRAND, Build.PRODUCT) }
 
     
     val current: DeviceProfile by lazy {
-        DeviceProfile.resolve(Build.MANUFACTURER, Build.BRAND, Build.PRODUCT, Build.DISPLAY, Build.VERSION.INCREMENTAL, ::readProperty)
+        PhoneIdentityResolver.resolve(Build.MANUFACTURER, Build.BRAND, Build.PRODUCT, Build.DISPLAY, Build.VERSION.INCREMENTAL, ::readProperty)
     }
 
     

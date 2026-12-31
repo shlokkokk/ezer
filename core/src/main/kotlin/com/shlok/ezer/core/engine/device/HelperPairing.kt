@@ -32,8 +32,11 @@ internal class PairingWindowSearch(
     private val lock = Any()
     private var job: Job? = null
     private var answered: Int? = null
+    private var held = false
 
-    fun start() = synchronized(lock) {
+    /** While a pairing holds the search this does nothing: a second search would keep the pairing waiting for its port. */
+    fun start(): Unit = synchronized(lock) {
+        if (held) return
         job?.cancel()
         if (answered == null || _shown.value !is PairingDiscovery.Found) _shown.value = PairingDiscovery.Searching
         answered = null
@@ -45,7 +48,6 @@ internal class PairingWindowSearch(
         }
         job = next
         next.start()
-        Unit
     }
 
     fun stop() = synchronized(lock) {
@@ -56,14 +58,17 @@ internal class PairingWindowSearch(
     /** After a pairing that was broken off: a window that was found is still there, a search is not. */
     fun rest() = synchronized(lock) { if (_shown.value !is PairingDiscovery.Found) stop() }
 
-    /** Ends the background search and returns when the phone has cleaned it up. The shown port stays. */
-    suspend fun pause() {
+    /** Ends the background search and returns when the phone has cleaned it up. The shown port stays. Needs a [release]. */
+    suspend fun hold() {
         val running = synchronized(lock) {
+            held = true
             if (_shown.value == PairingDiscovery.Searching) _shown.value = PairingDiscovery.Idle
             job.also { job = null }
         }
         running?.cancelAndJoin()
     }
+
+    fun release() = synchronized(lock) { held = false }
 
     /** One short search of its own, for a pairing that has no port left to try. */
     suspend fun fresh(): List<Int> = oneAtATime.withLock { withTimeoutOrNull(freshMs) { look(freshMs) }.orEmpty() }

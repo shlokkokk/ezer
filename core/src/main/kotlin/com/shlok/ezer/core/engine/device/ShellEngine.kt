@@ -161,7 +161,7 @@ class ShellEngine(
         }
         var end: PairingEnd? = null
         try {
-            search.pause()
+            search.hold()
             val found = search.shown.value as? PairingDiscovery.Found
             val known = listOfNotNull(port, found?.port) + found?.otherPorts.orEmpty()
             end = offer.run(checkNotNull(digits), known) {
@@ -173,6 +173,7 @@ class ShellEngine(
                 }
             }
         } finally {
+            search.release()
             synchronized(lock) { pairingEnded(mine, end) }
         }
     }

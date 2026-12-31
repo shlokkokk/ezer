@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings
 
+import com.shlok.ezer.core.engine.device.PhoneAccessEngine
 import android.content.Context
 import com.shlok.ezer.core.device.CredentialKind
 import com.shlok.ezer.core.device.DeviceAccessStore
@@ -55,7 +56,7 @@ class DeviceAccessSettings(private val dir: File, private val cipher: KeyCipher)
 
     @Synchronized fun setCredential(kind: CredentialKind, value: String) {
         val chars = value.toCharArray()
-        try { require(DeviceCredential.valid(kind, chars)) { "Unsupported credential format" } } finally { chars.fill('\u0000') }
+        try { require(PhoneAccessEngine.isValidCredential(kind, chars)) { "Unsupported credential format" } } finally { chars.fill('\u0000') }
         save(config.value.copy(kind = kind, blocked = false, localBlocked = false, revision = UUID.randomUUID().toString()), value)
     }
 
@@ -100,7 +101,7 @@ class DeviceAccessSettings(private val dir: File, private val cipher: KeyCipher)
         val kind = (o["kind"] as? JsonPrimitive)?.content?.let(CredentialKind::valueOf)
         val value = (o["credential"] as? JsonPrimitive)?.content
         val chars = value?.toCharArray()
-        try { check(kind == null && value == null || kind != null && chars != null && DeviceCredential.valid(kind, chars)) }
+        try { check(kind == null && value == null || kind != null && chars != null && PhoneAccessEngine.isValidCredential(kind, chars)) }
         finally { chars?.fill('\u0000') }
         val revision = (o["revision"] as? JsonPrimitive)?.content.orEmpty()
         check(kind == null || revision.isNotEmpty())

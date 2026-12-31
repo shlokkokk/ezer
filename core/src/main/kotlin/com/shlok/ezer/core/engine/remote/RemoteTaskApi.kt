@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.remote
 
-import com.shlok.ezer.core.device.DeviceAccess
+import com.shlok.ezer.core.engine.device.PhoneAccessEngine
 import java.io.IOException
 import java.nio.charset.StandardCharsets
 import java.util.Base64
@@ -15,7 +15,7 @@ import kotlinx.serialization.json.put
 class RemoteTaskApi(
     private val service: RemoteTaskService,
     private val serverVersion: String,
-    private val device: DeviceAccess? = null,
+    private val device: PhoneAccessEngine? = null,
     private val history: RemoteHistory? = null,
     private val companion: Boolean = false,
     private val phone: PhoneTools? = null,

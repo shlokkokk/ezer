@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.remote
 
 import com.shlok.ezer.core.calls.PhoneCallPort
-import com.shlok.ezer.core.device.DeviceAccess
+import com.shlok.ezer.core.engine.device.PhoneAccessEngine
 import com.shlok.ezer.core.miniapp.InstallResult
 import com.shlok.ezer.core.miniapp.MiniAppPort
 import com.shlok.ezer.core.miniapp.PackageContent
@@ -26,7 +26,7 @@ class RemoteEndpoints(
     private val tasks: RemoteTasks,
     private val serverVersion: String,
     private val clock: () -> Long = System::currentTimeMillis,
-    private val device: DeviceAccess? = null,
+    private val device: PhoneAccessEngine? = null,
     private val history: RemoteHistory? = null,
     private val records: RunExportSource? = null,
     private val calls: PhoneCallPort? = null,

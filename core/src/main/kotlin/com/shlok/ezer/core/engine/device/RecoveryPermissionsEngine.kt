@@ -89,7 +89,10 @@ class RecoveryPermissionsEngine(
             if (out == PermissionResult.Done) delay(gapMs)
             val now = readList(shell) ?: before
             val back = writeList(shell, AccessibilityListOps.with(now, service))
-            if (out == PermissionResult.Done) back else out
+            // One more try with the list of before: our service must not stay out because of one failed command.
+            if (out != PermissionResult.Done) return@withContext out
+            if (back != PermissionResult.Done) writeList(shell, before)
+            back
         }
     }
 

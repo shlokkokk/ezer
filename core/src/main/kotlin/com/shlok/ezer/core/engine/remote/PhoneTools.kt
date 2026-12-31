@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.remote
 
 import com.shlok.ezer.core.calls.PhoneCallPort
-import com.shlok.ezer.core.device.DeviceAccess
+import com.shlok.ezer.core.engine.device.PhoneAccessEngine
 import com.shlok.ezer.core.miniapp.InstallResult
 import com.shlok.ezer.core.miniapp.MiniAppPort
 import com.shlok.ezer.core.miniapp.PackageContent
@@ -17,7 +17,7 @@ data class RemoteTool(
 class RemoteToolError(message: String) : Exception(message)
 
 class PhoneTools(
-    device: DeviceAccess? = null,
+    device: PhoneAccessEngine? = null,
     calls: PhoneCallPort? = null,
     miniapps: MiniAppPort? = null,
     miniappInstall: (suspend (PackageContent) -> InstallResult)? = null,

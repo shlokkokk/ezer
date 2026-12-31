@@ -18,7 +18,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
-import com.shlok.ezer.core.device.shell.PhoneSetupFlow
+import com.shlok.ezer.core.engine.device.SetupFlowModel
 import com.shlok.ezer.core.device.shell.SetupInputs
 import com.shlok.ezer.ui.gallery.GalleryFrame
 import com.shlok.ezer.ui.gallery.GalleryLook
@@ -44,7 +44,7 @@ class PhoneSetupStageTest {
     private fun show(look: GalleryLook = GalleryLook(), failed: Boolean = false) = compose.setContent {
         GalleryFrame(look) {
             PhoneSetupContent(
-                PhoneSetupFlow.view(inputs), onStepAction = { taps += "step $it" }, onFailureFix = { taps += "fix $it" }, onAllowNotifications = {},
+                SetupFlowModel.view(inputs), onStepAction = { taps += "step $it" }, onFailureFix = { taps += "fix $it" }, onAllowNotifications = {},
                 onConfirmStep = { taps += "confirm $it" }, onSubmit = { _, _ -> }, onClose = { taps += "close" },
                 onRevisit = { taps += "again $it" }, usbCommand = "adb shell sh /sdcard/usb-start.sh", assistFailed = failed,
                 assistWhy = if (failed) "Wireless debugging needs Wi-Fi. Connect to a network, then try again." else null,
@@ -126,7 +126,7 @@ class PhoneSetupStageTest {
         compose.setContent {
             GalleryFrame(GalleryLook()) {
                 PhoneSetupContent(
-                    PhoneSetupFlow.view(SetupInputs(true, false, BuiltinShellStatus.NotPaired, accessibility = true)), onStepAction = {}, onFailureFix = {},
+                    SetupFlowModel.view(SetupInputs(true, false, BuiltinShellStatus.NotPaired, accessibility = true)), onStepAction = {}, onFailureFix = {},
                     onAllowNotifications = {}, onConfirmStep = {}, onSubmit = { _, _ -> }, onClose = {}, screen = SetupScreen.Running,
                     progress = AutoProgress(developerOptions = true), onManual = {},
                 )

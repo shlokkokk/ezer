@@ -8,7 +8,7 @@ import com.shlok.ezer.core.device.adb.AdbKeyState
 import com.shlok.ezer.core.device.adb.AdbKeyStore
 import com.shlok.ezer.core.device.adb.AdbKeyUnreadableException
 import com.shlok.ezer.core.device.adb.WrappedKeyFile
-import com.shlok.ezer.core.device.shell.HelperHandoff.Reject
+import com.shlok.ezer.core.engine.device.HandoffProtocol.Reject
 import com.shlok.ezer.core.device.shell.NonceSlots
 import com.shlok.ezer.core.device.shell.NonceStore
 import com.shlok.ezer.core.selfcheck.Advice
@@ -167,11 +167,11 @@ class DevicePartsTest {
     }
 
     @Test
-    fun `case 27 - only a pairing makes a key, and a short failure of the keystore costs none`() {
+    fun `case 27 - only a pairing replaces a key, and a short failure of the keystore costs none`() {
         val good = TestTls.mine.keyPair.private.encoded
         val none = AdbIdentityManager(KeyBox(null), { "n" }, secondLookMs = 1)
-        assertTrue(runCatching { none.forConnect() }.exceptionOrNull() is AdbKeyUnreadableException)
-        assertNotNull(none.forPairing())
+        // Without any key the phone answers "not authorized", which leads the user to a new pairing.
+        assertNotNull(none.forConnect())
         assertEquals(AdbKeyState.Created, none.state)
 
         val short = KeyBox(good, failures = 1)

@@ -109,9 +109,12 @@ class SignInTest {
 
     @Test fun `the port is closed after the end, also after a stop`() = runBlocking {
         val callback = LoopbackCallback.open()
+        fun known() = callback.port in com.shlok.ezer.core.engine.device.OwnListeningPortsRegistry.snapshot()
+        assertTrue("a search for adb leaves it alone", known())
         val waiting = launch { callback.await(60_000) { "" } }
         delay(50)
         waiting.cancelAndJoin()
+        assertTrue(!known())
         assertTrue(runCatching { Socket("127.0.0.1", callback.port).close() }.isFailure)
     }
 

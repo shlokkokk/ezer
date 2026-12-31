@@ -25,9 +25,9 @@ import android.util.Log
 import android.view.Display
 import android.view.KeyCharacterMap
 import android.view.Surface
-import com.shlok.ezer.core.device.shell.DevtoolsSocket
-import com.shlok.ezer.core.device.shell.HelperHandoff
-import com.shlok.ezer.core.device.shell.KeyInjection
+import com.shlok.ezer.core.engine.device.DevtoolsSocketHelper
+import com.shlok.ezer.core.engine.device.HandoffProtocol
+import com.shlok.ezer.core.engine.device.KeyInjectionDiag
 import com.shlok.ezer.core.screen.uistate.AppCopies
 import com.shlok.ezer.device.MainScreen
 import java.io.File
@@ -354,16 +354,16 @@ class ShellService(
     }
 
     
-    @Volatile internal var keyInjectResult = KeyInjection.UNKNOWN
+    @Volatile internal var keyInjectResult = KeyInjectionDiag.UNKNOWN
 
     
     override fun keyInjectState(): Int {
         val r = keyInjectResult
-        if (r != KeyInjection.UNKNOWN) return r
+        if (r != KeyInjectionDiag.UNKNOWN) return r
         val granted = runCatching {
             context.checkPermission(INJECT_EVENTS, Process.myPid(), Process.myUid()) == PackageManager.PERMISSION_GRANTED
         }.getOrDefault(true)
-        return if (granted) KeyInjection.UNKNOWN else KeyInjection.NOT_GRANTED
+        return if (granted) KeyInjectionDiag.UNKNOWN else KeyInjectionDiag.NOT_GRANTED
     }
 
     override fun injectKey(displayId: Int, keyCode: Int): Boolean = sendKey(displayId, keyCode)
@@ -540,13 +540,13 @@ class ShellService(
 
     
     override fun startShellHelper(apkPath: String, packageName: String, appUid: Int, certPin: String, nonce: String): Boolean {
-        if (!HelperHandoff.mustDropRoot(Process.myUid())) return false
+        if (!HandoffProtocol.mustDropRoot(Process.myUid())) return false
         return try {
-            val p = ProcessBuilder(HelperHandoff.helperArgs(packageName, appUid, certPin))
+            val p = ProcessBuilder(HandoffProtocol.helperArgs(packageName, appUid, certPin))
                 .apply { environment()["CLASSPATH"] = apkPath }
                 .redirectOutput(File("/dev/null")).redirectError(File("/dev/null"))
                 .start()
-            p.outputStream.use { it.write(HelperHandoff.stdinLine(nonce)) }
+            p.outputStream.use { it.write(HandoffProtocol.stdinLine(nonce)) }
             true
         } catch (t: Throwable) {
             EzerLog.w(TAG, "could not start a shell helper", t)
@@ -581,8 +581,8 @@ class ShellService(
     override fun enterDeviceCredential(kind: Int, credential: ByteArray, clear: Int): Boolean = deviceUnlock.enter(kind, credential, clear)
 
     override fun openDevtoolsSocket(name: String): ParcelFileDescriptor? {
-        val pid = DevtoolsSocket.pidOf(name) ?: return null
-        val uid = runCatching { DevtoolsSocket.procUid(File("/proc/$pid/status").readText()) }.getOrNull()
+        val pid = DevtoolsSocketHelper.pidOf(name) ?: return null
+        val uid = runCatching { DevtoolsSocketHelper.procUid(File("/proc/$pid/status").readText()) }.getOrNull()
         if (uid != allowedUid) {
             EzerLog.w(TAG, "devtools socket refused: pid $pid is not Ezer's (uid $uid)")
             return null

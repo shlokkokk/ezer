@@ -14,7 +14,7 @@ import com.shlok.ezer.core.cap.phone.GesturePacing
 import com.shlok.ezer.core.cap.phone.TypingPacing
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.KeyInjectDenied
-import com.shlok.ezer.core.device.shell.KeyInjection
+import com.shlok.ezer.core.engine.device.KeyInjectionDiag
 import com.shlok.ezer.cap.phone.setup.ShellGrantHints
 import com.shlok.ezer.cap.phone.shell.AsciiTextKeys
 import com.shlok.ezer.media.ShareableFile
@@ -227,7 +227,7 @@ class AndroidScreen(
 
     
     internal fun noteKeyFailure() {
-        if (runCatching { shell.keyInjectState() }.getOrNull() == KeyInjection.DENIED) keyDenied = true
+        if (runCatching { shell.keyInjectState() }.getOrNull() == KeyInjectionDiag.DENIED) keyDenied = true
     }
 
     private suspend fun keyed(action: suspend () -> ActionResult): ActionResult {

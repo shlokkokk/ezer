@@ -15,27 +15,27 @@ import android.os.Looper
 import android.os.Process
 import android.provider.Settings
 import android.util.Log
-import com.shlok.ezer.core.device.adb.AdbConnectPort
-import com.shlok.ezer.core.device.adb.AdbConnection
+import com.shlok.ezer.core.engine.device.AdbPortFinder
+import com.shlok.ezer.core.engine.device.AdbClientConnection
 import com.shlok.ezer.core.device.adb.ConnectCandidates
-import com.shlok.ezer.core.device.adb.AdbPairing
+import com.shlok.ezer.core.engine.device.AdbPairingClient
 import com.shlok.ezer.core.device.adb.AdbServiceTypes
-import com.shlok.ezer.core.device.adb.AdbTls
-import com.shlok.ezer.core.device.adb.LocalPortScan
-import com.shlok.ezer.core.device.adb.NioPortScanner
+import com.shlok.ezer.core.engine.device.AdbTlsSocket
+import com.shlok.ezer.core.engine.device.AdbPortScanner
+import com.shlok.ezer.core.engine.device.NioAdbPortScanner
 import com.shlok.ezer.core.device.adb.PortCache
-import com.shlok.ezer.core.device.shell.BuiltinShellEngine
+import com.shlok.ezer.core.engine.device.ShellEngine
 import com.shlok.ezer.core.device.shell.BuiltinShellFailure
 import com.shlok.ezer.core.device.shell.BuiltinShellPlatform
-import com.shlok.ezer.core.device.shell.HelperHandoff
-import com.shlok.ezer.core.device.shell.PermissionCommands
+import com.shlok.ezer.core.engine.device.HandoffProtocol
+import com.shlok.ezer.core.engine.device.CommandQuoting
 import com.shlok.ezer.core.device.shell.RecoveryCapability
 import com.shlok.ezer.core.device.shell.RecoveryConsent
-import com.shlok.ezer.core.device.shell.WirelessDebuggingAutoOn
+import com.shlok.ezer.core.engine.device.WirelessAutoOn
 import com.shlok.ezer.core.device.shell.ShellCommandRunner
 import com.shlok.ezer.core.device.shell.ShizukuPlatformState
 import com.shlok.ezer.core.device.shell.SuAnswer
-import com.shlok.ezer.core.device.shell.SuProbe
+import com.shlok.ezer.core.engine.device.SuProbeHelper
 import com.shlok.ezer.cap.phone.shell.HelperHub
 import com.shlok.ezer.cap.phone.shell.adb.AndroidAdb
 import com.shlok.ezer.cap.phone.shell.adb.NsdAdbServiceFinder
@@ -92,10 +92,10 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
         private set
 
     
-    val wirelessAutoOn: WirelessDebuggingAutoOn by lazy {
-        WirelessDebuggingAutoOn(
+    val wirelessAutoOn: WirelessAutoOn by lazy {
+        WirelessAutoOn(
             wants = { consent().wants(RecoveryCapability.AutoWirelessDebugging) },
-            canWrite = { app.checkSelfPermission(PermissionCommands.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED },
+            canWrite = { app.checkSelfPermission(CommandQuoting.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED },
             usable = { !DeveloperSettings.wirelessDebuggingMissing(app.contentResolver) },
             read = platform::wirelessDebugging,
             write = { DeveloperSettings.writeWirelessDebuggingOn(app.contentResolver) },
@@ -103,8 +103,8 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
     }
 
     
-    val engine: BuiltinShellEngine by lazy {
-        BuiltinShellEngine(
+    val engine: ShellEngine by lazy {
+        ShellEngine(
             platform, hub.shell, scope, Dispatchers.IO, autoOn = wirelessAutoOn,
         )
     }
@@ -204,7 +204,7 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
     ) : BuiltinShellPlatform {
         
         val manualPort = AtomicReference<Int?>(null)
-        private val scan = LocalPortScan(NioPortScanner(), ::localHosts, { LocalPortScan.parseRange(portRangeText()) })
+        private val scan = AdbPortScanner(NioAdbPortScanner(), ::localHosts, { AdbPortScanner.parseRange(portRangeText()) })
         private val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         private val finder = NsdAdbServiceFinder(app)
         private val portCache = object : PortCache {
@@ -239,7 +239,7 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
         private suspend fun dropRootShizukuHelper() {
             val bound = withTimeoutOrNull(HANDOFF_WAIT_MS) { hub.shell.first { it != null } } ?: return
             val uid = runCatching { bound.identity()[0] }.getOrNull() ?: return
-            if (!HelperHandoff.mustDropRoot(uid)) return
+            if (!HandoffProtocol.mustDropRoot(uid)) return
             repeat(HANDOFF_ATTEMPTS) { attempt ->
                 val started = runCatching {
                     bound.startShellHelper(app.applicationInfo.sourceDir, app.packageName, Process.myUid(), ownCertPin(app), hub.issueLaunchNonce())
@@ -264,8 +264,8 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
         
         override suspend fun launchHelperAsRoot(): SuAnswer? {
             val su = RootShell.su() ?: return null.also { root.suGone() }
-            val command = HelperHandoff.rootCommand(app.applicationInfo.sourceDir, app.packageName, Process.myUid(), ownCertPin(app))
-            val p = RootShell.start(SuProbe.shellArgs(su, command))
+            val command = HandoffProtocol.rootCommand(app.applicationInfo.sourceDir, app.packageName, Process.myUid(), ownCertPin(app))
+            val p = RootShell.start(SuProbeHelper.shellArgs(su, command))
             val before = hub.shell.value
             try {
                 val uid = try {
@@ -277,11 +277,11 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
                 }
                 when (uid) {
                     null -> return SuAnswer.Denied
-                    HelperHandoff.SHELL_UID -> Unit
+                    HandoffProtocol.SHELL_UID -> Unit
                     else -> return SuAnswer.WrongUid
                 }
                 p.outputStream.apply {
-                    write(HelperHandoff.stdinLine(hub.issueLaunchNonce()))
+                    write(HandoffProtocol.stdinLine(hub.issueLaunchNonce()))
                     flush()
                 }
                 withTimeoutOrNull(HANDOFF_WAIT_MS) { hub.shell.first { s -> s != null && s !== before } }
@@ -300,12 +300,12 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
 
         override suspend fun launchHelperViaLocalPort() {
             val tls = AndroidAdb.tls(AndroidAdb.identity(app))
-            launchOver { AdbConnection.open(LOCALHOST, AdbConnectPort.TCPIP_PORT, tls, timeoutMs = LOCAL_PORT_TIMEOUT_MS) }
+            launchOver { AdbClientConnection.open(LOCALHOST, AdbPortFinder.TCPIP_PORT, tls, timeoutMs = LOCAL_PORT_TIMEOUT_MS) }
         }
 
         override suspend fun authorizeLocalPort(): Boolean = runCatching {
             val tls = AndroidAdb.tls(AndroidAdb.pairingIdentity(app))
-            AdbConnection.open(LOCALHOST, AdbConnectPort.TCPIP_PORT, tls, timeoutMs = LOCAL_PORT_TIMEOUT_MS, offerKey = true).close()
+            AdbClientConnection.open(LOCALHOST, AdbPortFinder.TCPIP_PORT, tls, timeoutMs = LOCAL_PORT_TIMEOUT_MS, offerKey = true).close()
             Log.i(PAIRING_TAG, "local adb port accepted our key")
             true
         }.getOrElse {
@@ -333,7 +333,7 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
                 .also { Log.i(PAIRING_TAG, if (it.isNotEmpty()) "found pairing ports $it" else "no pairing window within $timeoutMs ms") }
 
         override fun pair(port: Int, code: String) {
-            AdbPairing(AndroidAdb.tls(AndroidAdb.pairingIdentity(app))).pair(LOCALHOST, port, code)
+            AdbPairingClient(AndroidAdb.tls(AndroidAdb.pairingIdentity(app))).pair(LOCALHOST, port, code)
         }
 
         override suspend fun launchHelper() {
@@ -343,8 +343,8 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
         }
 
         
-        private suspend fun launchOver(open: suspend () -> AdbConnection) {
-            val command = HelperHandoff.command(app.applicationInfo.sourceDir, app.packageName, Process.myUid(), ownCertPin(app))
+        private suspend fun launchOver(open: suspend () -> AdbClientConnection) {
+            val command = HandoffProtocol.command(app.applicationInfo.sourceDir, app.packageName, Process.myUid(), ownCertPin(app))
             launchStage("adb_connecting")
             val connection = open()
             launchStage("adb_connected")
@@ -352,17 +352,17 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
             connection.use {
                 val stream = it.exec(command)
                 launchStage("exec_opened")
-                stream.write(HelperHandoff.stdinLine(hub.issueLaunchNonce()))
+                stream.write(HandoffProtocol.stdinLine(hub.issueLaunchNonce()))
                 launchStage("launch_nonce_written")
                 val handedOff = withTimeoutOrNull(HANDOFF_WAIT_MS) { hub.shell.first { s -> s != null && s !== before } }
                 launchStage(if (handedOff != null) "handoff_received" else "handoff_timeout")
             }
         }
 
-        suspend fun connect(tls: AdbTls = AndroidAdb.tls(AndroidAdb.identity(app))): AdbConnection =
-            AdbConnectPort(
+        suspend fun connect(tls: AdbTlsSocket = AndroidAdb.tls(AndroidAdb.identity(app))): AdbClientConnection =
+            AdbPortFinder(
                 ::tlsPort, finder, portCache, report = candidates, scan = scan, manual = { manualPort.getAndSet(null) }, scanning = scanning,
-            ).connect { host, port -> AdbConnection.open(host, port, tls) }
+            ).connect { host, port -> AdbClientConnection.open(host, port, tls) }
 
         
         private fun localHosts(): List<String> = listOf(LOCALHOST) + runCatching {
@@ -413,7 +413,7 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
         private const val TAG = "EzerBuiltinShell"
         
         private const val TLS_PORT_PROPERTY = "service.adb.tls.port"
-        private const val LOCALHOST = AdbConnectPort.LOCALHOST
+        private const val LOCALHOST = AdbPortFinder.LOCALHOST
         private const val KEY_LOCAL_PORT = "localPortAuthorized"
         private const val LOCAL_PORT_TIMEOUT_MS = 3_000
         private const val PORT_RANGE_FILE = "/proc/sys/net/ipv4/ip_local_port_range"

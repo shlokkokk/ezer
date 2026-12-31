@@ -1,5 +1,7 @@
 package com.shlok.ezer.core.device.access
 
+import com.shlok.ezer.core.engine.device.AppAccessGuard
+
 data class AppAccessState(
     val blocked: Set<String> = emptySet(),
     val shareAllowed: Set<String> = emptySet(),
@@ -12,14 +14,9 @@ data class AppAccessState(
 
     fun isBlocked(packageName: String): Boolean = !available || packageName in blocked
 
-    fun denial(packageName: String?): AppAccessDenied? = when {
-        !available -> AppAccessDenied("app_access_unreadable", packageName)
-        packageName.isNullOrBlank() && blocked.isNotEmpty() -> AppAccessDenied("app_access_unverified", null)
-        packageName in blocked -> AppAccessDenied("app_blocked", packageName)
-        else -> null
-    }
+    fun denial(packageName: String?): AppAccessDenied? = AppAccessGuard.denial(this, packageName)
 
-    fun canShare(packageName: String): Boolean = packageName !in blocked || packageName in shareAllowed
+    fun canShare(packageName: String): Boolean = AppAccessGuard.canShare(this, packageName)
 }
 
 fun interface AppAccessPolicy {
@@ -46,7 +43,6 @@ class AppAccessDenied(val code: String, val packageName: String?) : RuntimeExcep
     },
 ) {
     companion object {
-        
-        fun isAppAccessCode(code: String): Boolean = code == "app_blocked" || code.startsWith("app_access_")
+        fun isAppAccessCode(code: String): Boolean = AppAccessGuard.isAppAccessCode(code)
     }
 }

@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.remote
 
-import com.shlok.ezer.core.device.DeviceAccess
+import com.shlok.ezer.core.engine.device.PhoneAccessEngine
 import kotlinx.coroutines.flow.StateFlow
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -19,7 +19,7 @@ class RemoteHost(
     clock: () -> Long = System::currentTimeMillis,
     onError: (Throwable) -> Unit = {},
     loopbackToken: () -> String? = { null },
-    device: DeviceAccess? = null,
+    device: PhoneAccessEngine? = null,
     history: RemoteHistory? = null,
     records: RunExportSource? = null,
     protocol: ProtocolEndpoint? = null,

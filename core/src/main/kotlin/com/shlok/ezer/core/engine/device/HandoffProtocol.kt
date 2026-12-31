@@ -1,16 +1,48 @@
 package com.shlok.ezer.core.engine.device
 
-import com.shlok.ezer.core.device.shell.HelperHandoff.CallerClass
-import com.shlok.ezer.core.device.shell.HelperHandoff.HELPER_CLASS
-import com.shlok.ezer.core.device.shell.HelperHandoff.ROOT_UID
-import com.shlok.ezer.core.device.shell.HelperHandoff.Reject
-import com.shlok.ezer.core.device.shell.HelperHandoff.SHELL_UID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import java.security.MessageDigest
 
 /** How the helper is started and how the app makes sure that it really is our helper. */
 object HandoffProtocol {
+    const val ROOT_UID = 0
+    const val SHELL_UID = 2000
+
+    /** What the start commands on phones name. Never rename it. */
+    const val HELPER_CLASS = "com.shlok.ezer.shell.HelperMain"
+    const val USB_SCRIPT = "usb-start.sh"
+
+    /** The call of the helper to the app and its answer. A helper of an older app speaks it too, so these names stay. */
+    const val METHOD_ATTACH = "attach"
+    const val KEY_NONCE = "nonce"
+    const val KEY_BINDER = "binder"
+    const val KEY_UID = "uid"
+    const val KEY_PID = "pid"
+    const val KEY_APK = "apk"
+    const val KEY_RESTORED_AT = "restoredAt"
+    const val KEY_RESTORES = "restores"
+    const val KEY_GAVE_UP_AT = "restoreGaveUpAt"
+    const val KEY_ACCEPTED = "accepted"
+    const val KEY_NEXT = "next"
+    const val KEY_TOKEN = "token"
+    const val KEY_REASON = "reason"
+
+    enum class CallerClass { Root, Shell, ShellOtherUser, OrdinaryApp, Other }
+
+    enum class Reject {
+        NotShell,
+        IdMismatch,
+
+        /** A helper started from the APK of before an update. */
+        StaleApk,
+        NoBinder,
+        BadNonce,
+
+        /** The binder it handed over lives in another process than the caller. */
+        BinderElsewhere,
+    }
+
     private const val USERS_APART = 100_000
     private val APP_UIDS = 10_000..19_999
 
@@ -31,10 +63,13 @@ object HandoffProtocol {
      * This text is fixed: phones run it across app updates.
      */
     fun command(apkPath: String, packageName: String, appUid: Int, certPin: String): String {
+        return "read n; (echo \"\$n\" | ${start("", apkPath, packageName, appUid, certPin)} >/dev/null 2>&1 &); read _"
+    }
+
+    private fun start(shield: String, apkPath: String, packageName: String, appUid: Int, certPin: String): String {
         val q = CommandQuoting::quote
-        val start = "CLASSPATH=${q(apkPath)} setsid app_process /system/bin --nice-name=${q(processName(packageName))} " +
+        return "CLASSPATH=${q(apkPath)} ${shield}setsid app_process /system/bin --nice-name=${q(processName(packageName))} " +
             "$HELPER_CLASS ${q(packageName)} $appUid ${q(certPin)}"
-        return "read n; (echo \"\$n\" | $start >/dev/null 2>&1 &); read _"
     }
 
     /** Prints the uid first, so we know who `su` made us before the nonce goes out. */
@@ -45,13 +80,14 @@ object HandoffProtocol {
 
     /** What the user types on a computer. */
     fun usbCommand(scriptPath: String): String =
-        "adb tcpip 5555; sleep 3; adb wait-for-device; " + usbScriptCommand(scriptPath)
+        "adb tcpip ${AdbPortFinder.TCPIP_PORT}; sleep 3; adb wait-for-device; " + usbScriptCommand(scriptPath)
 
     fun usbScriptCommand(scriptPath: String): String {
         val shared = "/storage/emulated/0/"
         return "adb shell sh " + if (scriptPath.startsWith(shared)) "/sdcard/" + scriptPath.removePrefix(shared) else scriptPath
     }
 
+    /** The computer's shell ends with a hang-up when the cable goes, so here the helper is also shielded from that. */
     fun usbScript(
         apkPath: String,
         packageName: String,
@@ -60,22 +96,32 @@ object HandoffProtocol {
         nonce: String,
         scriptPath: String,
     ): String {
-        val again = CommandQuoting.quote("Ezer was updated. Open Ezer on the phone, then run this again: ${usbScriptCommand(scriptPath)}")
-        val wrongUser = CommandQuoting.quote("Run this from a computer: ${usbScriptCommand(scriptPath)}")
-        return listOf(
-            "#!/system/bin/sh",
-            "[ \"\$(id -u)\" = $SHELL_UID ] || { echo $wrongUser >&2; exit 1; }",
-            "[ -f ${CommandQuoting.quote(apkPath)} ] || { echo $again >&2; exit 1; }",
-            "printf '%s\\n' ${CommandQuoting.quote(nonce)} | { ${command(apkPath, packageName, appUid, certPin)}; }",
-            "echo 'Ezer is starting. You can unplug the phone.'",
-        ).joinToString("\n", postfix = "\n")
+        val again = usbCommand(scriptPath)
+        val updated = "Ezer was updated or reinstalled. Open Ezer once, then run this again: $again"
+        return script(
+            stopUnless("[ \"\$(id -u)\" = $SHELL_UID ]", "Run this from a computer over USB: $again"),
+            stopUnless("[ -f ${CommandQuoting.quote(apkPath)} ]", updated),
+            "(printf '%s\\n' ${CommandQuoting.quote(nonce)} | ${start("nohup ", apkPath, packageName, appUid, certPin)} >/dev/null 2>&1 &)",
+            "sleep 2",
+            stopUnless(helperRuns(packageName), "Ezer helper did not start. Open Ezer once, then run this again: $again"),
+            say("Ezer helper is starting. Open Ezer to see that phone control is ready."),
+            say("On most phones it keeps running without the cable. After a restart of the phone, or if phone control stopped, plug in and run this again."),
+        )
     }
 
     /** Stands in the file while a helper is connected, so that no usable nonce lies around. */
-    fun usbStub(packageName: String, scriptPath: String): String {
-        val text = "Ezer is already connected. If it is not, open $packageName and run this again: ${usbScriptCommand(scriptPath)}"
-        return "#!/system/bin/sh\necho ${CommandQuoting.quote(text)}\n"
-    }
+    fun usbStub(packageName: String, scriptPath: String): String = script(
+        stopUnless(helperRuns(packageName), "Ezer helper is not running. Open Ezer once, then run this again: ${usbCommand(scriptPath)}"),
+        say("Ezer helper is already running. Nothing to do."),
+    )
+
+    private fun script(vararg lines: String) = (listOf("#!/system/bin/sh") + lines).joinToString("\n", postfix = "\n")
+
+    private fun say(text: String) = "echo ${CommandQuoting.quote(text)}"
+
+    private fun stopUnless(test: String, text: String) = "$test || { ${say(text)}; exit 1; }"
+
+    private fun helperRuns(packageName: String) = "pidof ${CommandQuoting.quote(processName(packageName))} >/dev/null 2>&1"
 
     fun usbFile(
         connected: Boolean,
@@ -138,8 +184,8 @@ class HandoffDiag {
         lastRejection = null
     }
 
-    fun reject(why: Reject, callingUid: Int) {
+    fun reject(why: HandoffProtocol.Reject, callingUid: Int) {
         val caller = HandoffProtocol.callerClass(callingUid)
-        lastRejection = if (why == Reject.NotShell) "$why(caller=$caller)" else why.name
+        lastRejection = if (why == HandoffProtocol.Reject.NotShell) "$why(caller=$caller)" else why.name
     }
 }

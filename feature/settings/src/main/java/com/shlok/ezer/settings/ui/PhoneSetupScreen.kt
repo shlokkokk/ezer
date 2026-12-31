@@ -65,9 +65,9 @@ import com.shlok.ezer.contracts.OnboardingStep
 import com.shlok.ezer.core.device.shell.BuiltinShellFix
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.core.device.shell.HelperRestart
-import com.shlok.ezer.core.device.shell.PairingCode
+import com.shlok.ezer.core.engine.device.PairingCodeParser
 import com.shlok.ezer.core.device.shell.PairingNotifyIssue
-import com.shlok.ezer.core.device.shell.PhoneSetupFlow
+import com.shlok.ezer.core.engine.device.SetupFlowModel
 import com.shlok.ezer.core.device.shell.SetupInputs
 import com.shlok.ezer.core.device.shell.SetupPhase
 import com.shlok.ezer.core.device.shell.SetupStep
@@ -140,7 +140,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
     val inputs = status.setupInputs(discovery, repairing, accessibilitySkipped, confirmed, revisit, stalledMs, usbAsked)
         .copy(accessibilityFirst = accessibilityFirst, accessibilityConfirmationPending = accessibilityFirst && accessibilityConfirmationPending)
     val confirmationPending = inputs.accessibilityConfirmationPending
-    val view = PhoneSetupFlow.view(inputs)
+    val view = SetupFlowModel.view(inputs)
     val navigationScope = rememberCoroutineScope()
     var navigation by remember { mutableStateOf<Job?>(null) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -156,7 +156,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
     val assistDeveloperOptions = assistAvailable && inputs.accessibility && !view.revisiting
     val assistPairing = assistDeveloperOptions &&
         (view.current == SetupStep.PairingCode || (view.current == SetupStep.WirelessDebugging &&
-            PhoneSetupFlow.effectiveStatus(shell, repairing) == BuiltinShellStatus.NotPaired))
+            SetupFlowModel.effectiveStatus(shell, repairing) == BuiltinShellStatus.NotPaired))
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         navigation?.cancel()
@@ -233,18 +233,18 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
         pairing.begin()
         onFix(Fix.OpenWirelessDebugging)
     }
-    val stallPoint = PhoneSetupFlow.stallPoint(view)
+    val stallPoint = SetupFlowModel.stallPoint(view)
     LaunchedEffect(stallPoint) {
         stalledMs = 0L
         if (stallPoint == null) return@LaunchedEffect
         val start = SystemClock.elapsedRealtime()
-        while (stalledMs < PhoneSetupFlow.STALL_MS) {
+        while (stalledMs < SetupFlowModel.STALL_MS) {
             delay(1_000L)
             stalledMs = SystemClock.elapsedRealtime() - start
         }
     }
     LaunchedEffect(view.usbFallback) { if (view.usbFallback) usbAsked = true }
-    val revisitDetected = revisit?.let { PhoneSetupFlow.detected(it, inputs) }
+    val revisitDetected = revisit?.let { SetupFlowModel.detected(it, inputs) }
     var revisitSawOff by rememberSaveable(revisit) { mutableStateOf(false) }
     LaunchedEffect(revisit, revisitDetected) {
         if (revisitDetected == false) revisitSawOff = true
@@ -300,7 +300,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
                 SetupStep.UsbDebugging -> openDeveloperSetting(Fix.OpenUsbDebugging)
                 SetupStep.Accessibility -> openAccessibility()
                 SetupStep.WirelessDebugging -> if (assistPairing) openPairing(true) else {
-                    if (PhoneSetupFlow.effectiveStatus(shell, repairing) == BuiltinShellStatus.NotPaired) pairing.begin()
+                    if (SetupFlowModel.effectiveStatus(shell, repairing) == BuiltinShellStatus.NotPaired) pairing.begin()
                     onFix(Fix.OpenDeveloperOptions)
                 }
                 SetupStep.PairingCode -> openPairing(assistPairing)
@@ -427,7 +427,7 @@ fun PhoneSetupContent(
     accessibilityBlocked: Boolean = false,
 ) {
     val canRevisit = view.phase == SetupPhase.Guide || view.phase == SetupPhase.Failed
-    fun revisitable(step: SetupStep) = canRevisit && step != view.current && step in PhoneSetupFlow.REVISITABLE &&
+    fun revisitable(step: SetupStep) = canRevisit && step != view.current && step in SetupFlowModel.REVISITABLE &&
         view.marks.getValue(step) in setOf(StepMark.Done, StepMark.Skipped, StepMark.Failed)
     var moreOpen by remember { mutableStateOf(false) }
     val shown = when {

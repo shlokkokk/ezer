@@ -61,7 +61,10 @@ class WrappedAdbKeyStore(private val file: File, private val wrappingKey: () -> 
     }
 }
 
-/** Hands out the one adb key. Only a pairing may make a new one, because that costs every permission the old one had. */
+/**
+ * Hands out the one adb key. A key that is there but cannot be read is replaced by a pairing only, because a new one costs
+ * every permission the old one had.
+ */
 class AdbIdentityManager(
     private val store: AdbKeyStore,
     private val name: () -> String,
@@ -77,7 +80,7 @@ class AdbIdentityManager(
         private set
 
     @Synchronized
-    fun forConnect(): AdbKeyIdentity = known ?: load() ?: throw AdbKeyUnreadableException("there is no adb key")
+    fun forConnect(): AdbKeyIdentity = known ?: load() ?: create()
 
     @Synchronized
     fun forPairing(): AdbKeyIdentity {
@@ -93,9 +96,7 @@ class AdbIdentityManager(
                 log("The adb key stays unreadable and is replaced", e)
             }
         }
-        val fresh = AdbKeyIdentity.generate(name())
-        store.write(fresh.keyPair.private.encoded)
-        return keep(fresh, AdbKeyState.Created)
+        return create()
     }
 
     @Synchronized
@@ -104,6 +105,12 @@ class AdbIdentityManager(
         state = AdbKeyState.NotLoaded
         problem = null
         store.clear()
+    }
+
+    private fun create(): AdbKeyIdentity {
+        val fresh = AdbKeyIdentity.generate(name())
+        store.write(fresh.keyPair.private.encoded)
+        return keep(fresh, AdbKeyState.Created)
     }
 
     /** Null when no key was ever made. */

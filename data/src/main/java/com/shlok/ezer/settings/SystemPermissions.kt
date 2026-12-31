@@ -10,7 +10,7 @@ import android.os.PowerManager
 import android.os.Process
 import com.shlok.ezer.contracts.SettingsFocusKey
 import com.shlok.ezer.contracts.SystemPermissionAccess
-import com.shlok.ezer.core.device.shell.PermissionCommands
+import com.shlok.ezer.core.engine.device.CommandQuoting
 import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.settings.SystemStatus
@@ -101,7 +101,7 @@ object SystemPermissions {
         return when (p) {
             SystemPermission.Notifications ->
                 if (Build.VERSION.SDK_INT >= 33) listOf("pm grant --user $user $pkg ${Manifest.permission.POST_NOTIFICATIONS}") else emptyList()
-            SystemPermission.Battery -> listOf("appops set --user $user $pkg RUN_ANY_IN_BACKGROUND allow", PermissionCommands.whitelistAdd(pkg))
+            SystemPermission.Battery -> listOf("appops set --user $user $pkg RUN_ANY_IN_BACKGROUND allow", CommandQuoting.whitelistAdd(pkg))
             SystemPermission.ExactAlarm ->
                 if (Build.VERSION.SDK_INT >= 31) listOf("appops set --user $user $pkg SCHEDULE_EXACT_ALARM allow") else emptyList()
             SystemPermission.Phone -> PHONE.map { "pm grant --user $user $pkg $it" }
