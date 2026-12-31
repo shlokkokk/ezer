@@ -323,8 +323,6 @@ plans_copy:
   text: "Make a copy"
 plans_date:
   text: "Date"
-plans_time:
-  text: "Time"
 plans_on:
   text: "On"
 plans_off:

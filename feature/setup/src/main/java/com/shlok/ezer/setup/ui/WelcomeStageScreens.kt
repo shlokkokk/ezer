@@ -47,8 +47,8 @@ internal class StageWords(val days: List<String>, val friday: String, val time: 
                 StageWords(
                     DayOfWeek.entries.map { it.getDisplayName(java.time.format.TextStyle.NARROW_STANDALONE, locale) },
                     DayOfWeek.FRIDAY.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, locale).replaceFirstChar { it.titlecase(locale) },
-                    texts.welcomeSceneTime, texts.welcomeSceneTable, texts.welcomeSceneBook, texts.welcomeSceneBooked,
-                    texts.welcomeSceneInvite, listOf(texts.welcomeSceneYes, texts.welcomeSceneYesToo),
+                    S.setup.welcomeSceneTime, S.setup.welcomeSceneTable, S.setup.welcomeSceneBook, S.setup.welcomeSceneBooked,
+                    S.setup.welcomeSceneInvite, listOf(S.setup.welcomeSceneYes, S.setup.welcomeSceneYesToo),
                 )
             }
         }
