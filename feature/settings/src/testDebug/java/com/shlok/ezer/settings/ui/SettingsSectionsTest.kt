@@ -140,7 +140,7 @@ class SettingsSectionsTest {
 
     @Test fun appLooks() { show { AppSettings(summaries, "English", onBack = {}, onOpenPage = {}, onOpenAbout = {}, tools = tools) }; looks("app-light") }
 
-    @Test fun safetyLooks() { show { SafetySettings("1 to fix" to ValueTone.Warn, blockedApps = 2, onBack = {}, onOpenPage = {}, approval = ApprovalMode.Balanced) }; looks("safety-light") }
+    @Test fun safetyLooks() { show { SafetySettings("Notifications: off" to ValueTone.Warn, blockedApps = 2, onBack = {}, onOpenPage = {}, approval = ApprovalMode.Balanced) }; looks("safety-light") }
 
     @Test fun askingLessIsConfirmedAndAskingMoreIsNot() {
         val picked = mutableListOf<ApprovalMode>()
@@ -178,7 +178,7 @@ class SettingsSectionsTest {
     }
 
     @Test fun safetyRowsOpenTheirPages() {
-        show { SafetySettings("1 to fix" to ValueTone.Warn, blockedApps = 2, onBack = {}, onOpenPage = { opened += it.name }) }
+        show { SafetySettings("Notifications: off" to ValueTone.Warn, blockedApps = 2, onBack = {}, onOpenPage = { opened += it.name }) }
         tapAll("Permissions" to "Permissions", "App access" to "AppAccess", "People you picked" to "People")
     }
 
@@ -206,13 +206,13 @@ class SettingsSectionsTest {
     }
 
     @Test fun missingPermissionsShowOnlyWhilePhoneControlWorks() {
-        show { Home(permissions = "2 to fix" to ValueTone.Warn) }
-        compose.onAllNodes(hasText("2 to fix", substring = true)).assertCountEquals(1)
+        show { Home(permissions = "2 are off" to ValueTone.Warn) }
+        compose.onAllNodes(hasText("2 are off", substring = true)).assertCountEquals(1)
     }
 
     @Test fun aBrokenPhoneControlIsNamedFirst() {
-        show { Home(status = off, permissions = "2 to fix" to ValueTone.Warn) }
-        compose.onAllNodes(hasText("2 to fix", substring = true)).assertCountEquals(0)
+        show { Home(status = off, permissions = "2 are off" to ValueTone.Warn) }
+        compose.onAllNodes(hasText("2 are off", substring = true)).assertCountEquals(0)
         compose.onNodeWithTag("settings-status").assertExists()
     }
 

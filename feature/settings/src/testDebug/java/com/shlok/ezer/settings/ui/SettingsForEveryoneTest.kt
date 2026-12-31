@@ -68,7 +68,7 @@ class SettingsForEveryoneTest(private val name: String) {
             "assistant" to { AssistantSettings(summaries, onBack = {}, onOpenPage = {}, onOpenPersonas = {}, onOpenMemory = {}, onOpenSkills = {}) },
             "voice" to { VoiceCallsSettings(onBack = {}, onOpen = {}, values = VoiceChoices("This phone", "gemini-3-flash-tts", "Step by step")) },
             "connections" to { ConnectionsSettings(summaries, onBack = {}, onOpenPage = {}) },
-            "safety" to { SafetySettings("1 to fix" to ValueTone.Warn, blockedApps = 2, onBack = {}, onOpenPage = {}) },
+            "safety" to { SafetySettings("Notifications: off" to ValueTone.Warn, blockedApps = 2, onBack = {}, onOpenPage = {}) },
             "app" to { AppSettings(summaries, "English", onBack = {}, onOpenPage = {}, onOpenAbout = {}, tools = tools, onOpenProxy = {}) },
         )
 
