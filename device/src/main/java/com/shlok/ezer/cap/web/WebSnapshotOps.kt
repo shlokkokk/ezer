@@ -4,7 +4,7 @@ import com.shlok.ezer.diag.EzerLog
 import android.util.Log
 import com.shlok.ezer.core.engine.web.cdp.CdpSession
 import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.screen.uistate.ElementLocator
+import com.shlok.ezer.core.engine.screen.ElementLocator
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.engine.web.ElementProbe

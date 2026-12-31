@@ -15,7 +15,7 @@ import com.shlok.ezer.core.engine.agent.model.RetryPolicy
 import com.shlok.ezer.core.engine.agent.say.ReplyLanguage
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.ToolSpec
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.safety.guard.GuardCode
 import com.shlok.ezer.core.safety.guard.GuardVerdict
 import com.shlok.ezer.core.safety.guard.Severity

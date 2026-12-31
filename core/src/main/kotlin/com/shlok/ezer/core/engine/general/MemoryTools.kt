@@ -15,7 +15,7 @@ import com.shlok.ezer.core.engine.memory.MemorySource
 import com.shlok.ezer.core.engine.memory.MemoryStore
 import com.shlok.ezer.core.engine.memory.SensitiveFilter
 import com.shlok.ezer.core.engine.memory.UserUtterances
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.tool.Risk

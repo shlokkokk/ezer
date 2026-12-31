@@ -5,8 +5,8 @@ import com.shlok.ezer.core.engine.model.BackupStopped
 import com.shlok.ezer.core.model.ImageError
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.engine.model.takeWhole
-import com.shlok.ezer.core.net.neverSent
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.model.neverSent
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.tool.ArgError
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject

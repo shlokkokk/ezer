@@ -8,7 +8,7 @@ import com.shlok.ezer.core.engine.screen.session.session
 import com.shlok.ezer.core.engine.screen.session.toPx
 import com.shlok.ezer.core.engine.screen.session.withPortRef
 import com.shlok.ezer.core.engine.screen.sight.LOCATE_SCREEN_CHANGE
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.safety.gate.GateTarget
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenFamily

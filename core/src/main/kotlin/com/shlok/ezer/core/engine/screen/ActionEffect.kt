@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.screen
 
 import com.shlok.ezer.core.engine.model.takeWhole
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.screen.uistate.UiStates

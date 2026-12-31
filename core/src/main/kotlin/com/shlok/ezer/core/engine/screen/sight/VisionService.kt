@@ -1,5 +1,7 @@
 package com.shlok.ezer.core.engine.screen.sight
 
+import com.shlok.ezer.core.engine.prompt.Feedback
+import com.shlok.ezer.core.screen.vision.VisionService as SharedVision
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
@@ -25,7 +27,10 @@ class VisionService(val chain: List<ChatModel>, val ops: ImageOps, private val o
     suspend fun ask(system: String, text: String, images: List<ByteArray>): String = askWithGrounding(system, text, images).text
 
     suspend fun askWithGrounding(system: String, text: String, images: List<ByteArray>): Answer {
-        val question = listOf(Message(Role.User, listOf(Part.Text(text)) + images.map { ModelImage.part(it, ops) }, Author.Ezer))
+        val pictures = images.map { ModelImage.part(it, ops) }
+        // Asked about nothing, a model would make something up.
+        if (pictures.isNotEmpty() && pictures.none { it is Part.Image }) throw ModelError.BadResponse(Feedback["image_unreadable"])
+        val question = listOf(Message(Role.User, listOf(Part.Text(text)) + pictures, Author.Ezer))
         for ((i, model) in chain.withIndex()) {
             try {
                 val answer = model.complete(system, question, emptyList()).parts.filterIsInstance<Part.Text>().joinToString("") { it.text }.trim()
@@ -36,5 +41,10 @@ class VisionService(val chain: List<ChatModel>, val ops: ImageOps, private val o
             }
         }
         error("the last model answers or fails")
+    }
+
+    companion object {
+        fun of(told: SharedVision): VisionService =
+            VisionService(told.chain, told.ops) { from, to, why -> told.onModelSwitch?.invoke(from, to, why) }
     }
 }

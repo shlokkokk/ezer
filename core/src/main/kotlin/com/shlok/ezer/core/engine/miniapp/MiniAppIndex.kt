@@ -4,7 +4,7 @@ import com.shlok.ezer.core.engine.screen.Untrusted
 import com.shlok.ezer.core.miniapp.AppOrigin
 import com.shlok.ezer.core.miniapp.IndexApp
 import com.shlok.ezer.core.engine.model.TokenEstimate
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import java.util.concurrent.ConcurrentHashMap
 
 /** The mini apps there are, one line each, for the prompt. The ones that matter now come first, and what does not fit is counted. */

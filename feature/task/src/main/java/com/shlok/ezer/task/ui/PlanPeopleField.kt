@@ -45,7 +45,7 @@ import com.shlok.ezer.core.person.PersonSearch
 import com.shlok.ezer.core.engine.trigger.CALL_NUMBER_LIST
 import com.shlok.ezer.core.engine.trigger.callNumbers
 import com.shlok.ezer.core.trigger.PlanDraft
-import com.shlok.ezer.core.trigger.normalizedCallNumber
+import com.shlok.ezer.core.engine.trigger.normalizedCallNumber
 import com.shlok.ezer.platform.findActivity
 import com.shlok.ezer.settings.PhoneContacts
 import com.shlok.ezer.strings.S

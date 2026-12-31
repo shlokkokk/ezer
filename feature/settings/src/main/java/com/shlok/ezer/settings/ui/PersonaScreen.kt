@@ -23,7 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.core.prompt.PersonaPrompt
+import com.shlok.ezer.core.engine.prompt.PersonaPrompt
 import com.shlok.ezer.core.prompt.PersonaStyle
 import com.shlok.ezer.settings.PersonaStore
 import com.shlok.ezer.settings.changesNothing

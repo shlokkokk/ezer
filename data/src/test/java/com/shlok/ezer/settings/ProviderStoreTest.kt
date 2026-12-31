@@ -2,7 +2,7 @@ package com.shlok.ezer.settings
 
 import com.shlok.ezer.core.engine.proactive.ProactiveCall
 import com.shlok.ezer.core.engine.miniapp.PageValues
-import com.shlok.ezer.core.screen.observation.Untrusted
+import com.shlok.ezer.core.engine.screen.Untrusted
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel

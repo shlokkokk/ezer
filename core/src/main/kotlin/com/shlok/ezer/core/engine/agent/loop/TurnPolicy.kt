@@ -4,7 +4,7 @@ import com.shlok.ezer.core.agent.RunProgress
 import com.shlok.ezer.core.engine.agent.progress.NewDataTracker
 import com.shlok.ezer.core.engine.agent.say.ReplyLanguage
 import com.shlok.ezer.core.model.ToolSpec
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.tool.Verb
 
 /** A few words from the app to the model. [source]: what they are about. */

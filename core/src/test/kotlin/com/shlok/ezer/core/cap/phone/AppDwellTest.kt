@@ -1,5 +1,8 @@
 package com.shlok.ezer.core.cap.phone
 
+import com.shlok.ezer.core.engine.phone.OperatingPace
+import com.shlok.ezer.core.engine.phone.AppTempo
+import com.shlok.ezer.core.engine.phone.AppPacing
 import com.shlok.ezer.core.engine.action.ActionExecutor
 import com.shlok.ezer.core.engine.action.ActionRecorder
 import com.shlok.ezer.core.engine.action.Origin

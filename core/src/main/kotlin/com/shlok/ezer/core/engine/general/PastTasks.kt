@@ -7,7 +7,7 @@ import com.shlok.ezer.core.engine.tool.failed
 import com.shlok.ezer.core.engine.memory.TaskMemory
 import com.shlok.ezer.core.engine.memory.TaskMemoryIndex
 import com.shlok.ezer.core.engine.memory.TaskMemoryStore
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.tool.Risk

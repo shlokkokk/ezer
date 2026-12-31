@@ -6,7 +6,7 @@ import com.shlok.ezer.core.engine.miniapp.MiniAppIndex
 import com.shlok.ezer.core.engine.miniapp.only
 import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.miniapp.*
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.screen.sight
 
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.screen.vision.ImageOps
 import java.nio.ByteBuffer
 import java.util.Base64

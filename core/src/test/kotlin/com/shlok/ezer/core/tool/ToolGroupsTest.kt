@@ -8,7 +8,7 @@ import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.ToolSpec
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.run.Attendance
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunOrigin

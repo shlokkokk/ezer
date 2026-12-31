@@ -12,7 +12,7 @@ import com.shlok.ezer.core.media.VideoPort
 import com.shlok.ezer.core.engine.model.BackupStopped
 import com.shlok.ezer.core.model.VideoJobStage
 import com.shlok.ezer.core.model.VideoModelError
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.ArgError
 import com.shlok.ezer.core.tool.Args

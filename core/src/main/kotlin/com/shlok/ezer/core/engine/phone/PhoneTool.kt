@@ -2,7 +2,7 @@ package com.shlok.ezer.core.engine.phone
 
 import com.shlok.ezer.core.engine.tool.LinkRules
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.screen.uistate.ScreenFamily
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.ArgError

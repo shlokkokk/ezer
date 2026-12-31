@@ -2,7 +2,7 @@ package com.shlok.ezer.core.engine.tool
 
 import com.shlok.ezer.core.engine.agent.batch.DO_STEPS_TOOL
 import com.shlok.ezer.core.model.ToolSpec
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.Entry
 import com.shlok.ezer.core.tool.ToolContext

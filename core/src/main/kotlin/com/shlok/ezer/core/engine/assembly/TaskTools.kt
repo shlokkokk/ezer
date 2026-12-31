@@ -8,17 +8,17 @@ import com.shlok.ezer.core.cap.appactions.AppActionsCapability
 import com.shlok.ezer.core.cap.appactions.AppActionsGroup
 import com.shlok.ezer.core.cap.appactions.AppActionsPort
 import com.shlok.ezer.core.cap.audio.AUDIO
-import com.shlok.ezer.core.cap.channel.ChannelOwnerPort
+import com.shlok.ezer.core.engine.channels.ChannelOwnerPort
 import com.shlok.ezer.core.cap.devicefiles.DEVICE_FILES
 import com.shlok.ezer.core.engine.media.DeviceFilesCapability
 import com.shlok.ezer.core.engine.media.DeviceFilesGroup
 import com.shlok.ezer.core.cap.image.IMAGE
-import com.shlok.ezer.core.cap.phone.AppPacing
-import com.shlok.ezer.core.cap.phone.AppTempo
+import com.shlok.ezer.core.engine.phone.AppPacing
+import com.shlok.ezer.core.engine.phone.AppTempo
 import com.shlok.ezer.core.engine.phone.PHONE
 import com.shlok.ezer.core.engine.phone.PhoneCapability
-import com.shlok.ezer.core.cap.phonedata.PhoneDataPort
-import com.shlok.ezer.core.cap.root.RootPort
+import com.shlok.ezer.core.engine.phonedata.PhoneDataPort
+import com.shlok.ezer.core.engine.root.RootPort
 import com.shlok.ezer.core.cap.sandbox.SANDBOX_BUDGET_MS
 import com.shlok.ezer.core.cap.transcribe.TRANSCRIBE
 import com.shlok.ezer.core.cap.video.VIDEO
@@ -50,11 +50,11 @@ import com.shlok.ezer.core.engine.memory.UserUtterances
 import com.shlok.ezer.core.engine.miniapp.MINIAPP
 import com.shlok.ezer.core.engine.miniapp.MiniAppCapability
 import com.shlok.ezer.core.engine.miniapp.MiniAppGroup
-import com.shlok.ezer.core.cap.phone.AppPacePlan
-import com.shlok.ezer.core.cap.phone.OperatingPace
+import com.shlok.ezer.core.engine.phone.AppPacePlan
+import com.shlok.ezer.core.engine.phone.OperatingPace
 import com.shlok.ezer.core.engine.phone.PHONE_FAMILY
 import com.shlok.ezer.core.engine.phone.PhoneGroup
-import com.shlok.ezer.core.cap.phonedata.MediaImporter
+import com.shlok.ezer.core.engine.phonedata.MediaImporter
 import com.shlok.ezer.core.engine.phonedata.PHONE_DATA
 import com.shlok.ezer.core.engine.phonedata.PhoneDataCapability
 import com.shlok.ezer.core.engine.phonedata.PhoneDataGroup
@@ -98,7 +98,7 @@ import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.screen.uistate.CoveredScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.vision.ImageOps
-import com.shlok.ezer.core.screen.vision.ModelImage
+import com.shlok.ezer.core.engine.screen.sight.ModelImage
 import com.shlok.ezer.core.screen.vision.VisionService
 import com.shlok.ezer.core.search.WebFetch
 import com.shlok.ezer.core.search.WebSearch
@@ -337,7 +337,7 @@ internal fun assemble(capabilities: List<Capability>, rules: TaskRules, config: 
     val general = GeneralTools(rules.run, config, capabilities) { made.ctx }.all()
     made = ToolDispatcher(
         capabilities, general + capabilities.flatMap { it.tools() }.filter { rules.allows(it) }, listOf(CoreSections) + capabilities, config,
-        { task -> if (screens.isEmpty()) NoSurfaces else Interfaces.attach(task, screens, stableRefs, config.vision?.let { EngineVision(it.chain, it.ops) }) },
+        { task -> if (screens.isEmpty()) NoSurfaces else Interfaces.attach(task, screens, stableRefs, config.vision?.let { EngineVision.of(it) }) },
     )
     return made
 }

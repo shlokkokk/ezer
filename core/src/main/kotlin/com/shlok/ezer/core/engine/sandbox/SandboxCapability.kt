@@ -7,7 +7,7 @@ import com.shlok.ezer.core.capability.PromptEnv
 import com.shlok.ezer.core.engine.knowledge.BundledScripts
 import com.shlok.ezer.core.engine.knowledge.ScriptManifest
 import com.shlok.ezer.core.engine.knowledge.ScriptState
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.safety.guard.OffScreenGuard
 import com.shlok.ezer.core.sandbox.SandboxPort
 import com.shlok.ezer.core.sandbox.SandboxStatus

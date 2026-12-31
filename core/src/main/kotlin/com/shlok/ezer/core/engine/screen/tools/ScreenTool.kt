@@ -2,7 +2,7 @@ package com.shlok.ezer.core.engine.screen.tools
 
 import com.shlok.ezer.core.engine.screen.PressKeys
 import com.shlok.ezer.core.engine.screen.session.INTERFACES
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.screen.uistate.ScreenFamily
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.Risk

@@ -13,7 +13,7 @@ import com.shlok.ezer.core.miniapp.MiniAppSamples.LEDGER_JSON
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunProvenance

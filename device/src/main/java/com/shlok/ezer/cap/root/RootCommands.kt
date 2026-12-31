@@ -5,8 +5,8 @@ import android.util.Base64
 import com.shlok.ezer.cap.drainBounded
 import com.shlok.ezer.cap.onDaemonThread
 import com.shlok.ezer.core.engine.safety.gate.RootCommandClass
-import com.shlok.ezer.core.cap.root.RootPort
-import com.shlok.ezer.core.cap.root.RootRun
+import com.shlok.ezer.core.engine.root.RootPort
+import com.shlok.ezer.core.engine.root.RootRun
 import com.shlok.ezer.core.engine.device.RootCommandScript
 import com.shlok.ezer.core.device.shell.SuAnswer
 import com.shlok.ezer.core.engine.device.SuProbeHelper

@@ -2,7 +2,7 @@ package com.shlok.ezer.core.engine.screen.user
 
 import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.engine.screen.Untrusted
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter

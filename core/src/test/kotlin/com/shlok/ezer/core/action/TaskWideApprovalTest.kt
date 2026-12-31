@@ -2,7 +2,7 @@ package com.shlok.ezer.core.action
 
 import com.shlok.ezer.core.agent.FakeModel
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.cap.phonedata.PhoneDataPort
+import com.shlok.ezer.core.engine.phonedata.PhoneDataPort
 import com.shlok.ezer.core.cap.phonedata.PhoneDataWrite
 import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.engine.assembly.toolDispatcher

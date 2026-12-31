@@ -6,7 +6,7 @@ import com.shlok.ezer.core.engine.tool.RunningCall
 import com.shlok.ezer.core.engine.tool.ToolArgs
 import com.shlok.ezer.core.engine.tool.ToolSheet
 import com.shlok.ezer.core.engine.tool.failed
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.tool.Outcome

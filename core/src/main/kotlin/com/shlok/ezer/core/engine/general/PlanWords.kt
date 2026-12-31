@@ -11,8 +11,8 @@ import com.shlok.ezer.core.engine.trigger.normalizedCalendarTimes
 import com.shlok.ezer.core.engine.trigger.toPlanDraft
 import com.shlok.ezer.core.general.PlanPeople
 import com.shlok.ezer.core.trigger.ConditionNotify
-import com.shlok.ezer.core.trigger.DEEPSEEK_OFF_PEAK_WINDOWS
-import com.shlok.ezer.core.trigger.DEEPSEEK_OFF_PEAK_ZONE
+import com.shlok.ezer.core.engine.trigger.DEEPSEEK_OFF_PEAK_WINDOWS
+import com.shlok.ezer.core.engine.trigger.DEEPSEEK_OFF_PEAK_ZONE
 import com.shlok.ezer.core.trigger.ExecutionWindow
 import com.shlok.ezer.core.trigger.PlanDraft
 import com.shlok.ezer.core.trigger.PlanExecutionWindow

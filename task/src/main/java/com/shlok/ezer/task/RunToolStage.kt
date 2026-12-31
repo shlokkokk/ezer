@@ -144,7 +144,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         phoneData = phoneData.takeIf { !conditionCheck },
         appActions = com.shlok.ezer.cap.appactions.AndroidAppActions.of(service.application).takeIf { !conditionCheck },
         mediaImporter = mediaImports?.takeIf { !conditionCheck }?.let { imports ->
-            com.shlok.ezer.core.cap.phonedata.MediaImporter { id, workspace ->
+            com.shlok.ezer.core.engine.phonedata.MediaImporter { id, workspace ->
                 val (uri, name) = phoneData.mediaSource(id)
                 imports.fromMedia(uri.toString(), name, workspace) {
                     service.contentResolver.openInputStream(uri) ?: throw java.io.FileNotFoundException(id)

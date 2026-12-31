@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.screen.session
 
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.screen.observation.InputHints
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation

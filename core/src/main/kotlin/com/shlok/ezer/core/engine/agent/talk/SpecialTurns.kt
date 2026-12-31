@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.agent.talk
 
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.screen.observation.Untrusted
+import com.shlok.ezer.core.engine.screen.Untrusted
 
 /** Turns the front desk wrote and no task. The words are saved with the turns. */
 object DeskTurn {

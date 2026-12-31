@@ -83,7 +83,7 @@ class ToolDispatcherVisionTest {
         assertEquals(found.toString(), "true", found.s("unverified"))
         val r = d.tapRef(found.s("ref") to found.s("snapshotId"))
         assertEquals(r.toString(), "true", r.s("unverifiedPoint"))
-        assertTrue(r.s("hint"), com.shlok.ezer.core.prompt.Feedback["located.unverified"] in r.s("hint"))
+        assertTrue(r.s("hint"), com.shlok.ezer.core.engine.prompt.Feedback["located.unverified"] in r.s("hint"))
         assertEquals(1, s.taps.size)
     }
 

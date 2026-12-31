@@ -5,14 +5,12 @@ import com.shlok.ezer.core.engine.assembly.knownTools
 import com.shlok.ezer.core.engine.assembly.legacyNames
 import com.shlok.ezer.core.engine.tool.FormerNames
 import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
-import com.shlok.ezer.core.learn.replay.MAX_ROUTE_BYTES
-import com.shlok.ezer.core.learn.replay.MAX_ROUTE_STEPS
 import com.shlok.ezer.core.learn.replay.Route
-import com.shlok.ezer.core.learn.replay.RouteCodec
-import com.shlok.ezer.core.learn.replay.RouteStore
-import com.shlok.ezer.core.learn.replay.replacing
-import com.shlok.ezer.core.learn.replay.sameTemplate
-import com.shlok.ezer.core.learn.replay.withCurrentToolNames
+import com.shlok.ezer.core.engine.replay.RouteCodec
+import com.shlok.ezer.core.engine.replay.RouteStore
+import com.shlok.ezer.core.engine.replay.inPlaceOf
+import com.shlok.ezer.core.engine.replay.sameRequest
+import com.shlok.ezer.core.engine.replay.withPresentNames
 import com.shlok.ezer.core.tool.ToolIndex
 import java.io.File
 
@@ -31,8 +29,8 @@ class FileRouteStore(
 
     override fun putReplacing(r: Route) = synchronized(lock) {
         val existing = load()
-        val old = existing.filter { sameTemplate(it.second, r) }
-        putLocked(replacing(r, old.map { it.second }), existing)
+        val old = existing.filter { sameRequest(it.second, r) }
+        putLocked(inPlaceOf(old.map { it.second }, r), existing)
         old.filter { it.second.id != r.id }.forEach { it.first.delete() }
         pruneEmptyDirs()
     }
@@ -54,7 +52,7 @@ class FileRouteStore(
 
     private fun putLocked(r: Route, existing: List<Pair<File, Route>>) {
         val bytes = RouteCodec.encode(r).toByteArray()
-        require(r.steps.size <= MAX_ROUTE_STEPS && bytes.size <= MAX_ROUTE_BYTES) { "route ${r.id} too large" }
+        require(r.steps.size <= RouteStore.MAX_STEPS && bytes.size <= RouteStore.MAX_BYTES) { "route ${r.id} too large" }
         val f = fileOf(r)
         f.parentFile?.mkdirs()
         AtomicFiles.write(f, bytes, durable = true)
@@ -69,9 +67,11 @@ class FileRouteStore(
     private fun load(): List<Pair<File, Route>> =
         (dir.listFiles()?.filter { it.isDirectory } ?: emptyList()).flatMap { d ->
             (d.listFiles()?.filter { it.isFile && it.name.endsWith(".json") } ?: emptyList()).mapNotNull { f ->
+                val text = try { f.readText() } catch (_: java.io.IOException) { return@mapNotNull null }
                 try {
-                    f to RouteCodec.decode(f.readText()).withCurrentToolNames(legacy, tools)
-                } catch (e: Exception) {
+                    f to RouteCodec.decode(text).withPresentNames(legacy, tools)
+                } catch (_: IllegalArgumentException) {
+                    // Only what surely is broken goes. A file that cannot be read for a moment stays.
                     f.delete()
                     null
                 }

@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.trigger
 
-import com.shlok.ezer.core.screen.observation.Untrusted
+import com.shlok.ezer.core.engine.screen.Untrusted
 import com.shlok.ezer.core.trigger.CONDITION_COOLDOWN
 import com.shlok.ezer.core.trigger.CONDITION_NOT_MET
 import com.shlok.ezer.core.trigger.CONDITION_UNCHANGED

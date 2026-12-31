@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.proactive
 
 import com.shlok.ezer.core.engine.model.TokenEstimate
-import com.shlok.ezer.core.screen.observation.Untrusted
+import com.shlok.ezer.core.engine.screen.Untrusted
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 

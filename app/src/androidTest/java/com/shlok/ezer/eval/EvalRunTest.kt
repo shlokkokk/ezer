@@ -7,7 +7,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.DeviceTaskState
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.cap.phone.OperatingPace
+import com.shlok.ezer.core.engine.phone.OperatingPace
 import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
 import com.shlok.ezer.core.engine.assembly.recordedTools
 import com.shlok.ezer.core.engine.miniapp.SchemaSql

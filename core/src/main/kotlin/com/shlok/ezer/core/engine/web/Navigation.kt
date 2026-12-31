@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.engine.web
 
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.uistate.PageDialog
-import com.shlok.ezer.core.screen.uistate.dialogJson
+import com.shlok.ezer.core.engine.screen.session.dialogJson
 import com.shlok.ezer.core.tool.ArgError
 import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.Entry

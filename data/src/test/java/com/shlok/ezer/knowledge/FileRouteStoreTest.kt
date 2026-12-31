@@ -1,7 +1,7 @@
 package com.shlok.ezer.knowledge
 
+import com.shlok.ezer.core.engine.replay.RouteStore
 import com.shlok.ezer.core.learn.replay.Anchors
-import com.shlok.ezer.core.learn.replay.MAX_ROUTE_STEPS
 import com.shlok.ezer.core.learn.replay.Route
 import com.shlok.ezer.core.learn.replay.RouteStep
 import org.junit.Assert.assertThrows
@@ -71,7 +71,7 @@ class FileRouteStoreTest {
         val store = FileRouteStore(tmp.newFolder("routes"))
         store.put(route("a", "com.a", 1))
         val step = RouteStep("phone_back", "{}", null, Anchors(null, emptyList()), Anchors(null, emptyList()))
-        val big = route("a", "com.a", 2).copy(steps = List(MAX_ROUTE_STEPS + 1) { step })
+        val big = route("a", "com.a", 2).copy(steps = List(RouteStore.MAX_STEPS + 1) { step })
         assertThrows(IllegalArgumentException::class.java) { store.put(big) }
         assertEquals(1L, store.all().single().lastUsedMs)
     }

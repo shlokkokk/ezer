@@ -1,5 +1,7 @@
 package com.shlok.ezer.core.cap.root
 
+import com.shlok.ezer.core.engine.root.RootRun
+import com.shlok.ezer.core.engine.root.RootPort
 import com.shlok.ezer.core.action.ApprovalMode
 import com.shlok.ezer.core.action.ApprovalSettings
 import com.shlok.ezer.core.agent.FakeModel

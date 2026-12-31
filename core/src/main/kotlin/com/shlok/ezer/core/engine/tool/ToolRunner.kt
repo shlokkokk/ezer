@@ -9,7 +9,7 @@ import com.shlok.ezer.core.engine.run.SKIPPED_FOR_NEW_MESSAGE
 import com.shlok.ezer.core.engine.run.waitOrSteer
 import com.shlok.ezer.core.engine.web.ElementFusion.Frame
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.screen.observation.CORE_SOURCE
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.tool.AgentTool

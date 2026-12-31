@@ -12,7 +12,7 @@ import com.shlok.ezer.core.engine.knowledge.PERSONAL_KIND
 import com.shlok.ezer.core.engine.knowledge.SKILL_KINDS
 import com.shlok.ezer.core.engine.knowledge.toolsNote
 import com.shlok.ezer.core.engine.skills.PersonalSkills
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.Verb

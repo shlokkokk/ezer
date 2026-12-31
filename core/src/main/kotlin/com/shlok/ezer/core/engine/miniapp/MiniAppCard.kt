@@ -10,7 +10,7 @@ import com.shlok.ezer.core.miniapp.FeedState
 import com.shlok.ezer.core.miniapp.MiniAppEntry
 import com.shlok.ezer.core.miniapp.MiniAppManifest
 import com.shlok.ezer.core.miniapp.templateParams
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter

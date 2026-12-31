@@ -1,5 +1,9 @@
 package com.shlok.ezer.core.learn.replay
 
+import com.shlok.ezer.core.engine.replay.RouteCodec
+import com.shlok.ezer.core.engine.replay.RouteStore
+import com.shlok.ezer.core.engine.replay.afresh
+
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -49,7 +53,7 @@ class RouteCodecTest {
     
     @Test fun restoredClearsDisabledAndMisses() {
         val r = Route("r", "t", 0, emptyList(), emptyMap(), emptyList(), consecutiveMisses = 2, missStep = 3, disabled = true, lastUsedMs = 1)
-        assertEquals(listOf(false, 0, null), listOf(r.restored().disabled, r.restored().consecutiveMisses, r.restored().missStep))
-        assertEquals("r", r.restored().id)
+        assertEquals(listOf(false, 0, null), listOf(r.afresh().disabled, r.afresh().consecutiveMisses, r.afresh().missStep))
+        assertEquals("r", r.afresh().id)
     }
 }

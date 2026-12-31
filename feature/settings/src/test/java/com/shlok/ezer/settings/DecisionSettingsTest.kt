@@ -20,7 +20,7 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.core.model.decision.DecisionModel
-import com.shlok.ezer.core.screen.observation.Untrusted
+import com.shlok.ezer.core.engine.screen.Untrusted
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test

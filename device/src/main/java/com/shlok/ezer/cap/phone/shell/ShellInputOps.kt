@@ -22,7 +22,7 @@ import com.shlok.ezer.cap.phone.shell.ShellService.Companion.VIRTUAL_KEYBOARD
 import com.shlok.ezer.cap.phone.shell.ShellService.Companion.injectMode
 import com.shlok.ezer.cap.phone.shell.ShellService.Companion.sendPair
 import com.shlok.ezer.core.engine.device.KeyInjectionDiag
-import com.shlok.ezer.core.screen.uistate.PressKeys
+import com.shlok.ezer.core.engine.screen.PressKeys
 
 internal inline fun ShellService.injectPair(down: InputEvent, up: InputEvent, displayId: Int, fallback: () -> Boolean): Boolean =
     sendPair({ inject(down, displayId) }, { inject(up, displayId) }, fallback)

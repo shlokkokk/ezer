@@ -6,12 +6,12 @@ import com.shlok.ezer.core.miniapp.InstallResult
 import com.shlok.ezer.core.miniapp.MiniAppJson
 import com.shlok.ezer.core.engine.miniapp.MiniAppPackage
 import com.shlok.ezer.core.miniapp.MiniAppPort
-import com.shlok.ezer.core.miniapp.MiniAppResults
+import com.shlok.ezer.core.engine.miniapp.MiniAppResults
 import com.shlok.ezer.core.miniapp.PackageContent
-import com.shlok.ezer.core.miniapp.QUERY_MAX_ROWS
+import com.shlok.ezer.core.engine.miniapp.QUERY_MAX_ROWS
 import com.shlok.ezer.core.miniapp.SaveOutcome
 import com.shlok.ezer.core.miniapp.SaveRequest
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.tool.fail
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray

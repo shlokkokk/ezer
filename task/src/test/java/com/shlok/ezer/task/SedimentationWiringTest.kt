@@ -8,9 +8,8 @@ import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import com.shlok.ezer.core.engine.skills.PersonalSkill
 import com.shlok.ezer.core.engine.skills.SkillDrafter
 import com.shlok.ezer.core.engine.skills.SkillStatus
-import com.shlok.ezer.core.learn.replay.ROUTE_DISABLED_STATE
 import com.shlok.ezer.core.learn.replay.Route
-import com.shlok.ezer.core.learn.replay.RouteStore
+import com.shlok.ezer.core.engine.replay.RouteStore
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.screen.observation.Place
 import com.shlok.ezer.settings.MemorySwitches
@@ -223,7 +222,7 @@ class SedimentationWiringTest {
 
     @Test fun disabledRouteIsNotNotedOnTheResultCard() {
         val route = Route("r1", "write in the memo{1}", 1, listOf("com.notes"), emptyMap(), emptyList(), disabled = true, lastUsedMs = 0, title = "write a memo")
-        val stated = listOf(RunEvent.State(60, ROUTE_DISABLED_STATE, "r1"))
+        val stated = listOf(RunEvent.State(60, RouteStore.SWITCHED_OFF, "r1"))
         val notes = runBlocking { learning(MapSkills(), learn = false, routes = SavedRoutes(route)).learn(after(events(extra = stated))) }
         assertTrue(notes.skillNotes.isEmpty())
     }

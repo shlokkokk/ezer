@@ -12,7 +12,7 @@ import com.shlok.ezer.core.engine.trigger.toPlanDraft
 import com.shlok.ezer.core.engine.trigger.upcoming
 import com.shlok.ezer.core.general.PlanPeople
 import com.shlok.ezer.core.person.PersonGuard
-import com.shlok.ezer.core.screen.observation.Untrusted
+import com.shlok.ezer.core.engine.screen.Untrusted
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.Verb

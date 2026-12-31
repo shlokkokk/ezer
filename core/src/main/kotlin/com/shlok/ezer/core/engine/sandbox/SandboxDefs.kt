@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.sandbox
 
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.tool.ToolDef
 import com.shlok.ezer.core.tool.bool
 import com.shlok.ezer.core.tool.int

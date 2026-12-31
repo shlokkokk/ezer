@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.web.cdp
 
-import com.shlok.ezer.core.screen.uistate.CdpKey
+import com.shlok.ezer.core.engine.screen.CdpKey
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay

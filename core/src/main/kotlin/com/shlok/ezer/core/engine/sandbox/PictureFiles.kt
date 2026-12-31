@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.engine.sandbox
 
 import com.shlok.ezer.core.model.ModelError
-import com.shlok.ezer.core.prompt.Prompts
-import com.shlok.ezer.core.screen.vision.VisionService
+import com.shlok.ezer.core.engine.prompt.Prompts
+import com.shlok.ezer.core.engine.screen.sight.VisionService
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.tool.okObj

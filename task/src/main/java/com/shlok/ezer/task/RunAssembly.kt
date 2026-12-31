@@ -7,7 +7,7 @@ import com.shlok.ezer.cap.web.WebStack
 import com.shlok.ezer.cap.web.WebTab
 import com.shlok.ezer.contracts.BrowserLoanAccess
 import com.shlok.ezer.core.action.ApprovalSettings
-import com.shlok.ezer.core.cap.phone.AppPacePlan
+import com.shlok.ezer.core.engine.phone.AppPacePlan
 import com.shlok.ezer.core.device.access.AppAccessDenied
 import com.shlok.ezer.core.engine.action.TaskApproval
 import com.shlok.ezer.core.engine.agent.loop.SpeedFlags

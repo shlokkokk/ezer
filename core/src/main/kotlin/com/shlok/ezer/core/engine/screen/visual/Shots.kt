@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.screen.visual
 
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.refExpired
 import kotlinx.serialization.json.JsonObject

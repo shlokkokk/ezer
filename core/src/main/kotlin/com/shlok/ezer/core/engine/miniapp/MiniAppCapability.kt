@@ -6,7 +6,7 @@ import com.shlok.ezer.core.capability.CapabilityStatus
 import com.shlok.ezer.core.capability.PromptEnv
 import com.shlok.ezer.core.miniapp.IndexApp
 import com.shlok.ezer.core.miniapp.MiniAppPort
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.tool.AgentTool

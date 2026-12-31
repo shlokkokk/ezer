@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.knowledge
 
-import com.shlok.ezer.core.net.UrlHost
+import com.shlok.ezer.core.engine.net.UrlHost
 
 data class ChannelFacts(
     val installed: Set<String>,

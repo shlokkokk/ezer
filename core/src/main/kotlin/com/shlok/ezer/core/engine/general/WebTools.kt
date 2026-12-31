@@ -10,7 +10,7 @@ import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.observation.Place
 import com.shlok.ezer.core.screen.observation.Trust
-import com.shlok.ezer.core.screen.observation.Untrusted
+import com.shlok.ezer.core.engine.screen.Untrusted
 import com.shlok.ezer.core.search.WebFetch
 import com.shlok.ezer.core.search.WebFetchResult
 import com.shlok.ezer.core.search.WebSearch

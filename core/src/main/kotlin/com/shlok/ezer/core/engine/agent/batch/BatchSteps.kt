@@ -3,7 +3,7 @@ package com.shlok.ezer.core.engine.agent.batch
 import com.shlok.ezer.core.engine.agent.context.jsonObjectIn
 import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.model.ToolSpec
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.tool.REASON_NOTE
 import com.shlok.ezer.core.tool.Until
 import kotlinx.serialization.json.JsonArray

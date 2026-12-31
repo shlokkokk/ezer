@@ -8,7 +8,7 @@ import android.os.Build
 import android.util.Log
 import android.view.Display
 import android.view.WindowManager
-import com.shlok.ezer.core.cap.phone.SplashAdSkipper
+import com.shlok.ezer.core.engine.phone.SplashAdSkipper
 import com.shlok.ezer.core.screen.uistate.SkipScan
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

@@ -5,7 +5,7 @@ import com.shlok.ezer.core.engine.miniapp.MiniAppCard
 
 import com.shlok.ezer.core.miniapp.MiniAppSamples.LEDGER_JSON
 import com.shlok.ezer.core.miniapp.MiniAppSamples.PRICE_WATCH_JSON
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

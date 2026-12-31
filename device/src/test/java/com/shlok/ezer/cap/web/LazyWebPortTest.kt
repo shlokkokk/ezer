@@ -93,7 +93,7 @@ class LazyWebPortTest {
 
     @Test
     fun interactionsWaitForTheFirstNavigation() = runTest {
-        val combo = com.shlok.ezer.core.screen.uistate.CdpKeys.parseCombo("Escape")!!
+        val combo = com.shlok.ezer.core.engine.screen.CdpKeys.parseCombo("Escape")!!
         val at = com.shlok.ezer.core.engine.web.WebPoint.Xy(1, 1)
         assertEquals("no_tab_open", (lazy.hover(at) as ActionResult.Failed).reason)
         assertEquals("no_tab_open", (lazy.pressCombo(combo) as ActionResult.Failed).reason)

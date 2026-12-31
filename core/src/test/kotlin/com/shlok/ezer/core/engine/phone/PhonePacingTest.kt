@@ -6,7 +6,7 @@ import com.shlok.ezer.core.engine.screen.PlacePace
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.PageLimitReached
 import com.shlok.ezer.core.screen.uistate.ScreenPort
-import com.shlok.ezer.core.screen.uistate.TextField
+import com.shlok.ezer.core.engine.screen.TextField
 import com.shlok.ezer.core.tool.FakeScreen
 import kotlin.math.abs
 import kotlin.math.hypot

@@ -2,7 +2,7 @@ package com.shlok.ezer.core.engine.frontdesk.oldtests
 
 import com.shlok.ezer.core.engine.frontdesk.*
 
-import com.shlok.ezer.core.prompt.PersonaPrompt
+import com.shlok.ezer.core.engine.prompt.PersonaPrompt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

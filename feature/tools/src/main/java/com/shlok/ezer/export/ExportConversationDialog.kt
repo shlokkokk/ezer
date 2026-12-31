@@ -64,7 +64,8 @@ import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
 import com.shlok.ezer.core.export.ExportBlockId
 import com.shlok.ezer.core.export.ExportContent
 import com.shlok.ezer.core.export.ExportIds
-import com.shlok.ezer.core.export.ExportNames
+import com.shlok.ezer.core.engine.export.ExportNames
+import com.shlok.ezer.core.engine.export.ExportRedactor
 import com.shlok.ezer.core.export.ExportPhase
 import com.shlok.ezer.core.export.ExportProgress
 import com.shlok.ezer.core.export.ExportSelection
@@ -748,7 +749,9 @@ private fun progressText(progress: ExportProgress?): String = when (progress?.ph
 
 private fun suggestedName(title: String, bundle: Boolean, format: String, fallback: String, pii: Boolean): String {
     val level = if (pii) RedactionLevel.SecretsAndPii else RedactionLevel.Secrets
-    val base = ExportNames.redacted(title.ifBlank { fallback }, level, fallback)
+    // Once more after cleaning: a key with an invisible sign inside is only a key once that sign is gone.
+    val clean = ExportNames.safeFileName(ExportRedactor.apply(title.ifBlank { fallback }, level), fallback)
+    val base = ExportNames.safeFileName(ExportRedactor.apply(clean, level), fallback)
     val stamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date())
     val ext = if (bundle) "zip" else when (format) {
         "json" -> "json"

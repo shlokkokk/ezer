@@ -3,7 +3,7 @@ package com.shlok.ezer.core.engine.phone
 import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.safety.gate.CommandSteer
 import com.shlok.ezer.core.engine.tool.ToolDispatcher
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.SystemCommandResult

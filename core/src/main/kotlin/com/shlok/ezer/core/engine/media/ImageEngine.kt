@@ -13,7 +13,7 @@ import com.shlok.ezer.core.model.ImageCapabilities
 import com.shlok.ezer.core.model.ImageReference
 import com.shlok.ezer.core.model.ImageRequest
 import com.shlok.ezer.core.engine.model.takeWhole
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.tool.AgentTool

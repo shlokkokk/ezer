@@ -165,4 +165,28 @@ class SightOldNewTest {
         repeat(20_000) { val w = r.nextInt(0, 5000); val h = r.nextInt(0, 5000); assertEquals("$w $h", OldModelImage.scaled(w, h), ModelImage.scaled(w, h)) }
         assertEquals(OldModelImage.scaled(9000, 1), ModelImage.scaled(9000, 1))
     }
+
+    @Test fun aPictureNobodyCanReadIsNotAskedAbout() = runBlocking {
+        val broken = object : ImageOps by ops { override fun toJpeg(img: ByteArray, maxSide: Int, quality: Int): ByteArray { require(img.size > 4); return ops.toJpeg(img, maxSide, quality) } }
+        val bad = byteArrayOf(1, 2)
+        suspend fun told(images: List<ByteArray>, ask: suspend (FakeModel) -> String): String {
+            val m = FakeModel(ModelReply(listOf(Part.Text("A red button")), StopReason.EndTurn, null))
+            return runCatching { ask(m) }.fold({ it }, { "$it" }) + m.requests
+        }
+        for (images in listOf(emptyList(), listOf(bad), listOf(bad, bad), listOf(bad, lightBelow))) {
+            val before = told(images) { OldVision(it, broken).ask("S", "What is it", images) }
+            assertEquals(before, told(images) { VisionService(it, broken).ask("S", "What is it", images) })
+            assertEquals(images.isNotEmpty() && lightBelow !in images, "BadResponse" in before)
+        }
+    }
+
+    @Test fun anotherModelTakingOverIsToldToTheTask() = runBlocking {
+        val told = mutableListOf<String>()
+        val shared = OldVision(FakeModel(ModelError.Auth()), ops, listOf(FakeModel(ModelReply(listOf(Part.Text("Yes")), StopReason.EndTurn, null)))) { from, to, why ->
+            told += "${from.name} ${to.name} ${why::class.simpleName}"
+        }
+        assertEquals("Yes", VisionService.of(shared).ask("S", "Is it on", listOf(lightBelow)))
+        assertEquals(1, told.size)
+        assertTrue(told.single().endsWith("Auth"))
+    }
 }

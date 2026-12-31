@@ -18,7 +18,7 @@ import com.shlok.ezer.core.engine.run.RunInbox
 import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.engine.screen.map.ScreenMapRender
 import com.shlok.ezer.core.engine.screen.session.interfaces
-import com.shlok.ezer.core.learn.replay.RouteAnchors
+import com.shlok.ezer.core.engine.replay.Landmarks
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
@@ -164,7 +164,7 @@ internal class TaskTalk(private val loop: AgentLoop, private val inbox: RunInbox
     private suspend fun addScreenMap(app: String) {
         if (loop.screenMaps == null || !ctx.firstScreenMapAttempt(app)) return
         val graph = loop.screenMaps.load(app)?.takeIf { it.nodes.isNotEmpty() } ?: return
-        val now = tools.interfaces.peek()?.let { RouteAnchors.texts(it).toSet() }
+        val now = tools.interfaces.peek()?.let { Landmarks.of(it).toSet() }
         ScreenMapRender.renderMapFor(graph, now)?.let { history += ctx.screenMap(app, it) }
     }
 }

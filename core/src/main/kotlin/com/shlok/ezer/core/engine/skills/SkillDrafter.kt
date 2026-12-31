@@ -10,8 +10,8 @@ import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
-import com.shlok.ezer.core.net.jsonObjectOrNull
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.net.jsonObjectOrNull
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.safety.verify.AnswerSource
 import com.shlok.ezer.core.tool.ToolIndex

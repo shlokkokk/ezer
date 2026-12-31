@@ -3,8 +3,8 @@ package com.shlok.ezer.core.engine.mcpclient
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.CapabilityStatus
 import com.shlok.ezer.core.capability.PromptEnv
-import com.shlok.ezer.core.prompt.Prompts
-import com.shlok.ezer.core.screen.observation.Untrusted
+import com.shlok.ezer.core.engine.prompt.Prompts
+import com.shlok.ezer.core.engine.screen.Untrusted
 import com.shlok.ezer.core.tool.AgentTool
 
 /** Why a server or a tool could not be used, on one line. */

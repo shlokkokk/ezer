@@ -12,7 +12,7 @@ import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.CapabilityKey
 import com.shlok.ezer.core.capability.CapabilityStatus
 import com.shlok.ezer.core.capability.PromptEnv
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.tool.AgentTool
@@ -28,7 +28,7 @@ import com.shlok.ezer.core.tool.argStr
 import com.shlok.ezer.core.tool.int
 import com.shlok.ezer.core.tool.str
 import com.shlok.ezer.core.engine.trigger.callNumbers
-import com.shlok.ezer.core.trigger.normalizedCallNumber
+import com.shlok.ezer.core.engine.trigger.normalizedCallNumber
 import kotlinx.serialization.json.JsonObject
 
 internal class PhoneCallsEngineCapability(

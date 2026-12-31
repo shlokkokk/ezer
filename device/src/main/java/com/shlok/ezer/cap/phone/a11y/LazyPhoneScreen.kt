@@ -6,7 +6,7 @@ import com.shlok.ezer.core.engine.screen.access.AfterTaskMarks
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.AppCopy
 import com.shlok.ezer.core.screen.uistate.AppWait
-import com.shlok.ezer.core.screen.uistate.PressKeys
+import com.shlok.ezer.core.engine.screen.PressKeys
 import com.shlok.ezer.core.screen.uistate.ScreenEvent
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot

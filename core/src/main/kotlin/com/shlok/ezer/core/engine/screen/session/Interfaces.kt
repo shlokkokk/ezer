@@ -11,8 +11,8 @@ import com.shlok.ezer.core.engine.tool.SurfaceLayer
 import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.learn.replay.Anchors
 import com.shlok.ezer.core.learn.replay.Selector
-import com.shlok.ezer.core.net.UrlHost
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.net.UrlHost
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.run.record.PlaybackCapture
 import com.shlok.ezer.core.run.record.PlaybackMark
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot

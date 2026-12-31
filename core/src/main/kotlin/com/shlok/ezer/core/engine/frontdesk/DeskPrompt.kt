@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.frontdesk
 
-import com.shlok.ezer.core.prompt.PersonaPrompt
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.PersonaPrompt
+import com.shlok.ezer.core.engine.prompt.Prompts
 
 /** Who is talking: the name the user gave, and [layer], how they want to be talked to. */
 data class DeskPersona(val assistant: String = PersonaPrompt.DEFAULT_NICKNAME, val layer: String? = null)

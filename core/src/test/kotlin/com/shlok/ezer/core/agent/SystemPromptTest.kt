@@ -30,7 +30,7 @@ class SystemPromptTest {
     private fun rules() = SystemPrompt.identity() + "\n\n" + SystemPrompt.read("handover") + "\n\n" + SystemPrompt.read("phone")
     private fun flat() = rules().replace(Regex("\\s+"), " ")
     
-    private fun tool(name: String) = com.shlok.ezer.core.prompt.Prompts.read("tools/$name.md")
+    private fun tool(name: String) = com.shlok.ezer.core.engine.prompt.Prompts.read("tools/$name.md")
 
     @Test fun loadsIdentityAndPhoneRules() {
         val p = rules()
@@ -64,7 +64,7 @@ class SystemPromptTest {
 
     @Test fun generalLayersAreNotScreenCentric() {
         val general = listOf("system/identity.md", "system/principles.md", "capabilities/general.md")
-            .joinToString("\n") { com.shlok.ezer.core.prompt.Prompts.read(it) }
+            .joinToString("\n") { com.shlok.ezer.core.engine.prompt.Prompts.read(it) }
         val screenWords = Regex("(?i)\\bscreens?\\b|on-screen|screen reading")
         assertEquals(emptyList<String>(), screenWords.findAll(general).map { it.value }.toList())
     }

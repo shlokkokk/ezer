@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.tool
 
+import com.shlok.ezer.core.engine.root.RootRun
 import com.shlok.ezer.core.calls.PhoneCallPort
 import com.shlok.ezer.core.calls.PhoneCallTask
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
@@ -24,8 +25,8 @@ import com.shlok.ezer.core.model.TtsResponse
 import kotlinx.serialization.json.JsonObject
 
 internal fun allCapabilitiesDispatcher() = toolDispatcher(FakeScreen(), web = FakeWebPort(), sandbox = FakeSandbox(), workspace = { "w" }, audio = NoAudioPort, audioSaveEnabled = true, audioSpeakTool = true, transcribe = NoTranscribePort,
-            image = NoImagePort, imageSaveEnabled = true, video = NoVideoPort, videoGeneration = NoVideoGeneration, root = object : com.shlok.ezer.core.cap.root.RootPort {
-            override suspend fun run(command: String, timeoutMs: Long) = com.shlok.ezer.core.cap.root.RootRun.Unavailable
+            image = NoImagePort, imageSaveEnabled = true, video = NoVideoPort, videoGeneration = NoVideoGeneration, root = object : com.shlok.ezer.core.engine.root.RootPort {
+            override suspend fun run(command: String, timeoutMs: Long) = com.shlok.ezer.core.engine.root.RootRun.Unavailable
         }, deviceFiles = object : com.shlok.ezer.core.workspace.DeviceFilesPort {
             override suspend fun search(query: com.shlok.ezer.core.workspace.DeviceFileSearchQuery): com.shlok.ezer.core.workspace.DeviceFileSearchResult = error("read call reached device files")
             override suspend fun list(path: String?, cursor: String?, limit: Int): com.shlok.ezer.core.workspace.DeviceFilePage = error("read call reached device files")
@@ -36,7 +37,7 @@ internal fun allCapabilitiesDispatcher() = toolDispatcher(FakeScreen(), web = Fa
             override suspend fun answer(callId: String) = JsonObject(emptyMap())
             override suspend fun hangup(callId: String) = JsonObject(emptyMap())
             override suspend fun takeover() = JsonObject(emptyMap())
-        }, phoneData = object : com.shlok.ezer.core.cap.phonedata.PhoneDataPort {
+        }, phoneData = object : com.shlok.ezer.core.engine.phonedata.PhoneDataPort {
             override suspend fun read(kind: String, args: JsonObject): JsonObject = error("read call reached phone data")
             override suspend fun write(kind: String, args: JsonObject): JsonObject = error("read call reached phone data")
             override suspend fun sendSms(to: String, text: String, sim: String?): JsonObject = error("read call reached phone data")
@@ -45,9 +46,9 @@ internal fun allCapabilitiesDispatcher() = toolDispatcher(FakeScreen(), web = Fa
             override suspend fun index() = error("read call reached app actions")
             override suspend fun run(action: com.shlok.ezer.core.cap.appactions.AppAction, parameters: JsonObject) = error("read call reached app actions")
             override fun forget() = Unit
-        }, mediaImporter = com.shlok.ezer.core.cap.phonedata.MediaImporter { _, _ -> error("read call reached media import") }, channelOwner = object : com.shlok.ezer.core.cap.channel.ChannelOwnerPort {
+        }, mediaImporter = com.shlok.ezer.core.engine.phonedata.MediaImporter { _, _ -> error("read call reached media import") }, channelOwner = object : com.shlok.ezer.core.engine.channels.ChannelOwnerPort {
             override fun channels() = emptyList<String>()
-            override suspend fun send(text: String, channel: String?) = com.shlok.ezer.core.cap.channel.ChannelOwnerResult(com.shlok.ezer.core.cap.channel.ChannelOwnerResult.Status.Unavailable)
+            override suspend fun send(text: String, channel: String?) = com.shlok.ezer.core.engine.channels.ChannelOwnerResult(com.shlok.ezer.core.engine.channels.ChannelOwnerResult.Status.Unavailable)
         }, miniapps = NoMiniApps)
 
 private object NoVideoPort : com.shlok.ezer.core.media.VideoPort {

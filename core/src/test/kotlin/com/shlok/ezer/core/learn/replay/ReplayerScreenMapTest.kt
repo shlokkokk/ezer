@@ -1,5 +1,8 @@
 package com.shlok.ezer.core.learn.replay
 
+import com.shlok.ezer.core.engine.replay.ReplayOutcome
+import com.shlok.ezer.core.engine.replay.RouteChoice
+
 import com.shlok.ezer.core.engine.replay.Replayer
 import com.shlok.ezer.core.engine.action.ActionExecutor
 import com.shlok.ezer.core.engine.action.ActionRecorder
@@ -49,5 +52,21 @@ class ReplayerScreenMapTest {
         assertNotNull(d.screenMap)
         assertTrue(d.screenMap!!.contains("Settings"))
         assertTrue(d.screenMap!!.contains("From this screen you can go"))
+    }
+
+    @Test fun aPageThatIsStillComingUpGetsASecondLook() = runTest {
+        suspend fun outcome(early: Int): ReplayOutcome {
+            val notes = Notes.screen()
+            var looks = 0
+            val slow = object : ScreenPort by notes {
+                override suspend fun tapRef(ref: String, snapshotId: String) = notes.tapRef(ref, snapshotId).also { looks = 0 }
+                override suspend fun peek() = notes.peek().let { now ->
+                    if (notes.page == "editor" && looks++ < early) now.copy(elements = listOf(ui("@e1", "text", "Settings", listOf(0, 0, 999, 60), clickable = false))) else now
+                }
+            }
+            return replayer(slow).run(RouteChoice(Notes.route(), listOf("the weather is nice today")))
+        }
+        assertEquals(ReplayOutcome.Completed(3), outcome(early = 2))
+        assertTrue(outcome(early = 9) is ReplayOutcome.Diverged)
     }
 }

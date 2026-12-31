@@ -20,7 +20,7 @@ import com.shlok.ezer.core.engine.web.WebTabCrashed
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.AppCopy
 import com.shlok.ezer.core.screen.uistate.AppWait
-import com.shlok.ezer.core.screen.uistate.KeyCombo
+import com.shlok.ezer.core.engine.screen.KeyCombo
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.SystemAction
 import com.shlok.ezer.core.screen.uistate.SystemActionResult

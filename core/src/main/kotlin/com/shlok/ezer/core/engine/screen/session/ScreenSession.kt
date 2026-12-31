@@ -26,7 +26,7 @@ import com.shlok.ezer.core.engine.screen.visual.Recall
 import com.shlok.ezer.core.engine.screen.visual.Shots
 import com.shlok.ezer.core.engine.tool.StepTimer
 import com.shlok.ezer.core.engine.tool.Glance
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.screen.observation.Look
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.uistate.OpenedElsewhere

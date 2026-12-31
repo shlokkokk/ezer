@@ -4,7 +4,7 @@ import com.shlok.ezer.core.engine.screen.Untrusted
 import com.shlok.ezer.core.miniapp.MiniAppEntry
 import com.shlok.ezer.core.miniapp.MiniAppManifest
 import com.shlok.ezer.core.miniapp.Suggestion
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Prompts
 import kotlinx.serialization.json.JsonPrimitive
 
 /** Ideas for what a mini app could do next, drafted when something about its use stands out. */

@@ -10,7 +10,7 @@ import com.shlok.ezer.core.engine.screen.session.screen
 import com.shlok.ezer.core.engine.screen.session.session
 import com.shlok.ezer.core.engine.screen.sight.LocateResult
 import com.shlok.ezer.core.engine.screen.sight.ScreenUnavailable
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.screen.uistate.ScreenFamily
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.tool.Args

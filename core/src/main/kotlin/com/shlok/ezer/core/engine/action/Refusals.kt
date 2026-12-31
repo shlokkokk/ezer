@@ -6,7 +6,7 @@ import com.shlok.ezer.core.engine.run.ManualControl
 import com.shlok.ezer.core.engine.tool.error
 import com.shlok.ezer.core.person.Outside
 import com.shlok.ezer.core.person.PersonVerdict
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.safety.gate.Irreversible
 import com.shlok.ezer.core.safety.gate.TargetAppRestoreFailed

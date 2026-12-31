@@ -4,7 +4,7 @@ import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.observation.Trust
-import com.shlok.ezer.core.screen.observation.Untrusted
+import com.shlok.ezer.core.engine.screen.Untrusted
 import com.shlok.ezer.core.tool.ToolExecution
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonObject

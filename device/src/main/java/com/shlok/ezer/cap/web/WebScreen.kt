@@ -57,9 +57,9 @@ import com.shlok.ezer.core.engine.web.cdp.typeText
 import com.shlok.ezer.core.engine.web.cdp.viewportCssWidth
 import com.shlok.ezer.core.engine.web.cdp.wheelInPlace
 import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.screen.uistate.CdpKeys
-import com.shlok.ezer.core.screen.uistate.ElementLocator
-import com.shlok.ezer.core.screen.uistate.KeyCombo
+import com.shlok.ezer.core.engine.screen.CdpKeys
+import com.shlok.ezer.core.engine.screen.ElementLocator
+import com.shlok.ezer.core.engine.screen.KeyCombo
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.screen.uistate.Verification

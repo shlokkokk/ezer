@@ -2,7 +2,7 @@ package com.shlok.ezer.core.screen.uistate
 
 import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.Verb
 import com.shlok.ezer.core.tool.execute

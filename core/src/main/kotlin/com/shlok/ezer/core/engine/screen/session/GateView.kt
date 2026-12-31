@@ -2,7 +2,7 @@ package com.shlok.ezer.core.engine.screen.session
 
 import com.shlok.ezer.core.engine.screen.Resolved
 import com.shlok.ezer.core.learn.replay.Anchors
-import com.shlok.ezer.core.learn.replay.RouteAnchors
+import com.shlok.ezer.core.engine.replay.Landmarks
 import com.shlok.ezer.core.learn.replay.Selector
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
@@ -64,12 +64,12 @@ internal class GateView {
         return session.locatedInfo[ref]?.takeIf { !it.unverified }?.seen
     }
 
-    fun anchorsAfter(s: ScreenSnapshot): Anchors? = capture?.let { RouteAnchors.after(it.snapshot, s) }
+    fun anchorsAfter(s: ScreenSnapshot): Anchors? = capture?.let { Landmarks.after(it.snapshot, s) }
 
     fun captureTarget(session: ScreenSession, verb: Verb, args: JsonObject): Capture {
         val s = snapshotFor(session, args)
         val e = s?.let { element(it, verb, gateArgs(session, verb, args)) }
-        return Capture(if (s != null && e != null) RouteAnchors.selector(s, e) else null, (s ?: session.lastSnapshot).let { RouteAnchors.before(it, e) }, s ?: session.lastSnapshot)
+        return Capture(if (s != null && e != null) Landmarks.selector(s, e) else null, (s ?: session.lastSnapshot).let { Landmarks.before(it, e) }, s ?: session.lastSnapshot)
     }
 
     private fun element(s: ScreenSnapshot, verb: Verb, args: JsonObject): UiElement? {
@@ -78,7 +78,7 @@ internal class GateView {
         fun n(key: String) = (args[key] as? JsonPrimitive)?.intOrNull
         val x = n("x")
         val y = n("y")
-        return if (verb == Verb.Tap && x != null && y != null) RouteAnchors.elementAt(s, x, y) else null
+        return if (verb == Verb.Tap && x != null && y != null) Landmarks.at(s, x, y) else null
     }
 
     private fun refOf(args: JsonObject): Pair<String, String>? = args.argStr("ref")?.let { ref -> args.argStr("snapshotId")?.let { ref to it } }

@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.engine.replay.RouteStore
 import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.engine.agent.loop.RouteReplay
 import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
@@ -10,8 +11,7 @@ import com.shlok.ezer.core.learn.replay.Events
 import com.shlok.ezer.core.learn.replay.MemRoutes
 import com.shlok.ezer.core.learn.replay.Notes
 import com.shlok.ezer.core.learn.replay.PagedScreen
-import com.shlok.ezer.core.learn.replay.ROUTE_DISABLED_STATE
-import com.shlok.ezer.core.learn.replay.RouteMatcher
+import com.shlok.ezer.core.engine.replay.RouteMatcher
 import com.shlok.ezer.core.learn.replay.ui
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
@@ -166,10 +166,10 @@ class AgentLoopReplayTest {
         assertFalse(r1.disabled)
         assertEquals(0, r1.consecutiveMisses)
         assertEquals(limit - 1, r1.consecutiveBlocked)
-        assertTrue(runs.all { r -> r.sink.all.none { it is RunEvent.State && it.name == ROUTE_DISABLED_STATE } })
+        assertTrue(runs.all { r -> r.sink.all.none { it is RunEvent.State && it.name == RouteStore.SWITCHED_OFF } })
         val last = run(screen = busy(), store = store)
         assertTrue(store.m["r1"]!!.disabled)
-        assertEquals(listOf("r1"), last.sink.all.filterIsInstance<RunEvent.State>().filter { it.name == ROUTE_DISABLED_STATE }.map { it.detail })
+        assertEquals(listOf("r1"), last.sink.all.filterIsInstance<RunEvent.State>().filter { it.name == RouteStore.SWITCHED_OFF }.map { it.detail })
     }
 
     @Test fun blockedCountResetsWhenReplayGetsPast() {
@@ -187,9 +187,9 @@ class AgentLoopReplayTest {
         val store = MemRoutes(Notes.route())
         fun broken() = Notes.screen().apply { pages["home"] = listOf(ui("@e4", "text", "Please sign in first", listOf(0, 0, 999, 60), clickable = false)) }
         val first = run(screen = broken(), store = store)
-        assertTrue(first.sink.all.none { it is RunEvent.State && it.name == ROUTE_DISABLED_STATE })
+        assertTrue(first.sink.all.none { it is RunEvent.State && it.name == RouteStore.SWITCHED_OFF })
         val second = run(screen = broken(), store = store)
-        val noted = second.sink.all.filterIsInstance<RunEvent.State>().filter { it.name == ROUTE_DISABLED_STATE }
+        val noted = second.sink.all.filterIsInstance<RunEvent.State>().filter { it.name == RouteStore.SWITCHED_OFF }
         assertEquals(listOf("r1"), noted.map { it.detail })
     }
 

@@ -5,7 +5,7 @@ import com.shlok.ezer.core.engine.tool.Leaves
 import com.shlok.ezer.core.engine.tool.RunningCall
 import com.shlok.ezer.core.engine.tool.ToolArgs
 import com.shlok.ezer.core.engine.model.takeWhole
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.run.Attendance
 import com.shlok.ezer.core.run.ChildPhase
 import com.shlok.ezer.core.run.ChildRunHost
@@ -17,7 +17,7 @@ import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.observation.Trust
 import com.shlok.ezer.core.engine.run.record.Redactor
-import com.shlok.ezer.core.screen.observation.Untrusted
+import com.shlok.ezer.core.engine.screen.Untrusted
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.Verb

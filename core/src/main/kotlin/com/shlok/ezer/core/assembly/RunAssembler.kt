@@ -30,7 +30,7 @@ internal class RunAssembler(private val providers: List<CapabilityProvider>) {
             it.capability == "web" && it.verb == Verb.Navigate }
         return ToolDispatcher(capabilities, general + capabilityTools,
             listOf(CoreSections) + capabilities, config, { ctx -> capabilities.mapNotNull { it.surface }.takeIf { it.isNotEmpty() }?.let {
-                val sight = config.vision?.let { v -> com.shlok.ezer.core.engine.screen.sight.VisionService(v.chain, v.ops) }
+                val sight = config.vision?.let { v -> com.shlok.ezer.core.engine.screen.sight.VisionService.of(v) }
                 Interfaces.attach(ctx, it, stableRefs, sight)
             } ?: NoSurfaces },
             formerPrefix, renamed, retired, moved,

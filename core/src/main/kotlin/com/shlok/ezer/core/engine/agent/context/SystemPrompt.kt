@@ -5,8 +5,8 @@ import com.shlok.ezer.core.capability.PromptEnv
 import com.shlok.ezer.core.capability.PromptSections
 import com.shlok.ezer.core.engine.action.ApprovalPolicy
 import com.shlok.ezer.core.engine.agent.batch.DO_STEPS_TOOL
-import com.shlok.ezer.core.prompt.PersonaPrompt
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.PersonaPrompt
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.run.RunProvenance
 
 /** Puts the system prompt together: who Ezer is, how it speaks, what it may do and how its tools are used. */

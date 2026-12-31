@@ -10,7 +10,7 @@ import com.shlok.ezer.core.engine.skills.PersonalSkill
 import com.shlok.ezer.core.engine.skills.PersonalSkills
 import com.shlok.ezer.core.engine.skills.SkillDrafter
 import com.shlok.ezer.core.engine.skills.SkillStatus
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.engine.memory.UserUtterances
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolExecution

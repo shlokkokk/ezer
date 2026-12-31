@@ -5,7 +5,7 @@ import com.shlok.ezer.core.engine.agent.context.SystemPrompt
 import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.engine.web.FakeWebPort
-import com.shlok.ezer.core.prompt.PromptVersion
+import com.shlok.ezer.core.engine.prompt.PromptVersion
 import com.shlok.ezer.core.testing.fakeModel
 import com.shlok.ezer.core.tool.FakeScreen
 import kotlinx.coroutines.test.runTest

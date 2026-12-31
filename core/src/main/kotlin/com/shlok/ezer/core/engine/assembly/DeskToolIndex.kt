@@ -3,7 +3,7 @@ package com.shlok.ezer.core.engine.assembly
 import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.engine.tool.Door
 import com.shlok.ezer.core.engine.tool.EngineTool
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.tool.AgentTool
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map

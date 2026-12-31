@@ -10,7 +10,7 @@ import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
 import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.general.RequestConfirmation
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.run.Attendance
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.DeliveryState

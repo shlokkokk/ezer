@@ -6,8 +6,8 @@ import com.shlok.ezer.core.engine.web.number
 import com.shlok.ezer.core.engine.web.obj
 import com.shlok.ezer.core.engine.web.text
 import com.shlok.ezer.core.engine.web.whole
-import com.shlok.ezer.core.screen.uistate.CdpKeys
-import com.shlok.ezer.core.screen.uistate.KeyCombo
+import com.shlok.ezer.core.engine.screen.CdpKeys
+import com.shlok.ezer.core.engine.screen.KeyCombo
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject

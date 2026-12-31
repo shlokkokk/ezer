@@ -2,7 +2,8 @@ package com.shlok.ezer.core.engine.agent
 
 import com.shlok.ezer.core.action.OutwardPacing as OldPacing
 import com.shlok.ezer.core.engine.action.OutwardPacing
-import com.shlok.ezer.core.cap.phone.AppPacing
+import com.shlok.ezer.core.engine.phone.AppPacing
+import com.shlok.ezer.core.cap.phone.AppPacing as FormerPacing
 import com.shlok.ezer.core.person.Chosen
 import com.shlok.ezer.core.person.Person
 import com.shlok.ezer.core.person.PeoplePort
@@ -281,7 +282,7 @@ class WholeLifeOldNewTest {
                 modelFallbacks = more, personaLabel = s.label, zone = java.time.ZoneOffset.UTC, outwardPacing = if (s.human) OutwardPacing.human(Random(seed)) else OutwardPacing.Off, stages = TaskStages(changed).takeIf { s.stages })
             states = loop.state; run = { loop.run(spec, inbox) }
         } else {
-            val tools = toolDispatcher(phone, visionEnabled = s.vision, runSpec = spec, utterances = UserUtterances().takeIf { s.known }, people = People(diary).takeIf { s.known }, appPacing = { if (s.human) STEADY else AppPacing.Off })
+            val tools = toolDispatcher(phone, visionEnabled = s.vision, runSpec = spec, utterances = UserUtterances().takeIf { s.known }, people = People(diary).takeIf { s.known }, appPacing = { if (s.human) FORMER_STEADY else FormerPacing.Off })
             val loop = OldLoop(main, tools, "BASE", s.steps, gate, sink = sink, installedApps = { s.apps }, verifier = judge, approvals = approvals, selfPackage = "com.me", flags = OldFlags(f[0], f[1], f[2], f[3], f[4] || s.light, f[5], f[6]), clock = now,
                 router = light?.let { OldRouter(main, it) }, stagePlanner = Judge(life).takeIf { s.stages }, retry = OldRetry(jitter = { 1.0 }), beforeAccept = last, deskNote = s.note, streamReplies = s.stream, reviewFinalAnswer = s.review,
                 modelFallbacks = more, personaLabel = s.label, zone = java.time.ZoneOffset.UTC, outwardPacing = if (s.human) OldPacing.human(Random(seed)) else OldPacing.Off, stages = OldStages(changed).takeIf { s.stages })
@@ -326,6 +327,7 @@ class WholeLifeOldNewTest {
         val ANY_ORDER = Regex(",\"executed\":false|,\"package\":\"com.shop\"")
         /** The assembler takes its own dice, so there is nothing to roll. */
         val STEADY = AppPacing.Limits(sameScreenMs = 700L..700L, newScreenMs = 1_500L..1_500L, pauseChance = 0.0).let { AppPacing.human(Random(1), it, it) }
+        val FORMER_STEADY = FormerPacing.Limits(sameScreenMs = 700L..700L, newScreenMs = 1_500L..1_500L, pauseChance = 0.0).let { FormerPacing.human(Random(1), it, it) }
         /** Pauses count from the clock of the machine, so they are a little longer or shorter each time. */
         val PACED = Regex("\\b(at|atMs|repliedAtMs|latencyMs|durationMs|waitMs|pacedMs|paceMs)[ =][0-9]+")
         val REAL_TIME = Regex("(atMs=1[0-9]{12}|age=[0-9]+ms|timing=null|timing=StepTiming\\(.*?\\))")

@@ -27,7 +27,7 @@ import com.shlok.ezer.EnglishUi
 import com.shlok.ezer.capsule.CapsuleMode
 import com.shlok.ezer.capsule.ui.CapsuleScreen
 import com.shlok.ezer.contracts.AccessibilityState
-import com.shlok.ezer.core.cap.phone.OperatingPace
+import com.shlok.ezer.core.engine.phone.OperatingPace
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.core.device.shell.HelperRestart
 import com.shlok.ezer.core.device.shell.ShizukuPlatformState

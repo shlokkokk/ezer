@@ -7,7 +7,7 @@ import com.shlok.ezer.core.engine.screen.session.screen
 import com.shlok.ezer.core.engine.screen.session.session
 import com.shlok.ezer.core.engine.tool.LinkRules
 import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.uistate.ActionResult

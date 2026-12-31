@@ -5,7 +5,7 @@ import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 

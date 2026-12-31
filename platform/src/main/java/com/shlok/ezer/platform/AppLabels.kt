@@ -9,7 +9,7 @@ import android.os.Process
 import android.os.UserHandle
 import android.os.UserManager
 import androidx.core.content.ContextCompat
-import com.shlok.ezer.core.cap.root.ROOT_CONFIRM_APP
+import com.shlok.ezer.core.engine.root.ROOT_CONFIRM_APP
 import com.shlok.ezer.diag.traceSection
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean

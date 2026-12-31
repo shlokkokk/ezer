@@ -1,12 +1,12 @@
 package com.shlok.ezer.core.engine.web
 
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.GateTarget
 import com.shlok.ezer.core.safety.gate.IrrevAction
-import com.shlok.ezer.core.screen.uistate.CdpKeys
-import com.shlok.ezer.core.screen.uistate.KeyCombo
-import com.shlok.ezer.core.screen.uistate.KeyModifier
+import com.shlok.ezer.core.engine.screen.CdpKeys
+import com.shlok.ezer.core.engine.screen.KeyCombo
+import com.shlok.ezer.core.engine.screen.KeyModifier
 import com.shlok.ezer.core.engine.screen.Resolved
 import com.shlok.ezer.core.engine.screen.session.action
 import com.shlok.ezer.core.engine.screen.session.lastOrSnapshot

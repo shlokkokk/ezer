@@ -13,7 +13,7 @@ import com.shlok.ezer.core.engine.memory.MemoryContext
 import com.shlok.ezer.core.engine.memory.MemoryStatus
 import com.shlok.ezer.core.engine.memory.UserUtterances
 import com.shlok.ezer.core.engine.miniapp.PageValues
-import com.shlok.ezer.core.engine.model.count
+import com.shlok.ezer.core.agent.count
 import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.engine.run.ManualControl
 import com.shlok.ezer.core.engine.safety.verify.Evidence
@@ -25,7 +25,7 @@ import com.shlok.ezer.core.person.Given
 import com.shlok.ezer.core.person.OutsideGuard
 import com.shlok.ezer.core.person.Person
 import com.shlok.ezer.core.person.PersonGuard
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.GateTarget
 import com.shlok.ezer.core.safety.gate.SecretText
@@ -35,7 +35,7 @@ import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.observation.Place
 import com.shlok.ezer.core.screen.observation.Trust
-import com.shlok.ezer.core.screen.vision.ModelImage
+import com.shlok.ezer.core.engine.screen.sight.ModelImage
 import com.shlok.ezer.core.screen.vision.VisionService
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.EvidenceLog

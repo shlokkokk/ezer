@@ -8,7 +8,7 @@ import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.TtsError
 import com.shlok.ezer.core.model.VideoModelError
 import com.shlok.ezer.core.engine.model.takeWhole
-import com.shlok.ezer.core.net.neverSent
+import com.shlok.ezer.core.engine.model.neverSent
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.fail
 import kotlinx.serialization.json.JsonPrimitive

@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.knowledge
 
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 
 class KnowledgeStore(
     private val bundled: List<KnowledgeEntry>,

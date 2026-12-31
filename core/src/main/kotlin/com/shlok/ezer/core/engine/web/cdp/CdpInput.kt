@@ -2,9 +2,9 @@ package com.shlok.ezer.core.engine.web.cdp
 
 import com.shlok.ezer.core.engine.web.number
 import com.shlok.ezer.core.engine.web.obj
-import com.shlok.ezer.core.screen.uistate.CdpKeys
-import com.shlok.ezer.core.screen.uistate.KeyCombo
-import com.shlok.ezer.core.screen.uistate.KeyModifier
+import com.shlok.ezer.core.engine.screen.CdpKeys
+import com.shlok.ezer.core.engine.screen.KeyCombo
+import com.shlok.ezer.core.engine.screen.KeyModifier
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable

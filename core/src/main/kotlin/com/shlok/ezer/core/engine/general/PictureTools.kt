@@ -9,13 +9,13 @@ import com.shlok.ezer.core.engine.screen.user.UserScreen
 import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
 import com.shlok.ezer.core.engine.screen.user.UserScreenPrompt
 import com.shlok.ezer.core.engine.tool.failed
-import com.shlok.ezer.core.prompt.Feedback
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.observation.Place
 import com.shlok.ezer.core.screen.observation.Trust
-import com.shlok.ezer.core.screen.observation.Untrusted
+import com.shlok.ezer.core.engine.screen.Untrusted
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.Concurrency

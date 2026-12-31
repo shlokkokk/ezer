@@ -1,5 +1,11 @@
 package com.shlok.ezer.core.learn.replay
 
+import com.shlok.ezer.core.engine.replay.Landmarks
+import com.shlok.ezer.core.engine.replay.RouteRecorder
+import com.shlok.ezer.core.engine.replay.RouteStore
+import com.shlok.ezer.core.engine.replay.Slots
+import com.shlok.ezer.core.engine.replay.sameRequest
+
 import com.shlok.ezer.core.miniapp.PageValues
 import com.shlok.ezer.core.run.record.RunEvent
 import kotlinx.serialization.json.Json
@@ -116,7 +122,7 @@ class RouteRecorderTest {
     }
 
     @Test fun tooManyStepsMeansNoRoute() {
-        val many = (1..MAX_ROUTE_STEPS).map { target(3, "phone_back", "{}", callId = "b$it") }.toTypedArray()
+        val many = (1..RouteStore.MAX_STEPS).map { target(3, "phone_back", "{}", callId = "b$it") }.toTypedArray()
         assertNull(RouteRecorder.record(goal, run(*many), 1, TOOLS))
     }
 
@@ -156,8 +162,8 @@ class RouteRecorderTest {
         val tap = RouteRecorder.record(goal, events, 1, TOOLS)!!.steps[1]
         assertEquals(listOf("Notes"), tap.before.texts)
         assertEquals(listOf("New note"), tap.after.texts)
-        assertTrue(RouteAnchors.stable("All notes"))
-        for (s in listOf("12:30", "¥25", "2026-10-23", "", "ABCDEFGHIJKLMNOPQRSTUVWXY")) assertFalse(s, RouteAnchors.stable(s))
+        assertTrue(Landmarks.lasting("All notes"))
+        for (s in listOf("12:30", "¥25", "2026-10-23", "", "ABCDEFGHIJKLMNOPQRSTUVWXY")) assertFalse(s, Landmarks.lasting(s))
     }
 
     @Test fun noEffectiveStepMeansNoRoute() {
@@ -178,7 +184,7 @@ class RouteRecorderTest {
         val asked = "Write in Notes: " + PageValues.mark("the weather is nice today")
         val r = RouteRecorder.record(asked, run(goal = asked), 1, TOOLS)!!
         assertEquals("Write in Notes: {1}", r.template)
-        assertEquals(listOf("it rains tomorrow"), RouteSlots.extract(r, "Write in Notes: it rains tomorrow"))
+        assertEquals(listOf("it rains tomorrow"), Slots.read(r, "Write in Notes: it rains tomorrow"))
     }
 
     
@@ -186,7 +192,17 @@ class RouteRecorderTest {
         val asked = PageValues.mark("Page title") + "Write in Notes: " + PageValues.mark("the weather is nice today")
         val r = RouteRecorder.record(asked, run(goal = asked), 1, TOOLS)!!
         assertEquals(PageValues.mark("Page title") + "Write in Notes: {1}", r.template)
-        assertEquals(listOf("it rains tomorrow"), RouteSlots.extract(r, "Page titleWrite in Notes: it rains tomorrow"))
-        assertTrue(sameTemplate(r, r.copy(template = "Page titleWrite in Notes: {1}")))
+        assertEquals(listOf("it rains tomorrow"), Slots.read(r, "Page titleWrite in Notes: it rains tomorrow"))
+        assertTrue(sameRequest(r, r.copy(template = "Page titleWrite in Notes: {1}")))
+    }
+
+    @Test fun valuesThatShareAPieceOfTheRequestMakeNoRoute() {
+        val asked = "Open Notes and write red shoes today"
+        fun events(second: String) = run(
+            target(3, "phone_type_text", """{"text":"$second"}""", field, before = editor),
+            result(3, "phone_type_text", """{"ok":true,"secret":false,"verification":"match"}"""), typed = "red shoes", goal = asked,
+        )
+        assertNull(RouteRecorder.record(asked, events("shoes today"), 0, TOOLS))
+        assertEquals("Open Notes and write {2} {1}", RouteRecorder.record(asked, events("today"), 0, TOOLS)!!.template)
     }
 }

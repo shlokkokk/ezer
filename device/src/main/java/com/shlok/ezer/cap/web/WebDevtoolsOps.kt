@@ -9,9 +9,9 @@ import com.shlok.ezer.core.engine.web.cdp.InputTrack
 import com.shlok.ezer.core.engine.web.cdp.input
 import com.shlok.ezer.core.engine.web.cdp.mouseClick
 import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.screen.uistate.Relocation
+import com.shlok.ezer.core.engine.screen.Relocation
 import com.shlok.ezer.core.screen.uistate.UiElement
-import com.shlok.ezer.core.screen.uistate.relocate
+import com.shlok.ezer.core.engine.screen.relocate
 import com.shlok.ezer.core.engine.web.DEVTOOLS_UNAVAILABLE
 import com.shlok.ezer.core.engine.web.ElementProbe
 import com.shlok.ezer.core.engine.web.WebPoint

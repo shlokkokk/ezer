@@ -1,6 +1,6 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.prompt.PersonaPrompt
+import com.shlok.ezer.core.engine.prompt.PersonaPrompt
 import com.shlok.ezer.core.prompt.PersonaStyle
 import com.shlok.ezer.core.engine.workspace.DamagedFiles
 import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles

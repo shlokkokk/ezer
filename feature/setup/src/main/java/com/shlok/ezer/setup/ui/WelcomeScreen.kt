@@ -41,7 +41,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.contracts.Onboarding
 import com.shlok.ezer.contracts.OnboardingStep
-import com.shlok.ezer.core.prompt.PersonaPrompt
+import com.shlok.ezer.core.engine.prompt.PersonaPrompt
 import com.shlok.ezer.settings.PersonaStore
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.setup

@@ -12,7 +12,7 @@ class VisionService(
     private val model: ChatModel,
     val ops: ImageOps,
     private val fallbacks: List<ChatModel> = emptyList(),
-    private val onModelSwitch: ((from: ChatModel, to: ChatModel, error: ModelError) -> Unit)? = null,
+    val onModelSwitch: ((from: ChatModel, to: ChatModel, error: ModelError) -> Unit)? = null,
 ) {
     
     constructor(

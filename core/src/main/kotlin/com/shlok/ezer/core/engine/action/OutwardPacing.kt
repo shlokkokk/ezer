@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.action
 
-import com.shlok.ezer.core.net.UrlHost
+import com.shlok.ezer.core.engine.net.UrlHost
 import kotlin.random.Random
 
 /**

@@ -2,7 +2,7 @@ package com.shlok.ezer.core.engine.frontdesk
 
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.engine.agent.talk.UserWords
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

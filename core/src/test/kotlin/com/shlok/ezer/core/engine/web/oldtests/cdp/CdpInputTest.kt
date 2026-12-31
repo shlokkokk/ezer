@@ -21,10 +21,10 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.screen.uistate.CdpKey
-import com.shlok.ezer.core.screen.uistate.CdpKeys
-import com.shlok.ezer.core.screen.uistate.KeyCombo
-import com.shlok.ezer.core.screen.uistate.KeyModifier
+import com.shlok.ezer.core.engine.screen.CdpKey
+import com.shlok.ezer.core.engine.screen.CdpKeys
+import com.shlok.ezer.core.engine.screen.KeyCombo
+import com.shlok.ezer.core.engine.screen.KeyModifier
 
 class CdpInputTest {
     private fun test(block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit) = runBlocking { withTimeout(30_000) { block() } }

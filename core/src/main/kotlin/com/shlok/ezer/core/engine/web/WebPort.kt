@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.web
 
 import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.screen.uistate.KeyCombo
+import com.shlok.ezer.core.engine.screen.KeyCombo
 import com.shlok.ezer.core.screen.uistate.PageDialog
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import kotlinx.serialization.json.JsonObject

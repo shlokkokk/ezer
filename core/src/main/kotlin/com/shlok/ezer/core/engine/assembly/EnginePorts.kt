@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.engine.assembly
 
-import com.shlok.ezer.core.cap.channel.ChannelOwnerPort
-import com.shlok.ezer.core.cap.phone.AppPacing
-import com.shlok.ezer.core.cap.phonedata.PhoneDataPort
-import com.shlok.ezer.core.cap.root.RootPort
-import com.shlok.ezer.core.cap.root.RootRun
+import com.shlok.ezer.core.engine.channels.ChannelOwnerPort
+import com.shlok.ezer.core.engine.phone.AppPacing
+import com.shlok.ezer.core.engine.phonedata.PhoneDataPort
+import com.shlok.ezer.core.engine.root.RootPort
+import com.shlok.ezer.core.engine.root.RootRun
 import kotlin.random.Random
 import kotlinx.serialization.json.JsonObject
 import com.shlok.ezer.core.engine.channels.ChannelOwnerPort as EngineChannelPort

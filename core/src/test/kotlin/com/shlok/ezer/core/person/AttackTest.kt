@@ -5,7 +5,7 @@ import com.shlok.ezer.core.action.ApprovalSettings
 import com.shlok.ezer.core.action.ConfirmChoice
 import com.shlok.ezer.core.agent.FakeModel
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.cap.phonedata.PhoneDataPort
+import com.shlok.ezer.core.engine.phonedata.PhoneDataPort
 import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.memory.UserUtterances

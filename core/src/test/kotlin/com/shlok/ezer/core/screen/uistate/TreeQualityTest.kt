@@ -2,7 +2,7 @@ package com.shlok.ezer.core.screen.uistate
 
 import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.screen.vision.JvmTestImageOps
 import com.shlok.ezer.core.screen.vision.VisionService
 import com.shlok.ezer.core.screen.vision.says

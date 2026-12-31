@@ -5,7 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.cap.phone.display.AgentDisplay
 import com.shlok.ezer.core.cap.phone.SplashAd
-import com.shlok.ezer.core.cap.phone.SplashAdSkipper
+import com.shlok.ezer.core.engine.phone.SplashAdSkipper
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertTrue
@@ -40,7 +40,7 @@ class SplashAdDeviceTest {
             val t0 = System.currentTimeMillis()
             val opened = agent.screen.openApp(pkg, cold = true)
             val t1 = System.currentTimeMillis()
-            val taps = SplashAdSkipper.run(agent.screen, pkg) { println("SplashPoll $pkg $it") }.tapped
+            val taps = SplashAdSkipper.run(agent.screen, pkg, log = { println("SplashPoll $pkg $it") }).tapped
             val t2 = System.currentTimeMillis()
             val late = mutableListOf<String>()
             SplashAdSkipper.watch(this, agent.screen, pkg) { late += "$it at ${System.currentTimeMillis() - t1}" }.join()
@@ -66,7 +66,7 @@ class SplashAdDeviceTest {
                 kotlinx.coroutines.delay(500)
                 val t0 = System.currentTimeMillis()
                 agent.screen.openApp(pkg, cold = true)
-                val r = if (skip) SplashAdSkipper.run(agent.screen, pkg) { println("SplashPoll $pkg $it") } else null
+                val r = if (skip) SplashAdSkipper.run(agent.screen, pkg, log = { println("SplashPoll $pkg $it") }) else null
                 val taps = r?.tapped?.size ?: 0
                 agent.screen.waitStable(1_500)
                 val s = agent.screen.snapshot()

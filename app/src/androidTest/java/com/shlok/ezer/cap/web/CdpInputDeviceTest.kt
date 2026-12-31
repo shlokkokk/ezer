@@ -5,7 +5,7 @@ import android.view.WindowManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.webkit.WebViewAssetLoader
-import com.shlok.ezer.core.screen.uistate.CdpKeys
+import com.shlok.ezer.core.engine.screen.CdpKeys
 import com.shlok.ezer.core.engine.web.cdp.CdpSession
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot

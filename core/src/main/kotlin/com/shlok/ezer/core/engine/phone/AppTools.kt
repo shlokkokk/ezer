@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.phone
 
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.uistate.APP_IN_USE_BY_OTHER_TASK

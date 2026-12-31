@@ -3,7 +3,7 @@ package com.shlok.ezer.core.engine.phonedata
 import com.shlok.ezer.core.action.ActionRisk
 import com.shlok.ezer.core.action.AskWords
 import com.shlok.ezer.core.action.Risk as ApprovalRisk
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.tool.AgentTool

@@ -9,7 +9,7 @@ import com.shlok.ezer.core.engine.agent.talk.AttachedPage
 import com.shlok.ezer.core.engine.screen.IdleScroll
 import com.shlok.ezer.core.engine.screen.PlacePace
 import com.shlok.ezer.core.engine.screen.session.sessions
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.screen.observation.Look
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation

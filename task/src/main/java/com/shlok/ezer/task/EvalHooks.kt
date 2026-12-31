@@ -3,7 +3,7 @@ package com.shlok.ezer.task
 import androidx.webkit.WebViewAssetLoader
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
-import com.shlok.ezer.core.cap.phone.OperatingPace
+import com.shlok.ezer.core.engine.phone.OperatingPace
 
 class EvalHooks {
     

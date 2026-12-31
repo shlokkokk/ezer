@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.phone
 
-import com.shlok.ezer.core.screen.observation.Untrusted
+import com.shlok.ezer.core.engine.screen.Untrusted
 import com.shlok.ezer.core.screen.uistate.ScreenEvent
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiTreeNode

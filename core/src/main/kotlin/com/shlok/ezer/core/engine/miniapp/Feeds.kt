@@ -11,8 +11,8 @@ import com.shlok.ezer.core.miniapp.FeedDecl
 import com.shlok.ezer.core.miniapp.FeedState
 import com.shlok.ezer.core.miniapp.MiniAppManifest
 import com.shlok.ezer.core.miniapp.NoticeHit
-import com.shlok.ezer.core.prompt.Feedback
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.trigger.ConditionNotify
 import com.shlok.ezer.core.trigger.TriggerDefinition
 import com.shlok.ezer.core.trigger.TriggerSource

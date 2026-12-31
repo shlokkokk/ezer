@@ -1,7 +1,7 @@
 package com.shlok.ezer.contracts
 
 import android.content.Context
-import com.shlok.ezer.core.cap.channel.ChannelOwnerPort
+import com.shlok.ezer.core.engine.channels.ChannelOwnerPort
 import com.shlok.ezer.core.run.Channel
 import com.shlok.ezer.core.run.ChannelPeer
 

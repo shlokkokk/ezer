@@ -1,7 +1,7 @@
 package com.shlok.ezer.cap.phonedata
 
 import android.content.Context
-import com.shlok.ezer.core.cap.phonedata.PhoneDataPort
+import com.shlok.ezer.core.engine.phonedata.PhoneDataPort
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive

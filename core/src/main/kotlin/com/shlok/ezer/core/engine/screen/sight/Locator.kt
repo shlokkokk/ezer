@@ -3,8 +3,8 @@ package com.shlok.ezer.core.engine.screen.sight
 import com.shlok.ezer.core.engine.screen.TreeAdequacy
 import com.shlok.ezer.core.engine.screen.TreeQuality
 import com.shlok.ezer.core.model.ModelError
-import com.shlok.ezer.core.prompt.Feedback
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.device.access.AppAccessDenied
 import com.shlok.ezer.core.screen.uistate.ScreenFamily
 import com.shlok.ezer.core.screen.uistate.ScreenPort

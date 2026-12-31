@@ -1,6 +1,6 @@
 package com.shlok.ezer.cap.root
 
-import com.shlok.ezer.core.cap.root.RootRun
+import com.shlok.ezer.core.engine.root.RootRun
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test

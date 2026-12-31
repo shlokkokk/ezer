@@ -2,7 +2,7 @@ package com.shlok.ezer.frontdesk
 
 import android.content.Context
 import com.shlok.ezer.core.engine.frontdesk.DeskPersona
-import com.shlok.ezer.core.prompt.PersonaPrompt
+import com.shlok.ezer.core.engine.prompt.PersonaPrompt
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.settings.PersonaStore
 

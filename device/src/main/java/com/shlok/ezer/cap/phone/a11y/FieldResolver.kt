@@ -9,9 +9,9 @@ import com.shlok.ezer.cap.phone.a11y.AndroidScreen.Companion.SAME_FIELD_SIZE
 import com.shlok.ezer.cap.phone.a11y.AndroidScreen.Companion.SEARCH_WORDS
 import com.shlok.ezer.cap.phone.a11y.AndroidScreen.Field
 import com.shlok.ezer.cap.phone.a11y.AndroidScreen.FieldShape
-import com.shlok.ezer.core.screen.uistate.RELOCATE_MAX_SHIFT
-import com.shlok.ezer.core.screen.uistate.Relocation
-import com.shlok.ezer.core.screen.uistate.relocate
+import com.shlok.ezer.core.engine.screen.RELOCATE_MAX_SHIFT
+import com.shlok.ezer.core.engine.screen.Relocation
+import com.shlok.ezer.core.engine.screen.relocate
 import kotlin.math.min
 
 internal fun AndroidScreen.resolve(ref: String, snapshotId: String): Pair<AccessibilityNodeInfo, String?>? {

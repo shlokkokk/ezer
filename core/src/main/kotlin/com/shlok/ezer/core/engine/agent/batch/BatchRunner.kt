@@ -11,7 +11,7 @@ import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.ToolSpec
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.safety.guard.GuardVerdict
 import com.shlok.ezer.core.screen.observation.Observation

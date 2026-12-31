@@ -17,7 +17,7 @@ import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.learn.replay.Anchors
 import com.shlok.ezer.core.learn.replay.Route
 import com.shlok.ezer.core.learn.replay.RouteStep
-import com.shlok.ezer.core.learn.replay.withCurrentToolNames
+import com.shlok.ezer.core.engine.replay.withPresentNames
 import com.shlok.ezer.core.model.Part
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.jsonPrimitive
@@ -76,7 +76,7 @@ class LegacyNamesTest {
         val r = Route("r", "t", 0, listOf("com.a"), emptyMap(), listOf(
             RouteStep("launch_app", "{}", null, none, none), RouteStep("tap", "{}", null, none, none), RouteStep("phone_back", "{}", null, none, none),
         ), lastUsedMs = 1)
-        assertEquals(listOf("phone_launch_app", "phone_tap", "phone_back"), r.withCurrentToolNames(legacyNames(), knownTools()).steps.map { it.tool })
+        assertEquals(listOf("phone_launch_app", "phone_tap", "phone_back"), r.withPresentNames(legacyNames(), knownTools()).steps.map { it.tool })
     }
 
     @Test fun personalSkillsAndProceduresAreRewrittenWhenLoaded() {

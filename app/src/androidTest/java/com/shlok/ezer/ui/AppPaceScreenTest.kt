@@ -11,7 +11,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.EnglishUi
-import com.shlok.ezer.core.cap.phone.OperatingPace
+import com.shlok.ezer.core.engine.phone.OperatingPace
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.settings.ui.AppPaceScreen
 import com.shlok.ezer.ui.theme.EzerTheme

@@ -1,5 +1,8 @@
 package com.shlok.ezer.core.learn.replay
 
+import com.shlok.ezer.core.engine.replay.ReplayOutcome
+import com.shlok.ezer.core.engine.replay.RouteChoice
+
 import com.shlok.ezer.core.engine.replay.Replayer
 import com.shlok.ezer.core.engine.action.ActionExecutor
 import com.shlok.ezer.core.engine.action.ActionRecorder

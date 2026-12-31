@@ -9,8 +9,8 @@ import com.shlok.ezer.core.engine.tool.RunningCall
 import com.shlok.ezer.core.engine.tool.ToolArgs
 import com.shlok.ezer.core.engine.tool.failed
 import com.shlok.ezer.core.engine.tool.textAt
-import com.shlok.ezer.core.prompt.Prompts
-import com.shlok.ezer.core.screen.observation.Untrusted
+import com.shlok.ezer.core.engine.prompt.Prompts
+import com.shlok.ezer.core.engine.screen.Untrusted
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.Verb

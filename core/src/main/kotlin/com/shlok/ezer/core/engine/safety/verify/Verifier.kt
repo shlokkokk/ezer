@@ -7,14 +7,14 @@ import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.safety.verify.Criteria
 import com.shlok.ezer.core.safety.verify.CriterionCheck
 import com.shlok.ezer.core.safety.verify.Verdict
 import com.shlok.ezer.core.safety.verify.Verification
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.vision.ImageOps
-import com.shlok.ezer.core.screen.vision.ModelImage
+import com.shlok.ezer.core.engine.screen.sight.ModelImage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray

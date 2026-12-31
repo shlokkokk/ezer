@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.engine.sandbox
 
+import com.shlok.ezer.core.engine.screen.sight.VisionService
 import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.sandbox.FolderFiles
 import com.shlok.ezer.core.screen.observation.ObsKind
@@ -260,7 +261,7 @@ internal object ViewImageTool : SandboxTool(viewImageDef, Verb.ViewImage, "View 
         val pictures = box.pictures!!
         val found = session.onFiles { workspace -> pictures.openOrRefuse(FilePlaces(session.port, workspace).find(path)) }
         if (!found.content.isDone()) return found
-        return PictureFiles.describe(found, vision, question)
+        return PictureFiles.describe(found, VisionService.of(vision), question)
     }
 }
 

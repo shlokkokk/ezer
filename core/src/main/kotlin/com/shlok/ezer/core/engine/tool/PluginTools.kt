@@ -11,7 +11,7 @@ import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.observation.Trust
-import com.shlok.ezer.core.screen.observation.Untrusted
+import com.shlok.ezer.core.engine.screen.Untrusted
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.PluginToolSpec
 import com.shlok.ezer.core.tool.Risk

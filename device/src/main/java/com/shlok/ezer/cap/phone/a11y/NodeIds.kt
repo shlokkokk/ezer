@@ -1,8 +1,8 @@
 package com.shlok.ezer.cap.phone.a11y
 
 import android.view.accessibility.AccessibilityNodeInfo
-import com.shlok.ezer.core.cap.phone.PHONE_SNAPSHOT_PREFIX
-import com.shlok.ezer.core.screen.uistate.ElementLocator
+import com.shlok.ezer.core.engine.phone.PHONE_SNAPSHOT_PREFIX
+import com.shlok.ezer.core.engine.screen.ElementLocator
 import com.shlok.ezer.core.screen.uistate.UiElement
 import java.util.UUID
 

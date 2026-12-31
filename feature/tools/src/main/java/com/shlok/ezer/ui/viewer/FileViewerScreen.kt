@@ -402,6 +402,9 @@ private fun HtmlView(html: String, openElsewhere: () -> Unit) {
             WebView(ctx).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
+                // The page of a file may come from anywhere and has no business in other files.
+                settings.allowFileAccess = false
+                settings.allowContentAccess = false
                 settings.useWideViewPort = true
                 settings.loadWithOverviewMode = true
                 settings.builtInZoomControls = true

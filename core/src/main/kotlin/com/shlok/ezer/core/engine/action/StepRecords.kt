@@ -6,7 +6,7 @@ import com.shlok.ezer.core.engine.tool.StepTimer
 import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.engine.web.number
 import com.shlok.ezer.core.learn.replay.Anchors
-import com.shlok.ezer.core.learn.replay.effectiveWrite
+import com.shlok.ezer.core.engine.replay.tookEffect
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.StepTiming
@@ -90,7 +90,7 @@ internal class StepRecords(private val tools: ToolDispatcher, private val record
     suspend fun forRoute(s: RanStep): ScreenSnapshot? {
         if (!s.rules.teaches || !tools.captureTargets || tools.index[s.call.name]?.routable != true) return null
         val screens = tools.interfaces
-        val did = effectiveWrite(s.verb, s.exec.content)
+        val did = tookEffect(s.verb, s.exec.content)
         // When the tool does not say that the field was a harmless one, its text is hidden.
         val harmless = s.exec.content["secret"]?.let { (it as? JsonPrimitive)?.booleanOrNull } == false
         val args = Redactor.args(s.verb, s.call.argsJson, !harmless)

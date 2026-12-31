@@ -16,7 +16,7 @@ import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
 import com.shlok.ezer.core.engine.memory.UserUtterances
 import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.engine.web.WEB
-import com.shlok.ezer.core.prompt.PersonaPrompt
+import com.shlok.ezer.core.engine.prompt.PersonaPrompt
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunSpec

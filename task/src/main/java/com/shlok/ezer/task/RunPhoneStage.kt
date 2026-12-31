@@ -20,7 +20,7 @@ import com.shlok.ezer.cap.phone.display.LazyAgentDisplay
 import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.core.agent.GateReason
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.cap.phone.AppPacePlan
+import com.shlok.ezer.core.engine.phone.AppPacePlan
 import com.shlok.ezer.core.device.access.AppAccessDenied
 import com.shlok.ezer.core.device.shell.HelperRestart
 import com.shlok.ezer.core.engine.device.AccessibilityRepairEngine

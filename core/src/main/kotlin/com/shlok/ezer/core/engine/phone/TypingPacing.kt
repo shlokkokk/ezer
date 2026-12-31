@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.phone
 
-import com.shlok.ezer.core.screen.uistate.TextField
+import com.shlok.ezer.core.engine.screen.TextField
 import kotlin.random.Random
 import kotlinx.coroutines.delay
 

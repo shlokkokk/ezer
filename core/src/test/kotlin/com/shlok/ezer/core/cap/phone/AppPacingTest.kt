@@ -1,5 +1,10 @@
 package com.shlok.ezer.core.cap.phone
 
+import com.shlok.ezer.core.engine.phone.TypingPacing
+import com.shlok.ezer.core.engine.phone.OperatingPace
+import com.shlok.ezer.core.engine.phone.AppPacePlan
+import com.shlok.ezer.core.engine.phone.AppTempo
+import com.shlok.ezer.core.engine.phone.AppPacing
 import com.shlok.ezer.core.engine.assembly.pagePacing
 import com.shlok.ezer.core.engine.screen.PlacePace
 import kotlin.random.Random

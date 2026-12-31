@@ -13,7 +13,7 @@ import com.shlok.ezer.cap.phone.display.FrameMath
 import com.shlok.ezer.cap.phone.display.LazyAgentDisplay
 import com.shlok.ezer.cap.phone.setup.ShellGrantHints
 import com.shlok.ezer.cap.phone.shell.AsciiTextKeys
-import com.shlok.ezer.core.cap.phone.TypingPacing
+import com.shlok.ezer.core.engine.phone.TypingPacing
 import com.shlok.ezer.core.engine.device.KeyInjectionDiag
 import com.shlok.ezer.core.engine.phone.GesturePacing
 import com.shlok.ezer.core.engine.screen.LaunchChooser

@@ -16,7 +16,7 @@ import com.shlok.ezer.core.miniapp.MiniAppSamples.LEDGER_JSON
 import com.shlok.ezer.core.miniapp.MiniAppSamples.PARCEL_HTML
 import com.shlok.ezer.core.miniapp.MiniAppSamples.PARCEL_JSON
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.run.Attendance
 import com.shlok.ezer.core.run.ChildPhase
 import com.shlok.ezer.core.run.ChildResult

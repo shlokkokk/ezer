@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.skills
 
-import com.shlok.ezer.core.net.UrlHost
-import com.shlok.ezer.core.net.jsonObjectOrNull
+import com.shlok.ezer.core.engine.net.UrlHost
+import com.shlok.ezer.core.engine.net.jsonObjectOrNull
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Place

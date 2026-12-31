@@ -2,7 +2,7 @@ package com.shlok.ezer.core.cap.phone
 
 import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ChoiceOption
 import com.shlok.ezer.core.screen.uistate.LaunchChoice

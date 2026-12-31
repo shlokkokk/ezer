@@ -6,8 +6,8 @@ import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
-import com.shlok.ezer.core.prompt.Prompts
-import com.shlok.ezer.core.screen.observation.Untrusted
+import com.shlok.ezer.core.engine.prompt.Prompts
+import com.shlok.ezer.core.engine.screen.Untrusted
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext

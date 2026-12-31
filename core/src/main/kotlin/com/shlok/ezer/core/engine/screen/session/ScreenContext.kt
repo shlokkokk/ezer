@@ -5,7 +5,7 @@ import com.shlok.ezer.core.engine.screen.Resolved
 import com.shlok.ezer.core.engine.screen.sight.LocateRegistry
 import com.shlok.ezer.core.engine.screen.sight.Locator
 import com.shlok.ezer.core.engine.tool.ToolDispatcher
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.OpenedElsewhere
 import com.shlok.ezer.core.screen.uistate.ScreenPort

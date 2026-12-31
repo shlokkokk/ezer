@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.cap.root.RootPort
-import com.shlok.ezer.core.cap.root.RootRun
+import com.shlok.ezer.core.engine.root.RootPort
+import com.shlok.ezer.core.engine.root.RootRun
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
 import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.engine.agent.context.SystemPrompt
@@ -131,13 +131,13 @@ class PromptSurfaceTest {
 
     
     @Test fun personaLayer() {
-        PromptSurface.check("persona/layer", com.shlok.ezer.core.prompt.PersonaPrompt.layer("Test persona", "Lead with the conclusion, then expand; few exclamation marks.")!!)
+        PromptSurface.check("persona/layer", com.shlok.ezer.core.engine.prompt.PersonaPrompt.layer("Test persona", "Lead with the conclusion, then expand; few exclamation marks.")!!)
     }
 
     
     @Test fun personaRenamed() {
         val identity = SystemPrompt.identity("Kaguya").substringBefore("\n\nPrinciples:")
-        val layer = com.shlok.ezer.core.prompt.PersonaPrompt.layer("Test persona", "Lead with the conclusion.", assistant = "Kaguya")!!.substringBefore("\n\nWhat the persona may change")
+        val layer = com.shlok.ezer.core.engine.prompt.PersonaPrompt.layer("Test persona", "Lead with the conclusion.", assistant = "Kaguya")!!.substringBefore("\n\nWhat the persona may change")
         PromptSurface.check("persona/renamed", identity + "\n\n---\n\n" + layer)
     }
 
@@ -149,7 +149,7 @@ class PromptSurfaceTest {
             length = com.shlok.ezer.core.prompt.PersonaStyle.Level.Less,
             progress = com.shlok.ezer.core.prompt.PersonaStyle.Level.Less,
         )
-        PromptSurface.check("persona/layer-options", com.shlok.ezer.core.prompt.PersonaPrompt.layer("Test persona", "Lead with the conclusion, then expand; few exclamation marks.", style)!!)
+        PromptSurface.check("persona/layer-options", com.shlok.ezer.core.engine.prompt.PersonaPrompt.layer("Test persona", "Lead with the conclusion, then expand; few exclamation marks.", style)!!)
     }
 
     @Test fun feedbackFromTools() {

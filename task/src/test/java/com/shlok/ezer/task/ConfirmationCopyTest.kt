@@ -2,7 +2,7 @@ package com.shlok.ezer.task
 
 import org.junit.Rule
 import com.shlok.ezer.strings.EnglishStrings
-import com.shlok.ezer.core.cap.root.ROOT_CONFIRM_APP
+import com.shlok.ezer.core.engine.root.ROOT_CONFIRM_APP
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.safety.gate.PersonText

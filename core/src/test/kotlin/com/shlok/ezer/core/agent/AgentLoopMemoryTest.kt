@@ -112,7 +112,7 @@ class AgentLoopMemoryTest {
             AgentLoop(model, toolDispatcher(FakeScreen(), memory = s, utterances = UserUtterances()), "B", memory = s).run("Keep answers short from now on, remember that")
         }
         assertTrue(end.toString(), end is com.shlok.ezer.core.agent.TaskState.Succeeded)
-        val notice = com.shlok.ezer.core.prompt.Feedback["loop.end_not_done_after_change"]
+        val notice = com.shlok.ezer.core.engine.prompt.Feedback["loop.end_not_done_after_change"]
         assertTrue(model.requests[2].flatMap { it.parts }.filterIsInstance<Part.Text>().any { notice in it.text })
     }
 

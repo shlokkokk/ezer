@@ -5,7 +5,7 @@ import com.shlok.ezer.core.miniapp.ActionResult
 import com.shlok.ezer.core.miniapp.MiniAppPort
 import com.shlok.ezer.core.miniapp.SaveOutcome
 import com.shlok.ezer.core.miniapp.parseManifest
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.tool.fail
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

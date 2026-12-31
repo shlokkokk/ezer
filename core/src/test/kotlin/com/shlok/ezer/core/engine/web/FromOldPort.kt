@@ -1,7 +1,8 @@
 package com.shlok.ezer.core.engine.web
 
 import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.screen.uistate.KeyCombo
+import com.shlok.ezer.core.engine.screen.KeyCombo
+import com.shlok.ezer.core.screen.uistate.CdpKeys
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import kotlinx.serialization.json.JsonObject
 import com.shlok.ezer.core.cap.web.WebPort as OldWebPort
@@ -62,7 +63,7 @@ class FromOldPort(private val p: OldWebPort) : WebPort, ScreenPort by p {
     override suspend fun hover(at: WebPoint) = x { p.hover(at.o()) }
     override suspend fun drag(from: WebPoint, to: WebPoint, steps: Int) = x { p.drag(from.o(), to.o(), steps) }
     override suspend fun selectOption(ref: String, snapshotId: String, option: String) = x { p.selectOption(ref, snapshotId, option) }
-    override suspend fun pressCombo(combo: KeyCombo) = x { p.pressCombo(combo) }
+    override suspend fun pressCombo(combo: KeyCombo) = x { p.pressCombo(CdpKeys.parseCombo(combo.toString())!!) }
     override suspend fun answerDialog(accept: Boolean, text: String?) = x { p.answerDialog(accept, text) }
     override suspend fun captures(urlContains: String?, method: String?, sinceLastAction: Boolean) = x { p.captures(urlContains, method, sinceLastAction).map { it.n() } }
     override suspend fun capture(id: String) = x { p.capture(id)?.n() }
