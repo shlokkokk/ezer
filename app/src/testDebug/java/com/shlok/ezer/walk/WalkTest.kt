@@ -48,7 +48,10 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], application = EzerApp::class, shadows = [PhoneLikeApplication::class], qualifiers = "en-rUS-w400dp-h1500dp-notnight-xhdpi")
-class WalkTest {
+open class WalkTest {
+    /** The phone this walk is for; only the one asked for runs. */
+    protected open val phone: String? = null
+
     @get:Rule val compose = createEmptyComposeRule()
     private lateinit var scenario: ActivityScenario<MainActivity>
     private val out = File("build/walk/${System.currentTimeMillis() / 1000}").apply { mkdirs() }
@@ -164,7 +167,7 @@ class WalkTest {
         note("left to see: ${next.size}")
     }
 
-    /** `-Pwalk=dark,large,rtl,full`: how the phone is set, and whether something has happened in the app before. */
+    /** `-Pwalk=dark,large,rtl,full,android10,android17`: how the phone is set, and whether something has happened in the app before. */
     private val look = System.getProperty("ezer.walk").orEmpty().split(',').toSet()
 
     private fun say(words: String) {
@@ -202,6 +205,7 @@ class WalkTest {
 
     @Test fun everyPageOpens() {
         assumeTrue("Runs only with -Pwalk", System.getProperty("ezer.walk") != null)
+        assumeTrue("Another phone was asked for", look.firstOrNull { it.startsWith("android") } == phone)
         FakeKeys.install()
         if ("dark" in look) RuntimeEnvironment.setQualifiers("+night")
         if ("rtl" in look) RuntimeEnvironment.setQualifiers("+ldrtl")
@@ -221,3 +225,11 @@ class WalkTest {
         val DAY = Regex("day, [A-Z]")
         val OVER = listOf("Collapse", "Close sheet", "Close menu") }
 }
+
+/** The oldest phone Ezer runs on. */
+@Config(sdk = [29], application = EzerApp::class, shadows = [PhoneLikeApplication::class], qualifiers = "en-rUS-w400dp-h1500dp-notnight-xhdpi")
+class Android10WalkTest : WalkTest() { override val phone = "android10" }
+
+/** The newest one. */
+@Config(sdk = [37], application = EzerApp::class, shadows = [PhoneLikeApplication::class], qualifiers = "en-rUS-w400dp-h1500dp-notnight-xhdpi")
+class Android17WalkTest : WalkTest() { override val phone = "android17" }

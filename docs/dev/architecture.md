@@ -160,7 +160,7 @@ Three rules keep the two sides apart:
 
 `record/` (keeping a whole run so that a test can play it again) is written but not connected to the app.
 
-`:app` has a robot that opens every page of the real app with a made-up AI service and takes a picture of each: `./gradlew :app:testDebugUnitTest --tests '*WalkTest*' -Pwalk=full`. The pictures and the notes land in `app/build/walk/`. Add `dark`, `large` or `rtl` after a comma for another look. It takes minutes, so it does not run by itself.
+`:app` has a robot that opens every page of the real app with a made-up AI service and takes a picture of each: `./gradlew :app:testDebugUnitTest --tests '*WalkTest*' -Pwalk=full`. The pictures and the notes land in `app/build/walk/`. Add `dark`, `large` or `rtl` after a comma for another look, and `android10` or `android17` for the oldest or newest phone instead of Android 15. It takes minutes, so it does not run by itself.
 
 Packages of the Android modules. The files of `:feature:chat` are under `feature/chat/src/main/java/com/shlok/ezer/`, and so on. Pages of a feature are in its own `ui/` subpackage (such as `chat/ui/`, `settings/ui/models/`):
 
