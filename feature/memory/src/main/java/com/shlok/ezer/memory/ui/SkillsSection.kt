@@ -78,7 +78,7 @@ internal fun SkillsSection(
     }
     GroupLabel(S.memory.skillsMine)
     GroupCard {
-        if (ui.installed.isEmpty()) EmptyNote(S.memory.skillsEmpty)
+        if (ui.installed.isEmpty()) EmptyNote(S.memory.skillsEmpty, icon = EzerIcons.Book)
         ui.installed.forEachIndexed { i, s ->
             val state = when { s.suspended -> S.memory.skillsSuspended; s.trial -> S.memory.skillsTrial; else -> null }
             val detail = listOfNotNull(S.memory.skillsUserCreated.takeIf { s.userCreated },

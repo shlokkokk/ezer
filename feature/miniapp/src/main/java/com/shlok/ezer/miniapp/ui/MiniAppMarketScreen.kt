@@ -105,7 +105,7 @@ internal fun MiniAppMarketScreen(onBack: () -> Unit) {
                     when {
                         index.error != null -> ErrorNote(S.miniapp.marketFailed, onRetry = { refresh++ })
                         index.value == null -> LoadingNote()
-                        index.value.isEmpty() -> EmptyNote(S.miniapp.marketEmpty)
+                        index.value.isEmpty() -> EmptyNote(S.miniapp.marketEmpty, icon = EzerIcons.Cube)
                         else -> index.value.forEachIndexed { i, app ->
                             ListRow(
                                 null, app.title, app.description.ifBlank { null }, first = i == 0,

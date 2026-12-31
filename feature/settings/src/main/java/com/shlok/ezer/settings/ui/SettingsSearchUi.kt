@@ -70,7 +70,7 @@ internal fun SettingsSearchResults(
     val items = remember(available, resources, configuration) { SettingsSearchIndex.resolve(available) }
     val hits = remember(items, query, recent) { SettingsSearch.search(items, query, recent) }
     if (hits.isEmpty()) {
-        EmptyNote(S.settings.searchEmpty, Modifier.testTag("settings-search-empty"))
+        EmptyNote(S.settings.searchEmpty, Modifier.testTag("settings-search-empty"), icon = EzerIcons.Search)
         return
     }
     GroupCard(Modifier.testTag("settings-search-results")) {

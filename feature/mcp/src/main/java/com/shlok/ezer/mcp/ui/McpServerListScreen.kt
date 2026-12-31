@@ -1,22 +1,12 @@
 package com.shlok.ezer.mcp.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,7 +16,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -44,20 +33,19 @@ import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.KeyboardDismissArea
 import com.shlok.ezer.ui.components.ListRow
-import com.shlok.ezer.ui.components.PageBackground
 import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.SearchField
 import com.shlok.ezer.ui.components.SelectChip
 import com.shlok.ezer.ui.components.TileTone
-import com.shlok.ezer.ui.components.TopBar
 import com.shlok.ezer.ui.theme.EzerIcons
-import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.mcp
+import com.shlok.ezer.ui.components.LazyPage
+import com.shlok.ezer.ui.components.card
 
 internal object McpCategory {
     const val ALL = "all"
@@ -154,118 +142,109 @@ fun McpServerListScreen(
     }
 
     KeyboardDismissArea {
-        PageBackground {
-            Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).imePadding()) {
-                TopBar(S.design.mcpServersTitle, EzerIcons.Back, onBack, S.design.back)
-                LazyColumn(
-                    Modifier.weight(1f).fillMaxWidth(),
-                    contentPadding = PaddingValues(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 4.dp, bottom = 24.dp),
-                ) {
-                    item(key = "intro") { PageIntro(S.mcp.serversEmptySub) }
-                    if (servers.isNotEmpty()) {
-                        item(key = "added-label") {
-                            GroupLabel(S.mcp.serversAdded(count = servers.size), Modifier.padding(top = 12.dp))
-                        }
-                        item(key = "added") {
-                            GroupCard {
-                                servers.forEachIndexed { i, server ->
-                                    val state = health[server.id]
-                                    val address = if (server.transport == "stdio") server.command else server.url
-                                    val (icon, brandTile) = mcpServerIcon(server, logos)
-                                    val (detail, detailColor) = when {
-                                        testing && server.enabled -> S.mcp.serversTesting to c.ink3
-                                        state != null && !state.ok -> S.mcp.serversStatusFail(reason = state.message.orEmpty()) to c.bad
-                                        !server.enabled -> S.design.stateOff to c.ink3
-                                        state?.ok == true -> S.mcp.serversStatusOk(count = state.tools.size) to c.ok
-                                        else -> null to Color.Unspecified
-                                    }
-                                    ListRow(
-                                        icon = icon,
-                                        title = server.name,
-                                        subtitle = address.ifBlank { null },
-                                        first = i == 0,
-                                        brandTile = brandTile,
-                                        detail = detail,
-                                        detailColor = detailColor,
-                                        onClick = { onEdit(server) },
-                                        titleMaxLines = 1,
-                                        modifier = Modifier.testTag("mcp-server-${server.id}"),
-                                    ) {
-                                        EzerSwitch(server.enabled, { on -> onToggle(server, on) })
-                                        RowChevron()
-                                    }
-                                }
+        LazyPage(S.design.mcpServersTitle, onBack, rememberLazyListState()) {
+            item(key = "intro") { PageIntro(S.mcp.serversEmptySub) }
+            if (servers.isNotEmpty()) {
+                item(key = "added-label") {
+                    GroupLabel(S.mcp.serversAdded(count = servers.size), Modifier.padding(top = 12.dp))
+                }
+                item(key = "added") {
+                    GroupCard {
+                        servers.forEachIndexed { i, server ->
+                            val state = health[server.id]
+                            val address = if (server.transport == "stdio") server.command else server.url
+                            val (icon, brandTile) = mcpServerIcon(server, logos)
+                            val (detail, detailColor) = when {
+                                testing && server.enabled -> S.mcp.serversTesting to c.ink3
+                                state != null && !state.ok -> S.mcp.serversStatusFail(reason = state.message.orEmpty()) to c.bad
+                                !server.enabled -> S.design.stateOff to c.ink3
+                                state?.ok == true -> S.mcp.serversStatusOk(count = state.tools.size) to c.ok
+                                else -> null to Color.Unspecified
+                            }
+                            ListRow(
+                                icon = icon,
+                                title = server.name,
+                                subtitle = address.ifBlank { null },
+                                first = i == 0,
+                                brandTile = brandTile,
+                                detail = detail,
+                                detailColor = detailColor,
+                                onClick = { onEdit(server) },
+                                titleMaxLines = 1,
+                                modifier = Modifier.testTag("mcp-server-${server.id}"),
+                            ) {
+                                EzerSwitch(server.enabled, { on -> onToggle(server, on) })
+                                RowChevron()
                             }
                         }
                     }
-                    item(key = "custom") {
-                        GroupCard {
-                            ListRow(
-                                EzerIcons.Link,
-                                S.mcp.catalogCustom,
-                                first = true,
-                                titleColor = c.ink,
-                                tone = TileTone.Accent,
-                                onClick = onCustomServer,
-                                modifier = Modifier.testTag("mcp-catalog-custom"),
-                            ) { RowChevron() }
-                        }
-                    }
-                    item(key = "catalog-label") {
-                        GroupLabel(S.mcp.catalogSection(count = catalog.presets.size), Modifier.padding(top = 12.dp))
-                    }
-                    item(key = "search") {
-                        SearchField(
-                            query,
-                            { query = it },
-                            S.mcp.catalogSearchHint,
-                            Modifier.testTag("mcp-catalog-search"),
-                            onClear = { query = "" },
+                }
+            }
+            item(key = "custom") {
+                GroupCard {
+                    ListRow(
+                        EzerIcons.Link,
+                        S.mcp.catalogCustom,
+                        first = true,
+                        titleColor = c.ink,
+                        tone = TileTone.Accent,
+                        onClick = onCustomServer,
+                        modifier = Modifier.testTag("mcp-catalog-custom"),
+                    ) { RowChevron() }
+                }
+            }
+            item(key = "catalog-label") {
+                GroupLabel(S.mcp.catalogSection(count = catalog.presets.size), Modifier.padding(top = 12.dp))
+            }
+            item(key = "search") {
+                SearchField(
+                    query,
+                    { query = it },
+                    S.mcp.catalogSearchHint,
+                    Modifier.testTag("mcp-catalog-search"),
+                    onClear = { query = "" },
+                )
+            }
+            item(key = "chips") { CategoryChips(availableCategories, category) { category = it } }
+            if (filtered.isEmpty()) {
+                item(key = "empty") {
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 28.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            S.mcp.catalogNoResults,
+                            style = EzerType.Body,
+                            color = c.ink3,
+                            textAlign = TextAlign.Center,
+                        )
+                        Text(
+                            S.mcp.catalogNoResultsSub,
+                            Modifier.padding(top = 6.dp),
+                            style = EzerType.Hint,
+                            color = c.ink3,
+                            textAlign = TextAlign.Center,
                         )
                     }
-                    item(key = "chips") { CategoryChips(availableCategories, category) { category = it } }
-                    if (filtered.isEmpty()) {
-                        item(key = "empty") {
-                            Column(
-                                Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 28.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
+                }
+            } else {
+                card("catalog") {
+                    filtered.forEach { p ->
+                        row(p.id) { first ->
+                            ListRow(
+                                logos.logo(p.id) ?: McpCategory.icon(McpCategory.of(p)),
+                                p.name,
+                                subtitle = p.summary.resolve(langTag),
+                                first = first,
+                                brandTile = logos.tile(p.id),
+                                onClick = { onOpenPreset(p.id) },
+                                modifier = Modifier.testTag("mcp-preset-${p.id}"),
+                                titleMaxLines = 1,
                             ) {
-                                Text(
-                                    S.mcp.catalogNoResults,
-                                    style = EzerType.Body,
-                                    color = c.ink3,
-                                    textAlign = TextAlign.Center,
-                                )
-                                Text(
-                                    S.mcp.catalogNoResultsSub,
-                                    Modifier.padding(top = 6.dp),
-                                    style = EzerType.Hint,
-                                    color = c.ink3,
-                                    textAlign = TextAlign.Center,
-                                )
-                            }
-                        }
-                    } else {
-                        itemsIndexed(filtered, key = { _, p -> p.id }) { i, p ->
-                            val logo = logos.logo(p.id)
-                            Box(
-                                Modifier.fillMaxWidth().clip(rowShape(i, filtered.size)).background(c.surface),
-                            ) {
-                                ListRow(
-                                    logo ?: McpCategory.icon(McpCategory.of(p)),
-                                    p.name,
-                                    subtitle = p.summary.resolve(langTag),
-                                    first = i == 0,
-                                    brandTile = logos.tile(p.id),
-                                    onClick = { onOpenPreset(p.id) },
-                                    modifier = Modifier.testTag("mcp-preset-${p.id}"),
-                                    titleMaxLines = 1,
-                                ) {
-                                    if (p.id in addedPresetIds) {
-                                        RowValue(S.mcp.catalogAdded)
-                                    }
-                                    RowChevron()
+                                if (p.id in addedPresetIds) {
+                                    RowValue(S.mcp.catalogAdded)
                                 }
+                                RowChevron()
                             }
                         }
                     }
@@ -298,15 +277,4 @@ private fun CategoryChips(categories: List<String>, selected: String, onSelect: 
             )
         }
     }
-}
-
-@Composable
-private fun rowShape(i: Int, n: Int): RoundedCornerShape {
-    val r = EzerRadius.Card
-    return RoundedCornerShape(
-        topStart = if (i == 0) r else 0.dp,
-        topEnd = if (i == 0) r else 0.dp,
-        bottomStart = if (i == n - 1) r else 0.dp,
-        bottomEnd = if (i == n - 1) r else 0.dp,
-    )
 }

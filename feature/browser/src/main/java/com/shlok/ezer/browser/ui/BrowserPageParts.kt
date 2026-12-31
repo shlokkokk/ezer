@@ -85,6 +85,7 @@ import com.shlok.ezer.strings.device
 import com.shlok.ezer.strings.taskEngine
 import com.shlok.ezer.ui.components.BarIconButton
 import com.shlok.ezer.ui.components.ButtonSize
+import com.shlok.ezer.ui.components.EmptyNote
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.EzerSheet
@@ -409,10 +410,7 @@ fun BookmarksSheet(
                 }
             }
             if (bookmarks.isEmpty()) {
-                Text(
-                    S.browser.bookmarkEmpty, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
-                    style = EzerType.Body, color = c.ink3,
-                )
+                EmptyNote(S.browser.bookmarkEmpty, icon = EzerIcons.Bookmark)
             }
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 bookmarks.forEachIndexed { i, b ->

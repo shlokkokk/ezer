@@ -47,6 +47,7 @@ import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.ProgressLine
 import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.Spinner
+import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 
@@ -80,7 +81,7 @@ internal fun CompareModelsContent(models: List<ComparedModel>, state: ModelScore
         PageIntro(S.settings.compareIntro(count = ModelBench.size))
         if (busy) CompareProgress(state, onStop)
         if (models.isEmpty()) {
-            EmptyNote(S.settings.compareNone)
+            EmptyNote(S.settings.compareNone, icon = EzerIcons.Cube)
             return@PageScaffold
         }
         // The best first, and of two that are equally good the faster one.

@@ -48,9 +48,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.TtsRequest
-import com.shlok.ezer.voice.VoicePlayer
 import com.shlok.ezer.voice.model.RealtimeBinding
 import com.shlok.ezer.voice.model.RealtimeProtocol
 import com.shlok.ezer.voice.model.SttBinding
@@ -60,18 +58,15 @@ import com.shlok.ezer.voice.model.TtsBinding
 import com.shlok.ezer.voice.model.TtsProtocol
 import com.shlok.ezer.voice.model.TtsSelectionController
 import com.shlok.ezer.voice.model.VoiceAccount
-import com.shlok.ezer.voice.model.VoiceAccountManager
 import com.shlok.ezer.voice.model.VoiceCapability
 import com.shlok.ezer.voice.model.VoiceCatalogSnapshot
 import com.shlok.ezer.voice.model.VoiceCredentialStore
 import com.shlok.ezer.voice.model.VoiceCredentials
 import com.shlok.ezer.voice.model.VoiceModel
 import com.shlok.ezer.voice.model.VoiceModelEnvironment
-import com.shlok.ezer.voice.model.VoiceModelProbe
 import com.shlok.ezer.voice.model.VoiceModelRef
 import com.shlok.ezer.voice.model.VoiceService
 import com.shlok.ezer.voice.model.VoiceVerification
-import com.shlok.ezer.voice.model.adapters.SttHooks
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.FooterNote
@@ -94,6 +89,7 @@ import kotlinx.coroutines.launch
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.voiceEngine
+import com.shlok.ezer.ui.theme.EzerIcons
 
 /** Resource id for a built-in system model's localized name, or null for user-defined models. */
 internal fun systemModelDisplayName(model: VoiceModel): String? = when {
@@ -161,7 +157,7 @@ internal fun VoiceCatalogContent(viewModel: VoiceCatalogViewModel, onBack: () ->
         val services = snapshot.services.filter { it.id != OnDeviceCatalog.SERVICE_ID }
         val groups = snapshot.models.groupBy { it.serviceId }
         if (services.isEmpty() && snapshot.models.none { it.serviceId != OnDeviceCatalog.SERVICE_ID }) {
-            EmptyNote(S.voiceEngine.catalogEmpty, Modifier.testTag("voice-catalog-empty"))
+            EmptyNote(S.voiceEngine.catalogEmpty, Modifier.testTag("voice-catalog-empty"), icon = EzerIcons.Mic)
         }
 
         services.forEach { service ->
@@ -860,42 +856,3 @@ private fun CapabilityToggle(label: String, checked: Boolean, onCheckedChange: (
         EzerSwitch(checked, null)
     }
 }
-
-// ---------- protocol display labels ----------
-
-@Composable
-private fun sttProtocolLabel(protocol: SttProtocol): String = vendorProtocolName(protocol.name) ?: (when (protocol) {
-        SttProtocol.AndroidSystem -> S.voiceEngine.catalogProtocolSttAndroidSystem
-        SttProtocol.AudioTranscriptions -> S.voiceEngine.catalogProtocolSttAudioTranscriptions
-        SttProtocol.ChatInputAudio -> S.voiceEngine.catalogProtocolSttChatInputAudio
-        SttProtocol.GeminiInline -> S.voiceEngine.catalogProtocolSttGeminiInline
-        SttProtocol.FunAsrStreaming -> S.voiceEngine.catalogProtocolSttFunasrStreaming
-        SttProtocol.BailianStreaming -> S.voiceEngine.catalogProtocolSttBailianStreaming
-        else -> S.voiceEngine.catalogProtocolSttAudioTranscriptions
-    })
-
-@Composable
-private fun ttsProtocolLabel(protocol: TtsProtocol): String = vendorProtocolName(protocol.name) ?: (when (protocol) {
-        TtsProtocol.AndroidSystem -> S.voiceEngine.catalogProtocolTtsAndroidSystem
-        TtsProtocol.OpenAiSpeech -> S.voiceEngine.catalogProtocolTtsOpenaiSpeech
-        TtsProtocol.GeminiTts -> S.voiceEngine.catalogProtocolTtsGeminiTts
-        TtsProtocol.ChatCompletionsAudio -> S.voiceEngine.catalogProtocolTtsChatCompletionsAudio
-        else -> S.voiceEngine.catalogProtocolTtsOpenaiSpeech
-    })
-
-/** Vendor-specific protocols are labelled by the vendor's own (untranslated) product name. */
-private fun vendorProtocolName(name: String): String? = when (name) {
-    "ElevenLabsUpload", "ElevenLabsSpeech" -> "ElevenLabs"
-    "DeepgramUpload", "DeepgramSpeak" -> "Deepgram"
-    "AzureShortAudio", "AzureSpeech" -> "Azure Speech"
-    "BailianQwenTts" -> "Qwen TTS"
-    "BailianQwenAsr" -> "Qwen ASR"
-    "MiniMaxT2a" -> "MiniMax T2A"
-    "OpenAiRealtimeSpeech" -> "OpenAI Realtime"
-    else -> null
-}
-
-@Composable
-private fun realtimeProtocolLabel(protocol: RealtimeProtocol): String = (when (protocol) {
-        RealtimeProtocol.OpenAiRealtime -> S.voiceEngine.catalogProtocolRealtimeOpenaiRealtime
-    })

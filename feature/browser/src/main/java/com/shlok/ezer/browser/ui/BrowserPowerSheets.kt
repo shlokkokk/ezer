@@ -115,7 +115,7 @@ fun TabsSheet(
                 )
             }
             if (tabs.isEmpty()) {
-                EmptyNote(S.browser.noTabs)
+                EmptyNote(S.browser.noTabs, icon = EzerIcons.Globe)
             }
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 tabs.forEachIndexed { i, t ->
@@ -165,10 +165,7 @@ fun HistorySheet(
                 }
             }
             if (pages.isEmpty()) {
-                Text(
-                    S.browser.noRecent, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
-                    style = EzerType.Body, color = c.ink3,
-                )
+                EmptyNote(S.browser.noRecent, icon = EzerIcons.Clock)
             }
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 pages.forEachIndexed { i, r ->

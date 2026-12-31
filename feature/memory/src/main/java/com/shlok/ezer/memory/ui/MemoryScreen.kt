@@ -148,7 +148,7 @@ internal fun MemoryEntries(
     val shown = ui.rows.filter { r -> kinds.any { it.first == r.kind } }
     if (showEmpty && shown.isEmpty()) {
         GroupLabel("")
-        EmptyNote(if (ui.query.isBlank()) S.memory.empty else S.memory.notFound)
+        EmptyNote(if (ui.query.isBlank()) S.memory.empty else S.memory.notFound, icon = EzerIcons.Book)
     }
     kinds.forEach { (kind, label) ->
         val rows = shown.filter { it.kind == kind }

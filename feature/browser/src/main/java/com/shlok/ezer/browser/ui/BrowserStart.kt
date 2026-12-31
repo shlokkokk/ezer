@@ -74,6 +74,7 @@ import com.shlok.ezer.strings.browser
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.device
 import com.shlok.ezer.ui.components.BarIconButton
+import com.shlok.ezer.ui.components.EmptyNote
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.Hairline
 import com.shlok.ezer.ui.components.SegmentedControl
@@ -391,7 +392,7 @@ private fun RecentCard(recent: List<RecentItem>, face: (String) -> SiteFace, now
     val c = EzerTheme.colors
     GroupCard {
         if (recent.isEmpty()) {
-            Text(S.browser.noRecent, Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 16.dp), style = EzerType.Body, color = c.ink3)
+            EmptyNote(S.browser.noRecent, icon = EzerIcons.Clock)
         }
         recent.forEachIndexed { i, r ->
             if (i > 0) Hairline(start = 56.dp)
@@ -410,7 +411,7 @@ private fun BookmarkCard(bookmarks: List<PageBookmark>, face: (String) -> SiteFa
     val c = EzerTheme.colors
     GroupCard {
         if (bookmarks.isEmpty()) {
-            Text(S.browser.bookmarkEmpty, Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 16.dp), style = EzerType.Body, color = c.ink3)
+            EmptyNote(S.browser.bookmarkEmpty, icon = EzerIcons.Bookmark)
         }
         bookmarks.take(MAX_BOOKMARKS).forEachIndexed { i, b ->
             if (i > 0) Hairline(start = 56.dp)
