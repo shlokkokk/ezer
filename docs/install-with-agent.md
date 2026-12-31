@@ -83,8 +83,6 @@ Success: `$URL` looks like `https://github.com/shlokkokk/Ezer/releases/download/
 
 If jq is available, parsing the JSON with it is more robust; the idea is the same: take the entry in `assets` whose name matches `Ezer-v0.1.N.apk`.
 
-If step 1.4 printed `arm64-v8a`, you can take the asset ending in `-arm64.apk` instead (replace `[0-9.]*\.apk` above with `[0-9.]*-arm64\.apk`): it carries native libraries for that one architecture only, so it is smaller and works the same.
-
 If GitHub cannot be reached: ask the user to open [Releases](https://github.com/shlokkokk/Ezer/releases/latest) in a browser, download the APK by hand and tell you where it was saved, then continue from step 3.
 
 ## Step 3: Install
