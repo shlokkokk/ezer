@@ -43,7 +43,7 @@ python3 tools/release/release.py publish docs/releases/<version>.md build/gpl-so
 ## What the app does with a release
 
 - It asks GitHub for the latest published release when it is opened, at most every two minutes. A draft or a pre-release is not offered. When GitHub does not answer, nothing is shown.
-- It downloads by itself only on Wi-Fi without a data limit, and always asks before it installs.
+- It downloads by itself only on Wi-Fi without a data limit. On mobile data or a hotspot it asks once a day, names the size, and stops asking about a version after a no. It always asks before it installs.
 - It installs only a file from this repository whose size, hash, package, version and certificate are right. A file that was refused is not downloaded by itself again.
 - A build signed with another key, such as a debug or perf build, cannot be updated in place. Back up, uninstall, install, restore.
 

@@ -41,6 +41,7 @@ import com.shlok.ezer.download.ApkRejected
 import com.shlok.ezer.download.DownloadPhase
 import com.shlok.ezer.about.NotEnoughSpace
 import com.shlok.ezer.about.ReleaseInfo
+import com.shlok.ezer.about.UpdateNetwork
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -111,10 +112,11 @@ internal fun UpdateDownloadControls(release: ReleaseInfo) {
         }
     }
 
+    val network by remember(automaticUpdates) { automaticUpdates.networks() }.collectAsStateWithLifecycle(automaticUpdates.network())
     val autoOn by automaticUpdates.enabled.collectAsStateWithLifecycle()
     val autoOnWifi = remember(autoOn, state, refresh) { automaticUpdates.willFetch(release) }
-    UpdateDownloadActions(state, busy, error ?: refusal?.let { { refusalText(it) } }?.takeIf { state.phase == DownloadPhase.Failed || state.phase == DownloadPhase.Idle }, size = release.apkSize, autoOnWifi = autoOnWifi,
-        onDownload = { run { withContext(Dispatchers.IO) { updater.download(release) } } },
+    UpdateDownloadActions(state, busy, error ?: refusal?.let { { refusalText(it) } }?.takeIf { state.phase == DownloadPhase.Failed || state.phase == DownloadPhase.Idle }, size = release.apkSize, autoOnWifi = autoOnWifi, network = network,
+        onDownload = { over -> run { withContext(Dispatchers.IO) { updater.download(release, overData = over != UpdateNetwork.Free) } } },
         onCancel = {
             run {
                 withContext(Dispatchers.IO) { updater.cancel() }
@@ -130,6 +132,17 @@ internal fun UpdateDownloadControls(release: ReleaseInfo) {
     )
 }
 
+internal fun sizeText(context: android.content.Context, size: Long?): String? =
+    size?.takeIf { it > 0 }?.let { Formatter.formatShortFileSize(context, it) }
+
+/** Says what it costs, so that the tap is the answer. */
+internal fun overDataText(network: UpdateNetwork, size: String?): String = when {
+    network == UpdateNetwork.MobileData && size != null -> S.about.updateOverDataSize(size = size)
+    network == UpdateNetwork.MobileData -> S.about.updateOverData
+    size != null -> S.about.updateOverLimitedSize(size = size)
+    else -> S.about.updateOverLimited
+}
+
 private fun refusalText(reason: ApkRejected.Reason): String = when (reason) {
     ApkRejected.Reason.Corrupt -> S.about.updateBadFile
     ApkRejected.Reason.NotNewer -> S.about.updateNotNewer
@@ -142,13 +155,14 @@ internal fun UpdateDownloadActions(
     busy: Boolean,
     
     error: (() -> String)?,
-    onDownload: () -> Unit,
+    onDownload: (UpdateNetwork) -> Unit,
     onInstall: () -> Unit,
     onCancel: () -> Unit,
     
     size: Long? = null,
     
     autoOnWifi: Boolean = false,
+    network: UpdateNetwork = UpdateNetwork.Free,
 ) {
     val context = LocalContext.current
     val downloading = state.phase == DownloadPhase.Downloading
@@ -159,11 +173,12 @@ internal fun UpdateDownloadActions(
         val text = when {
             busy -> S.about.updateWorking
             state.phase == DownloadPhase.Ready -> S.about.updateInstall
+            network != UpdateNetwork.Free -> overDataText(network, sizeText(context, size))
             state.phase == DownloadPhase.Paused || state.phase == DownloadPhase.Failed -> S.about.updateRetry
             size != null && size > 0 -> S.about.updateDownloadSize(size = Formatter.formatShortFileSize(context, size))
             else -> S.about.updateDownloadInApp
         }
-        EzerButton(text, if (state.phase == DownloadPhase.Ready) onInstall else onDownload,
+        EzerButton(text, if (state.phase == DownloadPhase.Ready) onInstall else ({ onDownload(network) }),
             Modifier.fillMaxWidth().padding(top = 14.dp), enabled = !busy)
     }
     val ask = rememberAsk()
@@ -179,6 +194,8 @@ internal fun UpdateDownloadActions(
     }
     val note: (() -> String)? = error ?: when {
         state.phase == DownloadPhase.Failed -> S.about::updateError
+        state.phase == DownloadPhase.Paused && network != UpdateNetwork.Free -> S.about::updateWaitsForWifi
+        state.phase == DownloadPhase.Idle && autoOnWifi && network != UpdateNetwork.Free -> S.about::updateOrWait
         state.phase == DownloadPhase.Idle && autoOnWifi -> S.about::updateWifiHint
         state.phase == DownloadPhase.Ready -> S.about::updateInstallHint
         else -> null
