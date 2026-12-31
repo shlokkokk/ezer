@@ -17,6 +17,7 @@ import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.ListRow
+import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
@@ -39,7 +40,10 @@ fun AssistantRoleRow() {
             first = true,
             onClick = { runCatching { context.startActivity(AssistantRole.settingsIntent(context)) } },
             modifier = Modifier.testTag("assistant-role"),
-        ) { RowValue(if (held) S.voice.assistantRoleHeld else S.voice.assistantRoleNotHeld) }
+        ) {
+            RowValue(if (held) S.voice.assistantRoleHeld else S.voice.assistantRoleNotHeld)
+            RowChevron()
+        }
         if (!held && shell == BuiltinShellStatus.Running) {
             ListRow(
                 EzerIcons.Link, S.voice.assistantRoleSetNow,

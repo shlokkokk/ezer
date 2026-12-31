@@ -265,7 +265,6 @@ private fun CategoryChips(categories: List<String>, selected: String, onSelect: 
                 S.mcp.categoryAll,
                 selected == McpCategory.ALL,
                 { onSelect(McpCategory.ALL) },
-                small = true,
             )
         }
         items(categories, key = { it }) { cat ->
@@ -273,7 +272,6 @@ private fun CategoryChips(categories: List<String>, selected: String, onSelect: 
                 McpCategory.labelRes(cat),
                 selected == cat,
                 { onSelect(cat) },
-                small = true,
             )
         }
     }

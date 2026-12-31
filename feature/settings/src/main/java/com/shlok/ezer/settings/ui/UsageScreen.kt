@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -82,16 +81,15 @@ import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.IconTile
 import com.shlok.ezer.ui.components.EzerCard
+import com.shlok.ezer.ui.components.SelectChip
 import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.SegmentedControl
-import com.shlok.ezer.ui.components.cardSurface
 import com.shlok.ezer.ui.theme.EzerColors
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.components.Link
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.ui.theme.EzerRadius
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.Instant
@@ -470,27 +468,8 @@ private val RankValue = EzerType.Caption
 private val RankShare = EzerType.Micro
 
 @Composable
-private fun UsageChip(text: String, selected: Boolean, onClick: () -> Unit, deleted: Boolean = false, tag: String) {
-    val c = EzerTheme.colors
-    val fg = when {
-        selected -> c.onAccent
-        deleted -> c.ink3
-        else -> c.ink
-    }
-    Box(
-        Modifier.height(34.dp)
-            .then(if (selected) Modifier.background(c.accent, EzerShapes.Pill) else Modifier.cardSurface(c, EzerShapes.Pill))
-            .clip(EzerShapes.Pill)
-            .selectable(selected, role = Role.Tab, onClick = onClick)
-            .padding(horizontal = 14.dp)
-            .testTag(tag),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(if (deleted) text + UsageCopy.DELETED else text, maxLines = 1, color = fg, style = ChipText)
-    }
-}
-
-private val ChipText = EzerType.Body.copy(fontWeight = FontWeight.Medium)
+private fun UsageChip(text: String, selected: Boolean, onClick: () -> Unit, deleted: Boolean = false, tag: String) =
+    SelectChip(if (deleted) text + UsageCopy.DELETED else text, selected, onClick, Modifier.testTag(tag))
 
 private data class StackPart(val slot: Int?, val tokens: Long)
 

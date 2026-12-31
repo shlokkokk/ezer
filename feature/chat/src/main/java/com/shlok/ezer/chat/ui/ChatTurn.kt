@@ -89,9 +89,11 @@ internal fun LazyListScope.exchange(
     taskTitle: String = "",
     
     via: String? = null,
+    /** Nothing came after it, so a reply that failed can be asked for again. */
+    last: Boolean = false,
 ) {
     if (ex.deskReply != null) {
-        deskExchange(index, ex, conversationId, reduceMotion, highlightKey, gapAbove, vm, deskCards, onTaskDetail, via)
+        deskExchange(index, ex, conversationId, reduceMotion, highlightKey, gapAbove, vm, deskCards, onTaskDetail, via, last)
         return
     }
     directTurnHead(index, ex, conversationId, taskTitle.ifBlank { ChatCopy.plainTitle(ex.goal) }, vm, stage, reduceMotion, highlightKey, openRun)

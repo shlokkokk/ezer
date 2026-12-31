@@ -170,6 +170,7 @@ fun TraceSettingsRows() {
     }
     ListRow(null, S.task.traceStorageLimit, S.task.traceStorageHint, onClick = { editingLimit = true }) {
         RowValue(S.task.traceStorageValue(size = traceLimitMiB))
+        RowChevron()
     }
     if (editingLimit) {
         var text by rememberSaveable { mutableStateOf(traceLimitMiB.toString()) }

@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.currentModelAllowance
@@ -204,6 +205,7 @@ private fun CountRow(label: String, value: String, color: Color? = null) {
         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (color != null) Spacer(Modifier.size(8.dp).background(color, CircleShape))
         Text(label, Modifier.weight(1f), style = EzerType.Caption, color = EzerTheme.colors.ink2)
-        Text(value, style = EzerType.Label, color = EzerTheme.colors.ink)
+        // Numbers and signs read from left to right in every language.
+        Text(value, style = EzerType.Label.copy(textDirection = TextDirection.Ltr), color = EzerTheme.colors.ink, maxLines = 1)
     }
 }

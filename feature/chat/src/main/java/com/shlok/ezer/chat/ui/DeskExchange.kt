@@ -39,7 +39,7 @@ internal fun LazyListScope.deskExchange(
     index: Int, ex: Exchange, conversationId: String?, reduceMotion: Boolean, highlightKey: String?,
     gapAbove: androidx.compose.ui.unit.Dp, vm: ChatViewModel,
     cards: List<com.shlok.ezer.core.engine.frontdesk.DeskTaskView> = emptyList(), onTaskDetail: (String) -> Unit = {},
-    via: String? = null,
+    via: String? = null, last: Boolean = false,
 ) {
     if (ex.goal.isNotEmpty()) item("u$index") {
         JumpHighlight(highlightKey == "u$index", reduceMotion) {
@@ -49,7 +49,7 @@ internal fun LazyListScope.deskExchange(
     }
     item("r$index") {
         JumpHighlight(highlightKey == "r$index", reduceMotion) {
-            DeskReply(ex, "r$index", conversationId, reduceMotion, gapAbove, again = index.takeIf { it == vm.ui.value.exchanges.lastIndex })
+            DeskReply(ex, "r$index", conversationId, reduceMotion, gapAbove, again = index.takeIf { last })
         }
     }
     deskTaskCards(cards, highlightKey, reduceMotion, vm, onTaskDetail)
