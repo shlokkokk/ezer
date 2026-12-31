@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.model
 
-import com.shlok.ezer.core.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.AgentLoop
 
 internal object InterruptedHistory {
     const val ASK = "Explain photosynthesis in detail"

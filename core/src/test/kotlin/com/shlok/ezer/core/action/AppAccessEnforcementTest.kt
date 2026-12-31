@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.action
 
-import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
-import com.shlok.ezer.core.device.access.*
-import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.device.access.*
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
@@ -13,9 +13,9 @@ import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.ToolSpec
+import com.shlok.ezer.core.screen.uistate.*
 import com.shlok.ezer.core.testing.answerReply
 import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.screen.uistate.*
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
 import org.junit.Test

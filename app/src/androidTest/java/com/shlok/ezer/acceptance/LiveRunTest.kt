@@ -19,14 +19,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.DeviceTaskState
 import com.shlok.ezer.EzerApp
-import com.shlok.ezer.capsule.PageAskModel
-import com.shlok.ezer.capsule.PageConversations
 import com.shlok.ezer.browser.UserBrowser
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport.sh
-import com.shlok.ezer.core.agent.AttachedPage
+import com.shlok.ezer.capsule.PageAskModel
+import com.shlok.ezer.capsule.PageConversations
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.cap.phone.OperatingPace
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
 import com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
@@ -35,7 +35,6 @@ import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.memory.MemoryRuntime
-import com.shlok.ezer.task.ParallelCapability
 import com.shlok.ezer.settings.ProviderConfig
 import com.shlok.ezer.settings.ProviderPresets
 import com.shlok.ezer.settings.ProviderStore
@@ -44,6 +43,11 @@ import com.shlok.ezer.settings.apiKey
 import com.shlok.ezer.settings.choose
 import com.shlok.ezer.settings.configFor
 import com.shlok.ezer.settings.save
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.taskEngine
+import com.shlok.ezer.task.ParallelCapability
 import com.shlok.ezer.task.TaskEnvironment
 import com.shlok.ezer.task.TaskRun
 import com.shlok.ezer.task.TaskService
@@ -61,10 +65,6 @@ import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.design
-import com.shlok.ezer.strings.taskEngine
-import com.shlok.ezer.strings.chat
 
 @RunWith(AndroidJUnit4::class)
 class LiveRunTest {
@@ -225,7 +225,7 @@ class LiveRunTest {
         mainShot(dir, "end-main")
         val app = context.applicationContext as EzerApp
         val summary = if (end == TaskState.Cancelled) DeviceSupport.pollUntil(30_000) {
-            app.conversations.turns(task!!.conversationId).lastOrNull()?.let(com.shlok.ezer.core.agent.Conversation::stopSummary)
+            app.conversations.turns(task!!.conversationId).lastOrNull()?.let(com.shlok.ezer.core.engine.agent.context.Conversation::stopSummary)
         }.also {
             note("stop summary: $it")
             compose.waitForIdle()

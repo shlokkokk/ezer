@@ -7,15 +7,15 @@ import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.web.LazyWebPort
 import com.shlok.ezer.cap.web.WebStack
 import com.shlok.ezer.contracts.ChannelTaskAccess
-import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.assembly.pagePacing
 import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.run.ChildAgentRunner
 import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.engine.screen.IdleScroll
 import com.shlok.ezer.core.engine.screen.PlacePace
 import com.shlok.ezer.core.engine.web.WEB
-import com.shlok.ezer.core.run.ChildAgentRunner
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.run.record.HelperSteps

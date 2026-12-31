@@ -6,11 +6,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.DeviceTaskState
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport
-import com.shlok.ezer.task.ConfirmationCopy
-import com.shlok.ezer.core.agent.SpeedFlags
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.assembly.recordedTools
 import com.shlok.ezer.core.cap.phone.OperatingPace
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.core.engine.miniapp.SchemaSql
+import com.shlok.ezer.core.engine.run.record.RunMetricsStore
 import com.shlok.ezer.core.eval.AppCapabilities
 import com.shlok.ezer.core.eval.Check
 import com.shlok.ezer.core.eval.Checks
@@ -27,9 +28,7 @@ import com.shlok.ezer.core.eval.TaskScore
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunMetrics
-import com.shlok.ezer.core.engine.run.record.RunMetricsStore
 import com.shlok.ezer.core.safety.gate.IrrevAction
-import com.shlok.ezer.core.engine.miniapp.SchemaSql
 import com.shlok.ezer.memory.MemoryRuntime
 import com.shlok.ezer.miniapp.MiniAppFeeds
 import com.shlok.ezer.miniapp.MiniApps
@@ -38,6 +37,7 @@ import com.shlok.ezer.record.RunRecordStore
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.configFor
+import com.shlok.ezer.task.ConfirmationCopy
 import com.shlok.ezer.task.TaskRun
 import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.task.testTasks

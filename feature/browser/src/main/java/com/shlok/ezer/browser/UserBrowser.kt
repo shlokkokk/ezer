@@ -1,6 +1,5 @@
 package com.shlok.ezer.browser
 
-import com.shlok.ezer.diag.EzerLog
 import android.content.Context
 import android.content.Intent
 import android.content.MutableContextWrapper
@@ -28,26 +27,27 @@ import com.shlok.ezer.cap.web.WebTab
 import com.shlok.ezer.core.engine.web.ExternalLink
 import com.shlok.ezer.core.engine.web.WebUrlPolicy
 import com.shlok.ezer.core.screen.uistate.PageDialog
-import kotlinx.coroutines.CoroutineScope
+import com.shlok.ezer.diag.EzerLog
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.browser
+import java.io.File
+import java.util.IdentityHashMap
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import java.io.File
-import java.util.IdentityHashMap
-import java.util.UUID
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.browser
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 
 data class BrowserPage(
     val url: String,
@@ -514,10 +514,10 @@ class UserBrowser private constructor(private val app: Context) : com.shlok.ezer
     }
 
     
-    override fun pageInfo(): com.shlok.ezer.core.agent.AttachedPage.Page? {
+    override fun pageInfo(): com.shlok.ezer.core.engine.agent.talk.AttachedPage.Page? {
         val url = currentUrl()?.takeIf { it.startsWith("http") } ?: return null
         val title = tab?.view?.title?.takeIf { it != url }.orEmpty().ifEmpty { _page.value?.title.orEmpty() }
-        return com.shlok.ezer.core.agent.AttachedPage.Page(url, title)
+        return com.shlok.ezer.core.engine.agent.talk.AttachedPage.Page(url, title)
     }
 
     

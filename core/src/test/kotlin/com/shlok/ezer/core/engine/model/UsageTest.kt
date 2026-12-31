@@ -16,6 +16,8 @@ import com.shlok.ezer.core.model.usage.UsagePurpose
 import com.shlok.ezer.core.model.usage.UsageRow
 import com.shlok.ezer.core.model.usage.UsageSink
 import com.shlok.ezer.core.model.usage.UsageSource
+import java.time.Instant
+import java.time.ZoneId
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
@@ -29,8 +31,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.time.Instant
-import java.time.ZoneId
 
 private const val HOUR = 3_600_000L
 
@@ -193,7 +193,7 @@ class UsageTest {
         val model = Plain { ModelReply(emptyList(), StopReason.EndTurn, Usage(100, 1, 50, cacheReported = true)) }.metered(source, Notes())
         withContext(meter) { model.complete("S", hello, emptyList()) }
         assertNull(saved.latest)
-        withContext(meter + ConversationMeter.MainRequest(4)) { model.complete("System", hello + Message(com.shlok.ezer.core.model.Role.User, listOf(text(com.shlok.ezer.core.agent.ContextBuilder.envelope(com.shlok.ezer.core.agent.ContextKind.RuntimeState, "s", "now"))), com.shlok.ezer.core.model.Author.Ezer), listOf(tap)) }
+        withContext(meter + ConversationMeter.MainRequest(4)) { model.complete("System", hello + Message(com.shlok.ezer.core.model.Role.User, listOf(text(com.shlok.ezer.core.engine.agent.context.ContextBuilder.envelope(com.shlok.ezer.core.engine.agent.context.ContextKind.RuntimeState, "s", "now"))), com.shlok.ezer.core.model.Author.Ezer), listOf(tap)) }
         val latest = saved.latest!!
         assertEquals(4, latest.step)
         assertEquals(0.5, saved.cacheRate!!, 0.0)

@@ -1,7 +1,7 @@
 package com.shlok.ezer.chat
 
-import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.core.agent.SystemPrompt
+import com.shlok.ezer.core.engine.agent.context.SystemPrompt
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
 import com.shlok.ezer.core.engine.model.ModelName
 import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
 import com.shlok.ezer.core.model.Author

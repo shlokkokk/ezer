@@ -1,20 +1,20 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.contracts.ConversationBrief
 import com.shlok.ezer.contracts.ConversationOps
-import com.shlok.ezer.core.agent.Conversation
-import com.shlok.ezer.core.agent.DeskTurn
-import com.shlok.ezer.core.agent.NoticeTurn
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.engine.run.record.Redactor
-import com.shlok.ezer.core.run.record.RunEvent
+import com.shlok.ezer.core.engine.agent.context.Conversation
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
+import com.shlok.ezer.core.engine.agent.talk.NoticeTurn
+import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.core.engine.remote.RemoteHistory
-import com.shlok.ezer.core.engine.remote.RunRecordExport
 import com.shlok.ezer.core.engine.remote.RemoteStatus
 import com.shlok.ezer.core.engine.remote.RemoteTask
+import com.shlok.ezer.core.engine.remote.RunRecordExport
+import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.engine.run.trace.TraceRow
 import com.shlok.ezer.core.engine.run.trace.TraceStore
+import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.record.RunRecordStore
 import kotlinx.serialization.json.*
 

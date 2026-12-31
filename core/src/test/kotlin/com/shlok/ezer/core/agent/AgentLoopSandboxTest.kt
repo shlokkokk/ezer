@@ -1,14 +1,16 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.cap.sandbox.FakeSandbox
+import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
-import com.shlok.ezer.core.sandbox.CommandResult
-import com.shlok.ezer.core.cap.sandbox.FakeSandbox
-import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
+import com.shlok.ezer.core.sandbox.CommandResult
+import com.shlok.ezer.core.tool.FakeScreen
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -20,7 +22,6 @@ import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 private var n = 0
 private fun call(name: String, args: JsonObject) = Part.ToolCall("s${++n}", name, args.toString())

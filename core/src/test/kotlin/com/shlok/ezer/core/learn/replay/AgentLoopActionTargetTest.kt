@@ -1,8 +1,9 @@
 package com.shlok.ezer.core.learn.replay
 
-import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.FakeModel
-import com.shlok.ezer.core.agent.SpeedFlags
+import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
@@ -15,7 +16,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 class AgentLoopActionTargetTest {
     private var seq = 0

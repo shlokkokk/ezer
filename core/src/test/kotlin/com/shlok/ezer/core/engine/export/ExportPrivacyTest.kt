@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.engine.export
 
-import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.core.agent.AttachmentLines
-import com.shlok.ezer.core.agent.DeskTurn
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
 import com.shlok.ezer.core.engine.export.json.JsonExportBackend
 import com.shlok.ezer.core.engine.export.markdown.MarkdownExportBackend
 import com.shlok.ezer.core.engine.screen.user.UserScreenMessage

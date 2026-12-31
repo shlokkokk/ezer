@@ -2,11 +2,11 @@ package com.shlok.ezer.task
 
 import com.shlok.ezer.contracts.SteerNote
 import com.shlok.ezer.contracts.SteerState
-import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.run.InputReceipt
+import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.engine.run.RunInbox
+import com.shlok.ezer.core.run.InputReceipt
+import com.shlok.ezer.core.run.record.RunEvent
 import java.util.UUID
 
 internal class SteerCoordinator(

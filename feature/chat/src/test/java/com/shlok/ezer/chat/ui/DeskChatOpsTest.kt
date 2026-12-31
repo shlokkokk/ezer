@@ -1,13 +1,10 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.chat
-import com.shlok.ezer.chat.ChatTarget
-
 import com.shlok.ezer.cap.sandbox.ImportResult
 import com.shlok.ezer.chat.BranchCopyResult
 import com.shlok.ezer.chat.BranchWorkspace
 import com.shlok.ezer.chat.ChatReduce
+import com.shlok.ezer.chat.ChatTarget
 import com.shlok.ezer.chat.ConversationDeleter
 import com.shlok.ezer.chat.ConversationSettings
 import com.shlok.ezer.chat.ConversationStore
@@ -16,12 +13,14 @@ import com.shlok.ezer.chat.RetryAttachmentResult
 import com.shlok.ezer.chat.RetryAttachmentStatus
 import com.shlok.ezer.chat.SharedDraft
 import com.shlok.ezer.chat.SharedDraftStore
-import com.shlok.ezer.core.agent.DeskTurn
+import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.GateReason
-import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.device.shell.BuiltinShellStatus
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
 import com.shlok.ezer.core.engine.frontdesk.DeskBrain
 import com.shlok.ezer.core.engine.frontdesk.DeskLedger
 import com.shlok.ezer.core.engine.frontdesk.DeskReport
@@ -37,8 +36,9 @@ import com.shlok.ezer.core.engine.frontdesk.FrontDesk
 import com.shlok.ezer.core.engine.frontdesk.LlmBrain
 import com.shlok.ezer.core.engine.frontdesk.ReplyContext
 import com.shlok.ezer.core.engine.frontdesk.ReportPolicy
-import com.shlok.ezer.core.miniapp.MiniAppMark
 import com.shlok.ezer.core.engine.miniapp.PageValues
+import com.shlok.ezer.core.engine.model.metered
+import com.shlok.ezer.core.miniapp.MiniAppMark
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
@@ -50,15 +50,16 @@ import com.shlok.ezer.core.model.Usage
 import com.shlok.ezer.core.model.usage.UsagePurpose
 import com.shlok.ezer.core.model.usage.UsageSink
 import com.shlok.ezer.core.model.usage.UsageSource
-import com.shlok.ezer.core.engine.model.metered
-import com.shlok.ezer.strings.EnglishStrings
-import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.settings.Problem
 import com.shlok.ezer.settings.SystemStatus
-import com.shlok.ezer.core.device.shell.BuiltinShellStatus
+import com.shlok.ezer.strings.EnglishStrings
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 import com.shlok.ezer.takeover.Takeover
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -72,8 +73,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import kotlin.coroutines.CoroutineContext
-import kotlin.coroutines.EmptyCoroutineContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

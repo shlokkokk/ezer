@@ -1,9 +1,6 @@
 package com.shlok.ezer.core.general
 
 import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.engine.web.FakeWebPort
-import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.screen.observation.Untrusted
 import com.shlok.ezer.core.engine.proactive.DigestLevel
 import com.shlok.ezer.core.engine.proactive.DigestNote
 import com.shlok.ezer.core.engine.proactive.DigestView
@@ -13,10 +10,13 @@ import com.shlok.ezer.core.engine.proactive.NoticeEntry
 import com.shlok.ezer.core.engine.proactive.NoticeSource
 import com.shlok.ezer.core.engine.proactive.NoticeView
 import com.shlok.ezer.core.engine.run.record.Redactor
+import com.shlok.ezer.core.engine.web.FakeWebPort
+import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.RunSpec
+import com.shlok.ezer.core.screen.observation.Untrusted
 import com.shlok.ezer.core.tool.ActionPass
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.Verb
@@ -28,9 +28,9 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -256,7 +256,7 @@ class NoticesReadTest {
             com.shlok.ezer.core.model.ModelReply(listOf(Part.ToolCall("c3", NOTICES_READ, """{"view":"messages","query":"Ms. Wang","app":"WhatsApp"}""")), com.shlok.ezer.core.model.StopReason.ToolUse, null),
             com.shlok.ezer.core.testing.answerReply("Three today"),
         )
-        runBlocking { com.shlok.ezer.core.agent.AgentLoop(model, tools(source()), "BASE", sink = sink).run("What came in today") }
+        runBlocking { com.shlok.ezer.core.engine.agent.AgentLoop(model, tools(source()), "BASE", sink = sink).run("What came in today") }
         val acts = events.filterIsInstance<com.shlok.ezer.core.run.record.RunEvent.Activity>()
         assertEquals(listOf(NOTICES_READ, NOTICES_READ, NOTICES_READ), acts.map { it.label })
         assertEquals(listOf("observe", "observe", "observe"), acts.map { it.kind })

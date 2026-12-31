@@ -1,9 +1,9 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.agent.ContextLimits
+import com.shlok.ezer.core.engine.agent.context.ContextLimits
 import com.shlok.ezer.core.engine.model.ChatGptSession
-import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.engine.model.ClientHeaders
+import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ListedModel
 import com.shlok.ezer.core.model.ModelEndpoint
 import com.shlok.ezer.core.model.ModelError

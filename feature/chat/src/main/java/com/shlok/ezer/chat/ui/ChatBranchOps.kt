@@ -6,9 +6,9 @@ import com.shlok.ezer.chat.RetryAttachmentResult
 import com.shlok.ezer.chat.RetryAttachmentStatus
 import com.shlok.ezer.contracts.AttachmentFailure
 import com.shlok.ezer.contracts.AttachmentFailureReason
-import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.core.agent.AttachmentLines
-import com.shlok.ezer.core.agent.QuoteMessage
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
 import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.design

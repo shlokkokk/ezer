@@ -1,10 +1,12 @@
 package com.shlok.ezer.core.engine.frontdesk.oldtests
 
-import com.shlok.ezer.core.engine.frontdesk.*
-
-import com.shlok.ezer.core.agent.ContextBuilder
-import com.shlok.ezer.core.agent.ContextKind
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.context.ContextBuilder
+import com.shlok.ezer.core.engine.agent.context.ContextKind
+import com.shlok.ezer.core.engine.frontdesk.*
+import com.shlok.ezer.core.engine.model.ConversationMeter
+import com.shlok.ezer.core.engine.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.metered
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
@@ -13,16 +15,13 @@ import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
-import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.model.StreamingChatModel
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.model.Usage
-import com.shlok.ezer.core.engine.model.ConversationMeter
 import com.shlok.ezer.core.model.usage.ConversationUsage
 import com.shlok.ezer.core.model.usage.UsagePurpose
 import com.shlok.ezer.core.model.usage.UsageSink
 import com.shlok.ezer.core.model.usage.UsageSource
-import com.shlok.ezer.core.engine.model.metered
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject

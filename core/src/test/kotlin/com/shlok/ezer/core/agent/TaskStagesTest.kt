@@ -1,21 +1,24 @@
 package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.progress.CompletionPlanBlock
+import com.shlok.ezer.core.engine.agent.progress.TaskStages
 import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.screen.observation.Place
-import com.shlok.ezer.core.tool.ToolExecution
-import com.shlok.ezer.core.tool.Verb
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
-import com.shlok.ezer.core.testing.answerReply
-import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
+import com.shlok.ezer.core.testing.answerReply
+import com.shlok.ezer.core.tool.FakeScreen
+import com.shlok.ezer.core.tool.ToolExecution
+import com.shlok.ezer.core.tool.Verb
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import org.junit.Assert.*
 import org.junit.Test
 

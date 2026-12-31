@@ -1,15 +1,15 @@
 package com.shlok.ezer.core.general
 
-import com.shlok.ezer.core.agent.NoticeTurn
+import com.shlok.ezer.core.engine.agent.talk.NoticeTurn
 import com.shlok.ezer.core.engine.model.takeWhole
-import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.engine.proactive.DigestLevel
 import com.shlok.ezer.core.engine.proactive.DigestNote
 import com.shlok.ezer.core.engine.proactive.DigestView
 import com.shlok.ezer.core.engine.proactive.DigestViewLine
-import com.shlok.ezer.core.engine.proactive.NoticeSource
 import com.shlok.ezer.core.engine.proactive.NoticeEntry
 import com.shlok.ezer.core.engine.proactive.NoticeFilter
+import com.shlok.ezer.core.engine.proactive.NoticeSource
+import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.Args

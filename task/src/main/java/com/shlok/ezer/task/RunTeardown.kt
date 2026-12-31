@@ -1,18 +1,17 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.diag.EzerLog
 import android.util.Log
 import com.shlok.ezer.contracts.ConversationAccess
-import com.shlok.ezer.platform.AppLabels
-import com.shlok.ezer.core.agent.previewOnly
-import com.shlok.ezer.core.agent.AgentLoop
-import com.shlok.ezer.core.agent.JudgedOutcome
-import com.shlok.ezer.core.agent.LearnGate
-import com.shlok.ezer.core.agent.OutcomeJudge
+import com.shlok.ezer.contracts.TaskMemoryAccess
 import com.shlok.ezer.core.agent.RunOutcome
-import com.shlok.ezer.core.agent.StopSummary
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.end.JudgedOutcome
+import com.shlok.ezer.core.engine.agent.end.OutcomeJudge
+import com.shlok.ezer.core.engine.agent.end.StopSummary
+import com.shlok.ezer.core.engine.agent.previewOnly
+import com.shlok.ezer.core.engine.agent.progress.LearnGate
 import com.shlok.ezer.core.engine.knowledge.AppKnowledgeDrafter
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
@@ -20,24 +19,25 @@ import com.shlok.ezer.core.engine.memory.MemoryExtractor
 import com.shlok.ezer.core.engine.memory.MemoryStore
 import com.shlok.ezer.core.engine.memory.TaskMemoryRecorder
 import com.shlok.ezer.core.engine.memory.UserUtterances
-import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.engine.proactive.NoticeRuns
-import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.learn.replay.RouteRecorder
-import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.engine.skills.SkillDrafter
+import com.shlok.ezer.core.learn.replay.RouteRecorder
+import com.shlok.ezer.core.model.ChatModel
+import com.shlok.ezer.core.run.RunProvenance
+import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.ToolIndex
-import com.shlok.ezer.contracts.TaskMemoryAccess
-import com.shlok.ezer.knowledge.FileRouteStore
-import com.shlok.ezer.record.RunRecordStore
+import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.i18n.ToolLabels
+import com.shlok.ezer.knowledge.FileRouteStore
+import com.shlok.ezer.platform.AppLabels
+import com.shlok.ezer.record.RunRecordStore
 import com.shlok.ezer.settings.MemorySwitches
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import java.util.UUID
 
 internal class LearnKit(
     val switches: MemorySwitches, val memory: MemoryStore?, val utterances: UserUtterances?, val dispatcher: ToolDispatcher,

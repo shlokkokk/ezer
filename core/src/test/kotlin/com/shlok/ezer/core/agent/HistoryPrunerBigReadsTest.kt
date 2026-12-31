@@ -1,10 +1,13 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.engine.agent.context.ContextCompressor
+import com.shlok.ezer.core.engine.agent.context.HistoryPruner
 import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
+import com.shlok.ezer.core.testing.TOOLS
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -14,7 +17,6 @@ import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.testing.TOOLS
 
 class HistoryPrunerBigReadsTest {
     private fun round(id: String, tool: String, content: String) = listOf(

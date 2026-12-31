@@ -1,5 +1,9 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.loop.UserExchange
+import com.shlok.ezer.core.engine.safety.verify.Verifier
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
@@ -9,7 +13,6 @@ import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.HandBack
 import com.shlok.ezer.core.tool.HandBackOutcome
-import com.shlok.ezer.core.engine.safety.verify.Verifier
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.TestScope
@@ -26,7 +29,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 private var seq = 0
 private fun call(name: String, args: String = "{}") = Part.ToolCall("t${++seq}", name, args)

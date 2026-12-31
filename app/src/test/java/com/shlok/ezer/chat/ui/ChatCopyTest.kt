@@ -1,22 +1,22 @@
 package com.shlok.ezer.chat.ui
 
-import org.junit.Rule
-import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.chat.BranchOrigin
 import com.shlok.ezer.chat.ConversationSummary
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.core.model.usage.TaskCost
 import com.shlok.ezer.i18n.ScreenCopy
+import com.shlok.ezer.settings.ui.SandboxCopy
+import com.shlok.ezer.strings.EnglishStrings
+import com.shlok.ezer.ui.components.Page
+import java.time.LocalDateTime
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
-import java.time.LocalDateTime
-import java.time.ZoneId
-import com.shlok.ezer.settings.ui.SandboxCopy
-import com.shlok.ezer.ui.components.Page
 
 class ChatCopyTest {
     @get:Rule val texts = EnglishStrings()
@@ -62,7 +62,7 @@ class ChatCopyTest {
         assertEquals("Photo", ChatCopy.title(listOf(first.copy(goal = "Attachment:/workspace/inbox/a.jpg(1 KB)"))))
         assertEquals("a.pdf", ChatCopy.plainTitle("Attachment:/workspace/inbox/a.pdf(1 KB)"))
         assertEquals(ScreenCopy.TAG, ChatCopy.plainTitle("[[screen:s1]]"))
-        val paged = com.shlok.ezer.core.agent.AttachedPage.compose(com.shlok.ezer.core.agent.AttachedPage.Page("https://a.example/", "page no."), "pick one\nsecond line")
+        val paged = com.shlok.ezer.core.engine.agent.talk.AttachedPage.compose(com.shlok.ezer.core.engine.agent.talk.AttachedPage.Page("https://a.example/", "page no."), "pick one\nsecond line")
         assertEquals("pick one", ChatCopy.plainTitle(paged))
         val asked = "check up " + com.shlok.ezer.core.engine.miniapp.PageValues.mark("milk") + " price"
         assertEquals("check up milk price", ChatCopy.plainTitle(asked))

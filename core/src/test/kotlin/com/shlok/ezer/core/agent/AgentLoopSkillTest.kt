@@ -1,6 +1,15 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.context.GuideRecommender
+import com.shlok.ezer.core.engine.agent.context.KNOWLEDGE_INDEX_HEADER
+import com.shlok.ezer.core.engine.agent.context.SKILL_INDEX_HEADER
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.skills.InMemoryPersonalSkills
+import com.shlok.ezer.core.engine.skills.PersonalSkill
+import com.shlok.ezer.core.engine.skills.SkillStatus
+import com.shlok.ezer.core.engine.skills.personalSkill
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
@@ -8,16 +17,11 @@ import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
-import com.shlok.ezer.core.engine.skills.InMemoryPersonalSkills
-import com.shlok.ezer.core.engine.skills.PersonalSkill
-import com.shlok.ezer.core.engine.skills.SkillStatus
-import com.shlok.ezer.core.engine.skills.personalSkill
 import com.shlok.ezer.core.tool.FakeScreen
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 class AgentLoopSkillTest {
     private class ListSink : RunSink {

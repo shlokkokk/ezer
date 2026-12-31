@@ -1,16 +1,16 @@
 package com.shlok.ezer.chat
 
 import com.shlok.ezer.contracts.SharedFile
-import com.shlok.ezer.core.agent.AttachmentLines
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
+import java.io.File
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
 
 class FileLibraryTest {
     @get:Rule val tmp = TemporaryFolder()

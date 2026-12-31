@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.engine.model
 
-import com.shlok.ezer.core.agent.ContextBuilder
-import com.shlok.ezer.core.agent.ContextKind
-import com.shlok.ezer.core.agent.Trust
+import com.shlok.ezer.core.engine.agent.context.Trust
+import com.shlok.ezer.core.engine.agent.context.ContextBuilder
+import com.shlok.ezer.core.engine.agent.context.ContextKind
 import com.shlok.ezer.core.engine.frontdesk.DeskBackground
 import com.shlok.ezer.core.engine.frontdesk.LlmBrain
 import com.shlok.ezer.core.model.Author

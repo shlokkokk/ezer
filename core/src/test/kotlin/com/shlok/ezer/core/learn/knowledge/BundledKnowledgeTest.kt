@@ -1,18 +1,18 @@
 package com.shlok.ezer.core.engine.knowledge
 
-import com.shlok.ezer.core.agent.KNOWLEDGE_BODY_LIMIT
+import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.cap.sandbox.FakeSandbox
+import com.shlok.ezer.core.engine.agent.context.GuideRecommender
+import com.shlok.ezer.core.engine.agent.context.KNOWLEDGE_BODY_LIMIT
+import com.shlok.ezer.core.engine.agent.context.KNOWLEDGE_TRUNCATED_HINT
+import com.shlok.ezer.core.engine.agent.context.clipBody
 import com.shlok.ezer.core.model.TokenEstimate
-import com.shlok.ezer.core.agent.KNOWLEDGE_TRUNCATED_HINT
-import com.shlok.ezer.core.agent.clipBody
+import com.shlok.ezer.core.tool.FakeScreen
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.agent.GuideRecommender
-import com.shlok.ezer.core.cap.sandbox.FakeSandbox
-import com.shlok.ezer.core.tool.FakeScreen
-import java.io.File
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 class BundledKnowledgeTest {
     private val bundled by lazy { KnowledgeStore.loadBundled() }

@@ -1,6 +1,6 @@
 package com.shlok.ezer.contracts
 
-import com.shlok.ezer.core.agent.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
 
 /** The open web page, as the ask bar over it sees it. */
 interface PageAskHost {

@@ -5,6 +5,9 @@ import com.shlok.ezer.core.cap.sandbox.FakeSandbox
 import com.shlok.ezer.core.cap.sandbox.SandboxCapability
 import com.shlok.ezer.core.device.access.AppAccessPolicy
 import com.shlok.ezer.core.device.access.AppAccessState
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.context.SystemPrompt
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
 import com.shlok.ezer.core.engine.screen.access.AppAccessScreenPort
 import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.model.ModelReply

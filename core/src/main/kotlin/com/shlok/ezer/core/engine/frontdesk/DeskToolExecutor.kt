@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.engine.frontdesk
 
-import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.engine.net.scalar
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
 import com.shlok.ezer.core.engine.model.ModelName
 import com.shlok.ezer.core.engine.model.takeWhole
+import com.shlok.ezer.core.engine.net.scalar
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex

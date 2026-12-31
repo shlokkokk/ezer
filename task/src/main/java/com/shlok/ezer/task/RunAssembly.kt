@@ -8,9 +8,9 @@ import com.shlok.ezer.cap.web.WebTab
 import com.shlok.ezer.contracts.BrowserLoanAccess
 import com.shlok.ezer.core.action.ApprovalSettings
 import com.shlok.ezer.core.action.TaskApproval
-import com.shlok.ezer.core.agent.SpeedFlags
 import com.shlok.ezer.core.cap.phone.AppPacePlan
 import com.shlok.ezer.core.device.access.AppAccessDenied
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
 import com.shlok.ezer.core.engine.memory.MemoryStore

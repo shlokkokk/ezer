@@ -1,16 +1,16 @@
 package com.shlok.ezer.core.general
 
-import com.shlok.ezer.core.agent.NoticeTurn
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.talk.NoticeTurn
 import com.shlok.ezer.core.engine.model.takeWhole
-import com.shlok.ezer.core.screen.observation.ObsKind
-import com.shlok.ezer.core.screen.observation.Observation
-import com.shlok.ezer.core.screen.observation.Trust
-import com.shlok.ezer.core.screen.observation.Untrusted
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunRecords
+import com.shlok.ezer.core.screen.observation.ObsKind
+import com.shlok.ezer.core.screen.observation.Observation
+import com.shlok.ezer.core.screen.observation.Trust
+import com.shlok.ezer.core.screen.observation.Untrusted
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.Concurrency
@@ -22,15 +22,15 @@ import com.shlok.ezer.core.tool.Verb
 import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.tool.int
 import com.shlok.ezer.core.tool.okObj
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 const val HISTORY_READ = "history_read"
 

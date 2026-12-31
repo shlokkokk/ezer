@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.general
 
-import com.shlok.ezer.core.agent.DO_STEPS_TOOL
+import com.shlok.ezer.core.engine.agent.batch.DO_STEPS_TOOL
 import com.shlok.ezer.core.engine.skills.SkillDeps
 import com.shlok.ezer.core.engine.skills.SkillDiscovery
 import com.shlok.ezer.core.engine.skills.SkillImporter
@@ -18,6 +18,7 @@ import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.tool.ok
 import com.shlok.ezer.core.tool.str
 import com.shlok.ezer.core.tool.strArray
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -25,7 +26,6 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import java.io.IOException
 
 internal object SkillImportTool : AgentTool {
     override val verb = Verb.SkillImport

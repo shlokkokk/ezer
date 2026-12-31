@@ -1,16 +1,19 @@
 package com.shlok.ezer.core.tool
 
-import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.FakeModel
+import com.shlok.ezer.core.assembly.knownToolNames
+import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.web.DEVTOOLS_UNAVAILABLE
+import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.UiElement
-import com.shlok.ezer.core.engine.web.DEVTOOLS_UNAVAILABLE
-import com.shlok.ezer.core.engine.web.FakeWebPort
+import com.shlok.ezer.core.testing.INTERACT_TOOL
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -19,9 +22,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.testing.INTERACT_TOOL
-import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.assembly.knownToolNames
 
 class ToolDispatcherInteractTest {
     private var n = 0

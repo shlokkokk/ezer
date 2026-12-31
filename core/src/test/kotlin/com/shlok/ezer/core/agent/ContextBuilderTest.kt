@@ -1,17 +1,30 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.engine.model.TokenEstimate
-import com.shlok.ezer.core.screen.observation.Place
-import com.shlok.ezer.core.model.Author
+import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.context.ContextBudget
+import com.shlok.ezer.core.engine.agent.context.ContextBuilder
+import com.shlok.ezer.core.engine.agent.context.ContextCompressor
+import com.shlok.ezer.core.engine.agent.context.ContextKind
+import com.shlok.ezer.core.engine.agent.context.ContextLayer
+import com.shlok.ezer.core.engine.agent.context.KNOWLEDGE_BODY_LIMIT
+import com.shlok.ezer.core.engine.agent.context.KNOWLEDGE_TRUNCATED_HINT
+import com.shlok.ezer.core.engine.agent.context.clipBody
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
 import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
 import com.shlok.ezer.core.engine.knowledge.Link
 import com.shlok.ezer.core.engine.knowledge.Surface
+import com.shlok.ezer.core.engine.model.TokenEstimate
+import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
+import com.shlok.ezer.core.screen.observation.Place
+import com.shlok.ezer.core.testing.TOOLS
 import com.shlok.ezer.core.tool.FakeScreen
+import java.time.ZoneId
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,9 +32,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.ZoneId
-import com.shlok.ezer.core.testing.TOOLS
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 class ContextBuilderTest {
     private fun app(name: String, body: String = "Body $name", pkg: String = "p.$name", links: List<Link> = emptyList()) =

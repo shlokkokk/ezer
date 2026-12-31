@@ -1,17 +1,17 @@
 package com.shlok.ezer.core.general
 
-import com.shlok.ezer.core.screen.observation.Untrusted
-import com.shlok.ezer.core.agent.NoticeTurn
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.talk.NoticeTurn
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.screen.observation.ObsKind
-import com.shlok.ezer.core.screen.observation.Trust
+import com.shlok.ezer.core.run.RunId
+import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunRecords
 import com.shlok.ezer.core.run.record.RunSummary
-import com.shlok.ezer.core.run.RunId
-import com.shlok.ezer.core.run.RunSpec
+import com.shlok.ezer.core.screen.observation.ObsKind
+import com.shlok.ezer.core.screen.observation.Trust
+import com.shlok.ezer.core.screen.observation.Untrusted
 import com.shlok.ezer.core.tool.ActionPass
 import com.shlok.ezer.core.tool.FakeScreen
 import kotlinx.coroutines.runBlocking

@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.miniapp
 
-import com.shlok.ezer.core.agent.AgentLoop
-import com.shlok.ezer.core.agent.ContextBuilder
 import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.context.ContextBuilder
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
@@ -16,6 +16,8 @@ import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.screen.vision.LocScreen
 import com.shlok.ezer.core.testing.answerReply
+import java.io.File
+import java.time.ZoneOffset
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -23,8 +25,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
-import java.time.ZoneOffset
 
 class RequestSizeTest {
     @get:Rule val tmp = TemporaryFolder()

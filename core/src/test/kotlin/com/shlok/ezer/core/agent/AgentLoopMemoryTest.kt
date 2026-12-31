@@ -1,26 +1,36 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.model.Author
+import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.context.ContextBuilder
+import com.shlok.ezer.core.engine.agent.context.ContextCompressor
+import com.shlok.ezer.core.engine.agent.context.ContextKind
+import com.shlok.ezer.core.engine.agent.context.Conversation
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
+import com.shlok.ezer.core.engine.agent.talk.NoticeTurn
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
 import com.shlok.ezer.core.engine.memory.MemoryKind
 import com.shlok.ezer.core.engine.memory.MemorySource
 import com.shlok.ezer.core.engine.memory.UserUtterances
 import com.shlok.ezer.core.engine.memory.finishReply
 import com.shlok.ezer.core.engine.memory.memStore
+import com.shlok.ezer.core.engine.proactive.ObservedContext
+import com.shlok.ezer.core.engine.run.RunInbox
+import com.shlok.ezer.core.engine.web.FakeWebPort
+import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
-import com.shlok.ezer.core.engine.proactive.ObservedContext
-import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.run.RunId
-import com.shlok.ezer.core.engine.run.RunInbox
 import com.shlok.ezer.core.run.RunInput
 import com.shlok.ezer.core.run.RunSpec
+import com.shlok.ezer.core.run.record.RunEvent
+import com.shlok.ezer.core.run.record.RunSink
+import com.shlok.ezer.core.testing.TOOLS
 import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.core.engine.web.FakeWebPort
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -29,8 +39,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.testing.TOOLS
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 class AgentLoopMemoryTest {
     private val manual = MemorySource("manual", atMs = 1)

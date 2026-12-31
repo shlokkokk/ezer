@@ -2,8 +2,8 @@ package com.shlok.ezer.chat.ui
 
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
-import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.core.agent.QuoteMessage
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
 import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
 
@@ -63,7 +63,7 @@ internal data class EditableMessageParts(
     
     fun compose(newWords: String, newQuote: QuoteMessage.Quote?): String {
         var body = screens.foldRight(PageValues.plain(newWords).trim()) { id, acc -> UserScreenMessage.compose(id, acc) }
-        if (files.isNotEmpty()) body = com.shlok.ezer.core.agent.AttachmentLines.compose(body, files)
+        if (files.isNotEmpty()) body = com.shlok.ezer.core.engine.agent.talk.AttachmentLines.compose(body, files)
         body = QuoteMessage.compose(newQuote, body)
         if (page != null) body = AttachedPage.compose(page, body)
         return body
@@ -78,7 +78,7 @@ internal data class EditableMessageParts(
         fun parse(raw: String): EditableMessageParts {
             val paged = AttachedPage.parse(raw)
             val quoted = QuoteMessage.parse(paged.words)
-            val attached = com.shlok.ezer.core.agent.AttachmentLines.parse(quoted.words)
+            val attached = com.shlok.ezer.core.engine.agent.talk.AttachmentLines.parse(quoted.words)
             val screened = UserScreenMessage.parse(attached.words)
             return EditableMessageParts(
                 page = paged.page,

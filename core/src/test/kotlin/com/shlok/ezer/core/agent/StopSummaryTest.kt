@@ -1,5 +1,7 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.engine.agent.context.Conversation
+import com.shlok.ezer.core.engine.agent.end.StopSummary
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply

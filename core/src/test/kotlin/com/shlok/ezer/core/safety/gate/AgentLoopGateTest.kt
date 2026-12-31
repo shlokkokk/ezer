@@ -1,16 +1,21 @@
 package com.shlok.ezer.core.safety.gate
 
-import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.action.ApprovalSettings
-import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.FakeModel
-import com.shlok.ezer.core.agent.SpeedFlags
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.model.Capabilities
+import com.shlok.ezer.core.model.ChatModel
+import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
+import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.safety.gate.IrrevAction
@@ -18,10 +23,6 @@ import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
-import com.shlok.ezer.core.model.ChatModel
-import com.shlok.ezer.core.model.Capabilities
-import com.shlok.ezer.core.model.Message
-import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.screen.vision.FRAME_A
 import com.shlok.ezer.core.screen.vision.JvmTestImageOps
 import com.shlok.ezer.core.screen.vision.VisionService
@@ -38,7 +39,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 private class ChatScreen(var app: String = "com.chat") : ScreenPort {
     val taps = mutableListOf<String>()

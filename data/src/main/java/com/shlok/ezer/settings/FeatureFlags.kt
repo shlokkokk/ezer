@@ -2,11 +2,11 @@ package com.shlok.ezer.settings
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.shlok.ezer.core.agent.SpeedFlags
-import com.shlok.ezer.core.cap.phone.OperatingPace
 import com.shlok.ezer.contracts.SkinSpec
 import com.shlok.ezer.contracts.ThemeAccent
 import com.shlok.ezer.contracts.ThemeMode
+import com.shlok.ezer.core.cap.phone.OperatingPace
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
 import com.shlok.ezer.core.run.PhonePause
 import kotlinx.coroutines.flow.Flow
 

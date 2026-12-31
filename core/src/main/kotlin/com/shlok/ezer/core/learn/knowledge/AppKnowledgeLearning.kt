@@ -1,10 +1,14 @@
 package com.shlok.ezer.core.learn.knowledge
 
 import com.shlok.ezer.core.agent.FailKind
-import com.shlok.ezer.core.agent.LearnGate
 import com.shlok.ezer.core.agent.RunOutcome
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.engine.agent.progress.LearnGate
 import com.shlok.ezer.core.learn.memory.SensitiveFilter
+import com.shlok.ezer.core.learn.skills.ActionDigest
+import com.shlok.ezer.core.learn.skills.ActionLine
+import com.shlok.ezer.core.learn.skills.Eligibility
+import com.shlok.ezer.core.learn.skills.SkillDrafter
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
@@ -12,10 +16,6 @@ import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.learn.skills.ActionDigest
-import com.shlok.ezer.core.learn.skills.ActionLine
-import com.shlok.ezer.core.learn.skills.Eligibility
-import com.shlok.ezer.core.learn.skills.SkillDrafter
 import com.shlok.ezer.core.tool.ToolIndex
 import com.shlok.ezer.core.tool.Verb
 import kotlinx.coroutines.CancellationException

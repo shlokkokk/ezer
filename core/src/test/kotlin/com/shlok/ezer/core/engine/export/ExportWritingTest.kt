@@ -3,6 +3,9 @@ package com.shlok.ezer.core.engine.export
 import com.shlok.ezer.core.engine.export.json.JsonExportBackend
 import com.shlok.ezer.core.engine.export.markdown.MarkdownExportBackend
 import com.shlok.ezer.core.export.*
+import java.io.File
+import java.io.IOException
+import java.io.OutputStream
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -15,9 +18,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
-import java.io.File
-import java.io.IOException
-import java.io.OutputStream
 
 class ExportWritingTest {
     private val backends = listOf(JsonExportBackend(), MarkdownExportBackend())
@@ -159,7 +159,7 @@ class ExportWritingTest {
     }
 
     @Test fun theStreamAndTheDocumentGiveTheSameFile() {
-        val turns = List(5) { turn(com.shlok.ezer.core.agent.AttachmentLines.compose("t$it", listOf("/workspace/$it/a.txt" to "1 KB", "/workspace/gone$it" to "1 KB")), index = it).copy(runId = "r", steers = listOf("s")) }
+        val turns = List(5) { turn(com.shlok.ezer.core.engine.agent.talk.AttachmentLines.compose("t$it", listOf("/workspace/$it/a.txt" to "1 KB", "/workspace/gone$it" to "1 KB")), index = it).copy(runId = "r", steers = listOf("s")) }
         fun source() = FakeSource(turns, missing = { "gone" in it.toString() })
         val content = ExportContent(includeToolSteps = true, includeTimestamps = true)
         for (backend in backends) {

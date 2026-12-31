@@ -29,7 +29,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.core.agent.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
 import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.core.engine.screen.user.UserScreen
 import com.shlok.ezer.core.engine.screen.user.UserScreenMessage

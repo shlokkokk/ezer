@@ -1,14 +1,14 @@
 package com.shlok.ezer.core.engine.frontdesk.oldtests
 
-import com.shlok.ezer.core.engine.frontdesk.*
-
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.engine.frontdesk.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -16,7 +16,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import kotlinx.serialization.json.jsonArray
 import org.junit.Test
 
 class DeskToolExecutorTest {
@@ -261,16 +260,16 @@ class DeskToolExecutorTest {
         val second = run(DeskTools.DISPATCH, "words" to "Make a table like this", "title" to "Make table", DeskTools.RESULT_OF to "t1")
         assertEquals("attached", second.str(DeskTools.RESULT_OF))
         val sent = port.dispatched.last().words
-        assertTrue(sent.startsWith(com.shlok.ezer.core.agent.QuoteMessage.From.Ezer.header))
+        assertTrue(sent.startsWith(com.shlok.ezer.core.engine.agent.talk.QuoteMessage.From.Ezer.header))
         assertTrue(sent.endsWith("\n\nMake a table like this"))
-        assertEquals(full, com.shlok.ezer.core.agent.QuoteMessage.parse(sent).quote!!.text)
+        assertEquals(full, com.shlok.ezer.core.engine.agent.talk.QuoteMessage.parse(sent).quote!!.text)
         assertEquals("Make a table like this", ledger.get("t2")!!.words)
         assertEquals("t1", port.dispatched.last().resultOf)
 
         port.states.getValue("t2").value = TaskState.Running(step = 1, note = "x")
         val added = run(DeskTools.ADD, "task_id" to "t2", "words" to "Add another column", DeskTools.RESULT_OF to "t1")
         assertEquals("ok", added.str("status"))
-        assertEquals(full, com.shlok.ezer.core.agent.QuoteMessage.parse(port.steered.last().second).quote!!.text)
+        assertEquals(full, com.shlok.ezer.core.engine.agent.talk.QuoteMessage.parse(port.steered.last().second).quote!!.text)
     }
 
     

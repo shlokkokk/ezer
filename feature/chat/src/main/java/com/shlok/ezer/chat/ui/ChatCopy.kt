@@ -1,17 +1,17 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.core.agent.QuoteMessage
-import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
 import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.i18n.elapsedClock
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.Strings
+import com.shlok.ezer.strings.chat
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.platform
 import com.shlok.ezer.strings.taskEngine
-import com.shlok.ezer.strings.chat
 
 object ChatCopy {
     /** Which wording of a greeting this app launch shows, when a language gives several. */

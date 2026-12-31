@@ -1,6 +1,10 @@
 package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.context.ContextBuilder
+import com.shlok.ezer.core.engine.agent.context.ContextKind
+import com.shlok.ezer.core.engine.agent.context.Conversation
 import com.shlok.ezer.core.engine.screen.user.ScreenLine
 import com.shlok.ezer.core.engine.screen.user.UserScreen
 import com.shlok.ezer.core.engine.screen.user.UserScreenMessage

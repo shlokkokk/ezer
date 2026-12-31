@@ -32,13 +32,13 @@ import com.shlok.ezer.contracts.QueuedFollowUp
 import com.shlok.ezer.contracts.QueuedSource
 import com.shlok.ezer.contracts.SteerNote
 import com.shlok.ezer.contracts.SteerState
-import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.GateReason
-import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
 import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest

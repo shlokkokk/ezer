@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.cap.web
 
-import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.CapabilityKey
 import com.shlok.ezer.core.capability.CapabilityStatus
 import com.shlok.ezer.core.capability.PromptEnv
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
 import com.shlok.ezer.core.engine.screen.IdleScroll
 import com.shlok.ezer.core.engine.screen.PlacePace
 import com.shlok.ezer.core.net.UrlHost

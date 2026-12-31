@@ -4,11 +4,11 @@ import com.shlok.ezer.core.action.ActionExecutor
 import com.shlok.ezer.core.action.ActionRecorder
 import com.shlok.ezer.core.action.Origin
 import com.shlok.ezer.core.action.execution
-import com.shlok.ezer.core.agent.AgentLoop
-import com.shlok.ezer.core.agent.BatchRunner
 import com.shlok.ezer.core.agent.FakeModel
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.cap.phone.PHONE
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.batch.BatchRunner
 import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import com.shlok.ezer.core.engine.screen.IdleScroll
@@ -186,7 +186,7 @@ class ToolDispatcherWebTest {
 
     
     @Test fun evaluateJsStaysAllowedForTheLightModel() {
-        assertFalse(com.shlok.ezer.core.agent.ModelRouter.mainOnly("web_evaluate_js", verb("web_evaluate_js")))
+        assertFalse(com.shlok.ezer.core.engine.agent.model.ModelRouter.mainOnly("web_evaluate_js", verb("web_evaluate_js")))
     }
 
     @Test fun browserToolsAreNotBatchable() {

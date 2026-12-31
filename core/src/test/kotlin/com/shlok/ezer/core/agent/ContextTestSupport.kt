@@ -1,5 +1,7 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.engine.agent.context.ContextBuilder
+import com.shlok.ezer.core.engine.agent.context.ContextKind
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part
 

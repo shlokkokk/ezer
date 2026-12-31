@@ -1,27 +1,26 @@
 package com.shlok.ezer.core.engine.mcpclient
 
+import com.shlok.ezer.core.action.ActionRisk
+import com.shlok.ezer.core.action.ConfirmDecision
+import com.shlok.ezer.core.action.Decision
+import com.shlok.ezer.core.action.Origin
+import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.cap.mcp.MCP_TOOL_NAME_MAX
 import com.shlok.ezer.core.cap.mcp.assembleMcpTool
 import com.shlok.ezer.core.cap.mcp.mcpSafe
 import com.shlok.ezer.core.cap.mcp.mcpToolName
 import com.shlok.ezer.core.cap.mcp.mcpToolNames
-
-import com.shlok.ezer.core.action.ActionRisk
-import com.shlok.ezer.core.action.ConfirmDecision
-import com.shlok.ezer.core.action.Decision
-import com.shlok.ezer.core.action.Origin
-import com.shlok.ezer.core.agent.AgentLoop
-import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.screen.observation.Trust
-import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.run.Attendance
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.RunSpec
+import com.shlok.ezer.core.run.record.RunEvent
+import com.shlok.ezer.core.run.record.RunSink
+import com.shlok.ezer.core.screen.observation.Trust
 import com.shlok.ezer.core.testing.fakeModel
 import com.shlok.ezer.core.tool.ActionPass
 import com.shlok.ezer.core.tool.Args

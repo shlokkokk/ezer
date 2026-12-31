@@ -1,8 +1,8 @@
 package com.shlok.ezer.proactive
 
 import com.shlok.ezer.contracts.ConversationOps
-import com.shlok.ezer.core.agent.NoticeTurn
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.talk.NoticeTurn
 import com.shlok.ezer.core.engine.proactive.NoticeHint
 import com.shlok.ezer.core.engine.proactive.NoticeHints
 import java.time.Instant

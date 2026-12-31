@@ -1,8 +1,8 @@
 package com.shlok.ezer.files.ui
 
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
@@ -16,10 +16,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.EnglishUi
 import com.shlok.ezer.chat.ConversationStore
-import com.shlok.ezer.core.agent.AttachmentLines
+import com.shlok.ezer.chat.ui.ChatViewModel
+import com.shlok.ezer.chat.ui.TaskActions
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
 import com.shlok.ezer.takeover.Takeover
+import java.io.File
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,10 +32,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
-import java.util.UUID
-import com.shlok.ezer.chat.ui.ChatViewModel
-import com.shlok.ezer.chat.ui.TaskActions
 
 @RunWith(AndroidJUnit4::class)
 class FileLibrarySelectTest {

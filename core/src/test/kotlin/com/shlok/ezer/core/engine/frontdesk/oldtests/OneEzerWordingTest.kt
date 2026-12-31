@@ -1,10 +1,9 @@
 package com.shlok.ezer.core.engine.frontdesk.oldtests
 
-import com.shlok.ezer.core.engine.frontdesk.*
-
-import com.shlok.ezer.core.agent.Conversation
-import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.context.Conversation
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
+import com.shlok.ezer.core.engine.frontdesk.*
 import com.shlok.ezer.core.model.Part
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

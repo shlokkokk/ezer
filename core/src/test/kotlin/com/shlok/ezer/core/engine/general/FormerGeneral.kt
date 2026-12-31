@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.general
 
-import com.shlok.ezer.core.agent.CoreSections
 import com.shlok.ezer.core.capability.Capability
+import com.shlok.ezer.core.engine.agent.context.CoreSections
 import com.shlok.ezer.core.engine.screen.session.Interfaces
 import com.shlok.ezer.core.general.GeneralGroup
 import com.shlok.ezer.core.run.Attendance

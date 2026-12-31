@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.prompt
 
-import com.shlok.ezer.core.agent.SystemPrompt
+import com.shlok.ezer.core.engine.agent.context.SystemPrompt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals

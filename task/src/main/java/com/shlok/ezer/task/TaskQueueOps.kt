@@ -1,25 +1,25 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.contracts.QueuedFollowUp
-import com.shlok.ezer.contracts.QueuedSource
-import com.shlok.ezer.diag.EzerLog
 import android.os.Build
 import com.shlok.ezer.contracts.ConversationOps
-import com.shlok.ezer.core.agent.Conversation
+import com.shlok.ezer.contracts.QueuedFollowUp
+import com.shlok.ezer.contracts.QueuedSource
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.run.ChannelPeer
+import com.shlok.ezer.core.engine.agent.context.Conversation
 import com.shlok.ezer.core.run.Channel
+import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.RunDeliveryIds
 import com.shlok.ezer.core.run.SendOutcome
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.launch
+import com.shlok.ezer.diag.EzerLog
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 import com.shlok.ezer.task.TaskService.Companion.TAG
 import com.shlok.ezer.task.TaskService.Companion.nextResultId
 import com.shlok.ezer.task.TaskService.Companion.notifyDelivery
 import com.shlok.ezer.task.TaskService.Companion.start
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.taskEngine
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 
 internal fun TaskService.localDeliveryChannel() = LocalChannel { _, delivery ->
     if (delivery is Delivery.Ask) {

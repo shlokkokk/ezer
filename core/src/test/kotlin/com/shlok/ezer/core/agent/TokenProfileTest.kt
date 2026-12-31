@@ -1,11 +1,14 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.engine.model.TokenEstimate
-import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
+import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.context.SystemPrompt
+import com.shlok.ezer.core.engine.agent.model.ModelCaller
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
+import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.ToolSpec
-import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.testing.FakeChatModel
 import com.shlok.ezer.core.testing.FakeRequest
 import com.shlok.ezer.core.testing.Screen
@@ -13,7 +16,7 @@ import com.shlok.ezer.core.testing.ScriptedScreen
 import com.shlok.ezer.core.testing.button
 import com.shlok.ezer.core.testing.fakeModel
 import com.shlok.ezer.core.testing.label
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.tool.FakeScreen
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertTrue
 import org.junit.Test

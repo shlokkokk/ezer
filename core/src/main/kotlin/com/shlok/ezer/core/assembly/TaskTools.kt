@@ -1,7 +1,5 @@
 package com.shlok.ezer.core.assembly
 
-import com.shlok.ezer.core.agent.CoreSections
-import com.shlok.ezer.core.agent.DO_STEPS_TOOL
 import com.shlok.ezer.core.cap.devicefiles.DEVICE_FILES
 import com.shlok.ezer.core.cap.devicefiles.DeviceFilesCapability
 import com.shlok.ezer.core.cap.devicefiles.DeviceFilesGroup
@@ -12,6 +10,8 @@ import com.shlok.ezer.core.cap.phone.PhoneCapability
 import com.shlok.ezer.core.cap.root.RootPort
 import com.shlok.ezer.core.cap.sandbox.SANDBOX
 import com.shlok.ezer.core.cap.sandbox.SANDBOX_BUDGET_MS
+import com.shlok.ezer.core.engine.agent.batch.DO_STEPS_TOOL
+import com.shlok.ezer.core.engine.agent.context.CoreSections
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import com.shlok.ezer.core.engine.mcpclient.McpConnection
 import com.shlok.ezer.core.engine.memory.MemoryStore

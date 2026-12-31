@@ -1,19 +1,18 @@
 package com.shlok.ezer.core.engine.miniapp.oldtests
 
-import com.shlok.ezer.core.miniapp.*
+import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.context.ContextBuilder
 import com.shlok.ezer.core.engine.miniapp.LocalMiniAppPort
 import com.shlok.ezer.core.engine.miniapp.MiniAppIndex
 import com.shlok.ezer.core.engine.miniapp.MiniAppSaver
 import com.shlok.ezer.core.engine.miniapp.MiniAppStore
-
-import com.shlok.ezer.core.agent.AgentLoop
-import com.shlok.ezer.core.agent.ContextBuilder
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.model.TokenEstimate
+import com.shlok.ezer.core.miniapp.*
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
-import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.run.RunId
@@ -22,6 +21,8 @@ import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.screen.vision.LocScreen
 import com.shlok.ezer.core.testing.answerReply
+import java.io.File
+import java.time.ZoneOffset
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -29,8 +30,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
-import java.time.ZoneOffset
 
 class RequestSizeTest {
     @get:Rule val tmp = TemporaryFolder()

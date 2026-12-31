@@ -7,8 +7,8 @@ import android.content.Context
 import android.content.Intent
 import com.shlok.ezer.core.agent.ProgressCount
 import com.shlok.ezer.core.agent.RunProgress
-import com.shlok.ezer.core.agent.TaskStage
 import com.shlok.ezer.core.agent.count
+import com.shlok.ezer.core.engine.agent.progress.TaskStage
 import com.shlok.ezer.core.run.Delivery
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

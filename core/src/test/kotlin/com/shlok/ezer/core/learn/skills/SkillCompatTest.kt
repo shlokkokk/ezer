@@ -1,15 +1,15 @@
 package com.shlok.ezer.core.engine.skills
 
-import com.shlok.ezer.core.agent.GuideRecommender
+import com.shlok.ezer.core.engine.agent.context.GuideRecommender
 import com.shlok.ezer.core.engine.knowledge.GuideInfo
+import java.io.ByteArrayOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.ByteArrayOutputStream
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 
 class SkillCompatTest {
     private fun tree(vararg files: Pair<String, String>) = files.associate { (k, v) -> k to v.toByteArray() }

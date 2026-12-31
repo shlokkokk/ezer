@@ -2,7 +2,7 @@ package com.shlok.ezer.chat.ui
 
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
-import com.shlok.ezer.core.agent.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
 import com.shlok.ezer.ui.components.Page
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -100,15 +100,15 @@ class ChatBranchTest {
 
     @Test fun editableMessagePartsRoundTripsMetadataWhenEditingWordsAndQuote() {
         val page = AttachedPage.Page("https://example.com/doc", "Docs", "selected")
-        val quote = com.shlok.ezer.core.agent.QuoteMessage.Quote(
-            com.shlok.ezer.core.agent.QuoteMessage.From.Ezer,
+        val quote = com.shlok.ezer.core.engine.agent.talk.QuoteMessage.Quote(
+            com.shlok.ezer.core.engine.agent.talk.QuoteMessage.From.Ezer,
             "earlier answer",
         )
-        val inner = com.shlok.ezer.core.agent.AttachmentLines.compose(
+        val inner = com.shlok.ezer.core.engine.agent.talk.AttachmentLines.compose(
             com.shlok.ezer.core.engine.screen.user.UserScreenMessage.compose("s1", "old question"),
             listOf("/workspace/inbox/a.pdf" to "2 KB"),
         )
-        val raw = AttachedPage.compose(page, com.shlok.ezer.core.agent.QuoteMessage.compose(quote, inner))
+        val raw = AttachedPage.compose(page, com.shlok.ezer.core.engine.agent.talk.QuoteMessage.compose(quote, inner))
 
         val parts = EditableMessageParts.parse(raw)
         assertEquals(page, parts.page)

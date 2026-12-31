@@ -1,6 +1,12 @@
 package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.core.engine.agent.model.ModelCaller
+import com.shlok.ezer.core.engine.agent.model.ModelRetry
+import com.shlok.ezer.core.engine.agent.model.ModelRouter
+import com.shlok.ezer.core.engine.agent.model.RetryPolicy
+import com.shlok.ezer.core.engine.net.RateLimits
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
@@ -11,7 +17,6 @@ import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.ToolSpec
-import com.shlok.ezer.core.net.RateLimitGovernor
 import com.shlok.ezer.core.testing.answerReply
 import com.shlok.ezer.core.tool.FakeScreen
 import kotlinx.coroutines.test.runTest
@@ -60,7 +65,7 @@ class ModelCallerChainTest {
     }
 
     @Test fun rateLimitWithNoRetriesFallsToFallbackImmediately() = runTest {
-        RateLimitGovernor.reset()
+        ModelRetry.limits = RateLimits()
         val main = Scripted("main-rate-limit-none", ModelError.RateLimited(300_000L))
         val backup = Scripted("backup-rate-limit-none", null)
         val caller = caller(main, listOf(backup))
@@ -70,7 +75,7 @@ class ModelCallerChainTest {
     }
 
     @Test fun rateLimitWithFallbackDoesNotWaitForTheFullRetryAfter() = runTest {
-        RateLimitGovernor.reset()
+        ModelRetry.limits = RateLimits()
         val main = Scripted("main-rate-limit-fallback", ModelError.RateLimited(30_000L))
         val backup = Scripted("backup-rate-limit-fallback", null)
         val retry = RetryPolicy(maxRetries = 3, jitter = { 0.0 })
@@ -82,7 +87,7 @@ class ModelCallerChainTest {
     }
 
     @Test fun rateLimitWithoutFallbackRetriesUpToThePolicyLimit() = runTest {
-        RateLimitGovernor.reset()
+        ModelRetry.limits = RateLimits()
         val err = ModelError.RateLimited(1L)
         val main = Scripted("main-rate-limit-single", err)
         val retry = RetryPolicy(maxRetries = 3, jitter = { 0.0 })
@@ -90,16 +95,16 @@ class ModelCallerChainTest {
             .also { it.reset("") }
         var thrown: Throwable? = null
         try { caller.ask(history, emptyList(), step = 1) } catch (e: ModelError) { thrown = e }
-        RateLimitGovernor.reset()
+        ModelRetry.limits = RateLimits()
         assertSame(err, thrown)
         assertEquals(4, main.calls)
     }
 
     
     @Test fun coolingPrimaryIsSkippedForBackupThenRevisited() = runTest {
-        RateLimitGovernor.reset { testScheduler.currentTime }
+        ModelRetry.limits = RateLimits { testScheduler.currentTime }
         try {
-            RateLimitGovernor.reportRateLimited("main-cooling", 30_000L)
+            ModelRetry.limits.reportRateLimited("main-cooling", 30_000L)
             val main = Scripted("main-cooling", null)
             val backup = Scripted("backup-cooling", null)
             val caller = caller(main, listOf(backup))
@@ -116,7 +121,7 @@ class ModelCallerChainTest {
             assertSame(main, caller.lastMainUsed)
             assertEquals(30_000L, testScheduler.currentTime)
         } finally {
-            RateLimitGovernor.reset()
+            ModelRetry.limits = RateLimits()
         }
     }
 

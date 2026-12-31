@@ -1,9 +1,13 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.engine.agent.progress.CompletionPlan
+import com.shlok.ezer.core.engine.agent.progress.CompletionPlanBlock
+import com.shlok.ezer.core.engine.agent.progress.NewDataTracker
+import com.shlok.ezer.core.engine.agent.progress.TaskProgressTracker
+import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.observation.Place
-import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.Verb
 import kotlinx.serialization.json.buildJsonObject

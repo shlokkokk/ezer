@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.engine.memory
 
-import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.FakeModel
 import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.run.GUEST_VERBS
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunSpec

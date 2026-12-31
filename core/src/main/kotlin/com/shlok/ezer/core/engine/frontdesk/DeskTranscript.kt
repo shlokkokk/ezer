@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.frontdesk
 
-import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
 import java.util.Locale
 
 /** A conversation as text, for the front desk itself and for other assistants that read along. */

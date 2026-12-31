@@ -1,17 +1,17 @@
 package com.shlok.ezer.frontdesk
 
 import com.shlok.ezer.chat.ConversationStore
-import com.shlok.ezer.core.agent.DeskTurn
+import com.shlok.ezer.chat.DeskTurnSink
+import com.shlok.ezer.chat.DeskTurns
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
 import com.shlok.ezer.core.engine.frontdesk.DeskBrain
 import com.shlok.ezer.core.engine.frontdesk.DeskLedger
 import com.shlok.ezer.core.engine.frontdesk.DeskTaskPort
 import com.shlok.ezer.core.engine.frontdesk.DeskToolExecutor
 import com.shlok.ezer.core.engine.frontdesk.DispatchOutcome
 import com.shlok.ezer.core.engine.frontdesk.ReplyContext
-import com.shlok.ezer.chat.DeskTurnSink
-import com.shlok.ezer.chat.DeskTurns
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.withLock

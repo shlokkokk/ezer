@@ -1,11 +1,10 @@
 package com.shlok.ezer.discord
 
-import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.channel.ChannelGroupMentions
 import com.shlok.ezer.channel.ChannelInbox
 import com.shlok.ezer.channel.ChannelPlaceholders
 import com.shlok.ezer.channel.PendingChannelMessage
-import com.shlok.ezer.core.agent.AttachmentLines
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
 import com.shlok.ezer.core.engine.channels.DiscordApi
 import com.shlok.ezer.core.engine.channels.DiscordMessage
 import com.shlok.ezer.core.engine.run.ChannelPairing
@@ -15,10 +14,11 @@ import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.SendOutcome
 import com.shlok.ezer.core.run.sendOutcomeOf
+import com.shlok.ezer.diag.EzerLog
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.IOException
 
 class DiscordChannel(
     private val api: DiscordApi,

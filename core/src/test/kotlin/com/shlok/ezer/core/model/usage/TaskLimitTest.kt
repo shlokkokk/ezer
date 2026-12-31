@@ -1,14 +1,13 @@
 package com.shlok.ezer.core.model.usage
 
-import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.FailureCode
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
-import com.shlok.ezer.core.model.Capabilities
-import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
@@ -16,6 +15,7 @@ import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.model.Usage
 import com.shlok.ezer.core.run.record.RunMetrics
+import com.shlok.ezer.core.tool.FakeScreen
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals

@@ -1,13 +1,13 @@
 package com.shlok.ezer.core.engine.record
 
-import com.shlok.ezer.core.agent.AgentLoop
-import com.shlok.ezer.core.agent.CoreSections
-import com.shlok.ezer.core.agent.RetryPolicy
-import com.shlok.ezer.core.agent.SpeedFlags
-import com.shlok.ezer.core.agent.SystemPrompt
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.cap.mcp.McpCapability
 import com.shlok.ezer.core.cap.mcp.McpConnection
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.context.CoreSections
+import com.shlok.ezer.core.engine.agent.context.SystemPrompt
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.core.engine.agent.model.RetryPolicy
 import com.shlok.ezer.core.engine.phone.PHONE_FAMILY
 import com.shlok.ezer.core.engine.phone.PhoneCapability
 import com.shlok.ezer.core.engine.screen.session.Interfaces
@@ -38,11 +38,11 @@ import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.trigger.Scheduled
 import com.shlok.ezer.core.trigger.TriggerDefinition
+import java.time.ZoneOffset
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
-import java.time.ZoneOffset
 
 /** Builds a run of today's engine the way the app does, with everything from outside going through [tape]. */
 internal class EngineStage(val tape: RunTape) {

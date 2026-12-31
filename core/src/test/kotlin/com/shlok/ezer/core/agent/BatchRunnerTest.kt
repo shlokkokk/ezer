@@ -1,20 +1,24 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.tool.execute
-import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import com.shlok.ezer.core.action.ActionExecutor
 import com.shlok.ezer.core.action.ActionRecorder
+import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.batch.BatchRunner
+import com.shlok.ezer.core.engine.agent.batch.BatchStep
 import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.screen.uistate.Verification
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
+import com.shlok.ezer.core.screen.uistate.Verification
+import com.shlok.ezer.core.testing.BATCHABLE
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.Until
+import com.shlok.ezer.core.tool.execute
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.currentTime
@@ -30,8 +34,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.testing.BATCHABLE
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 private class BatchScreen(vararg val screens: List<Pair<String, List<Int>>>) : ScreenPort by FakeScreen() {
     val calls = mutableListOf<String>()

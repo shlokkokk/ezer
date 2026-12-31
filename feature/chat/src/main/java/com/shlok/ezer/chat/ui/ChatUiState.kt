@@ -5,9 +5,9 @@ import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.chat.SharedDraft
 import com.shlok.ezer.contracts.AttachmentFailure
 import com.shlok.ezer.contracts.QueuedFollowUp
-import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.core.agent.NoticeTurn
-import com.shlok.ezer.core.agent.QuoteMessage
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.NoticeTurn
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
 import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
 import com.shlok.ezer.settings.Problem
 import com.shlok.ezer.takeover.Takeover

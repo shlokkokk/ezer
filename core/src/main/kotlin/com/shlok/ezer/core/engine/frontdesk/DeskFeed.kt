@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.frontdesk
 
-import com.shlok.ezer.core.agent.DeskTurn
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
 import java.security.MessageDigest
 import java.util.Base64
 

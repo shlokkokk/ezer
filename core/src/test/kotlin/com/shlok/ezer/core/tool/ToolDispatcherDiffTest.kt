@@ -1,19 +1,21 @@
 package com.shlok.ezer.core.tool
 
-import com.shlok.ezer.core.screen.observation.ObsKind
+import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.context.HistoryPruner
+import com.shlok.ezer.core.engine.agent.model.visibleReads
 import com.shlok.ezer.core.model.Author
-import com.shlok.ezer.core.agent.HistoryPruner
-import com.shlok.ezer.core.agent.visibleReads
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
-import com.shlok.ezer.core.screen.vision.JvmTestImageOps
-import com.shlok.ezer.core.screen.vision.VisionService
-import com.shlok.ezer.core.screen.vision.says
+import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
+import com.shlok.ezer.core.screen.vision.JvmTestImageOps
+import com.shlok.ezer.core.screen.vision.VisionService
+import com.shlok.ezer.core.screen.vision.says
+import com.shlok.ezer.core.testing.TOOLS
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
@@ -25,8 +27,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.testing.TOOLS
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 private class ListScreen(private vararg val screens: List<String>) : ScreenPort by FakeScreen() {
     val calls = mutableListOf<String>()

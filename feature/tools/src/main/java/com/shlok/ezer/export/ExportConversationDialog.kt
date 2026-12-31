@@ -59,7 +59,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.shlok.ezer.chat.ConversationStore
-import com.shlok.ezer.core.agent.AttachmentLines
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
 import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
 import com.shlok.ezer.core.export.ExportBlockId
 import com.shlok.ezer.core.export.ExportContent

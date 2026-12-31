@@ -1,8 +1,8 @@
 package com.shlok.ezer
 
-import com.shlok.ezer.ui.components.TapRecorder
 import android.content.Context
 import android.text.format.DateFormat
+import com.shlok.ezer.cap.appactions.AndroidAppActions
 import com.shlok.ezer.cap.phone.a11y.ArabicScriptOcr
 import com.shlok.ezer.cap.phone.a11y.PhoneOcr
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
@@ -12,7 +12,6 @@ import com.shlok.ezer.cap.phone.setup.recoveryAccessFactory
 import com.shlok.ezer.cap.phone.shell.HelperDownloadPolicy
 import com.shlok.ezer.cap.phone.shell.HelperDownloadPolicyAccess
 import com.shlok.ezer.cap.phone.shell.helperDownloadPolicyFactory
-import com.shlok.ezer.cap.appactions.AndroidAppActions
 import com.shlok.ezer.cap.phonedata.PhoneDataAutoGrant
 import com.shlok.ezer.cap.sandbox.RuntimePreparer
 import com.shlok.ezer.cap.sandbox.SandboxDirs
@@ -23,10 +22,10 @@ import com.shlok.ezer.cap.sandbox.sandboxProxyProvider
 import com.shlok.ezer.cap.web.WebProxy
 import com.shlok.ezer.capsule.CapsuleMode
 import com.shlok.ezer.capsule.CapsulePrefs
-import com.shlok.ezer.core.agent.FailureTexts
-import com.shlok.ezer.core.sandbox.SandboxStatus
+import com.shlok.ezer.core.engine.agent.end.FailureTexts
 import com.shlok.ezer.core.engine.net.NetProxy
 import com.shlok.ezer.core.engine.screen.sight.ModelImage as SentImage
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.screen.vision.ModelImage
 import com.shlok.ezer.device.DeviceProfiles
 import com.shlok.ezer.diag.AppHistory
@@ -38,8 +37,8 @@ import com.shlok.ezer.diag.LogZip
 import com.shlok.ezer.diag.StartupReport
 import com.shlok.ezer.diag.StartupTimer
 import com.shlok.ezer.i18n.AppLanguage
-import com.shlok.ezer.i18n.LanguagePacks
 import com.shlok.ezer.i18n.ClockFormat
+import com.shlok.ezer.i18n.LanguagePacks
 import com.shlok.ezer.media.BitmapImageOps
 import com.shlok.ezer.miniapp.NoticeFeedListener
 import com.shlok.ezer.platform.TouchFeedback
@@ -49,14 +48,15 @@ import com.shlok.ezer.settings.NetProxyStore
 import com.shlok.ezer.settings.PlainData
 import com.shlok.ezer.settings.RecoverySettings
 import com.shlok.ezer.settings.rememberAppearance
-import com.shlok.ezer.takeover.TakeoverHost
 import com.shlok.ezer.settings.ui.language.TranslationWork
 import com.shlok.ezer.strings.Strings
+import com.shlok.ezer.takeover.TakeoverHost
 import com.shlok.ezer.task.TaskRecovery
 import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.task.TaskTakeoverHost
 import com.shlok.ezer.task.TriggerRuntime
 import com.shlok.ezer.task.failureText
+import com.shlok.ezer.ui.components.TapRecorder
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.animationsOff
 import com.shlok.ezer.ui.theme.animatorScaleProvider

@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.engine.memory
 
-import com.shlok.ezer.core.agent.AgentLoop
-import com.shlok.ezer.core.tool.execute
 import com.shlok.ezer.core.agent.FakeModel
+import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
@@ -15,6 +15,7 @@ import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.HandBack
 import com.shlok.ezer.core.tool.HandBackOutcome
 import com.shlok.ezer.core.tool.ToolDispatcher
+import com.shlok.ezer.core.tool.execute
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
@@ -32,7 +33,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 private class MemPersistence : MemoryPersistence {
     override fun load() = emptyList<MemoryItem>()

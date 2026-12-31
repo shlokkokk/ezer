@@ -1,8 +1,8 @@
 package com.shlok.ezer.frontdesk
 
 import com.shlok.ezer.chat.ConversationStore
-import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
 import kotlinx.coroutines.Job
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

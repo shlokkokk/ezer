@@ -1,9 +1,9 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.contracts.TaskRunNotes
-import com.shlok.ezer.core.agent.LearnGate
 import com.shlok.ezer.core.agent.RunOutcome
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.engine.agent.progress.LearnGate
 import com.shlok.ezer.core.engine.knowledge.AppKnowledgeDraftStore
 import com.shlok.ezer.core.engine.knowledge.AppKnowledgeDrafter
 import com.shlok.ezer.core.engine.knowledge.AppKnowledgeStage

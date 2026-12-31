@@ -1,9 +1,9 @@
 package com.shlok.ezer.core.engine.knowledge
 
 import com.shlok.ezer.core.agent.FailKind
-import com.shlok.ezer.core.agent.LearnGate
 import com.shlok.ezer.core.agent.RunOutcome
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.engine.agent.progress.LearnGate
 import com.shlok.ezer.core.engine.memory.SensitiveFilter
 import com.shlok.ezer.core.engine.skills.ActionDigest
 import com.shlok.ezer.core.engine.skills.ActionLine

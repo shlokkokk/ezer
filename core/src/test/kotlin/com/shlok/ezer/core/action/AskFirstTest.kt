@@ -1,15 +1,17 @@
 package com.shlok.ezer.core.action
 
-import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.FakeModel
-import com.shlok.ezer.core.agent.SpeedFlags
-import com.shlok.ezer.core.agent.SystemPrompt
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.agent.previewOnly
-import com.shlok.ezer.core.agent.startNothingMore
 import com.shlok.ezer.core.assembly.allTools
 import com.shlok.ezer.core.assembly.knownTools
 import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.context.SystemPrompt
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.core.engine.agent.previewOnly
+import com.shlok.ezer.core.engine.agent.startNothingMore
+import com.shlok.ezer.core.engine.run.RunInbox
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
@@ -19,14 +21,12 @@ import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.run.Attendance
 import com.shlok.ezer.core.run.RunId
-import com.shlok.ezer.core.engine.run.RunInbox
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.run.record.Receipt
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
-import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.EarnedTrust
 import com.shlok.ezer.core.safety.gate.IrrevAction

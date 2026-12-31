@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.model
 
-import com.shlok.ezer.core.agent.FailoverPolicy
+import com.shlok.ezer.core.engine.agent.model.FailoverPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async

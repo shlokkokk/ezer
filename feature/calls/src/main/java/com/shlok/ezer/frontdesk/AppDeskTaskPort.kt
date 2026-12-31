@@ -1,11 +1,11 @@
 package com.shlok.ezer.frontdesk
 
 import com.shlok.ezer.chat.ConversationStore
-import com.shlok.ezer.core.agent.AttachmentLines
-import com.shlok.ezer.core.agent.Conversation
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.context.Conversation
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
 import com.shlok.ezer.core.engine.frontdesk.DeskTaskPort
 import com.shlok.ezer.core.engine.frontdesk.DispatchOutcome
 import kotlinx.coroutines.CancellationException

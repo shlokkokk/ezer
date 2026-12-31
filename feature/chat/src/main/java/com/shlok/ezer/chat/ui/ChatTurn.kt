@@ -1,15 +1,10 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.ui.theme.LocalPageMargin
-import com.shlok.ezer.core.agent.QuoteMessage
-import com.shlok.ezer.core.agent.AttachedPage
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -25,12 +20,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
-import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,21 +45,24 @@ import androidx.compose.ui.unit.dp
 import com.shlok.ezer.cap.web.KeptPage
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
-import com.shlok.ezer.takeover.Takeover
 import com.shlok.ezer.contracts.SteerNote
 import com.shlok.ezer.contracts.unconsumed
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
+import com.shlok.ezer.takeover.Takeover
+import com.shlok.ezer.ui.MarkdownModel
+import com.shlok.ezer.ui.MarkdownText
+import com.shlok.ezer.ui.components.UserMessage
 import com.shlok.ezer.ui.components.floatShadow
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.ui.theme.LocalPageMargin
 import kotlinx.coroutines.launch
-import com.shlok.ezer.ui.MarkdownModel
-import com.shlok.ezer.ui.MarkdownText
-import com.shlok.ezer.ui.components.UserMessage
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.chat
 
 @Composable
 internal fun JumpHighlight(active: Boolean, reduceMotion: Boolean, content: @Composable () -> Unit) {

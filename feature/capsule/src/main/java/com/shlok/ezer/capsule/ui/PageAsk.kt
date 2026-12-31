@@ -1,6 +1,5 @@
 package com.shlok.ezer.capsule.ui
 
-import com.shlok.ezer.diag.EzerLog
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -8,14 +7,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,10 +24,12 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,8 +37,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -50,18 +49,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.capsule.PageAskMode
-import com.shlok.ezer.capsule.PageAskModel
-import com.shlok.ezer.capsule.PageConversations
-import com.shlok.ezer.contracts.PageAskHost
+import com.shlok.ezer.capsule.CapsuleCards
 import com.shlok.ezer.capsule.CapsuleModel
 import com.shlok.ezer.capsule.CapsuleRun
 import com.shlok.ezer.capsule.CapsuleThreads
 import com.shlok.ezer.capsule.CardActions
 import com.shlok.ezer.capsule.CardContent
 import com.shlok.ezer.capsule.CardRun
-import com.shlok.ezer.capsule.CapsuleCards
 import com.shlok.ezer.capsule.ChatThread
+import com.shlok.ezer.capsule.PageAskMode
+import com.shlok.ezer.capsule.PageAskModel
+import com.shlok.ezer.capsule.PageConversations
 import com.shlok.ezer.capsule.PastTurn
 import com.shlok.ezer.capsule.Pinned
 import com.shlok.ezer.capsule.Steps
@@ -70,12 +68,24 @@ import com.shlok.ezer.capsule.ThreadList
 import com.shlok.ezer.chat.ChatReduce
 import com.shlok.ezer.chat.ChatTitleFormat
 import com.shlok.ezer.chat.ConversationStore
-import com.shlok.ezer.platform.AppLabels
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ExchangeStatus
+import com.shlok.ezer.chat.SITE_PREFIX
+import com.shlok.ezer.contracts.PageAskHost
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.agent.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
 import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.tool.PACKAGE_NAME_RE
+import com.shlok.ezer.diag.EzerLog
+import com.shlok.ezer.i18n.ToolLabels
+import com.shlok.ezer.platform.AppLabels
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.taskEngine
 import com.shlok.ezer.takeover.Takeover
 import com.shlok.ezer.task.TaskRun
 import com.shlok.ezer.task.TaskService
@@ -88,6 +98,7 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -98,17 +109,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.UUID
-import com.shlok.ezer.chat.Exchange
-import com.shlok.ezer.chat.ExchangeStatus
-import com.shlok.ezer.chat.SITE_PREFIX
-import com.shlok.ezer.i18n.ToolLabels
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.capsule
-import com.shlok.ezer.strings.design
-import com.shlok.ezer.strings.platform
-import com.shlok.ezer.strings.device
-import com.shlok.ezer.strings.taskEngine
 
 object PageAskCopy {
     val HINT: String get() = S.capsule.browserAskHint

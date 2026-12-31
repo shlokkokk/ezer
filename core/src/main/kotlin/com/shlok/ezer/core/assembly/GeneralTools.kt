@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.assembly
 
 import com.shlok.ezer.core.action.Risk as StepRisk
-import com.shlok.ezer.core.agent.DO_STEPS_TOOL
 import com.shlok.ezer.core.capability.Capability
+import com.shlok.ezer.core.engine.agent.batch.DO_STEPS_TOOL
 import com.shlok.ezer.core.engine.assembly.GeneralParts
 import com.shlok.ezer.core.engine.assembly.KnownVerbs
 import com.shlok.ezer.core.engine.general.MemoryDesk

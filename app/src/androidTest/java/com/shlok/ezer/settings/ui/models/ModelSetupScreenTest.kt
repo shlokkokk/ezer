@@ -1,6 +1,5 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.core.agent.ContextLimits
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -27,6 +26,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.EnglishUi
+import com.shlok.ezer.core.engine.agent.context.ContextLimits
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ListedModel
 import com.shlok.ezer.core.model.ModelRole
@@ -45,20 +45,20 @@ import com.shlok.ezer.settings.VoiceChoice
 import com.shlok.ezer.settings.VoiceSettings
 import com.shlok.ezer.settings.connect
 import com.shlok.ezer.settings.modelFor
+import com.shlok.ezer.settings.ui.UsageCopy
+import com.shlok.ezer.setup.ui.WelcomeScreen
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
+import com.shlok.ezer.strings.setup
+import com.shlok.ezer.ui.awaitOne
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.voice.ui.VoiceModelContent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import com.shlok.ezer.settings.ui.UsageCopy
-import com.shlok.ezer.strings.setup
-import com.shlok.ezer.setup.ui.WelcomeScreen
-import com.shlok.ezer.ui.awaitOne
-import com.shlok.ezer.voice.ui.VoiceModelContent
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.settings
 
 @RunWith(AndroidJUnit4::class)
 class ModelSetupScreenTest {

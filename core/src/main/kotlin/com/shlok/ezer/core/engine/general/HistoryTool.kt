@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.general
 
-import com.shlok.ezer.core.agent.NoticeTurn
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.talk.NoticeTurn
 import com.shlok.ezer.core.engine.tool.Leaves
 import com.shlok.ezer.core.engine.tool.RunningCall
 import com.shlok.ezer.core.engine.tool.ToolArgs
@@ -12,12 +12,14 @@ import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunRecords
 import com.shlok.ezer.core.run.record.RunSummary
-
 import com.shlok.ezer.core.screen.observation.Trust
 import com.shlok.ezer.core.screen.observation.Untrusted
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.Verb
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
@@ -26,9 +28,6 @@ import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 internal val MINUTE: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 internal fun minute(atMs: Long, zone: ZoneId = ZoneId.systemDefault()): String = MINUTE.format(Instant.ofEpochMilli(atMs).atZone(zone))

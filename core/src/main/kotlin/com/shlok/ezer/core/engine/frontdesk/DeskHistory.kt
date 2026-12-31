@@ -1,14 +1,14 @@
 package com.shlok.ezer.core.engine.frontdesk
 
-import com.shlok.ezer.core.agent.ContextBuilder
-import com.shlok.ezer.core.agent.ContextKind
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.context.ContextBuilder
+import com.shlok.ezer.core.engine.agent.context.ContextKind
+import com.shlok.ezer.core.engine.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
-import com.shlok.ezer.core.engine.model.TokenEstimate
-import com.shlok.ezer.core.engine.model.takeWhole
 
 internal fun List<Part>.text(): String = filterIsInstance<Part.Text>().joinToString("", transform = Part.Text::text)
 

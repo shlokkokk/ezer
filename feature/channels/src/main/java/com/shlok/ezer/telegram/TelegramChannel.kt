@@ -1,11 +1,11 @@
 package com.shlok.ezer.telegram
 
-import com.shlok.ezer.channel.PendingChannelMessage
 import android.util.Log
 import com.shlok.ezer.channel.ChannelGroupMentions
 import com.shlok.ezer.channel.ChannelInbox
 import com.shlok.ezer.channel.ChannelPlaceholders
-import com.shlok.ezer.core.agent.AttachmentLines
+import com.shlok.ezer.channel.PendingChannelMessage
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
 import com.shlok.ezer.core.engine.channels.TelegramAccount
 import com.shlok.ezer.core.engine.channels.TelegramApi
 import com.shlok.ezer.core.engine.channels.TelegramMessage
@@ -17,13 +17,13 @@ import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.SendOutcome
 import com.shlok.ezer.core.run.sendOutcomeOf
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.io.IOException
 
 /**
  * Telegram Bot API channel adapter implementing [Channel]. Private chats accept only the paired owner;

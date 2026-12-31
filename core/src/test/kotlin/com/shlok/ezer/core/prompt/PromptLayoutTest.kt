@@ -1,13 +1,13 @@
 package com.shlok.ezer.core.prompt
 
-import com.shlok.ezer.core.agent.BatchRunner
+import com.shlok.ezer.core.assembly.allTools
+import com.shlok.ezer.core.engine.agent.batch.BatchRunner
+import com.shlok.ezer.core.testing.BATCHABLE
 import com.shlok.ezer.core.testing.PromptSurface
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
-import com.shlok.ezer.core.testing.BATCHABLE
-import com.shlok.ezer.core.assembly.allTools
 
 class PromptLayoutTest {
     private val root = File("src/main/resources/prompts")

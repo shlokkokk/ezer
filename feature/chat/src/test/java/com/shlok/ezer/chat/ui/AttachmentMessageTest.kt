@@ -1,12 +1,12 @@
 package com.shlok.ezer.chat.ui
 
-import org.junit.Rule
-import com.shlok.ezer.core.agent.AttachmentLines
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
 import com.shlok.ezer.strings.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 class AttachmentMessageTest {

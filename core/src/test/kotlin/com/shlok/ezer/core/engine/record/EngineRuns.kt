@@ -1,19 +1,19 @@
 package com.shlok.ezer.core.engine.record
 
-import com.shlok.ezer.core.agent.DO_STEPS_TOOL
-import com.shlok.ezer.core.agent.SpeedFlags
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.cap.mcp.McpAnnotations
 import com.shlok.ezer.core.cap.mcp.McpConnection
 import com.shlok.ezer.core.cap.mcp.McpEndpoint
 import com.shlok.ezer.core.cap.mcp.McpResult
 import com.shlok.ezer.core.cap.mcp.McpToolDescriptor
+import com.shlok.ezer.core.engine.agent.batch.DO_STEPS_TOOL
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.core.engine.run.ChildAgentRunner
+import com.shlok.ezer.core.engine.run.RunInbox
 import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.engine.web.PageText
-import com.shlok.ezer.core.run.ChildAgentRunner
 import com.shlok.ezer.core.run.MemoryChildRunStore
 import com.shlok.ezer.core.run.RunId
-import com.shlok.ezer.core.engine.run.RunInbox
 import com.shlok.ezer.core.run.RunInput
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.screen.uistate.ActionResult

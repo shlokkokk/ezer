@@ -1,12 +1,16 @@
 package com.shlok.ezer.core.export
 
-import com.shlok.ezer.core.agent.AttachmentLines
-import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.core.agent.Conversation
-import com.shlok.ezer.core.agent.QuoteMessage
+import com.shlok.ezer.core.engine.agent.context.Conversation
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
 import com.shlok.ezer.core.export.json.JsonExportBackend
 import com.shlok.ezer.core.export.markdown.MarkdownExportBackend
 import com.shlok.ezer.core.screen.user.UserScreenMessage
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.io.InputStream
+import java.util.zip.ZipFile
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
@@ -17,10 +21,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.ByteArrayInputStream
-import java.io.File
-import java.io.InputStream
-import java.util.zip.ZipFile
 
 class ExportTest {
     private val labels = ExportLabels.English

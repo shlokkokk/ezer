@@ -1,12 +1,12 @@
 package com.shlok.ezer.chat
 
-import com.shlok.ezer.core.action.ApprovalMode
 import com.shlok.ezer.contracts.SharedFile
-import com.shlok.ezer.core.agent.NoticeTurn
+import com.shlok.ezer.core.action.ApprovalMode
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.model.usage.ConversationUsage
+import com.shlok.ezer.core.engine.agent.talk.NoticeTurn
 import com.shlok.ezer.core.engine.workspace.DamagedFiles
 import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
+import com.shlok.ezer.core.model.usage.ConversationUsage
 import java.io.File
 
 internal fun ConversationStore.usageSnapshotImpl(id: String): ConversationUsage {

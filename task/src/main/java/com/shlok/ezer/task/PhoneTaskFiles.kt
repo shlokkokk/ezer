@@ -7,11 +7,11 @@ import com.shlok.ezer.cap.sandbox.AndroidSandbox
 import com.shlok.ezer.cap.sandbox.Attachments
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.sandbox.SandboxState
+import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.contracts.WorkspaceKey
-import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.contracts.WorkspaceLookup
-import com.shlok.ezer.core.agent.AttachmentLines
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
 import com.shlok.ezer.core.engine.remote.PendingUploads
 import com.shlok.ezer.core.engine.remote.RemoteTask
 import com.shlok.ezer.core.engine.remote.RemoteTaskError
@@ -19,12 +19,12 @@ import com.shlok.ezer.core.engine.remote.RemoteTaskFiles
 import com.shlok.ezer.core.engine.remote.TaskFile
 import com.shlok.ezer.core.engine.remote.Upload
 import com.shlok.ezer.core.workspace.SandboxError
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 import java.io.DataInputStream
 import java.io.File
 import java.io.IOException
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 
 internal fun SharedFile.remoteFile() = TaskFile(UUID.nameUUIDFromBytes(uri.toByteArray(Charsets.UTF_8)).toString(), name, size, sha256)
 

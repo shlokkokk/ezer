@@ -2,10 +2,10 @@ package com.shlok.ezer.chat
 
 import com.shlok.ezer.chat.ChatTarget
 import com.shlok.ezer.chat.ui.ChatCopy
-import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.core.agent.AttachmentLines
-import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
 import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
 import java.io.File
 import kotlinx.coroutines.runBlocking

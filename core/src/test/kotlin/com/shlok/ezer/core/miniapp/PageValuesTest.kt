@@ -84,7 +84,7 @@ class PageValuesTest {
     @Test fun conversationContextClipKeepsThePageValueWrapped() {
         val value = "알림본문".repeat(2_000)
         val turn = com.shlok.ezer.core.agent.Turn("Note this for me: " + PageValues.mark(value) + ", thanks", "Noted it", "succeeded")
-        val context = com.shlok.ezer.core.agent.Conversation.context(listOf(turn), maxTokens = 800)!!
+        val context = com.shlok.ezer.core.engine.agent.context.Conversation.context(listOf(turn), maxTokens = 800)!!
         val sent = PageValues.forModel(context).parts.single() as Part.Text
         val bare = Regex("""<untrusted source="miniapp page">\n[\s\S]*?\n</untrusted>""").replace(sent.text, "")
         assertTrue(sent.text, "<untrusted source=\"miniapp page\">" in sent.text)

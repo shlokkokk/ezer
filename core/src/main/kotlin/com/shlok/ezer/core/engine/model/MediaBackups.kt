@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.model
 
-import com.shlok.ezer.core.agent.FailoverPolicy
+import com.shlok.ezer.core.engine.agent.model.FailoverPolicy
 import com.shlok.ezer.core.model.ImageCapabilities
 import com.shlok.ezer.core.model.ImageError
 import com.shlok.ezer.core.model.ImageModel

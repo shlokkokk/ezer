@@ -1,20 +1,36 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
+import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.cap.sandbox.FakeSandbox
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.batch.DO_STEPS_TOOL
+import com.shlok.ezer.core.engine.agent.context.ContextBuilder
+import com.shlok.ezer.core.engine.agent.context.ContextKind
+import com.shlok.ezer.core.engine.agent.context.SystemPrompt
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.core.engine.agent.say.ReplyLanguage
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
+import com.shlok.ezer.core.engine.run.RunInbox
+import com.shlok.ezer.core.engine.safety.verify.Verifier
+import com.shlok.ezer.core.engine.web.FakeWebPort
+import com.shlok.ezer.core.engine.web.PageText
+import com.shlok.ezer.core.engine.web.ScriptRun
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
-import com.shlok.ezer.core.cap.sandbox.FakeSandbox
+import com.shlok.ezer.core.run.RunId
+import com.shlok.ezer.core.run.RunInput
+import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.testing.FakeChatModel
 import com.shlok.ezer.core.testing.InterruptibleStream
-import com.shlok.ezer.core.run.RunId
-import com.shlok.ezer.core.engine.run.RunInbox
-import com.shlok.ezer.core.run.RunInput
-import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.testing.LoopSnapshot
 import com.shlok.ezer.core.testing.Screen
 import com.shlok.ezer.core.testing.ScriptedScreen
+import com.shlok.ezer.core.testing.WEB_SCRIPT_TOOL
 import com.shlok.ezer.core.testing.button
 import com.shlok.ezer.core.testing.fakeModel
 import com.shlok.ezer.core.testing.field
@@ -22,11 +38,7 @@ import com.shlok.ezer.core.testing.label
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.ScriptWebPort
 import com.shlok.ezer.core.tool.ToolDispatcher
-import com.shlok.ezer.core.engine.safety.verify.Verifier
-import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.core.engine.web.FakeWebPort
-import com.shlok.ezer.core.engine.web.PageText
-import com.shlok.ezer.core.engine.web.ScriptRun
+import java.time.ZoneOffset
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -39,9 +51,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.ZoneOffset
-import com.shlok.ezer.core.testing.WEB_SCRIPT_TOOL
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LoopScenarioTest {

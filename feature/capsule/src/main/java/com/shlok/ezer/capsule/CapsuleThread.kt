@@ -1,19 +1,19 @@
 package com.shlok.ezer.capsule
 
-import com.shlok.ezer.core.agent.Conversation
-import com.shlok.ezer.core.agent.DeskTurn
+import com.shlok.ezer.chat.answerParts
+import com.shlok.ezer.chat.steerLabel
+import com.shlok.ezer.chat.steersAroundDraft
+import com.shlok.ezer.contracts.SteerNote
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.context.Conversation
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.tool.PACKAGE_NAME_RE
 import com.shlok.ezer.i18n.TaskStatusCopy
-import com.shlok.ezer.chat.answerParts
-import com.shlok.ezer.contracts.SteerNote
-import com.shlok.ezer.chat.steerLabel
-import com.shlok.ezer.chat.steersAroundDraft
 import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.data
 import com.shlok.ezer.strings.capsule
+import com.shlok.ezer.strings.data
 
 sealed interface ThreadItem {
     val key: String

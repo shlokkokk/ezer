@@ -1,7 +1,5 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.ui.components.named
-import com.shlok.ezer.ui.components.Question
 import android.content.Context
 import android.content.res.Resources
 import androidx.compose.runtime.Composable
@@ -12,15 +10,17 @@ import com.shlok.ezer.chat.ChatTarget
 import com.shlok.ezer.chat.ConversationCall
 import com.shlok.ezer.chat.RetryAttachmentStatus
 import com.shlok.ezer.contracts.QueuedFollowUp
-import com.shlok.ezer.core.agent.QuoteMessage
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 import com.shlok.ezer.ui.components.ActionSheet
+import com.shlok.ezer.ui.components.Question
 import com.shlok.ezer.ui.components.SheetAction
+import com.shlok.ezer.ui.components.named
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.voice.HoldToTalk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.chat
 
 @Composable
 internal fun ChatOverlaySheets(

@@ -1,6 +1,8 @@
 package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.context.SystemPrompt
 import com.shlok.ezer.core.testing.fakeModel
 import com.shlok.ezer.core.tool.FakeScreen
 import kotlinx.coroutines.test.runTest

@@ -1,11 +1,9 @@
 package com.shlok.ezer.core.engine.mcp
 
-import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
 import com.shlok.ezer.core.engine.frontdesk.DeskFeed
 import com.shlok.ezer.core.engine.frontdesk.DeskTranscript
-import com.shlok.ezer.core.mcp.FakeDesk
-import com.shlok.ezer.core.mcp.FakeRemoteTasks
 import com.shlok.ezer.core.engine.remote.ExternalDesk
 import com.shlok.ezer.core.engine.remote.HttpRequest
 import com.shlok.ezer.core.engine.remote.HttpResponse
@@ -13,6 +11,11 @@ import com.shlok.ezer.core.engine.remote.RelayClient
 import com.shlok.ezer.core.engine.remote.RemoteEndpoints
 import com.shlok.ezer.core.engine.remote.RemoteOAuth
 import com.shlok.ezer.core.engine.remote.RemoteOwnership
+import com.shlok.ezer.core.mcp.FakeDesk
+import com.shlok.ezer.core.mcp.FakeRemoteTasks
+import java.net.InetAddress
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
@@ -28,9 +31,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.net.InetAddress
-import java.util.concurrent.CompletableFuture
-import java.util.concurrent.TimeUnit
 
 /** What several real clients do on the way to the desk: odd names, long chats, giving up. */
 class McpClientsNewTest {

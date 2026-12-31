@@ -1,6 +1,7 @@
 package com.shlok.ezer.core.engine.export
 
-import com.shlok.ezer.core.agent.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.export.ExportBlock
 import com.shlok.ezer.core.export.ExportContent
 import com.shlok.ezer.core.export.ExportDocument
@@ -10,7 +11,6 @@ import com.shlok.ezer.core.export.ExportSelection
 import com.shlok.ezer.core.export.ExportSource
 import com.shlok.ezer.core.export.ExportTurnRecord
 import com.shlok.ezer.core.export.RedactionLevel
-import com.shlok.ezer.core.engine.model.takeWhole
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 

@@ -1,17 +1,21 @@
 package com.shlok.ezer.core.engine.run.trace
 
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.engine.model.ResponsesModel
 import com.shlok.ezer.core.model.*
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
+import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.Verb
-import com.shlok.ezer.core.screen.uistate.ScreenPort
-import io.opentelemetry.proto.trace.v1.Span
 import io.opentelemetry.proto.collector.trace.v1.ExportTraceServiceRequest
+import io.opentelemetry.proto.trace.v1.Span
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.concurrent.TimeUnit
+import java.util.zip.ZipInputStream
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.*
 import okhttp3.OkHttpClient
@@ -22,10 +26,6 @@ import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.ByteArrayOutputStream
-import java.io.File
-import java.util.concurrent.TimeUnit
-import java.util.zip.ZipInputStream
 
 class RunTraceTest {
     @get:Rule val temp = TemporaryFolder()

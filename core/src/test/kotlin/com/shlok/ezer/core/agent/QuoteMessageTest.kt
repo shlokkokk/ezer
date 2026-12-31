@@ -1,5 +1,7 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.engine.agent.context.Conversation
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
 import com.shlok.ezer.core.model.Part
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

@@ -1,19 +1,23 @@
 package com.shlok.ezer.core.engine.general
 
+import com.shlok.ezer.core.engine.agent.talk.NoticeTurn
+import com.shlok.ezer.core.engine.proactive.DigestLevel
+import com.shlok.ezer.core.engine.proactive.DigestView
+import com.shlok.ezer.core.engine.proactive.NoticeSource
 import com.shlok.ezer.core.engine.tool.Leaves
 import com.shlok.ezer.core.engine.tool.RunningCall
 import com.shlok.ezer.core.engine.tool.ToolArgs
 import com.shlok.ezer.core.engine.tool.failed
 import com.shlok.ezer.core.engine.tool.textAt
-import com.shlok.ezer.core.engine.proactive.DigestLevel
-import com.shlok.ezer.core.engine.proactive.DigestView
-import com.shlok.ezer.core.engine.proactive.NoticeSource
 import com.shlok.ezer.core.prompt.Prompts
-import com.shlok.ezer.core.agent.NoticeTurn
 import com.shlok.ezer.core.screen.observation.Untrusted
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.Verb
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
@@ -22,10 +26,6 @@ import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
 
 /** What the notifications said. Everything in them was written by others, so each piece is wrapped by itself. Nothing of it is noted for later. */
 internal class NoticesTool(private val notices: NoticeSource) : GeneralTool("notices_read", Verb.NoticesRead, Risk.Read, Leaves.Nothing, null) {

@@ -1,9 +1,9 @@
 package com.shlok.ezer.chat
 
 import com.shlok.ezer.contracts.SharedFile
-import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.GeneratedPhoto
 import com.shlok.ezer.core.agent.GeneratedVideo
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
 import com.shlok.ezer.core.engine.frontdesk.DeskEvent
 import com.shlok.ezer.core.engine.frontdesk.DeskReport
 import com.shlok.ezer.core.miniapp.MiniAppMark

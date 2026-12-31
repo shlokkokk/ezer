@@ -1,9 +1,11 @@
 package com.shlok.ezer.core.cap.phone
 
-import com.shlok.ezer.core.agent.EachCursor
-import com.shlok.ezer.core.agent.EachRunner
+import com.shlok.ezer.core.engine.agent.batch.EachCursor
+import com.shlok.ezer.core.engine.agent.batch.EachRunner
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.screen.uistate.screenAttempt
+import com.shlok.ezer.core.screen.uistate.session
 import com.shlok.ezer.core.tool.ArgError
 import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.Risk
@@ -11,8 +13,6 @@ import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.ToolDef
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.Verb
-import com.shlok.ezer.core.screen.uistate.session
-import com.shlok.ezer.core.screen.uistate.screenAttempt
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject

@@ -1,15 +1,18 @@
 package com.shlok.ezer.core.export
 
-import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.core.agent.AttachmentLines
-import com.shlok.ezer.core.agent.DeskTurn
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
 import com.shlok.ezer.core.export.json.JsonExportBackend
 import com.shlok.ezer.core.export.markdown.MarkdownExportBackend
 import com.shlok.ezer.core.screen.user.UserScreenMessage
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.io.InputStream
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -17,9 +20,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.ByteArrayInputStream
-import java.io.File
-import java.io.InputStream
 
 class ExportPrivacyTest {
     private val key = "sk-1234567890abcdefgh"

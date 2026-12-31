@@ -1,8 +1,10 @@
 package com.shlok.ezer.core.engine.export
 
-import com.shlok.ezer.core.agent.Conversation
-import com.shlok.ezer.core.agent.DeskTurn
-import com.shlok.ezer.core.agent.NoticeTurn
+import com.shlok.ezer.core.engine.agent.context.Conversation
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
+import com.shlok.ezer.core.engine.agent.talk.NoticeTurn
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.export.AnswerOutcome
 import com.shlok.ezer.core.export.AssetRequest
 import com.shlok.ezer.core.export.ExportAsset
@@ -20,8 +22,6 @@ import com.shlok.ezer.core.export.PageRef
 import com.shlok.ezer.core.export.QuoteSource
 import com.shlok.ezer.core.export.QuotedText
 import com.shlok.ezer.core.export.ToolStep
-import com.shlok.ezer.core.agent.QuoteMessage
-import com.shlok.ezer.core.engine.model.takeWhole
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 

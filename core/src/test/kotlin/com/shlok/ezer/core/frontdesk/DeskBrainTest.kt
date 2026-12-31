@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.frontdesk
 
-import com.shlok.ezer.core.agent.ContextBuilder
-import com.shlok.ezer.core.agent.ContextKind
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.context.ContextBuilder
+import com.shlok.ezer.core.engine.agent.context.ContextKind
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
@@ -11,8 +11,8 @@ import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
-import com.shlok.ezer.core.model.TokenEstimate
 import com.shlok.ezer.core.model.StreamingChatModel
+import com.shlok.ezer.core.model.TokenEstimate
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.model.Usage
 import com.shlok.ezer.core.model.usage.ConversationMeter
