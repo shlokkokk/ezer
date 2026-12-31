@@ -38,7 +38,8 @@ object WakeRules {
         s.choice == WakeWhen.AppOpen && !s.appOpen -> WakeState.WaitsForApp
         s.choice == WakeWhen.Charging && !s.charging -> WakeState.WaitsForCharger
         s.hot -> WakeState.Hot
-        s.batterySaver && !s.charging -> WakeState.BatterySaver
+        // Always means always. A hot phone still rests, because that is about the phone and not about the battery.
+        s.batterySaver && !s.charging && s.choice != WakeWhen.Always -> WakeState.BatterySaver
         else -> WakeState.Listening
     }
 
