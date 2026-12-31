@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.general
 
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.ArgError
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.ArgError
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.ToolDef
 import com.shlok.ezer.core.tool.argStr

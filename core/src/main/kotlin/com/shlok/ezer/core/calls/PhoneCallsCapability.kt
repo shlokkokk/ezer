@@ -6,6 +6,8 @@ import com.shlok.ezer.core.capability.*
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.safety.gate.IrrevAction
+import com.shlok.ezer.core.engine.tool.Args
+import com.shlok.ezer.core.engine.tool.ArgError
 import com.shlok.ezer.core.tool.*
 import com.shlok.ezer.core.engine.trigger.callNumbers
 import com.shlok.ezer.core.trigger.normalizedCallNumber

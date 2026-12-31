@@ -5,8 +5,8 @@ import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.observation.Place
 import com.shlok.ezer.core.engine.screen.Untrusted
-import com.shlok.ezer.core.tool.ArgError
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.ArgError
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.ToolExecution

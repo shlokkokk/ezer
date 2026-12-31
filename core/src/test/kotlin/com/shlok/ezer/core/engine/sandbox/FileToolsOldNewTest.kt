@@ -2,7 +2,7 @@ package com.shlok.ezer.core.engine.sandbox
 
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
 import com.shlok.ezer.core.cap.sandbox.SandboxCapability as OldCapability
-import com.shlok.ezer.core.tool.ArgError
+import com.shlok.ezer.core.engine.tool.ArgError
 import com.shlok.ezer.core.workspace.SandboxError
 import java.io.File
 import java.nio.file.Files

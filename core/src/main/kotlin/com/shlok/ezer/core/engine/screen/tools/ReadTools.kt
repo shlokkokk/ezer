@@ -13,7 +13,7 @@ import com.shlok.ezer.core.engine.screen.sight.ScreenUnavailable
 import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.screen.uistate.ScreenFamily
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.ToolExecution

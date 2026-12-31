@@ -3,9 +3,9 @@ package com.shlok.ezer.core.cap.channel
 import com.shlok.ezer.core.capability.PromptEnv
 import com.shlok.ezer.core.engine.screen.visual.Shots
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.ArgError
-import com.shlok.ezer.core.tool.Args
-import com.shlok.ezer.core.tool.EvidenceLog
+import com.shlok.ezer.core.engine.tool.ArgError
+import com.shlok.ezer.core.engine.tool.Args
+import com.shlok.ezer.core.engine.tool.EvidenceLog
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolConfig
 import com.shlok.ezer.core.tool.ToolContext

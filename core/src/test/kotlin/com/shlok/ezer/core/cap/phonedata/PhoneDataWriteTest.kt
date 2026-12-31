@@ -3,7 +3,7 @@ package com.shlok.ezer.core.cap.phonedata
 import com.shlok.ezer.core.engine.phonedata.PhoneDataPort
 import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.execute
 import kotlinx.coroutines.test.runTest

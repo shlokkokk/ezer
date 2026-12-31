@@ -84,4 +84,72 @@ class SchemaCleanerTest {
         val wide = (1..12).joinToString(",") { """"p$it":{"${'$'}ref":"#"}""" }
         assertTrue(new("""{"properties":{$wide}}""").fields.size == 12)
     }
+
+    /** Schemas as servers send them: references, choices, nullable values, lists. Each name stands once, so there is only one right answer. */
+    @Test fun `what servers send comes out as before`() {
+        var refs = 0; var choices = 0
+        repeat(4_000) { seed ->
+            val r = Random(seed)
+            var n = 0
+            val shared = LinkedHashMap<String, JsonObject>()
+            fun text(v: String) = JsonPrimitive(v)
+            fun obj(vararg p: Pair<String, JsonElement>?) = JsonObject(p.filterNotNull().toMap())
+            fun <T> maybe(v: () -> T): T? = if (r.nextInt(3) == 0) v() else null
+            fun any(depth: Int): JsonObject {
+                val note = maybe { "description" to text("about ${n++}") }
+                return when (if (depth > 3) r.nextInt(5) else r.nextInt(13)) {
+                    0 -> obj("type" to text("string"), note, maybe { "maxLength" to JsonPrimitive(9) })
+                    1 -> obj("type" to text(listOf("integer", "number", "boolean").random(r)), note, maybe { "default" to JsonPrimitive(1) }, maybe { "readOnly" to JsonPrimitive(true) })
+                    2 -> obj("type" to text("string"), "enum" to JsonArray(listOf(text("a${n++}"), text("b"))), note)
+                    3 -> obj("const" to text("c${n++}"), note)
+                    4 -> obj("type" to JsonArray(listOf(text("integer"), text("null")).shuffled(r)), note)
+                    5 -> obj("type" to text("array"), maybe { "items" to any(depth + 1) }, note)
+                    6 -> { val name = "t/${n++} %"; shared[name] = any(depth + 1); refs++; obj("\$ref" to text("#/\$defs/" + name.replace("/", "~1").replace("%", "%25").replace(" ", "%20")), note) }
+                    7 -> obj("anyOf" to JsonArray(listOf(any(depth + 1), obj("type" to text("null")))), note)
+                    8 -> { choices++; obj("oneOf" to JsonArray(List(2) { obj("type" to text("string"), "enum" to JsonArray(listOf(text("e${n++}")))) }), note) }
+                    9 -> obj("allOf" to JsonArray(List(2) { shape(depth + 1) { any(it) } }), note)
+                    10 -> { choices++; obj("anyOf" to JsonArray(listOf(obj("type" to text("integer")), obj("type" to text("array"), "items" to any(depth + 1)))), note) }
+                    11 -> { choices++; obj("oneOf" to JsonArray(List(2) { shape(depth + 1) { any(it) } }), note) }
+                    else -> shape(depth) { any(it) }
+                }
+            }
+            val s = shape(0) { any(it) }.let { JsonObject(it + ("\$defs" to JsonObject(shared))) }
+            val old = ToolSchema.normalizeObject(s)
+            val now = SchemaCleaner.fields(s)
+            assertEquals("$seed $s", old.required, now.required)
+            assertEquals("$seed $s", old.props, now.fields)
+        }
+        assertTrue("$refs $choices", refs > 1_000 && choices > 1_000)
+    }
+
+    private var names = 0
+    private val dice = Random(3)
+
+    private fun shape(depth: Int, any: (Int) -> JsonObject): JsonObject {
+        val props = List(dice.nextInt(1, 4)) { "p${names++}" }.associateWith { any(depth + 1) }
+        val needed = props.keys.filter { dice.nextBoolean() }
+        return JsonObject(mapOf("type" to JsonPrimitive("object"), "properties" to JsonObject(props), "required" to JsonArray(needed.map(::JsonPrimitive)), "additionalProperties" to JsonPrimitive(false)))
+    }
+
+    /** Before, a value that may be missing lost its kind when "nothing" came first. */
+    @Test fun `nothing as the first choice does not count`() =
+        assertEquals("integer", new("""{"properties":{"a":{"anyOf":[{"type":"null"},{"type":"integer"}]}}}""").fields.getValue("a").textAt("type"))
+
+    /** Before, a second word about a field threw away its kind. */
+    @Test fun `two parts about one field count together`() =
+        assertEquals("""{"type":"string","description":"the day"}""",
+            new("""{"allOf":[{"properties":{"a":{"type":"string"}}}],"properties":{"a":{"description":"the day"}}}""").fields.getValue("a").toString())
+
+    /** Before, the limits of the first one were told for all. */
+    @Test fun `of two texts only shared limits stay`() {
+        val a = new("""{"properties":{"a":{"anyOf":[{"type":"string","maxLength":3,"minLength":1},{"type":"string","minLength":1}]},"b":{"anyOf":[{"type":"string","enum":["x"]},{"type":"string"}]}}}""").fields
+        assertEquals("""{"minLength":1,"type":"string"}""", a.getValue("a").toString())
+        assertEquals("""{"type":"string"}""", a.getValue("b").toString())
+    }
+
+    @Test fun `a choice of different kinds says which`() {
+        val a = new("""{"properties":{"a":{"description":"ids","anyOf":[{"type":"array","items":{"type":"integer"}},{"type":"object"}]}}}""").fields.getValue("a")
+        assertEquals("array", a.textAt("type"))
+        assertEquals("integer", (a["items"] as JsonObject).textAt("type"))
+    }
 }

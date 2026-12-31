@@ -21,7 +21,7 @@ import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolConfig

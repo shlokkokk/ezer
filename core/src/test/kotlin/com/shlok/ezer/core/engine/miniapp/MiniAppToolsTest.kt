@@ -19,8 +19,8 @@ import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.RunSpec
-import com.shlok.ezer.core.tool.Args
-import com.shlok.ezer.core.tool.EvidenceLog
+import com.shlok.ezer.core.engine.tool.Args
+import com.shlok.ezer.core.engine.tool.EvidenceLog
 import com.shlok.ezer.core.tool.ToolConfig
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.ToolIndex
@@ -303,7 +303,7 @@ class MiniAppToolsTest {
             ),
             ctx,
         ) }.exceptionOrNull()
-        assertEquals("files", (badExpect as com.shlok.ezer.core.tool.ArgError).field)
+        assertEquals("files", (badExpect as com.shlok.ezer.core.engine.tool.ArgError).field)
         store.closeAll()
     }
 }

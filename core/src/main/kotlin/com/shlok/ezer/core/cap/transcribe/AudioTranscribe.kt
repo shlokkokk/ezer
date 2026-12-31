@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.cap.transcribe
 
+import com.shlok.ezer.core.engine.tool.EvidenceLog
 import com.shlok.ezer.core.media.TranscribeError
 import com.shlok.ezer.core.model.BackupStopped
 import com.shlok.ezer.core.model.ModelError
@@ -8,8 +9,8 @@ import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.observation.Place
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.ArgError
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.ArgError
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.Concurrency
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext
@@ -62,7 +63,7 @@ internal object AudioTranscribe : AgentTool {
         })
     }
 
-    override fun observations(o: kotlinx.serialization.json.JsonObject, r: ToolExecution, log: com.shlok.ezer.core.tool.EvidenceLog): List<Observation> {
+    override fun observations(o: kotlinx.serialization.json.JsonObject, r: ToolExecution, log: com.shlok.ezer.core.engine.tool.EvidenceLog): List<Observation> {
         val text = (r.content["text"] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: return emptyList()
         if (text.isBlank()) return emptyList()
         val path = (o["path"] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: return emptyList()

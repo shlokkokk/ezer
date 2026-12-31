@@ -13,8 +13,8 @@ import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.engine.screen.Untrusted
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.ArgError
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.ArgError
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.Concurrency
 import com.shlok.ezer.core.tool.Entry
 import com.shlok.ezer.core.tool.Risk

@@ -1,8 +1,9 @@
 package com.shlok.ezer.core.engine.mcpclient
 
+import com.shlok.ezer.core.engine.tool.SchemaCleaner
 import com.shlok.ezer.core.RepoSources
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.Args
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -39,6 +40,11 @@ import com.shlok.ezer.core.cap.mcp.parseStdioCommand as oldCommand
 import com.shlok.ezer.core.capability.PromptEnv
 
 /** The same inputs through the part in use and this one. Only the differences that are wanted may show. */
+/** The two cleaners differ on purpose and are compared in `SchemaCleanerTest`. Here the old side gets what the new one makes of it. */
+private fun cleaned(schema: JsonObject): JsonObject = SchemaCleaner.fields(schema).let {
+    JsonObject(mapOf("type" to JsonPrimitive("object"), "properties" to JsonObject(it.fields), "required" to JsonArray(it.required.map(::JsonPrimitive))))
+}
+
 internal class McpClientOldNewTest {
     private val random = Random(20261225)
     private fun <T> List<T>.any1(): T = this[random.nextInt(size)]
@@ -108,7 +114,7 @@ internal class McpClientOldNewTest {
             override val serverId = id
             override val instructions = said
             override fun tools() = this@Listing.tools.map {
-                OldTool(it.name, it.description, it.inputSchema, it.annotations.run { OldAnnotations(readOnlyHint, destructiveHint, openWorldHint) }, it.estimatedCostUnits)
+                OldTool(it.name, it.description, cleaned(it.inputSchema), it.annotations.run { OldAnnotations(readOnlyHint, destructiveHint, openWorldHint) }, it.estimatedCostUnits)
             }
             override fun resources() = this@Listing.resources.map { OldResource(it.uri, it.name, it.description, it.mimeType) }
             override fun prompts() = this@Listing.prompts.map { p -> OldPrompt(p.name, p.description, p.arguments.map { OldPromptArgument(it.name, it.description, it.required) }) }

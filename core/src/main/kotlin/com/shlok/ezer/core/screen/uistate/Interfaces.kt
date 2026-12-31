@@ -9,7 +9,7 @@ import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.screen.vision.LocateResult
 import com.shlok.ezer.core.screen.vision.Locator
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.LOCATED_REF
+import com.shlok.ezer.core.engine.tool.LOCATED_REF
 import com.shlok.ezer.core.tool.SurfaceLayer
 import com.shlok.ezer.core.tool.ToolConfig
 import com.shlok.ezer.core.tool.ToolContext

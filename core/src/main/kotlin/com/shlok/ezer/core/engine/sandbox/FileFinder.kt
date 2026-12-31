@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.sandbox
 
-import com.shlok.ezer.core.tool.ArgError
+import com.shlok.ezer.core.engine.tool.ArgError
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.ok
 import com.shlok.ezer.core.workspace.SandboxError

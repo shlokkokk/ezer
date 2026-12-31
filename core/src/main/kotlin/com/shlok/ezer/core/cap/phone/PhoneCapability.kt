@@ -17,7 +17,7 @@ import com.shlok.ezer.core.screen.uistate.Surface
 import com.shlok.ezer.core.screen.uistate.dwellStopped
 import com.shlok.ezer.core.screen.uistate.sessions
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.ArgError
+import com.shlok.ezer.core.engine.tool.ArgError
 import com.shlok.ezer.core.tool.PACKAGE_NAME_RE
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.Verb

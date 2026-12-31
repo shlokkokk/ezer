@@ -9,7 +9,7 @@ import com.shlok.ezer.core.screen.uistate.lastSnapshot
 import com.shlok.ezer.core.screen.uistate.screen
 import com.shlok.ezer.core.screen.uistate.screenText
 import com.shlok.ezer.core.screen.uistate.session
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.HINT_DISPLAY_CAPTURE
 import com.shlok.ezer.core.tool.HINT_PROTECTED
 import com.shlok.ezer.core.tool.Risk

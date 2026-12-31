@@ -15,8 +15,8 @@ import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.TtsRequest
 import com.shlok.ezer.core.model.TtsResponse
 import com.shlok.ezer.core.screen.observation.ObsKind
-import com.shlok.ezer.core.tool.ArgError
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.ArgError
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.Verb
 import com.shlok.ezer.core.workspace.DeviceFileEntry

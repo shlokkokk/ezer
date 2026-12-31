@@ -21,8 +21,8 @@ import com.shlok.ezer.core.engine.model.BackupStopped
 import com.shlok.ezer.core.model.BackupStopped as OldStopped
 import com.shlok.ezer.core.model.*
 import com.shlok.ezer.core.net.ProxyFailure
-import com.shlok.ezer.core.tool.Args
-import com.shlok.ezer.core.tool.ArgError
+import com.shlok.ezer.core.engine.tool.Args
+import com.shlok.ezer.core.engine.tool.ArgError
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.workspace.DeviceFileEntry
 import com.shlok.ezer.core.workspace.DeviceFileImport

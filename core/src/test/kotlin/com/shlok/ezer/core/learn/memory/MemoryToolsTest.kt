@@ -517,7 +517,7 @@ class MemoryToolsTest {
         assertEquals("true", rows.single { "Midtown Road" in it.s("content") }.s("inferred"))
         assertFalse(rows.single { "cilantro" in it.s("content") }.containsKey("inferred"))
         val obs = com.shlok.ezer.core.general.MemorySearch.observations(
-            buildJsonObject { put("query", "takeout") }, com.shlok.ezer.core.tool.ToolExecution(found), com.shlok.ezer.core.tool.EvidenceLog())
+            buildJsonObject { put("query", "takeout") }, com.shlok.ezer.core.tool.ToolExecution(found), com.shlok.ezer.core.engine.tool.EvidenceLog())
         val said = obs.single { it.kind == com.shlok.ezer.core.screen.observation.ObsKind.UserSaid }
         val own = obs.single { it.kind == com.shlok.ezer.core.screen.observation.ObsKind.Fact }
         assertTrue("cilantro" in said.text); assertFalse("Midtown Road" in said.text)

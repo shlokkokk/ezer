@@ -6,7 +6,7 @@ import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.screen.uistate.ScreenFamily
 import com.shlok.ezer.core.screen.uistate.screen
 import com.shlok.ezer.core.screen.uistate.session
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.HINT_DISPLAY_CAPTURE
 import com.shlok.ezer.core.tool.HINT_PROTECTED
 import com.shlok.ezer.core.tool.HINT_UNSUPPORTED_BROWSER

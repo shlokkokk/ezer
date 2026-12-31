@@ -7,7 +7,7 @@ import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.engine.model.neverSent
 import com.shlok.ezer.core.engine.prompt.Prompts
-import com.shlok.ezer.core.tool.ArgError
+import com.shlok.ezer.core.engine.tool.ArgError
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive

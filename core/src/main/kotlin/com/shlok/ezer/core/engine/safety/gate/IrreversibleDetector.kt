@@ -15,7 +15,7 @@ import com.shlok.ezer.core.engine.screen.KeyCombo
 import com.shlok.ezer.core.engine.screen.KeyModifier
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
-import com.shlok.ezer.core.tool.LOCATED_REF
+import com.shlok.ezer.core.engine.tool.LOCATED_REF
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject

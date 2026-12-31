@@ -3,8 +3,8 @@ package com.shlok.ezer.core.general
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.prompt.Prompts
-import com.shlok.ezer.core.tool.ArgError
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.ArgError
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.CONFIRM_ACTIONS
 import com.shlok.ezer.core.tool.CONFIRM_FIELD_MAX
 import com.shlok.ezer.core.tool.HINT_PAYMENT_TAKEOVER

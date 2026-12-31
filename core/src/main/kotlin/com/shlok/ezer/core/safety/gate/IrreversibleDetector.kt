@@ -11,7 +11,7 @@ import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.safety.gate.GateTarget
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.screen.uistate.PressKeys
-import com.shlok.ezer.core.tool.LOCATED_REF
+import com.shlok.ezer.core.engine.tool.LOCATED_REF
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject

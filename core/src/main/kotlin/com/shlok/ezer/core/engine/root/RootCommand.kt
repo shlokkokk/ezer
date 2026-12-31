@@ -19,7 +19,7 @@ import com.shlok.ezer.core.screen.observation.Place
 import com.shlok.ezer.core.screen.observation.Trust
 import com.shlok.ezer.core.engine.screen.Untrusted
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.OutputClip
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext

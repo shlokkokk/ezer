@@ -14,6 +14,8 @@ import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.screen.observation.Untrusted
+import com.shlok.ezer.core.engine.tool.Args
+import com.shlok.ezer.core.engine.tool.ArgError
 import com.shlok.ezer.core.tool.*
 import kotlinx.serialization.json.*
 

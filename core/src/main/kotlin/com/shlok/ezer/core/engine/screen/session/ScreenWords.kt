@@ -9,7 +9,7 @@ import com.shlok.ezer.core.screen.observation.Trust
 import com.shlok.ezer.core.screen.uistate.PageDialog
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.VisibleTextLine
-import com.shlok.ezer.core.tool.MAX_READ_CHARS
+import com.shlok.ezer.core.engine.tool.MAX_READ_CHARS
 import kotlin.math.roundToInt
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject

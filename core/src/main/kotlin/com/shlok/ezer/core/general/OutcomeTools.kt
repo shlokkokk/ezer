@@ -2,8 +2,8 @@ package com.shlok.ezer.core.general
 
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.ArgError
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.ArgError
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.FAILURE_SUBTYPES
 import com.shlok.ezer.core.tool.Outcome
 import com.shlok.ezer.core.tool.Risk

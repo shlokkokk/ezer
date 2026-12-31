@@ -4,7 +4,7 @@ import com.shlok.ezer.core.engine.assembly.EngineAgentTool
 import com.shlok.ezer.core.engine.tool.EngineTool
 import com.shlok.ezer.core.engine.tool.ToolArgs
 import com.shlok.ezer.core.engine.tool.flagAt
-import com.shlok.ezer.core.tool.EvidenceLog
+import com.shlok.ezer.core.engine.tool.EvidenceLog
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.safety.gate.SecretText
 import com.shlok.ezer.core.tool.ActionPass

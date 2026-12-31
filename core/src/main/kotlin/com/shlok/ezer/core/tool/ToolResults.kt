@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.tool
 
+import com.shlok.ezer.core.engine.tool.ArgError
 import com.shlok.ezer.core.prompt.Feedback
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder

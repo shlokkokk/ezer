@@ -9,14 +9,13 @@ import com.shlok.ezer.core.engine.safety.verify.EvidenceLedger
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-internal const val RECENT_READS = 3
-internal const val MAX_READ_CHARS = EvidenceLedger.READ_CHARS
+private const val RECENT_READS = 3
 private const val MAX_ACTION_LOG = 30
 
 private const val USER_FACTS = 6
 private const val USER_FACT_CHARS = EvidenceLedger.OUTPUT_CHARS
 
-internal class EvidenceLog(private val clock: () -> Long = System::currentTimeMillis) {
+internal class FormerEvidenceLog(private val clock: () -> Long = System::currentTimeMillis) {
     val ledger = EvidenceLedger()
     
     var step: Int = 0
@@ -74,4 +73,3 @@ internal class EvidenceLog(private val clock: () -> Long = System::currentTimeMi
     }
 }
 
-internal fun JsonObject.argStr(k: String) = (this[k] as? JsonPrimitive)?.takeIf { it.isString }?.content

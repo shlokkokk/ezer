@@ -9,7 +9,7 @@ import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.engine.safety.gate.RootCommandClass
 import com.shlok.ezer.core.engine.screen.Untrusted
 import com.shlok.ezer.core.engine.screen.session.screen
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.Entry
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext

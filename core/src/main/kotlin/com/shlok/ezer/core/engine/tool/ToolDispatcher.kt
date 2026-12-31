@@ -38,7 +38,6 @@ import com.shlok.ezer.core.screen.observation.Trust
 import com.shlok.ezer.core.engine.screen.sight.ModelImage
 import com.shlok.ezer.core.screen.vision.VisionService
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.EvidenceLog
 import com.shlok.ezer.core.tool.HandBack
 import com.shlok.ezer.core.tool.HandBackOutcome
 import com.shlok.ezer.core.tool.Recipient

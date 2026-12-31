@@ -32,8 +32,8 @@ import java.util.regex.PatternSyntaxException
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.io.path.name
 import kotlin.io.path.relativeTo
-import com.shlok.ezer.core.tool.ArgError
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.ArgError
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.ToolIndex
 import com.shlok.ezer.core.tool.OutputClip

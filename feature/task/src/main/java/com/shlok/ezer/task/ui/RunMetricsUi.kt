@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.core.run.record.RunMetrics
 import com.shlok.ezer.core.engine.run.record.RunMetricsStore
+import com.shlok.ezer.core.engine.run.record.RunSummary
 import com.shlok.ezer.core.run.record.RunStats
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
@@ -152,7 +153,7 @@ fun RunStatsScreen(store: RunMetricsStore, onBack: () -> Unit) {
     val read = rememberLoaded(store) { store.all() }
     val all = read.value
     val picked = remember(all, range) { all?.let { list -> RunMetricsCopy.RANGES[range]?.let { list.takeLast(it) } ?: list } }
-    val stats = remember(picked) { picked?.takeIf { it.isNotEmpty() }?.let(RunStats::of) }
+    val stats = remember(picked) { picked?.takeIf { it.isNotEmpty() }?.let(RunSummary::of) }
     RunStatsContent(
         stats, range, { range = it },
         onCopy = { picked?.let { copyJson(context, it) } },

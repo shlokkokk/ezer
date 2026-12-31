@@ -5,12 +5,12 @@ import com.shlok.ezer.core.action.AskWords
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext
+import com.shlok.ezer.core.engine.tool.SchemaCleaner
 import com.shlok.ezer.core.tool.ToolDef
 import com.shlok.ezer.core.tool.ToolExecution
-import com.shlok.ezer.core.tool.ToolSchema
 import com.shlok.ezer.core.tool.Verb
 import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.tool.obj
@@ -67,8 +67,8 @@ internal class ServerTool(name: String, private val tool: McpToolDescriptor, pri
 
         private fun described(name: String, tool: McpToolDescriptor): ToolDef {
             check(!SchemaSize(tool.inputSchema).tooLarge()) { "the input schema is too large" }
-            val schema = ToolSchema.normalizeObject(tool.inputSchema)
-            return ToolDef(name, tool.description, schema.props, schema.required)
+            val schema = SchemaCleaner.fields(tool.inputSchema)
+            return ToolDef(name, tool.description, schema.fields, schema.required)
         }
     }
 }

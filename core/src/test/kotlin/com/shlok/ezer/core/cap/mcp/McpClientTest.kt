@@ -24,7 +24,7 @@ import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.screen.observation.Trust
 import com.shlok.ezer.core.testing.fakeModel
 import com.shlok.ezer.core.tool.ActionPass
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.FakeScreen
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async

@@ -9,7 +9,7 @@ import com.shlok.ezer.core.screen.uistate.locatedInfo
 import com.shlok.ezer.core.screen.uistate.locator
 import com.shlok.ezer.core.screen.vision.LocateResult
 import com.shlok.ezer.core.screen.vision.ScreenUnavailable
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.HINT_PROTECTED
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext

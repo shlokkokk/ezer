@@ -2,7 +2,7 @@ package com.shlok.ezer.core.engine.record
 
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.ToolExecution

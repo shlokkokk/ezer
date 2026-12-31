@@ -17,7 +17,7 @@ import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.Surface
 import com.shlok.ezer.core.screen.uistate.sessions
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.ArgError
+import com.shlok.ezer.core.engine.tool.ArgError
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.workspace.WorkspacePathCheck
 import kotlinx.coroutines.CancellationException

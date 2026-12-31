@@ -31,7 +31,7 @@ import com.shlok.ezer.core.testing.FakeChatModel
 import com.shlok.ezer.core.testing.FakeScript
 import com.shlok.ezer.core.testing.fakeModel
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.ToolConfig
 import com.shlok.ezer.core.tool.ToolContext

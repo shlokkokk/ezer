@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.sandbox
 
-import com.shlok.ezer.core.tool.ArgError
+import com.shlok.ezer.core.engine.tool.ArgError
 import java.io.File
 import java.io.IOException
 import java.nio.file.DirectoryIteratorException

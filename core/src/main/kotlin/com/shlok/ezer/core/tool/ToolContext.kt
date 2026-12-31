@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.tool
 
+import com.shlok.ezer.core.engine.tool.EvidenceLog
 import com.shlok.ezer.core.capability.CapabilityKey
 import com.shlok.ezer.core.engine.knowledge.BundledScripts
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog

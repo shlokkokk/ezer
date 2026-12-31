@@ -1,5 +1,8 @@
 package com.shlok.ezer.core.tool
 
+import com.shlok.ezer.core.engine.tool.EvidenceLog
+import com.shlok.ezer.core.engine.tool.ArgError
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.engine.tool.Glance
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.Paced

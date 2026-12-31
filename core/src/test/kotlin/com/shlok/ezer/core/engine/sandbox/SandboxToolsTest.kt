@@ -12,7 +12,7 @@ import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.screen.vision.ImageOps
 import com.shlok.ezer.core.screen.vision.JvmTestImageOps
 import com.shlok.ezer.core.screen.vision.VisionService
-import com.shlok.ezer.core.tool.EvidenceLog
+import com.shlok.ezer.core.engine.tool.EvidenceLog
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.workspace.SandboxError
 import java.io.File

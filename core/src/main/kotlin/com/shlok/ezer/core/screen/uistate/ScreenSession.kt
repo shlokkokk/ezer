@@ -18,7 +18,7 @@ import com.shlok.ezer.core.screen.visual.FrameDiff
 import com.shlok.ezer.core.screen.visual.FrameGrid
 import com.shlok.ezer.core.tool.HINT_DISPLAY_CAPTURE
 import com.shlok.ezer.core.tool.HINT_PROTECTED
-import com.shlok.ezer.core.tool.MAX_READ_CHARS
+import com.shlok.ezer.core.engine.tool.MAX_READ_CHARS
 import com.shlok.ezer.core.tool.NOTE_CHANGED_DURING_READ
 import com.shlok.ezer.core.tool.StepTimer
 import com.shlok.ezer.core.tool.ToolDispatcher

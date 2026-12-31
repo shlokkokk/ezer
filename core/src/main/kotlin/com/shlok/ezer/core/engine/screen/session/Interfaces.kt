@@ -14,6 +14,7 @@ import com.shlok.ezer.core.learn.replay.Selector
 import com.shlok.ezer.core.engine.net.UrlHost
 import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.run.record.PlaybackCapture
+import com.shlok.ezer.core.engine.run.record.TouchMarks
 import com.shlok.ezer.core.run.record.PlaybackMark
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.Surface
@@ -21,7 +22,7 @@ import com.shlok.ezer.core.screen.uistate.SurfaceFocus
 import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.FAILURE_MESSAGES
-import com.shlok.ezer.core.tool.LOCATED_REF
+import com.shlok.ezer.core.engine.tool.LOCATED_REF
 import com.shlok.ezer.core.tool.ToolConfig
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.ToolExecution
@@ -113,7 +114,7 @@ internal class Interfaces(surfaces: List<Surface>, stableRefs: Boolean, private 
     private fun mark(s: ScreenSession, verb: Verb, args: JsonObject, before: ScreenSnapshot?): PlaybackMark? {
         val checked = gate.gateArgs(s, verb, args)
         val shown = gate.snapshotFor(s, args) ?: before
-        return PlaybackMark.of(verb, checked, args.argStr("ref")?.let { ref -> shown?.elements?.firstOrNull { it.ref == ref } }, shown)
+        return TouchMarks.of(verb, checked, args.argStr("ref")?.let { ref -> shown?.elements?.firstOrNull { it.ref == ref } }, shown)
     }
 
     override fun skip() { gate.capture = null }
