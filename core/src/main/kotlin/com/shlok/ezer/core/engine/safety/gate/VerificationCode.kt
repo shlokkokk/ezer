@@ -1,80 +1,33 @@
 package com.shlok.ezer.core.engine.safety.gate
 
-/**
- * Extracts a verification / OTP code from an SMS or notification body.
- * Fixes S8 (space/dash split 3-4 digit codes, multilingual keywords) and
- * S18 (ignore promo/ref/order numbers and prices when a real OTP code is present).
- */
+import com.shlok.ezer.core.safety.gate.CodeNumbers
+
+/** The login code in a message, in plain digits and without the gap some services write into it. */
 object VerificationCode {
-    private val CODE_WORD = Regex(
-        "(?:\\b(?:otp|code|passcode|pin|verification|verify|one[\\s-]?time|security|login|auth|passwort|kode|codigo|código|code|код)\\b|कोड|ओटीपी|验证码|인증번호)",
-        RegexOption.IGNORE_CASE,
+    private const val SURE = "verification code|security code|confirmation code|login code|one-time code|one-time password|passcode|OTP|" +
+        "código de verificación|código de verificação|code de vérification|codice di verifica|код подтверждения|ओटीपी|ઓટીપી|ওটিপি|ஓடிபி|验证码|驗證碼|認証コード|인증번호|인증 번호|رمز التحقق"
+    private const val ANY = "$SURE|code|código|codice|(?<!\\p{L})(?:kod|код|кода)(?!\\p{L})|कोड|કોડ|কোড|குறியீடு|コード|코드|رمز|รหัส"
+    private const val NEAR = 12
+
+    /** "Ref 99887766", "card ending 1234": the number says what else it is. */
+    private val NAMED = Regex(
+        "(?:ref|reference|order|account|a/c|acct|card|ending|ticket|booking|invoice|transaction|txn|call|promo code|coupon code)(?: ?(?:no|id|number|in|with))?[.:#]{0,2} ?$", RegexOption.IGNORE_CASE,
     )
-    private val NON_OTP_BEFORE = Regex("\\b(?:ref|reference|order|invoice|ticket|promo|coupon|discount|save|tx|txn|id|rs|inr|usd|eur|gbp|pin\\s*code|postal|zip)\\s*[:#.-]?\\s*$", RegexOption.IGNORE_CASE)
-    private val PRICE_BEFORE = Regex("(?:[¥\$€£₹]|\\b(?:rs\\.?|inr|usd|eur|gbp))\\s*$", RegexOption.IGNORE_CASE)
-    private val PRICE_AFTER = Regex("^\\s*(?:rs\\.?|inr|usd|eur|gbp|dollars?|rupees?|/-)", RegexOption.IGNORE_CASE)
-    private val CANDIDATE = Regex("(?<![A-Za-z0-9])(\\d{3,4}[\\s-]\\d{3,4}|\\d{4,8})(?![A-Za-z0-9])")
-    private val ALNUM_CODE = Regex("(?<![A-Za-z0-9])([A-Z0-9]{6,8})(?![A-Za-z0-9])")
-    private val PROMO_WORD_BEFORE = Regex("\\b(?:promo|coupon|discount|offer|voucher|save)\\s*(?:code)?\\s*[:=]?\\s*$", RegexOption.IGNORE_CASE)
+    private val NUMBER = Regex(CodeNumbers.CODE, RegexOption.IGNORE_CASE)
+    private val WORDS = listOf(SURE, ANY).map { Regex(it, RegexOption.IGNORE_CASE) }
 
     fun find(body: String): String? {
-        if (body.isBlank()) return null
-        val text = LabelText.foldMixedScript(body)
-        val raw = body
+        val words = WORDS.map { w -> w.findAll(body).map { it.range }.toList() }
+        if (words.last().isEmpty()) return null
+        val numbers = NUMBER.findAll(body).map { it.groups[1]!!.range }.toList()
+        // The end of "SAVE2025" is no number of its own either.
+        val own = numbers.filterNot { n -> body.getOrNull(n.first - 1).let { it != null && (it in 'a'..'z' || it in 'A'..'Z') } || NAMED.containsMatchIn(body.substring(maxOf(0, n.first - 40), n.first)) }
 
-        val candidates = CANDIDATE.findAll(raw).mapNotNull { m ->
-            val value = m.groupValues[1]
-            val start = m.range.first
-            val end = m.range.last + 1
-            val before = raw.substring((start - 20).coerceAtLeast(0), start)
-            val after = raw.substring(end, (end + 12).coerceAtMost(raw.length))
-            if (PRICE_BEFORE.containsMatchIn(before) || PRICE_AFTER.containsMatchIn(after)) return@mapNotNull null
-            if (NON_OTP_BEFORE.containsMatchIn(before)) return@mapNotNull null
-            // Indian postal code: 6 digits immediately after "PIN" without OTP context
-            val digitsOnly = value.filter(Char::isDigit)
-            if (digitsOnly.length == 6 && Regex("\\bpin\\s*$", RegexOption.IGNORE_CASE).containsMatchIn(before) &&
-                !Regex("\\b(?:otp|login|verify|verification)\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)
-            ) return@mapNotNull null
-            // Split groups must be 3-3, 3-4, 4-3, or 4-4 digits
-            if (value.any { it == ' ' || it == '-' }) {
-                val parts = value.split(Regex("[\\s-]+"))
-                if (parts.size != 2 || parts[0].length !in 3..4 || parts[1].length !in 3..4) return@mapNotNull null
-            }
-            Triple(digitsOnly, start, end)
-        }.toList()
+        fun near(from: Int, to: Int) = to - from in 0..NEAR && (from until to).none { body[it] in '0'..'9' }
+        fun beside(numbers: List<IntRange>, words: List<IntRange>) =
+            numbers.firstOrNull { n -> words.any { near(it.last + 1, n.first) } } ?: numbers.firstOrNull { n -> words.any { near(n.last + 1, it.first) } }
 
-        val codeWords = CODE_WORD.findAll(raw).toList()
-
-        if (codeWords.isNotEmpty()) {
-            // 1. Prefer a numeric candidate within 16 chars after a non-promo code word.
-            val nonPromoWords = codeWords.filterNot { cw ->
-                val b = raw.substring((cw.range.first - 12).coerceAtLeast(0), cw.range.first)
-                PROMO_WORD_BEFORE.containsMatchIn(b)
-            }
-            val searchWords = nonPromoWords.ifEmpty { codeWords }
-            for (cw in searchWords) {
-                val after = candidates.firstOrNull { (_, s, _) -> s >= cw.range.last + 1 && s - (cw.range.last + 1) <= 16 }
-                if (after != null) return after.first
-            }
-            // 2. Prefer a numeric candidate right before a code word.
-            for (cw in searchWords) {
-                val before = candidates.lastOrNull { (_, _, e) -> e <= cw.range.first && cw.range.first - e <= 20 }
-                if (before != null) return before.first
-            }
-            // 3. Alphanumeric code right after a non-promo code word (e.g., "Use A7K9Q2 as your login code").
-            for (cw in nonPromoWords) {
-                val afterAlnum = ALNUM_CODE.findAll(raw).firstOrNull { m ->
-                    val hasDigit = m.value.any(Char::isDigit)
-                    val hasLetter = m.value.any(Char::isLetter)
-                    val b = raw.substring((m.range.first - 20).coerceAtLeast(0), m.range.first)
-                    hasDigit && hasLetter && !PROMO_WORD_BEFORE.containsMatchIn(b) &&
-                        (m.range.first >= cw.range.last + 1 && m.range.first - (cw.range.last + 1) <= 16 ||
-                            m.range.last + 1 <= cw.range.first && cw.range.first - (m.range.last + 1) <= 24)
-                }
-                if (afterAlnum != null && candidates.isEmpty()) return afterAlnum.value
-            }
-        }
-
-        return candidates.firstOrNull()?.first
+        val code = words.firstNotNullOfOrNull { beside(own, it) } ?: own.firstOrNull() ?: beside(numbers, words.last()) ?: numbers.firstOrNull() ?: return null
+        return body.substring(code).filter(Char::isDigit).map { Character.digit(it, 10) }.joinToString("")
     }
 }

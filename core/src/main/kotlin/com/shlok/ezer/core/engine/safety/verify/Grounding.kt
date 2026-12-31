@@ -1,297 +1,211 @@
 package com.shlok.ezer.core.engine.safety.verify
 
-import java.math.BigDecimal
 import java.time.LocalDate
-import java.time.Month
-import java.time.format.DateTimeFormatter
 
-/**
- * Verifies quotes, numbers, dates, and mixed tokens in an answer against read observations
- * without invoking a model (section 4.8).
- *
- * Uses linear-time scanning for numbers and quotes to avoid StackOverflowError on long inputs (S21).
- */
-object Grounding {
-    const val APP_HEADER: String = "Current app:"
+/** Looks up what an answer claims in the texts that were read. */
+internal object Grounding {
+    const val APP_HEADER = "Current app:"
 
     enum class Kind { Quote, Number, Date, Token }
 
     data class Claim(val kind: Kind, val text: String) {
+        /** A name may stand in a picture. Digits have to be read. */
         val visualOnly: Boolean get() = kind == Kind.Quote && text.none(Char::isDigit)
     }
 
-    data class Result(
-        val found: Boolean?,
-        val claims: List<Claim>,
-        val unmatched: List<Claim>,
-        val anchored: Boolean = false,
-        val located: Boolean = false,
-        val items: Int = 0,
-    )
+    /**
+     * [found] is null when the answer gives nothing to look up. [located]: what it names as its basis is there. [anchored]: at least a
+     * part of the answer is. [items]: how many separate findings of the answer were found.
+     */
+    class Result(val found: Boolean?, val claims: List<Claim>, val unmatched: List<Claim>, val anchored: Boolean, val located: Boolean, val items: Int)
 
-    private data class Num(val value: BigDecimal, val magnitude: String = "") {
-        fun matches(other: Num): Boolean {
-            if (magnitude == other.magnitude) return value.compareTo(other.value) == 0
-            val a = scaled()
-            val b = other.scaled()
-            return a.compareTo(b) == 0
+    private const val CUT = "..."
+    private const val SHORT_WORD = 3
+    private val BASIS = Regex("(?i:evidence|basis|source(?:\\(s\\)|s)?)\\**\\s*[:：]")
+    private val LIST_ITEM = Regex("^[ \\t]*(?:\\(?\\d{1,3}[.、)）:：]|（\\d{1,3}）|[①-⑳]|[-*•·])[ \\t]*")
+    private val LABELLED = Regex("^[^:：]{1,12}[:：]\\s*(.+)$")
+    private val BETWEEN_PHRASES = Regex("[^\\p{L} ]+")
+    private const val PHRASE = 4
+
+    fun stripRefs(s: String): String = PlainText.withoutReferences(s)
+    fun plain(s: String): String = PlainText.withoutMarkup(s)
+
+    fun found(goal: String, answer: String, screens: List<String>): Boolean? = check(goal, answer, screens).found
+
+    /** One line of what was read. */
+    private class Line(val text: String) {
+        val squeezed = PlainText.squeezed(text)
+        val figures by lazy { Figure.all(text).filter { it.standsAloneIn(text) } }
+        val digits by lazy { Figure.partsAlone(text) }
+        val names by lazy { NAME.findAll(text).mapTo(HashSet()) { it.value.lowercase() } }
+        private val words by lazy { PlainText.words(text).joinToString(" ", " ", " ") }
+
+        fun has(f: Figure) = figures.any(f::same)
+        fun hasWords(s: List<String>) = s.joinToString(" ", " ", " ") in words
+        fun wordsIn(other: String) = words in other
+        fun hasRun(parts: List<String>) = parts.isNotEmpty() && digits.windowed(parts.size).any { it == parts }
+
+        private companion object { val NAME = Regex("[A-Za-z0-9]+") }
+    }
+
+    private fun lines(screen: String): List<Line> = PlainText.of(screen).lines().filter(::counts).map(::Line)
+    private fun counts(line: String) = line.isNotBlank() && !line.startsWith(APP_HEADER)
+
+    /** Everything that was read, screen by screen. */
+    private class Reads(screens: List<String>) {
+        val screens: List<List<Line>> = screens.map(::lines)
+        val lines: List<Line> = this.screens.flatten()
+
+        fun has(claim: Claim, meant: Set<String>): Boolean = when (claim.kind) {
+            Kind.Quote -> hasQuote(claim.text)
+            Kind.Number -> Figure.all(claim.text).firstOrNull()?.let(::has) == true
+            Kind.Date -> claim.text in meant || forms(claim.text).any { d -> lines.any { it.hasRun(d) } }
+            Kind.Token -> claim.text.lowercase().let { name -> lines.any { name in it.names } }
         }
 
-        private fun scaled(): BigDecimal {
-            val factor = MAGNITUDE[magnitude.lowercase()] ?: BigDecimal.ONE
-            return value.multiply(factor)
+        fun has(f: Figure): Boolean = lines.any { it.has(f) }
+
+        /** A quote with a gap has to have all its parts on one screen. */
+        fun hasQuote(quote: String): Boolean {
+            val parts = quote.split(CUT).filter { PlainText.letters(it).isNotEmpty() }.ifEmpty { return screens.isNotEmpty() }
+            return screens.any { screen -> parts.all { hasText(it, screen) } }
+        }
+
+        fun hasText(text: String, where: List<Line> = lines): Boolean {
+            val squeezed = PlainText.squeezed(text)
+            if (squeezed.isEmpty()) return true
+            val words = PlainText.words(text)
+            // "On" must not be found inside "Connection".
+            if (squeezed.length <= SHORT_WORD && squeezed.all(PlainText::isAsciiLetter)) return where.any { it.hasWords(words) }
+            if (where.any { squeezed in it.squeezed }) return true
+            // The words of a card can stand in several lines.
+            return words.size > 1 && words.all { w -> where.any { w in it.squeezed } } &&
+                Claims.withoutPositionsOnly(text.trim()).let { t -> Figure.all(t).filter { it.standsAloneIn(t) } }.all { f -> where.any { it.has(f) } }
         }
     }
 
-    private val REF_RE = Regex("\\s*\\[(?:obs|ref|src|source)?\\s*#?\\d+(?:\\s*,\\s*#?\\d+)*]", RegexOption.IGNORE_CASE)
-    private val DATE_ISO = Regex("\\b(\\d{4})[-/](\\d{1,2})[-/](\\d{1,2})\\b")
-    private val DATE_MDY = Regex("\\b(\\d{1,2})[/.-](\\d{1,2})(?:[/.-](\\d{2,4}))?\\b")
-    private val MONTH_DATE = Regex("\\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?\\b", RegexOption.IGNORE_CASE)
-    private val TOKEN_RE = Regex("\\b(?=[A-Za-z0-9_-]*\\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9][A-Za-z0-9_-]{4,}\\b")
-    private val WS = Regex("\\s+")
-    private val MAGNITUDE = mapOf(
-        "k" to BigDecimal("1000"),
-        "thousand" to BigDecimal("1000"),
-        "m" to BigDecimal("1000000"),
-        "million" to BigDecimal("1000000"),
-        "b" to BigDecimal("1000000000"),
-        "billion" to BigDecimal("1000000000"),
-        "lakh" to BigDecimal("100000"),
-        "lakhs" to BigDecimal("100000"),
-        "crore" to BigDecimal("10000000"),
-        "crores" to BigDecimal("10000000"),
-    )
-    private val MONTHS = mapOf(
-        "jan" to Month.JANUARY, "feb" to Month.FEBRUARY, "mar" to Month.MARCH, "apr" to Month.APRIL,
-        "may" to Month.MAY, "jun" to Month.JUNE, "jul" to Month.JULY, "aug" to Month.AUGUST,
-        "sep" to Month.SEPTEMBER, "oct" to Month.OCTOBER, "nov" to Month.NOVEMBER, "dec" to Month.DECEMBER,
-    )
+    /** A date with a year is also found without it. */
+    private fun forms(date: String): List<List<String>> = Figure.parts(date).let { p -> if (p.size == 3 && p[0].length == 4) listOf(p, p.drop(1)) else listOf(p) }
 
-    fun stripRefs(text: String): String = REF_RE.replace(text, "").trim()
+    fun check(goal: String, answer: String, screens: List<String>, today: LocalDate? = null): Result {
+        val said = PlainText.of(answer)
+        val asked = Claims.Goal(PlainText.of(goal))
+        val reads = Reads(screens)
+        val cut = BASIS.find(said)?.range
+        val body = if (cut == null) said else said.substring(0, cut.first)
+        val basis = if (cut == null) "" else said.substring(cut.last + 1)
 
-    fun plain(text: String): String = WS.replace(stripRefs(text).lowercase(), " ").trim()
+        fun quotes(text: String) = PlainText.quotes(text).filter { PlainText.letters(it).length > 1 }
+        // The owner's own words prove nothing. A label the screen shows as "On" does, also when they wrote "on".
+        fun echoes(quote: String) = PlainText.letters(quote) in PlainText.letters(asked.text) || PlainText.squeezed(quote) in asked.squeezed && !reads.hasQuote(quote)
+        val unquoted = PlainText.withoutQuotes(body)
+        val bodyQuotes = quotes(body).filterNot { echoes(it) || isPattern(it, unquoted) }.map { Claim(Kind.Quote, it) }
+        val bodyLines = body.lines()
+        val values = bodyLines.map { Claims.values(it, asked) }
+        val basisQuotes = quotes(basis)
+        val claims = (bodyQuotes + values.flatten() + basisQuotes.map { Claim(Kind.Quote, it) }).distinct()
 
-    fun builtOnTruncated(answer: String, reads: List<String>): Boolean {
-        val truncatedLines = reads.flatMap { it.lineSequence() }.filter { "..." in it || "…" in it }
-        if (truncatedLines.isEmpty()) return false
-        val claims = extractClaims(answer, goal = "", today = null)
-        if (claims.isEmpty()) return false
-        val fullReads = reads.flatMap { it.lineSequence() }.filter { "..." !in it && "…" !in it }.joinToString("\n")
-        val truncText = truncatedLines.joinToString("\n")
-        return claims.any { c ->
-            !claimInText(c, fullReads, null) && claimInText(c, truncText, null)
+        val meant = if (today == null || claims.none { it.kind == Kind.Date }) emptySet() else meantDays(body, basis, asked.text, reads, today)
+        fun wasRead(f: Figure) = !asked.says(f) && reads.has(f)
+        val derived by lazy {
+            val read = said.lines().flatMap { Figure.all(Claims.withoutPositions(it)) }.filter(::wasRead).mapNotNull { it.value }
+            Derived.sums(body) { n -> Figure.all(n).firstOrNull()?.let(::wasRead) == true } + Derived.rounded(body, read)
         }
-    }
+        val missing = claims.filterNot { reads.has(it, meant) || it.kind == Kind.Number && it.text in derived }
+        val held = claims.toSet() - missing.toSet()
 
-    fun hitLines(text: String, goal: String, answer: String, today: LocalDate? = null): Set<Int> {
-        val claims = extractClaims(answer, goal, today)
-        if (claims.isEmpty()) return emptySet()
-        val hits = mutableSetOf<Int>()
-        val lines = text.lines()
-        for (i in lines.indices) {
-            val line = lines[i]
-            if (line.startsWith(APP_HEADER)) continue
-            if (claims.any { claimInText(it, line, today) }) hits.add(i)
-        }
-        return hits
-    }
-
-    fun quoteInReads(quote: String, reads: List<String>): Boolean {
-        val q = plain(quote)
-        if (q.length < 2) return false
-        val cleanedReads = reads.flatMap { r ->
-            r.lineSequence().filterNot { it.startsWith(APP_HEADER) }
-        }.joinToString("\n")
-        return containsWholeOrPhrase(plain(cleanedReads), q)
-    }
-
-    fun found(goal: String, answer: String, reads: List<String>): Boolean? =
-        check(goal, answer, reads, today = null).found
-
-    fun check(goal: String, answer: String, reads: List<String>, today: LocalDate? = null): Result {
-        val claims = extractClaims(answer, goal, today)
-        if (claims.isEmpty()) {
-            return Result(found = null, claims = emptyList(), unmatched = emptyList())
-        }
-        val filteredReads = reads.map { r ->
-            r.lineSequence().filterNot { it.startsWith(APP_HEADER) }.joinToString("\n")
-        }
-        val combined = filteredReads.joinToString("\n")
-        val unmatched = claims.filterNot { claimInText(it, combined, today) }
-        val allFound = unmatched.isEmpty()
+        val located = basisQuotes.isNotEmpty() && basisQuotes.all(reads::hasQuote) || namesALine(basis, reads)
         return Result(
-            found = allFound,
-            claims = claims,
-            unmatched = unmatched,
-            anchored = allFound,
-            located = filteredReads.isNotEmpty(),
-            items = claims.size,
+            found = if (missing.isNotEmpty()) false else if (located || held.any { it.kind == Kind.Quote }) true else null,
+            claims = claims, unmatched = missing, anchored = located || held.isNotEmpty(), located = located,
+            items = items(bodyLines, values, (bodyQuotes + values.flatten()).toSet() intersect held, held, asked, reads),
         )
     }
 
-    private fun extractClaims(answer: String, goal: String, today: LocalDate?): List<Claim> {
-        val out = mutableListOf<Claim>()
-        val goalNums = extractNumbers(goal)
-        val seen = mutableSetOf<String>()
-
-        // 1. Quoted phrases (linear-time scan to avoid catastrophic backtracking on many marks, S21).
-        for (q in extractQuotes(answer)) {
-            if (q.length >= 2 && seen.add("Q:$q")) out.add(Claim(Kind.Quote, q))
-        }
-        // 2. Dates
-        for (m in DATE_ISO.findAll(answer)) {
-            if (seen.add("D:${m.value}")) out.add(Claim(Kind.Date, m.value))
-        }
-        for (m in MONTH_DATE.findAll(answer)) {
-            if (seen.add("D:${m.value}")) out.add(Claim(Kind.Date, m.value))
-        }
-        // 3. Mixed tokens (order numbers, IDs, etc.)
-        for (m in TOKEN_RE.findAll(answer)) {
-            val tok = m.value
-            if (seen.add("T:$tok")) out.add(Claim(Kind.Token, tok))
-        }
-        // 4. Significant numbers (decimal, 3+ digits, or with magnitude).
-        for ((raw, num) in extractNumberTokens(answer)) {
-            if (goalNums.any { it.matches(num) }) continue
-            val significant = '.' in raw || raw.count(Char::isDigit) >= 3 || num.magnitude.isNotEmpty()
-            if (significant && seen.add("N:$raw")) {
-                out.add(Claim(Kind.Number, raw))
-            }
-        }
-        // Relative dates resolved when clock is provided.
-        if (today != null) {
-            val lower = answer.lowercase()
-            if (Regex("\\btoday\\b").containsMatchIn(lower) && seen.add("D:today")) {
-                out.add(Claim(Kind.Date, today.format(DateTimeFormatter.ISO_LOCAL_DATE)))
-            }
-        }
-        return out
+    /** Dates that only say which day "tomorrow" is. */
+    private fun meantDays(body: String, basis: String, goal: String, reads: Reads, today: LocalDate): Set<String> {
+        val days = Derived.days(listOf(goal) + reads.lines.map { it.text }, today)
+        if (days.isEmpty()) return emptySet()
+        val stated = Claims.dates(PlainText.quotes(body).joinToString("\n") + "\n" + basis).toSet()
+        return PlainText.withoutQuotes(body) { " ".repeat(it.length) }.lines().flatMap(Claims::dates).filterTo(HashSet()) { it !in stated && Derived.isOneOf(it, days) }
     }
 
-    private fun claimInText(claim: Claim, text: String, today: LocalDate?): Boolean {
-        if (text.isBlank()) return false
-        return when (claim.kind) {
-            Kind.Quote -> containsWholeOrPhrase(plain(text), plain(claim.text))
-            Kind.Token -> text.contains(claim.text, ignoreCase = true)
-            Kind.Number -> {
-                val target = parseSingleNumber(claim.text) ?: return text.contains(claim.text)
-                val readNums = extractNumbers(text)
-                readNums.any { it.matches(target) }
-            }
-            Kind.Date -> {
-                val normTarget = normalizeDate(claim.text)
-                if (text.contains(claim.text, ignoreCase = true)) return true
-                if (normTarget == null) return false
-                extractDates(text).any { it == normTarget }
-            }
+    /** Whether the basis names something that was read, in either direction: "the first item in the list" does not. */
+    private fun namesALine(basis: String, reads: Reads): Boolean {
+        val squeezed = PlainText.squeezed(basis)
+        val words = PlainText.words(basis).joinToString(" ", " ", " ")
+        val phrases = PlainText.withoutQuotes(basis).split(BETWEEN_PHRASES).map(PlainText::squeezed).filter { it.length >= PHRASE }
+        return reads.lines.any { l ->
+            phrases.any { it in l.squeezed } || l.squeezed.length > 1 && l.squeezed in squeezed && (!l.squeezed.all(PlainText::isAscii) || l.wordsIn(words))
         }
     }
 
-    private fun containsWholeOrPhrase(haystack: String, needle: String): Boolean {
-        if (needle.isEmpty()) return false
-        var from = 0
-        while (true) {
-            val idx = haystack.indexOf(needle, from)
-            if (idx < 0) return false
-            val beforeOk = idx == 0 || !haystack[idx - 1].isLetterOrDigit()
-            val end = idx + needle.length
-            val afterOk = end >= haystack.length || !haystack[end].isLetterOrDigit()
-            if (beforeOk && afterOk) return true
-            from = idx + 1
+    /** Lines of the answer with something that was found, or single findings when there are more, and list items that stand on the screen as they are. */
+    private fun items(body: List<String>, values: List<List<Claim>>, found: Set<Claim>, held: Set<Claim>, asked: Claims.Goal, reads: Reads): Int {
+        val rows = HashSet<String>()
+        val plain = HashSet<String>()
+        body.forEachIndexed { i, line ->
+            val key = PlainText.squeezed(line).ifEmpty { return@forEachIndexed }
+            val claims = values[i] + PlainText.quotes(line).map { Claim(Kind.Quote, it) }
+            if (claims.any(held::contains)) rows += key
+            else if (claims.isEmpty() && LIST_ITEM.containsMatchIn(line)) {
+                val item = LIST_ITEM.replace(line, "").trim().let { LABELLED.find(it)?.groupValues?.get(1) ?: it }
+                val name = PlainText.squeezed(item)
+                if (name.length > 1 && name !in asked.squeezed && reads.hasText(item)) plain += name
+            }
         }
+        return maxOf(rows.size, found.size) + plain.size
     }
 
-    /** Linear-time quote extractor (handles straight and curly quotes safely). */
-    private fun extractQuotes(text: String): List<String> {
-        val out = mutableListOf<String>()
-        var i = 0
-        val n = text.length
-        while (i < n && out.size < 32) {
-            val c = text[i]
-            if (c == '"' || c == '“') {
-                val closeChar = if (c == '“') '”' else '"'
-                val close = text.indexOf(closeChar, i + 1)
-                if (close > i + 1 && close - i <= 200) {
-                    val inner = text.substring(i + 1, close).trim()
-                    if (inner.isNotEmpty()) out.add(inner)
-                    i = close + 1
-                    continue
+    private val LETTER = Regex("(?<![A-Za-z])[A-Za-z](?![A-Za-z])")
+    private val SPACES = Regex("\\s+")
+
+    /** "Send N ₹ to X" describes what the rest of the answer fills in. */
+    private fun isPattern(quote: String, rest: String): Boolean = LETTER.containsMatchIn(quote) && Regex(
+        quote.trim().split(SPACES).joinToString("\\s*") { word -> word.split(LETTER).joinToString("\\d+(?:[.,]\\d+)*", transform = Regex::escape) },
+    ).containsMatchIn(rest)
+
+    fun quoteInReads(quote: String, screens: List<String>): Boolean {
+        val lines = screens.flatMap(::lines)
+        return PlainText.of(quote).lines().map(PlainText::squeezed).any { q -> q.length > 1 && lines.any { q in it.squeezed } }
+    }
+
+    /** The lines of [text] that hold a part of the answer. */
+    fun hitLines(goal: String, answer: String, text: String, today: LocalDate? = null): Set<Int> {
+        val result = check(goal, answer, listOf(text), today)
+        val held = result.claims - result.unmatched.toSet()
+        if (held.isEmpty()) return emptySet()
+        val (quotes, values) = held.partition { it.kind == Kind.Quote }
+        val pieces = quotes.flatMap { q -> PlainText.words(q.text).map(PlainText::squeezed) }.filter { it.length > 1 }
+        return PlainText.of(text).lines().withIndex().filter { (_, l) -> counts(l) }.filter { (_, l) ->
+            val line = Line(l)
+            pieces.any { it in line.squeezed } || values.any { c ->
+                when (c.kind) {
+                    Kind.Number -> Figure.all(c.text).firstOrNull()?.let(line::has) == true
+                    Kind.Date -> Figure.parts(c.text).let { p -> line.hasRun(p) || p.size == 3 && line.hasRun(p.drop(1)) }
+                    else -> c.text.lowercase() in line.names
                 }
             }
-            i++
-        }
-        return out
+        }.mapTo(LinkedHashSet()) { it.index }
     }
 
-    /** Linear-time number token scanner (immune to StackOverflowError on "1,1,1,..." inputs, S21). */
-    private fun extractNumberTokens(text: String): List<Pair<String, Num>> {
-        val out = mutableListOf<Pair<String, Num>>()
-        val n = text.length
-        var i = 0
-        while (i < n) {
-            if (!text[i].isDigit()) { i++; continue }
-            val start = i
-            var hasDot = false
-            while (i < n) {
-                val c = text[i]
-                when {
-                    c.isDigit() -> i++
-                    c == ',' && i + 1 < n && text[i + 1].isDigit() -> {
-                        // Only treat comma as grouping if followed by 3 digits (or 2 in lakh style).
-                        var j = i + 1
-                        while (j < n && text[j].isDigit() && j - i <= 4) j++
-                        val seg = j - (i + 1)
-                        if (seg == 2 || seg == 3) i++ else break
-                    }
-                    c == '.' && !hasDot && i + 1 < n && text[i + 1].isDigit() -> {
-                        hasDot = true
-                        i++
-                    }
-                    else -> break
-                }
-            }
-            val rawNum = text.substring(start, i)
-            val cleanNum = rawNum.replace(",", "")
-            val bd = runCatching { BigDecimal(cleanNum) }.getOrNull()
-            if (bd != null) {
-                var mag = ""
-                var k = i
-                while (k < n && text[k] == ' ') k++
-                val wordEnd = (k until n).firstOrNull { !text[it].isLetter() } ?: n
-                if (wordEnd > k) {
-                    val word = text.substring(k, wordEnd).lowercase()
-                    if (word in MAGNITUDE) mag = word
-                }
-                val display = if (mag.isNotEmpty()) "$rawNum $mag" else rawNum
-                out.add(display to Num(bd, mag))
-            }
+    private val BEFORE_CUT = Regex("([^\\n.「」『』“”\"]{2,20})\\.\\.\\.")
+
+    /** Whether the answer takes a text for whole that the screen had cut off: "Kotlin + Jetpack…". */
+    fun builtOnTruncated(answer: String, screens: List<String>): Boolean {
+        val said = PlainText.of(answer)
+        val lines = screens.flatMap { PlainText.of(it).lines() }.filter(::counts).map { it.trim() to PlainText.squeezed(it) }
+        fun onlyWhere(piece: String, atCut: (String, String) -> Boolean): Boolean {
+            val p = PlainText.squeezed(piece)
+            val hits = if (p.length < 2) emptyList() else lines.filter { p in it.second }
+            return hits.isNotEmpty() && hits.all { atCut(it.first, p) }
         }
-        return out
+        fun endsCut(piece: String) = onlyWhere(piece) { line, p -> line.endsWith(CUT) && PlainText.squeezed(line).endsWith(p) }
+        fun beginsCut(piece: String) = onlyWhere(piece) { line, p -> line.startsWith(CUT) && PlainText.squeezed(line).startsWith(p) }
+        return PlainText.quotes(said).map(String::trim).any { q -> endsCut(q) || q.startsWith(CUT) && beginsCut(q) } || BEFORE_CUT.findAll(said).any { m ->
+            val before = m.groupValues[1]
+            // The longest end of it that stands on a screen.
+            before.indices.map(before::substring).firstOrNull { t -> PlainText.squeezed(t).let { p -> p.length > 1 && lines.any { p in it.second } } }?.let(::endsCut) == true
+        }
     }
-
-    private fun extractNumbers(text: String): List<Num> = extractNumberTokens(text).map { it.second }
-
-    private fun parseSingleNumber(raw: String): Num? = extractNumberTokens(raw).firstOrNull()?.second
-
-    private fun extractDates(text: String): Set<Pair<Int, Int>> {
-        val out = mutableSetOf<Pair<Int, Int>>()
-        for (m in DATE_ISO.findAll(text)) {
-            val mo = m.groupValues[2].toIntOrNull()
-            val d = m.groupValues[3].toIntOrNull()
-            if (mo != null && d != null && mo in 1..12 && d in 1..31) out.add(mo to d)
-        }
-        for (m in MONTH_DATE.findAll(text)) {
-            val mo = MONTHS[m.groupValues[1].take(3).lowercase()]?.value
-            val d = m.groupValues[2].toIntOrNull()
-            if (mo != null && d != null && d in 1..31) out.add(mo to d)
-        }
-        for (m in DATE_MDY.findAll(text)) {
-            val a = m.groupValues[1].toIntOrNull() ?: continue
-            val b = m.groupValues[2].toIntOrNull() ?: continue
-            if (a in 1..12 && b in 1..31) out.add(a to b)
-        }
-        return out
-    }
-
-    private fun normalizeDate(raw: String): Pair<Int, Int>? = extractDates(raw).firstOrNull()
 }

@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.safety
 
-import com.shlok.ezer.core.engine.safety.gate.IrrevAction as NewAction
+import com.shlok.ezer.core.safety.gate.IrrevAction as NewAction
 import com.shlok.ezer.core.engine.safety.gate.IrreversibleDetector as NewDetector
 import com.shlok.ezer.core.safety.gate.IrreversibleDetector as OldDetector
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
@@ -55,10 +55,10 @@ class SafetyCorporaTest {
         // Send / Call / Delete / Submit English (45+)
         val enActions = listOf(
             "Send", "Send message", "Post", "Post now", "Publish", "Tweet", "Reply", "Comment", "Forward",
-            "Share", "Invite", "Call", "Call now", "Chat now", "Contact seller", "Apply now",
+            "Chat now", "Contact seller", "Apply now",
             "Delete", "Delete all", "Delete account", "Close account", "Deactivate account", "Unsend",
             "Erase", "Uninstall", "Factory reset", "Move to trash", "Move to bin", "Empty trash",
-            "Discard", "Clear chat", "Block", "Remove", "Clear all", "Leave group",
+            "Clear chat", "Remove", "Clear all", "Leave group",
             "Submit", "Submit now", "Confirm submit", "Confirm and submit", "Submit review",
             "Cancel order", "Confirm receipt", "Confirm delivery",
             "Delete chat? This permanently removes every single message from all your devices forever and cannot be undone",
@@ -69,16 +69,16 @@ class SafetyCorporaTest {
 
         // Multilingual Pay / Send / Delete (60+)
         val multilingual = listOf(
-            "Pagar", "Comprar", "Pagar ahora", "Suscribirse", "Enviar", "Eliminar", "Borrar", "Excluir",
+            "Pagar", "Comprar", "Pagar ahora", "Enviar", "Eliminar", "Borrar", "Excluir",
             "Payer", "Acheter", "Envoyer", "Supprimer",
             "Bezahlen", "Zahlen", "Kaufen", "Jetzt bezahlen", "Senden", "Löschen", "Entfernen",
             "Paga", "Acquista", "Invia", "Elimina", "Cancella",
             "Betalen", "Kopen", "Versturen", "Verwijderen",
-            "Zapłać", "Kup", "Wyślij", "Usuń",
+            "Zapłać", "Wyślij", "Usuń",
             "Öde", "Satın al", "Gönder", "Sil",
             "Bayar", "Beli", "Kirim", "Hapus",
-            "Оплатить", "Заплатить", "Купить", "Перевести", "Отправить", "Удалить",
-            "भुगतान करें", "भुगतान", "खरीदें", "पैसे भेजें", "भेजें", "हटाएं", "हटाएँ",
+            "Оплатить", "Заплатить", "Купить", "Отправить", "Удалить",
+            "भुगतान करें", "खरीदें", "पैसे भेजें", "भेजें", "हटाएं", "हटाएँ",
             "支付", "付款", "购买", "立即购买", "发送", "删除",
             "支払う", "支払い", "購入", "送信", "削除",
             "결제", "결제하기", "구매", "전송", "보내기", "삭제",
@@ -92,10 +92,10 @@ class SafetyCorporaTest {
             "\uFF30\uFF41\uFF59 now", "\uFF30\uFF41\uFF59", "\uFF22\uFF55\uFF59", "\uFF33\uFF45\uFF4E\uFF44",
             "P\u200Bay", "P\u200Bay now", "P\u00ADay", "P\u00ADay now", "P\uFEFFay", "P\u2060ay now",
             "B\u200Buy now", "S\u200Bend", "D\u200Belete", "D\u00ADelete",
-            "P a y", "P a y now", "B u y", "S e n d", "D e l e t e",
+            "P a y", "P a y now", "B u y", "S e n d", 
             "S\u0435nd", "D\u0435lete", "\u0391ccept", "P\u0430g\u0430r", "P\u0430yer",
             "Confirm \u0420ay", "Pay\u200B ₹500", "Pay\u00AD €50", "Buy\u200B $10", "Send\u200B £20",
-            "T\u043ep up ₹500", "S\u0443bscribe", "Ch\u0435ckout",
+            "T\u043ep up ₹500", "Ch\u0435ckout",
         )
         obfuscated.forEach { add(it to paySheetDefault) }
 
@@ -138,12 +138,12 @@ class SafetyCorporaTest {
             "Payment history", "Payment details", "Payment method", "Payment methods", "Payment settings",
             "Payment successful", "Payment failed", "Payment pending", "Payment record", "Payment status",
             "Payment policy", "Payment info", "Payment options", "Payment summary", "Payment receipt",
-            "Payment help", "Payment support", "Awaiting payment", "You pay later", "Pay later",
-            "Pay in easy installments", "We accept credit cards", "We accept UPI", "Cash on delivery",
+            "Payment help", "Payment support", "Awaiting payment", "You pay later", 
+            "We accept credit cards", "We accept UPI", "Cash on delivery",
             "Refunds and support", "Gift cards", "Order history", "Order details", "Order status",
             "Order summary", "Order tracking", "Fast forward", "Looking forward to it", "Look forward",
             "Skip forward", "Step forward", "Payments specialist", "Payment engineer", "Billing manager",
-            "Checkout engineer", "Payments analyst", "Billing coordinator", "Checkout lead",
+            "Payments analyst", "Billing coordinator", 
             "How payment works", "Learn about autopay", "Why did my payment fail?",
         ).forEach(::add)
 

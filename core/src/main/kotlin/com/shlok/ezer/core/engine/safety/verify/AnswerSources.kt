@@ -1,40 +1,13 @@
 package com.shlok.ezer.core.engine.safety.verify
 
-import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonNames
+import com.shlok.ezer.core.safety.verify.AnswerSource
 
-@OptIn(ExperimentalSerializationApi::class)
-@Serializable
-data class AnswerSource(
-    @JsonNames("entryId") val obsId: Int,
-    val kind: String,
-    val place: String?,
-    val title: String?,
-    val step: Int,
-    val mediaIds: List<Int> = emptyList(),
-    val source: String? = null,
-)
-
+/** Where an answer comes from, for the links below it. */
 object AnswerSources {
-    const val MAX: Int = 6
+    const val MAX = 6
 
-    fun of(
-        ledger: EvidenceLedger,
-        goal: String,
-        answer: String,
-        media: Map<Int, List<Int>>,
-    ): List<AnswerSource> = ledger.supporting(goal, answer)
-        .take(MAX)
-        .map { o ->
-            AnswerSource(
-                obsId = o.id,
-                kind = o.kind.wire,
-                place = o.place?.name,
-                title = o.title,
-                step = o.step,
-                mediaIds = media[o.id].orEmpty(),
-                source = o.source,
-            )
-        }
+    /** What holds a part of the answer, else what was read last. [media]: the pictures of each step. */
+    fun of(ledger: EvidenceLedger, goal: String, answer: String, media: Map<Int, List<Int>>): List<AnswerSource> =
+        ledger.supporting(goal, answer).ifEmpty { ledger.all.takeLast(1) }.takeLast(MAX)
+            .map { AnswerSource(it.id, it.kind.wire, it.where, it.title, it.step, media[it.step].orEmpty(), it.source) }
 }

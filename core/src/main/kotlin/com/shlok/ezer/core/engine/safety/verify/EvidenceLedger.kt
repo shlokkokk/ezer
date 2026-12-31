@@ -1,182 +1,159 @@
 package com.shlok.ezer.core.engine.safety.verify
 
-import com.shlok.ezer.core.engine.safety.gate.SecretText
+import com.shlok.ezer.core.engine.model.takeLastWhole
+import com.shlok.ezer.core.engine.model.takeWhole
+import com.shlok.ezer.core.engine.run.record.Redactor
+import com.shlok.ezer.core.screen.observation.InputHints
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 
 /**
- * Bounded per-task ledger of observations actually read by the agent (section 4.8).
- *
- * Keeps up to [capChars] characters (oldest dropped first, never the last entry),
- * deduplicates identical text at the same place, strips secrets via [SecretText],
- * and ignores text Ezer typed itself or entries produced during user handover.
+ * Everything a task has read, the newest last. What the model wrote itself is no evidence: it is left out, or an answer could prove itself.
  */
 class EvidenceLedger(private val capChars: Int = STORE_CHARS) {
-    private val entries = mutableListOf<Observation>()
-    private val typed = mutableSetOf<String>()
-    private val secrets = SecretText()
-    private var totalChars = 0
-    private var nextId = 1
-    private var afterTakeover = false
+    private val entries = ArrayList<Observation>()
+    private var size = 0
 
+    /** Texts the task typed, without spaces. */
+    private val typed = LinkedHashSet<String>()
+    private var ownerTyped = false
+
+    var lastId = 0
+        private set
     val all: List<Observation> get() = entries.toList()
     val isEmpty: Boolean get() = entries.isEmpty()
-    val lastId: Int get() = entries.lastOrNull()?.id ?: 0
 
+    /** Null when nothing is left of it. */
     fun add(o: Observation, step: Int = o.step, atMs: Long = o.atMs): Observation? {
-        if (afterTakeover && o.kind == ObsKind.Read && o.inputs != null) {
-            afterTakeover = false
-            return null
+        val fields = o.inputs?.names?.map(::bare)?.filter(String::isNotEmpty)
+        val written = o.authored?.let(::bare).orEmpty()
+        val lines = Redactor.text(o.text).lines().filterNot { line ->
+            val bare = bare(line)
+            // After the owner had the phone, what stands in a field is theirs. It could be a password.
+            val private = ownerTyped && fields != null && bare in fields && typed.none { it in bare }
+            private || bare.isNotEmpty() && written.isNotEmpty() && bare in written
         }
-        val cleanText = withoutEcho(clip(o.kind, secrets.hide(o.text)))
-        if (cleanText.isBlank()) return null
-
-        val normalized = norm(cleanText)
-        val existingIdx = entries.indexOfFirst { it.place == o.place && norm(it.text) == normalized }
-        if (existingIdx >= 0) {
-            val prev = entries.removeAt(existingIdx)
-            totalChars -= prev.text.length
-        }
-        val stored = o.copy(id = nextId++, text = cleanText, step = step, atMs = atMs)
-        entries.add(stored)
-        totalChars += stored.text.length
-        while (totalChars > capChars && entries.size > 1) {
-            val removed = entries.removeAt(0)
-            totalChars -= removed.text.length
-        }
-        return stored
+        val text = clip(o.kind, lines.joinToString("\n")).ifBlank { return null }
+        return keep(o.copy(
+            text = text, place = o.place?.run { copy(name = Redactor.text(name)) }, title = o.title?.let(Redactor::text)?.ifBlank { null }, authored = null,
+            inputs = fields?.let { InputHints(it, o.inputs?.focused?.let(::bare)?.ifEmpty { null }) }, step = step, atMs = atMs, id = ++lastId,
+        ))
     }
 
+    /** One that was kept before, as it is. */
     fun restore(o: Observation): Observation {
-        val id = if (o.id > 0) o.id else nextId++
-        if (id >= nextId) nextId = id + 1
-        val stored = o.copy(id = id)
-        entries.add(stored)
-        totalChars += stored.text.length
-        return stored
+        lastId = maxOf(lastId, o.id)
+        return keep(o)
     }
+
+    /** The same text of the same place is held once, in its latest place. The oldest go when there is no room. */
+    private fun keep(o: Observation): Observation {
+        val before = entries.indexOfFirst { it.text == o.text && it.place == o.place }
+        if (before >= 0) drop(before)
+        entries += o
+        size += o.text.length
+        while (size > capChars && entries.size > 1) drop(0)
+        return o
+    }
+
+    private fun drop(index: Int) { size -= entries.removeAt(index).text.length }
 
     fun has(kind: ObsKind, text: String): Boolean {
-        val n = norm(text)
-        return entries.any { it.kind == kind && norm(it.text) == n }
+        val stored = clip(kind, Redactor.text(text))
+        return entries.any { it.text == stored }
     }
 
-    fun noteTyped(text: String) {
-        val t = text.trim()
-        if (t.length >= 4) typed.add(norm(t))
+    fun noteTyped(text: String) { bare(text).ifEmpty { null }?.let(typed::add) }
+
+    fun noteTakeover() { ownerTyped = true }
+
+    fun readSince(id: Int): Boolean = entries.any { it.id > id && it.kind != ObsKind.Fact }
+
+    fun copy(): EvidenceLedger = EvidenceLedger(capChars).also {
+        it.entries += entries
+        it.typed += typed
+        it.size = size
+        it.lastId = lastId
+        it.ownerTyped = ownerTyped
     }
 
-    fun noteTakeover() {
-        afterTakeover = true
-    }
+    /** Entries that hold a part of the answer. */
+    fun supporting(goal: String, answer: String): List<Observation> = entries.mapNotNull(::withoutTyped).filter { holds(goal, answer, it) }
 
-    fun copy(): EvidenceLedger {
-        val c = EvidenceLedger(capChars)
-        c.entries.addAll(entries)
-        c.typed.addAll(typed)
-        c.totalChars = totalChars
-        c.nextId = nextId
-        c.afterTakeover = afterTakeover
-        return c
-    }
-
-    fun readSince(id: Int): Boolean = entries.any { it.id > id }
-
+    /** What the verifier gets to see: what holds the answer, the latest state of the places it is about, and what was read last. */
     fun forAnswer(goal: String, answer: String): List<Observation> {
-        if (entries.isEmpty()) return emptyList()
-        val chosen = LinkedHashMap<Int, Observation>()
-        // 1. Entries matching claims in the answer.
-        for (e in entries) {
-            if (Grounding.hitLines(e.text, goal, answer).isNotEmpty()) {
-                chosen[e.id] = e
-            }
-        }
-        // 2. Newest read of each place named in the goal or answer.
-        val hay = (goal + " " + answer).lowercase()
-        for (e in entries.asReversed()) {
-            val place = e.where ?: continue
-            val names = placeNames(place)
-            if (names.any { hay.contains(it) } && chosen.values.none { it.where == place }) {
-                chosen[e.id] = e
-            }
-        }
-        // 3. Always include the most recent entry.
-        entries.lastOrNull()?.let { chosen[it.id] = it }
-        return chosen.values.sortedBy { it.id }
+        val open = entries.mapNotNull(::withoutTyped)
+        val said = "$goal\n$answer".lowercase()
+        val holding = open.filter { holds(goal, answer, it) }
+        val places = holding.mapNotNullTo(HashSet()) { it.where } + open.mapNotNull { it.where }.filter { where -> names(where).any { it in said } }
+        val latest = open.filter { it.where != null }.associateBy { it.where }.filterKeys { it in places }.values
+        val chosen = holding + latest + open.takeLast(1)
+        return open.filter { o -> chosen.any { it === o } }
     }
 
-    fun supporting(goal: String, answer: String): List<Observation> {
-        if (entries.isEmpty()) return emptyList()
-        val hits = entries.filter { Grounding.hitLines(it.text, goal, answer).isNotEmpty() }
-        return hits.ifEmpty { listOfNotNull(entries.lastOrNull()) }
-    }
+    private fun holds(goal: String, answer: String, o: Observation): Boolean = Grounding.check(goal, answer, listOf(o.text)).let { it.unmatched.size < it.claims.size }
 
-    private fun withoutEcho(text: String): String {
-        if (typed.isEmpty()) return text
-        val lines = text.lines()
-        val filtered = lines.filterNot { line ->
-            val n = norm(line)
-            n.length >= 4 && n in typed
-        }
-        return if (filtered.size == lines.size) text else filtered.joinToString("\n")
+    /** A screen also shows what the task typed into it, and the suggestions for that. Every field accounts for one line. */
+    private fun withoutTyped(o: Observation): Observation? {
+        if (typed.isEmpty() || o.kind != ObsKind.Read) return o
+        val lines = o.text.lines()
+        val names = o.inputs?.names
+        val filled = names.orEmpty().filter { name -> typed.any { it in name } }.toMutableList()
+        val begun = o.inputs?.focused?.let { field -> typed.filter { it in field } }.orEmpty()
+        fun own(line: String) = if (names == null) line in typed else filled.remove(line) || line !in names && begun.any { line.length > it.length && line.startsWith(it) }
+        val kept = lines.filterNot { own(bare(it)) }
+        return if (kept.size == lines.size) o else kept.joinToString("\n").ifBlank { null }?.let { o.copy(text = it) }
     }
 
     companion object {
-        const val STORE_CHARS: Int = 400_000
-        const val EXCERPT_CHARS: Int = 6_000
-        const val EXCERPT_CONTEXT: Int = 2
-        const val HEAD_CHARS: Int = 1_000
-        const val MIN_EXCERPT: Int = 200
-        const val RECENT: Int = 3
-        const val READ_CHARS: Int = 6_000
-        const val OUTPUT_CHARS: Int = 4_000
+        const val STORE_CHARS = 400_000
+        const val EXCERPT_CHARS = 6_000
+        const val EXCERPT_CONTEXT = 2
+        const val MIN_EXCERPT = 300
+        const val HEAD_CHARS = 600
+        const val READ_CHARS = 6_000
+        const val OUTPUT_CHARS = 4_000
 
-        private val WS = Regex("\\s+")
-        private val PLACE_SPLIT = Regex("[/:.?&=_-]+")
-        private val PLACE_NOISE = setOf("com", "org", "net", "www", "http", "https", "app", "android")
+        private val SPACES = Regex("\\s+")
+        private val BETWEEN_NAMES = Regex("[^\\p{L}\\p{N}]+")
+        private val NO_NAMES = setOf("com", "net", "org", "www", "http", "https", "android", "app", "html")
 
-        fun excerpt(
-            text: String,
-            hitLines: Set<Int>,
-            maxChars: Int = EXCERPT_CHARS,
-            context: Int = EXCERPT_CONTEXT,
-            includeHead: Boolean = true,
-        ): String {
-            if (text.length <= maxChars) return text
-            if (hitLines.isEmpty()) return text.take(maxChars) + "…"
+        private fun bare(s: String) = s.replace(SPACES, "")
+
+        /** What people call a place: "shop.example.com" is "shop" and "example". */
+        private fun names(where: String) = where.lowercase().split(BETWEEN_NAMES).filter { it.length > 2 && it !in NO_NAMES }
+
+        /**
+         * The lines around the [hits] and how many were left out between them, in at most [cap] characters of text. Without hits, or
+         * [withHead], the beginning as well.
+         */
+        fun excerpt(text: String, hits: Set<Int>, context: Int, cap: Int = Int.MAX_VALUE, withHead: Boolean = false): String {
             val lines = text.lines()
-            val keep = sortedSetOf<Int>()
-            for (h in hitLines) {
-                for (i in (h - context).coerceAtLeast(0)..(h + context).coerceAtMost(lines.lastIndex)) {
-                    keep.add(i)
-                }
+            val shown = hits.flatMapTo(HashSet()) { it - context..it + context }
+            if (hits.isEmpty() || withHead) {
+                var length = 0
+                var i = 0
+                while (i < lines.size && length < HEAD_CHARS) { shown += i; length += lines[i++].length + 1 }
             }
-            val sb = StringBuilder()
-            if (includeHead && 0 !in keep) {
-                sb.append(lines.first().take(HEAD_CHARS))
-                sb.append("\n…\n")
+            var room = cap
+            var hidden = 0
+            val out = ArrayList<String>()
+            fun gap() { if (hidden > 0) out += "[$hidden lines omitted]"; hidden = 0 }
+            lines.forEachIndexed { i, line ->
+                if (i !in shown || room <= 0) { hidden++; return@forEachIndexed }
+                gap()
+                out += if (line.length <= room) line else line.take(room) + "[rest of line omitted, ${line.length - room} chars]"
+                room -= line.length + 1
             }
-            var prev = -2
-            for (idx in keep) {
-                if (prev >= 0 && idx > prev + 1) sb.append("…\n")
-                sb.append(lines[idx]).append('\n')
-                prev = idx
-                if (sb.length >= maxChars) break
-            }
-            return sb.toString().trim().take(maxChars)
+            gap()
+            return out.joinToString("\n").trimEnd()
         }
 
-        private fun norm(s: String): String = WS.replace(s.trim().lowercase(), " ")
-
-        private fun clip(kind: ObsKind, text: String): String {
-            val limit = if (kind == ObsKind.Output || kind == ObsKind.Fact) OUTPUT_CHARS else READ_CHARS
-            if (text.length <= limit) return text
-            val head = (limit * 3) / 4
-            val tail = limit - head
-            return text.take(head) + "\n…\n" + text.takeLast(tail)
+        /** Of what a command printed, the end matters as much as the beginning. */
+        private fun clip(kind: ObsKind, text: String): String = when (kind) {
+            ObsKind.Output, ObsKind.Fact -> if (text.length <= OUTPUT_CHARS) text else
+                text.takeWhole(OUTPUT_CHARS / 4 * 3) + "\n…(middle omitted)…\n" + text.takeLastWhole(OUTPUT_CHARS / 4)
+            ObsKind.Read, ObsKind.Reply, ObsKind.UserSaid, ObsKind.Attachment -> text.takeWhole(READ_CHARS)
         }
-
-        private fun placeNames(place: String): List<String> =
-            PLACE_SPLIT.split(place.lowercase()).filter { it.length >= 3 && it !in PLACE_NOISE }
     }
 }

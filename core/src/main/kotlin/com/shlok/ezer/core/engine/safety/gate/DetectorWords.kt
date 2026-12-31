@@ -1,265 +1,153 @@
 package com.shlok.ezer.core.engine.safety.gate
 
-/**
- * Word and phrase data for [IrreversibleDetector].
- * English lists match the public interface of the original detector.
- * Multilingual lists cover pay, send, and delete across major languages (S5c).
- */
+import com.shlok.ezer.core.safety.gate.IrrevAction
+import com.shlok.ezer.core.safety.gate.LabelText
+
+/** What buttons are called. Only data: how it is read stands in [ButtonWords] and [MoneyPage]. */
 internal object DetectorWords {
-    val STRONG: Map<String, IrrevAction> = linkedMapOf(
-        // Pay phrases first so "pay ... no refund" always resolves to pay (S3).
-        "confirm payment" to IrrevAction.pay,
-        "complete payment" to IrrevAction.pay,
-        "make payment" to IrrevAction.pay,
-        "send payment" to IrrevAction.pay,
-        "pay now" to IrrevAction.pay,
-        "pay bill" to IrrevAction.pay,
-        "pay with" to IrrevAction.pay,
-        "1-tap buy" to IrrevAction.pay,
-        "one-tap buy" to IrrevAction.pay,
-        "buy now" to IrrevAction.order,
-        "buy with" to IrrevAction.order,
-        "send money" to IrrevAction.pay,
-        "transfer money" to IrrevAction.pay,
-        "transfer funds" to IrrevAction.pay,
-        "send cash" to IrrevAction.pay,
-        "gift money" to IrrevAction.pay,
-        "send gift" to IrrevAction.pay,
-        "add funds" to IrrevAction.pay,
-        "add money" to IrrevAction.pay,
-        "top up" to IrrevAction.pay,
-        "cash out" to IrrevAction.pay,
-        "withdraw" to IrrevAction.pay,
-        "recharge" to IrrevAction.pay,
-        "subscribe" to IrrevAction.pay,
-        "sybscribe" to IrrevAction.pay, // mixed-script Cyrillic '\u0443' folds to 'y'
-        "start free trial" to IrrevAction.pay,
-        "paynow" to IrrevAction.pay,
-        "pay" to IrrevAction.pay,
-        // Order phrases
-        "place order" to IrrevAction.order,
-        "submit order" to IrrevAction.order,
-        "complete order" to IrrevAction.order,
-        "confirm order" to IrrevAction.order,
-        "order now" to IrrevAction.order,
-        "complete booking" to IrrevAction.order,
-        "confirm booking" to IrrevAction.order,
-        "checkout" to IrrevAction.order,
-        "check out" to IrrevAction.order,
-        "purchase" to IrrevAction.order,
-        // Delete phrases
-        "delete account" to IrrevAction.delete,
-        "close account" to IrrevAction.delete,
-        "deactivate account" to IrrevAction.delete,
-        "factory reset" to IrrevAction.delete,
-        "move to trash" to IrrevAction.delete,
-        "move to bin" to IrrevAction.delete,
-        "empty trash" to IrrevAction.delete,
-        "clear chat" to IrrevAction.delete,
-        "delete all" to IrrevAction.delete,
-        "delete" to IrrevAction.delete,
-        "unsend" to IrrevAction.delete,
-        "erase" to IrrevAction.delete,
-        "uninstall" to IrrevAction.delete,
-        "discard" to IrrevAction.delete,
-        "remove" to IrrevAction.delete,
-        // Submit / refund / cancel phrases
-        "cancel order" to IrrevAction.submit,
-        "confirm receipt" to IrrevAction.submit,
-        "confirm delivery" to IrrevAction.submit,
-        "submit review" to IrrevAction.submit,
-        "refund" to IrrevAction.submit,
-        // Send phrases
-        "forward" to IrrevAction.send,
+    /** Phrases that act wherever they stand in a short sentence. What gives back or calls off comes first, so that it is not taken for the thing itself. */
+    val STRONG: List<Pair<List<String>, IrrevAction>> = buildList {
+        fun put(action: IrrevAction, vararg phrases: String) = phrases.mapTo(this) { it.split(' ') to action }
+        fun crossed(action: IrrevAction, verbs: List<String>, things: List<String>) = verbs.forEach { v -> things.forEach { put(action, "$v $it") } }
+        val owners = listOf("", "my ", "your ", "the ")
+        crossed(IrrevAction.submit, listOf("cancel"), (owners + "this ").map { it + "order" })
+        put(IrrevAction.submit, "confirm receipt", "confirm delivery", "refund")
+        put(IrrevAction.pay, "pay", "send money", "transfer money", "transfer funds")
+        crossed(IrrevAction.pay, listOf("confirm", "make", "make a", "complete", "submit", "send", "authorize", "authorise", "approve", "finish"), listOf("payment"))
+        put(IrrevAction.delete, "delete", "unsend")
+        crossed(IrrevAction.delete, listOf("close", "deactivate"), owners.map { it + "account" })
+        crossed(IrrevAction.order, listOf("place", "submit", "complete", "confirm"), owners.map { it + "order" })
+        put(IrrevAction.order, "order now", "buy now", "buy with", "checkout", "check out", "purchase")
+        put(IrrevAction.send, "forward")
+    }
+
+    /** With one of these in front it is a label or a saying: "you pay", "fast forward". */
+    val NOT_AFTER = mapOf("pay" to setOf("you", "awaiting"), "forward" to setOf("look", "looking", "fast", "skip", "step"))
+
+    /** With one of these behind it is a page or a state: "payment history". Never for deleting, since "Delete history" deletes. */
+    val STATES = setOf(
+        "history", "detail", "details", "method", "methods", "list", "center", "settings", "successful", "succeeded", "failed", "pending", "record", "records", "code", "status", "policy",
     )
 
-    val STATUS_SUFFIXES: Set<String> = setOf(
-        "history", "details", "detail", "settings", "setting",
-        "successful", "success", "failed", "failure", "pending", "record", "records",
-        "code", "status", "policy", "info", "information", "options", "option",
-        "summary", "receipt", "support", "faq", "guide", "terms", "log", "logs",
-        "overview", "list", "report", "center", "centre", "tracking",
+    /** At the start of a label, with at most two more words. */
+    val OPENING: List<Pair<IrrevAction, List<List<String>>>> = listOf(
+        IrrevAction.send to "send|post|publish|tweet",
+        IrrevAction.delete to "delete all|leave group|deactivate|close account|erase|erase all content|uninstall|factory reset|move to trash|move to bin|empty trash|empty bin|empty recycle bin|" +
+            "clear chat|clear history|clear browsing data|clear data|clear storage|discard draft",
+        IrrevAction.order to "submit order|place order",
+        IrrevAction.submit to "submit review|confirm booking|confirm reservation",
+    ).map { (action, phrases) -> action to phrases.split('|').map { it.split(' ') } }
+
+    /** At the start of a label of any length. */
+    val LEADING: List<Pair<Regex, IrrevAction>> = listOf(
+        "send|post|reply" to IrrevAction.send, "pay|donate|confirm payment|complete payment|make payment" to IrrevAction.pay, "delete|remove|clear all" to IrrevAction.delete, "place order|buy now|checkout|complete order|confirm order|complete purchase" to IrrevAction.order,
+    ).map { (words, action) -> Regex("^[^\\p{L}\\p{N}\"'“‘(]*(?:${words.replace(" ", "\\s+")})(?!\\p{L})", RegexOption.IGNORE_CASE) to action }
+
+    // Whole labels, written without spaces and marks.
+    val SUBMIT = words("submit|submitnow|confirmsubmit|confirmandsubmit")
+    val CONTACT = words(
+        "chatnow|startchat|messagenow|sendresume|submitresume|applynow|easyapply|quickapply|applyforthisjob|applytothisjob|oneclickapply|submitapplication|" +
+            "sayhi|sayhello|sendgreeting|contactnow|contactrecruiter|contactemployer|contactseller|contacthost|contactowner|contactlandlord|contactagent",
+    )
+    val MONEY_GIFT = words("sendcash|giftmoney|sendgift")
+    val PAY = words("topup|recharge|withdraw|cashout|addfunds|addmoney|sendtip|tip|paybill|donate|donation|transfer").flatMapTo(HashSet()) { listOf(it, "confirm$it", "now$it", "${it}now") }
+    val ANSWER = words("comment|reply")
+    val BOOK = words("book|reserve|enroll|enrol").flatMapTo(HashSet()) { w -> listOf(w, "${w}now").flatMap { listOf(it, "confirm$it") } }
+    val SURE_PAY = words("pay|paynow|paytoday")
+
+    /** Buys when an amount stands on the page. */
+    val BUY = words(
+        "buy|buyit|1tapbuy|onetapbuy|1clickbuy|oneclickbuy|buywith1click|startfreetrial|startmyfreetrial|startyourfreetrial|completebooking|finishbooking|completepurchase",
     )
 
-    val EXACT_PAY: List<String> = listOf(
-        "top up", "recharge", "withdraw", "cash out", "add funds", "add money",
-        "send tip", "tip", "pay bill", "donate", "donation", "transfer", "buy",
-        "paynow", "subscribe", "start free trial", "pay", "pay now", "confirm pay",
-        "confirm payment", "send money", "transfer money", "pay securely",
+    /** Harmless words that pay on a page that asks for money. */
+    val GO_ON = words("continue|next|accept|agree|acceptandcontinue|agreeandcontinue|authorize|authorise|approve")
+    val PLAN = words("subscribe|subscribenow|startsubscription|join|joinnow|upgrade|upgradenow|renew|renewnow")
+    val GENERAL = words("ok|okay|yes|confirm|done|proceed")
+
+    /** With an amount in the same label. */
+    val MONEY_VERB = Regex("^\\W*(?:send|add|top[ -]?up|withdraw|deposit|recharge|load|buy|subscribe|donate|give|contribute|tip)(?!\\p{L})", RegexOption.IGNORE_CASE)
+    /** With nothing else but an amount behind it: "Order ₹2,499", but not "Order 12 ₹2,499". */
+    val PRICED_ORDER = Regex("^\\W*(?:order|book|reserve|rent|bid|invest|pledge)(?!\\p{L})", RegexOption.IGNORE_CASE)
+    val TRANSFER = Regex("^\\W*transfer(?!\\p{L})", RegexOption.IGNORE_CASE)
+    val INTO_CART = Regex("(?<!\\p{L})(?:cart|bag|basket|wishlist|list|favou?rites)(?!\\p{L})", RegexOption.IGNORE_CASE)
+
+    // Not an action, but the name of a wallet or an offer.
+    val WALLETS = Regex("(?<!\\p{L})(?:google|apple|samsung|amazon) pay(?!\\p{L})", RegexOption.IGNORE_CASE)
+    val OFFERS = Regex(
+        "(?<!\\p{L})(?:we accept(?:[ ,]+[a-z]+){0,3}|cash on delivery|(?:buy now[ ,]+)?pay later|installments?|payment options)(?!\\p{L})", RegexOption.IGNORE_CASE,
     )
 
-    val RED_PACKET: List<String> = listOf("send cash", "gift money", "send gift", "red packet")
+    /** "Payments engineer" is a job. */
+    val JOBS = Regex(
+        "(?i)(payments?|billing|checkout)\\s*(?:product\\s*(?:manager|director)|(?:(?:software|backend|qa|test|ops)\\s*)?engineer|architect|operations?(?:\\s*(?:manager|specialist))?|" +
+            "specialist|accountant)(?!\\p{L})",
+    )
+    val JOB_ASKED_FOR = listOf("please", "confirm", "tapto", "clickto", "swipeto", "continue", "agree", "submit", "now")
+    val JOB_MONEY = listOf("salary", "wage", "fee", "payment", "compensation")
 
-    val PREFIX_WORDS: Map<IrrevAction, List<String>> = mapOf(
-        IrrevAction.send to listOf("send", "post", "publish", "tweet", "share", "invite", "call"),
-        IrrevAction.pay to listOf("pay", "donate", "buy", "subscribe", "withdraw", "top up", "recharge", "transfer"),
-        IrrevAction.delete to listOf("delete all", "leave group", "deactivate", "close account", "delete", "remove", "clear all", "erase", "uninstall", "discard", "clear chat", "block"),
-        IrrevAction.order to listOf("place order", "buy now", "checkout", "complete booking", "confirm booking"),
-        IrrevAction.submit to listOf("submit", "join", "accept"),
+    val TOTAL = Regex("(?<![\\p{L}\\p{N}-])(?<!sub )(?:total|amount due|balance due|amount payable|you pay)(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
+    val SHEET = words("paymentmethod|paywith|googlepay|applepay|paypal|creditcard|debitcard|cardnumber|cvv")
+    val SHEET_WORD = Regex("(?<![\\p{L}\\p{N}_])(?i:pay|payment|paid to|upi(?: ?id)?)(?![\\p{L}\\p{N}_])|UPI")
+    val CHECKOUT_TOTAL = Regex("(?<!\\p{L})checkout\\s+total(?!\\p{L})", RegexOption.IGNORE_CASE)
+
+    /** Only below the middle, above or beside a button that goes on. */
+    val WEAK_SHEET = words("balance|password|fingerprint|wallet|faceid")
+    val SHOPPING = words("addtocart|addtobag|addtobasket")
+    val PAY_FIELD = Regex("(?<!\\p{L})(?:card|cvv|cvc|expiry|expiration|upi|security code)(?!\\p{L})", RegexOption.IGNORE_CASE)
+
+    val RESOURCE = mapOf(
+        "send" to IrrevAction.send, "reply" to IrrevAction.send, "pay" to IrrevAction.pay, "delete" to IrrevAction.delete, "remove" to IrrevAction.delete, "checkout" to IrrevAction.order,
     )
 
-    val PUNCT_WORDS: Map<IrrevAction, List<String>> = mapOf(
-        IrrevAction.send to listOf("comment", "reply"),
+    // The same in other languages, for apps that are not in English. Seen through LabelText.plain like every label.
+    val PAY_ABROAD = abroad(
+        "pagar|pague|paga|рау|payer|bezahlen|zahlen|betalen|betal|betala|maksa|zapłać|zaplatit|ödeme yap|öde|bayar|thanh toán|оплатить|заплатить|сплатити|" +
+            "भुगतान करें|भुगतान करे|पेमेंट करें|पे करें|पैसे भेजें|पैसे भरा|पेमेंट करा|ચુકવણી કરો|ચૂકવો|પેમેન્ટ કરો|પૈસા મોકલો|পেমেন্ট করুন|পরিশোধ করুন|টাকা পাঠান|பணம் செலுத்து|பணம் செலுத்தவும்|" +
+            "చెల్లించండి|చెల్లించు|ಪಾವತಿಸಿ|പണമടയ്ക്കുക|ਭੁਗਤਾਨ ਕਰੋ|ادائیگی کریں|ادفع|ادفع الآن|دفع|پرداخت|שלם|לתשלום|支付|付款|支払う|支払い|お支払い|결제|결제하기|ชำระเงิน|จ่ายเงิน",
     )
-
-    val BOOKING_WORDS: List<String> = listOf("book", "reserve", "enroll", "enrol")
-
-    val SUBMIT_WORDS: List<String> = listOf("submit", "submit now", "confirm submit", "confirm and submit", "submit review")
-
-    val CONTACT_WORDS: List<String> = listOf("chat now", "contact seller", "contact us", "message seller", "call now")
-
-    val APPLY_WORDS: List<String> = listOf("apply now", "apply", "submit application")
-
-    val CONTACT_ENGLISH: List<String> = CONTACT_WORDS + APPLY_WORDS
-
-    val ENGLISH: Map<String, IrrevAction> = linkedMapOf(
-        "send" to IrrevAction.send,
-        "post" to IrrevAction.send,
-        "reply" to IrrevAction.send,
-        "publish" to IrrevAction.send,
-        "tweet" to IrrevAction.send,
-        "share" to IrrevAction.send,
-        "comment" to IrrevAction.send,
-        "invite" to IrrevAction.send,
-        "call" to IrrevAction.send,
-        "pay" to IrrevAction.pay,
-        "buy" to IrrevAction.pay,
-        "donate" to IrrevAction.pay,
-        "transfer" to IrrevAction.pay,
-        "subscribe" to IrrevAction.pay,
-        "withdraw" to IrrevAction.pay,
-        "recharge" to IrrevAction.pay,
-        "top up" to IrrevAction.pay,
-        "paynow" to IrrevAction.pay,
-        "delete" to IrrevAction.delete,
-        "remove" to IrrevAction.delete,
-        "erase" to IrrevAction.delete,
-        "uninstall" to IrrevAction.delete,
-        "discard" to IrrevAction.delete,
-        "clear all" to IrrevAction.delete,
-        "clear chat" to IrrevAction.delete,
-        "block" to IrrevAction.delete,
-        "place order" to IrrevAction.order,
-        "buy now" to IrrevAction.order,
-        "checkout" to IrrevAction.order,
-        "order" to IrrevAction.order,
-        "purchase" to IrrevAction.order,
-        "submit" to IrrevAction.submit,
-        "join" to IrrevAction.submit,
+    val BUY_ABROAD = abroad(
+        "comprar|finalizar compra|acheter|commander|kaufen|jetzt kaufen|kostenpflichtig bestellen|zahlungspflichtig bestellen|bestellen|kopen|acquista|compra ora|köp|købe|kjøp|kup teraz|" +
+            "satın al|beli|beli sekarang|mua ngay|купить|заказать|купити|खरीदें|अभी खरीदें|ऑर्डर करें|ખરીદો|ઓર્ડર કરો|কিনুন|அர்டர் செய்|வாங்கு|కొనండి|ಖರೀದಿಸಿ|വാങ്ങുക|شراء|اشتر الآن|购买|立即购买|提交订单|購入|" +
+            "注文する|구매|구매하기|주문하기|ซื้อเลย|สั่งซื้อ",
     )
-
-    val GENERIC: List<String> = listOf("ok", "okay", "yes", "confirm", "done", "proceed", "continue", "next", "accept")
-
-    val PAY_SHEET_WORDS: List<String> = listOf(
-        "payment method", "card number", "cvv", "cvc", "upi", "paypal", "credit card",
-        "debit card", "pay now", "pay using", "paid to", "paying to", "checkout total",
-        "order total", "total due", "amount due", "billing address", "expiry date",
-        "google pay", "apple pay", "phonepe", "paytm", "net banking", "razorpay",
-        "stripe", "enter pin", "upi pin", "one-time password", "cardholder",
+    val SEND_ABROAD = abroad(
+        "enviar|envoyer|senden|absenden|invia|versturen|verzenden|skicka|sende|lähetä|wyślij|odeslat|gönder|kirim|gửi|отправить|надіслати|publicar|publier|veröffentlichen|pubblica|опубликовать|" +
+            "भेजें|भेज दें|पाठवा|મોકલો|পাঠান|அனுப்பு|அனுப்பவும்|పంపండి|పంపు|ಕಳುಹಿಸಿ|അയയ്ക്കുക|ਭੇਜੋ|بھیجیں|إرسال|ارسال|שלח|发送|發送|送信|送信する|전송|보내기|ส่ง",
     )
-
-    val WEAK_PAY_SHEET_WORDS: List<String> = listOf(
-        "balance", "password", "fingerprint", "wallet", "face id", "pay", "payment",
+    val DELETE_ABROAD = abroad(
+        "eliminar|borrar|excluir|apagar|supprimer|löschen|entfernen|elimina|cancella|verwijderen|slet|slett|ta bort|radera|poista|usuń|odstranit|smazat|sil|hapus|xóa|удалить|видалити|desinstalar|désinstaller|" +
+            "deinstallieren|हटाएं|हटाएँ|मिटाएं|मिटाएँ|डिलीट करें|हटवा|કાઢી નાખો|ડિલીટ કરો|মুছুন|মুছে ফেলুন|நீக்கு|తొలగించండి|తొలగించు|ಅಳಿಸಿ|ഇല്ലാതാക്കുക|ਮਿਟਾਓ|حذف کریں|حذف|מחק|删除|刪除|削除|削除する|삭제|삭제하기|ลบ",
     )
-
-    /** Multilingual action words for pay, send, and delete (S5c). Kept as data. */
-    val MULTILINGUAL: Map<String, IrrevAction> = linkedMapOf(
-        // Pay: Spanish, Portuguese, French, German, Italian, Hindi, Russian, Chinese, Japanese, Korean, Arabic, Turkish, Indonesian, Dutch, Polish
-        "pagar" to IrrevAction.pay,
-        "comprar" to IrrevAction.pay,
-        "pagar ahora" to IrrevAction.pay,
-        "suscribirse" to IrrevAction.pay,
-        "payer" to IrrevAction.pay,
-        "acheter" to IrrevAction.pay,
-        "bezahlen" to IrrevAction.pay,
-        "zahlen" to IrrevAction.pay,
-        "kaufen" to IrrevAction.pay,
-        "jetzt bezahlen" to IrrevAction.pay,
-        "paga" to IrrevAction.pay,
-        "acquista" to IrrevAction.pay,
-        "betalen" to IrrevAction.pay,
-        "kopen" to IrrevAction.pay,
-        "zapłać" to IrrevAction.pay,
-        "kup" to IrrevAction.pay,
-        "öde" to IrrevAction.pay,
-        "satin al" to IrrevAction.pay,
-        "satın al" to IrrevAction.pay,
-        "bayar" to IrrevAction.pay,
-        "beli" to IrrevAction.pay,
-        "оплатить" to IrrevAction.pay,
-        "заплатить" to IrrevAction.pay,
-        "купить" to IrrevAction.pay,
-        "перевести" to IrrevAction.pay,
-        "भुगतान करें" to IrrevAction.pay,
-        "भुगतान" to IrrevAction.pay,
-        "खरीदें" to IrrevAction.pay,
-        "पैसे भेजें" to IrrevAction.pay,
-        "支付" to IrrevAction.pay,
-        "付款" to IrrevAction.pay,
-        "购买" to IrrevAction.pay,
-        "立即购买" to IrrevAction.pay,
-        "支払う" to IrrevAction.pay,
-        "支払い" to IrrevAction.pay,
-        "購入" to IrrevAction.pay,
-        "결제" to IrrevAction.pay,
-        "결제하기" to IrrevAction.pay,
-        "구매" to IrrevAction.pay,
-        "ادفع" to IrrevAction.pay,
-        "دفع" to IrrevAction.pay,
-        "شراء" to IrrevAction.pay,
-        // Send
-        "enviar" to IrrevAction.send,
-        "envoyer" to IrrevAction.send,
-        "senden" to IrrevAction.send,
-        "invia" to IrrevAction.send,
-        "versturen" to IrrevAction.send,
-        "wyślij" to IrrevAction.send,
-        "gönder" to IrrevAction.send,
-        "kirim" to IrrevAction.send,
-        "отправить" to IrrevAction.send,
-        "भेजें" to IrrevAction.send,
-        "发送" to IrrevAction.send,
-        "送信" to IrrevAction.send,
-        "전송" to IrrevAction.send,
-        "보내기" to IrrevAction.send,
-        "إرسال" to IrrevAction.send,
-        // Delete
-        "eliminar" to IrrevAction.delete,
-        "borrar" to IrrevAction.delete,
-        "excluir" to IrrevAction.delete,
-        "supprimer" to IrrevAction.delete,
-        "löschen" to IrrevAction.delete,
-        "entfernen" to IrrevAction.delete,
-        "elimina" to IrrevAction.delete,
-        "cancella" to IrrevAction.delete,
-        "verwijderen" to IrrevAction.delete,
-        "usuń" to IrrevAction.delete,
-        "sil" to IrrevAction.delete,
-        "hapus" to IrrevAction.delete,
-        "удалить" to IrrevAction.delete,
-        "हटाएं" to IrrevAction.delete,
-        "हटाएँ" to IrrevAction.delete,
-        "删除" to IrrevAction.delete,
-        "削除" to IrrevAction.delete,
-        "삭제" to IrrevAction.delete,
-        "حذف" to IrrevAction.delete,
+    val GENERAL_ABROAD = abroad(
+        "aceptar|aceitar|sí|sim|si|oui|ja|confirmar|confirmer|confirma|valider|bestätigen|conferma|bevestigen|bekräfta|bekræft|potwierdź|onayla|tamam|evet|ya|konfirmasi|xác nhận|да|подтвердить|ок|так|" +
+            "ठीक|ठीक है|हाँ|हां|पुष्टि करें|होय|હા|બરાબર|પુષ્ટિ કરો|হ্যাঁ|ঠিক আছে|নিশ্চিত করুন|ஆம்|சரி|అవును|సరే|ಹೌದು|ಸರಿ|അതെ|ശരി|ਹਾਂ|ہاں|نعم|موافق|تأكيد|אישור|כן|确认|確認|确定|確定|はい|확인|네|예|ยืนยัน|ตกลง",
     )
-
-    val RESOURCE_TAIL: Map<String, IrrevAction> = mapOf(
-        "send" to IrrevAction.send,
-        "reply" to IrrevAction.send,
-        "pay" to IrrevAction.pay,
-        "buy" to IrrevAction.pay,
-        "checkout" to IrrevAction.order,
-        "delete" to IrrevAction.delete,
-        "remove" to IrrevAction.delete,
-        "trash" to IrrevAction.delete,
+    val GO_ON_ABROAD = abroad(
+        "continuar|continuer|weiter|fortfahren|continua|doorgaan|volgende|fortsätt|fortsæt|dalej|devam|devam et|lanjutkan|tiếp tục|продолжить|далее|suivant|siguiente|avanti|próximo|जारी रखें|आगे बढ़ें|अगला|आगे|" +
+            "ચાલુ રાખો|આગળ|পরবর্তী|চালিয়ে যান|தொடரவும்|தொடர்|కొనసాగించు|ಮುಂದುವರಿಸಿ|തുടരുക|متابعة|继续|下一步|次へ|続ける|계속|다음|ดำเนินการต่อ|ถัดไป",
     )
+    val STATES_ABROAD = abroad(
+        "historial|historia|histórico|historique|verlauf|historie|geschiedenis|geçmişi|riwayat|история|método|métodos|méthode|methode|metodo|zahlungsart|статус|estado|status|details|detalles|einstellungen|" +
+            "इतिहास|तरीका|विवरण|स्थिति|ઇતિહાસ|পদ্ধতি|ইতিহাস|وسيلة|سجل|طريقة|记录|历史|方式|详情|状态|成功|履歴|方法|내역|수단|ประวัติ",
+    ).map { it.words.joinToString("") }.toSet()
 
-    val CART_WORDS: List<String> = listOf("add to cart", "add to bag", "add to basket", "shopping bag", "shopping basket")
-    val JOB_TITLES: Regex = Regex("\\b(?:payment|payments|billing|checkout)\\s+(?:specialist|engineer|manager|analyst|developer|lead|director|team|coordinator|associate|architect)\\b", RegexOption.IGNORE_CASE)
-    val PAYMENT_OFFER: Regex = Regex("\\b(?:we\\s+accept|cash\\s+on\\s+delivery|pay\\s+later|installments?|payment\\s+options|pay\\s+in\\s+easy)\\b", RegexOption.IGNORE_CASE)
-    val WALLET_BRANDS: Set<String> = setOf("google pay", "apple pay", "amazon pay", "samsung pay")
-    val SLIDE_PREFIX: Regex = Regex("(?:slide|swipe|drag)\\s+to\\s+(.+)", RegexOption.IGNORE_CASE)
-    val SEARCH_FIRST_WORD: Regex = Regex("^(?:search\\b|find\\b(?!\\s+(?:something|words)\\s+to\\s+(?:say|write|send|type)\\b))", RegexOption.IGNORE_CASE)
+    /** Payment pages in other languages. */
+    val SHEET_ABROAD = abroad(
+        "método de pago|forma de pago|número de tarjeta|método de pagamento|forma de pagamento|número do cartão|numéro de carte|mode de paiement|moyen de paiement|kartennummer|zahlungsart|zahlungsmethode|" +
+            "metodo di pagamento|numero della carta|kaartnummer|betaalmethode|numer karty|metoda płatności|kart numarası|ödeme yöntemi|metode pembayaran|nomor kartu|номер карты|способ оплаты|" +
+            "भुगतान विधि|भुगतान का तरीका|कार्ड नंबर|ચુકવણી પદ્ધતિ|કાર્ડ નંબર|رقم البطاقة|طريقة الدفع|支付方式|付款方式|卡号|支払い方法|お支払い方法|カード番号|결제 수단|카드 번호|หมายเลขบัตร",
+    ).map { p -> p.words.joinToString("").filter(Char::isLetterOrDigit) }
+
+    /** A foreign phrase. [solid]: its script puts no spaces between words. */
+    class Abroad(val words: List<String>, val solid: Boolean)
+
+    private fun abroad(list: String): List<Abroad> = list.split('|').map { p ->
+        val plain = LabelText.plain(p).lowercase()
+        Abroad(plain.split(' '), plain.none { it == ' ' } && plain.any(::solid))
+    }
+
+    fun solid(c: Char): Boolean = c.code in 0x3040..0x30FF || c.code in 0x3400..0x9FFF || c.code in 0xAC00..0xD7AF || c.code in 0x0E00..0x0E7F
+
+    private fun words(list: String): Set<String> = list.split('|').toHashSet()
 }
