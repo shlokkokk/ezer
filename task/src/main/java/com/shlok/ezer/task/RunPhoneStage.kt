@@ -46,7 +46,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import com.shlok.ezer.core.cap.web.WEB
+import com.shlok.ezer.core.engine.web.WEB
 import com.shlok.ezer.task.TaskRun.Companion.SHELL_WAIT_MS
 import com.shlok.ezer.task.TaskRun.Companion.DISPLAY_RETRY_MS
 import com.shlok.ezer.task.TaskRun.Companion.WAITING_DISPLAY

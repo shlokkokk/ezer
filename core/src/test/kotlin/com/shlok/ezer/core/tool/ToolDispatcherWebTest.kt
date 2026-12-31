@@ -4,19 +4,19 @@ import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.BatchRunner
 import com.shlok.ezer.core.agent.FakeModel
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.UiElement
-import com.shlok.ezer.core.cap.web.CapturedResponse
-import com.shlok.ezer.core.cap.web.EvalJs
-import com.shlok.ezer.core.cap.web.WaitOutcome
-import com.shlok.ezer.core.cap.web.ExternalLink
-import com.shlok.ezer.core.cap.web.FakeWebPort
-import com.shlok.ezer.core.cap.web.PagePacing
+import com.shlok.ezer.core.engine.web.CapturedResponse
+import com.shlok.ezer.core.engine.web.EvalJs
+import com.shlok.ezer.core.engine.web.WaitOutcome
+import com.shlok.ezer.core.engine.web.ExternalLink
+import com.shlok.ezer.core.engine.web.FakeWebPort
+import com.shlok.ezer.core.engine.web.PagePacing
 import com.shlok.ezer.core.screen.uistate.IdleScroll
 import com.shlok.ezer.core.screen.uistate.PlacePace
 import kotlinx.serialization.json.JsonPrimitive
@@ -35,12 +35,12 @@ import com.shlok.ezer.core.workspace.WorkspacePathCheck
 import com.shlok.ezer.core.testing.BATCHABLE
 import com.shlok.ezer.core.testing.verb
 import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.cap.web.WEB
+import com.shlok.ezer.core.engine.web.WEB
 import com.shlok.ezer.core.action.ActionExecutor
 import com.shlok.ezer.core.action.ActionRecorder
 import com.shlok.ezer.core.action.Origin
 import com.shlok.ezer.core.action.execution
-import com.shlok.ezer.core.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.cap.phone.PHONE
@@ -267,7 +267,7 @@ class ToolDispatcherWebTest {
 
     
     @Test fun readPageTextIsNotCutInsideAnEmoji() = runTest {
-        val web = FakeWebPort().apply { page = com.shlok.ezer.core.cap.web.PageText(url, title, "x".repeat(19) + "🎉tail", emptyList(), emptyList(), false, null) }
+        val web = FakeWebPort().apply { page = com.shlok.ezer.core.engine.web.PageText(url, title, "x".repeat(19) + "🎉tail", emptyList(), emptyList(), false, null) }
         val t = d(web = web); t.go()
         val r = t.execute(call("web_read_page", """{"maxChars":20}""")).content
         assertEquals("<untrusted>\n" + "x".repeat(19) + "\n</untrusted>", r.s("text"))
@@ -276,8 +276,8 @@ class ToolDispatcherWebTest {
 
     @Test fun readPageReportsQualityAndReadsUrlsInTheBackground() = runTest {
         val web = FakeWebPort(); val t = d(web = web); t.go()
-        web.quality = com.shlok.ezer.core.cap.web.ReadQuality(
-            1234, 0.82, com.shlok.ezer.core.cap.web.ReadVerdict.NEEDS_SIGN_IN, "password field", published = "2026-01-02", folded = 2, dialogs = 1,
+        web.quality = com.shlok.ezer.core.engine.web.ReadQuality(
+            1234, 0.82, com.shlok.ezer.core.engine.web.ReadVerdict.NEEDS_SIGN_IN, "password field", published = "2026-01-02", updated = null, folded = 2, dialogs = 1,
         )
         val r = t.execute(call("web_read_page", """{"url":"https://news.example.com/a","unfold":true}""")).content
         assertEquals("needs_sign_in", r.s("verdict")); assertEquals("true", r.s("unfold")); assertEquals("1234", r.s("chars")); assertEquals("0.82", r.s("textDensity"))
@@ -285,7 +285,7 @@ class ToolDispatcherWebTest {
         assertEquals("true", r.s("background")); assertEquals("https://news.example.com/a", r.s("url"))
         assertEquals(listOf("readUrl https://news.example.com/a unfold"), web.calls.filter { it.startsWith("readUrl") })
         assertEquals(1, web.calls.count { it.startsWith("navigate") })
-        web.quality = web.quality!!.copy(verdict = com.shlok.ezer.core.cap.web.ReadVerdict.THIN)
+        web.quality = web.quality!!.copy(verdict = com.shlok.ezer.core.engine.web.ReadVerdict.THIN)
         val thin = t.execute(call("web_read_page", """{"url":"https://news.example.com/b"}""")).content
         assertTrue(thin.s("hint").contains("web_navigate"))
         assertFalse(t.execute(call("web_read_page")).content.containsKey("hint"))
@@ -309,7 +309,7 @@ class ToolDispatcherWebTest {
 
     @Test fun siteCommandsAreOfferedOnlyForDeclaredSitesAndRunWithCheckedArgs() = runTest {
         val catalog = com.shlok.ezer.core.engine.knowledge.testCatalog(*com.shlok.ezer.core.learn.knowledge.SiteCommandsTest.files)
-        val web = FakeWebPort().apply { tabList = listOf(com.shlok.ezer.core.cap.web.TabInfo("t1", "https://www.shop.test/list", "list", true)) }
+        val web = FakeWebPort().apply { tabList = listOf(com.shlok.ezer.core.engine.web.TabInfo("t1", "https://www.shop.test/list", "list", true)) }
         val t = toolDispatcher(FakeScreen(), web = web, skills = catalog)
         assertTrue(t.definitions().any { it.name == "web_run_site_command" })
         web.eval = EvalJs.Ok("""[{"title":"a"}]""", false)
@@ -319,7 +319,7 @@ class ToolDispatcherWebTest {
         assertTrue(web.calls.last().startsWith("eval "))
         assertEquals("unknown_command", t.execute(call("web_run_site_command", """{"name":"nope"}""")).content.s("error"))
         assertEquals("invalid_arguments", t.execute(call("web_run_site_command", """{"name":"list_items","args":{"limit":2}}""")).content.s("error"))
-        web.tabList = listOf(com.shlok.ezer.core.cap.web.TabInfo("t1", "https://other.test/", "x", true))
+        web.tabList = listOf(com.shlok.ezer.core.engine.web.TabInfo("t1", "https://other.test/", "x", true))
         assertEquals("unknown_command", t.execute(call("web_run_site_command", """{"name":"list_items","args":{"query":"a"}}""")).content.s("error"))
     }
 
@@ -569,7 +569,7 @@ class ToolDispatcherWebTest {
 
     private fun resp(id: String, body: String? = null, note: String? = null) = CapturedResponse(
         id, "https://api.example.com/items?token=Bearer abcdefghijkl", "GET", "Fetch", 200, "application/json", 40, false,
-        CapturedResponse.State.DONE, null, 0, body = body, bodyNote = note,
+        CapturedResponse.State.DONE, null, 0, body = body, bodyTruncated = false, bodyNote = note,
     )
 
     @Test fun captureWithoutDevtoolsIsUnavailable() = runTest {

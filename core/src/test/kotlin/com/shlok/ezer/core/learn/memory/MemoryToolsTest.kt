@@ -87,7 +87,7 @@ class MemoryToolsTest {
     }
 
     @Test fun quoteFromWebPageRejected() {
-        val web = com.shlok.ezer.core.cap.web.FakeWebPort()
+        val web = com.shlok.ezer.core.engine.web.FakeWebPort()
         web.page = web.page.copy(text = "Recipient Alex Chen Address 100 Midtown Road, Eastside")
         val store = memStore()
         val d = toolDispatcher(FakeScreen(), memory = store, utterances = UserUtterances().apply { add("Check my orders") }, web = web)

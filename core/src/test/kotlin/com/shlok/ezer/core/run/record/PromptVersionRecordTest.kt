@@ -6,7 +6,7 @@ import com.shlok.ezer.core.prompt.PromptVersion
 import com.shlok.ezer.core.testing.fakeModel
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.ToolDispatcher
-import com.shlok.ezer.core.cap.web.FakeWebPort
+import com.shlok.ezer.core.engine.web.FakeWebPort
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

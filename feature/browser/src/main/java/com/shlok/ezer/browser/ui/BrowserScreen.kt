@@ -62,7 +62,7 @@ import com.shlok.ezer.browser.SiteLooks
 import com.shlok.ezer.browser.StartPageModel
 import com.shlok.ezer.browser.UserBrowser
 import com.shlok.ezer.browser.AppLinkAsk
-import com.shlok.ezer.core.cap.web.WebUrlPolicy
+import com.shlok.ezer.core.engine.web.WebUrlPolicy
 import com.shlok.ezer.core.screen.uistate.PageDialog
 import com.shlok.ezer.ui.components.PageBackground
 import com.shlok.ezer.ui.components.showNotice

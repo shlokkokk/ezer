@@ -10,7 +10,7 @@ import com.shlok.ezer.core.media.StoredImage
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
 import com.shlok.ezer.core.media.TranscribePort
 import com.shlok.ezer.core.media.Transcript
-import com.shlok.ezer.core.cap.web.FakeWebPort
+import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.model.GeneratedImage
 import com.shlok.ezer.core.model.ImageCapabilities
 import com.shlok.ezer.core.model.ImageReference

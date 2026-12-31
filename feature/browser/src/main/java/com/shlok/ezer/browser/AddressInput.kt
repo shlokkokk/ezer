@@ -1,6 +1,6 @@
 package com.shlok.ezer.browser
 
-import com.shlok.ezer.core.cap.web.WebUrlPolicy
+import com.shlok.ezer.core.engine.web.WebUrlPolicy
 
 object AddressInput {
     private val SCHEME = Regex("^[A-Za-z][A-Za-z0-9+.-]*://")

@@ -26,7 +26,7 @@ import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.run.record.Receipt
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.EarnedTrust
 import com.shlok.ezer.core.safety.gate.IrrevAction

@@ -44,7 +44,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicInteger
-import com.shlok.ezer.core.cap.web.KeptPageClose
+import com.shlok.ezer.core.engine.web.KeptPageClose
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.Strings
 import com.shlok.ezer.strings.data

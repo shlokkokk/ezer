@@ -21,7 +21,7 @@ import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.execute
-import com.shlok.ezer.core.cap.web.FakeWebPort
+import com.shlok.ezer.core.engine.web.FakeWebPort
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
 import com.shlok.ezer.core.safety.guard.GuardVerdict
@@ -105,7 +105,7 @@ internal object PromptSurfaceFeedback {
         add("capture without devtools", onWeb, "web_capture")
         add("wait without devtools", onWeb, "web_wait_for", """{"condition":"network_idle"}""")
         web.devtools = true
-        web.waitOutcome = com.shlok.ezer.core.cap.web.WaitOutcome(false, 5000, web.url)
+        web.waitOutcome = com.shlok.ezer.core.engine.web.WaitOutcome(false, 5000, web.url)
         add("wait not met", onWeb, "web_wait_for", """{"condition":"text_present","value":"x"}""")
         add("capture unknown id", onWeb, "web_capture", """{"id":"r9"}""")
         add("upload outside", onWeb, "web_upload", """{"ref":"@e1","snapshotId":"w1","paths":["/sdcard/a.jpg"]}""")

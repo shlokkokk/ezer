@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.action
 
 import com.shlok.ezer.core.tool.execute
-import com.shlok.ezer.core.safety.guard.OperationGuards
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.run.record.RunEvent

@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.action
 
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.safety.gate.Irreversible
-import com.shlok.ezer.core.safety.gate.IrreversibleDetector
+import com.shlok.ezer.core.engine.safety.gate.IrreversibleDetector
 import com.shlok.ezer.core.safety.gate.Permit
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.engine.screen.session.interfaces

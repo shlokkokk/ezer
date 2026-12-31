@@ -26,7 +26,7 @@ class NetworkLedger(
     private val quietMs: Long = 500,
     /** After this long a request is taken for one that stays open on purpose. */
     private val staleMs: Long = 10_000,
-    private val maxCaptured: Int = 200, private val maxBodyBytes: Int = 256 * 1024, private val maxTotalBodyBytes: Int = 2 * 1024 * 1024,
+    private val maxCaptured: Int = 200, val maxBodyBytes: Int = 256 * 1024, val maxTotalBodyBytes: Int = 2 * 1024 * 1024,
 ) {
     data class BodyFetch(val requestId: String, val sessionId: String?)
 

@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import com.shlok.ezer.core.safety.guard.GuardVerdict
 import com.shlok.ezer.core.screen.observation.Place
 import com.shlok.ezer.core.screen.observation.tag

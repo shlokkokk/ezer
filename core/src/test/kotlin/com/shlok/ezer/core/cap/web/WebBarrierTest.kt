@@ -112,7 +112,11 @@ class WebBarrierTest {
     }
 
     @Test fun checkScreenHintsSwitchingRoute() = runTest {
-        val web = FakeWebPort().apply { check = WebBarrier.classify(facts(listOf("Please open in your browser"))) }
+        val web = com.shlok.ezer.core.engine.web.FakeWebPort().apply {
+            check = com.shlok.ezer.core.engine.web.WebBarrier.classify(
+                facts(listOf("Please open in your browser")).run { com.shlok.ezer.core.engine.web.WebFacts(base, httpStatus, frameUrls, host) },
+            )
+        }
         val t = toolDispatcher(FakeScreen(), web = web)
         t.execute(Part.ToolCall("c1", "web_navigate", """{"url":"https://shop.example.com/"}"""))
         val r = t.execute(Part.ToolCall("c2", "web_diagnose", "{}")).content

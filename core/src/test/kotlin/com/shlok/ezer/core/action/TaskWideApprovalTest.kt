@@ -17,7 +17,7 @@ import com.shlok.ezer.core.model.ImageResponse
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.screen.vision.LocScreen

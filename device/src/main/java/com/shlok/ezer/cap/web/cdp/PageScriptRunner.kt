@@ -1,15 +1,15 @@
 package com.shlok.ezer.cap.web.cdp
 
-import com.shlok.ezer.core.cap.web.cdp.CdpException
-import com.shlok.ezer.core.cap.web.cdp.CdpSession
-import com.shlok.ezer.core.cap.web.cdp.CdpTimeoutException
-import com.shlok.ezer.core.cap.web.cdp.mainFrameNavigated
-import com.shlok.ezer.core.cap.web.DEVTOOLS_UNAVAILABLE
-import com.shlok.ezer.core.cap.web.PageScriptProtocol
-import com.shlok.ezer.core.cap.web.ScriptAbort
-import com.shlok.ezer.core.cap.web.ScriptBridge
-import com.shlok.ezer.core.cap.web.ScriptCall
-import com.shlok.ezer.core.cap.web.ScriptRun
+import com.shlok.ezer.core.engine.web.cdp.CdpException
+import com.shlok.ezer.core.engine.web.cdp.CdpSession
+import com.shlok.ezer.core.engine.web.cdp.CdpTimeoutException
+import com.shlok.ezer.core.engine.web.cdp.mainFrameNavigated
+import com.shlok.ezer.core.engine.web.DEVTOOLS_UNAVAILABLE
+import com.shlok.ezer.core.engine.web.PageScriptProtocol
+import com.shlok.ezer.core.engine.web.ScriptAbort
+import com.shlok.ezer.core.engine.web.ScriptBridge
+import com.shlok.ezer.core.engine.web.ScriptCall
+import com.shlok.ezer.core.engine.web.ScriptRun
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart

@@ -3,7 +3,7 @@ package com.shlok.ezer.core.agent
 import com.shlok.ezer.core.action.Refusals
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.engine.run.SKIPPED_FOR_NEW_MESSAGE
-import com.shlok.ezer.core.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import com.shlok.ezer.core.safety.guard.GuardVerdict
 import com.shlok.ezer.core.action.ActionExecutor
 import com.shlok.ezer.core.action.ActionOutcome

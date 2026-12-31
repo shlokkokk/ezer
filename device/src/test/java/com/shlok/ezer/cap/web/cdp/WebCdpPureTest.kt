@@ -1,6 +1,6 @@
 package com.shlok.ezer.cap.web.cdp
 
-import com.shlok.ezer.core.cap.web.cdp.CdpTargetInfo
+import com.shlok.ezer.core.engine.web.cdp.CdpTargetInfo
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.int

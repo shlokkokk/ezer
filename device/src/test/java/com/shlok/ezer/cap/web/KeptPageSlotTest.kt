@@ -1,6 +1,6 @@
 package com.shlok.ezer.cap.web
 
-import com.shlok.ezer.core.cap.web.KeptPageClose
+import com.shlok.ezer.core.engine.web.KeptPageClose
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

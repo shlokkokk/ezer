@@ -19,7 +19,7 @@ import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.screen.vision.JvmTestImageOps
 import com.shlok.ezer.core.screen.vision.VisionService
 import com.shlok.ezer.core.screen.vision.says
-import com.shlok.ezer.core.cap.web.FakeWebPort
+import com.shlok.ezer.core.engine.web.FakeWebPort
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import com.shlok.ezer.core.assembly.toolDispatcher

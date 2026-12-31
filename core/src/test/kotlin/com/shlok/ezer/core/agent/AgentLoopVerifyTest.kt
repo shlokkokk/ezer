@@ -15,7 +15,7 @@ import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.testing.answerReply
 import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.safety.verify.Verifier
+import com.shlok.ezer.core.engine.safety.verify.Verifier
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation

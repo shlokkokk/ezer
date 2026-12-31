@@ -15,7 +15,8 @@ internal class Figure(val digits: String, val magnitude: String, val range: IntR
 
     companion object {
         private val POWERS = mapOf("thousand" to 3, "lakh" to 5, "lac" to 5, "lakhs" to 5, "million" to 6, "crore" to 7, "crores" to 7, "billion" to 9, "bn" to 9)
-        private val NUMBER = Regex("(?<!\\d)(?<!\\d[.,])\\d++(?:[.,]\\d++)*+(?:[ \\t]*+((?i:${POWERS.keys.sortedByDescending { it.length }.joinToString("|")}))(?![A-Za-z]))?")
+        private val MAGNITUDES = POWERS.keys.sortedByDescending { it.length }.joinToString("|")
+        private val NUMBER = Regex("(?<!\\d)(?<!\\d[.,])\\d++(?:[.,]\\d++)*+(?:[ \\t]*+((?i:$MAGNITUDES))(?![A-Za-z]))?")
         /** "1,234,567", also "12,34,567". */
         private val GROUPED = Regex("(?:\\d{1,3}(?:,\\d{3})++|\\d{1,2}(?:,\\d{2}(?!\\d))++,\\d{3})(?:\\.\\d+)?")
 

@@ -1,6 +1,6 @@
 package com.shlok.ezer.cap.web
 
-import com.shlok.ezer.core.cap.web.PageScriptProtocol
+import com.shlok.ezer.core.engine.web.PageScriptProtocol
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File

@@ -1,7 +1,7 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.screen.uistate.IdleScroll
 import com.shlok.ezer.core.screen.uistate.PlacePace
 import kotlin.random.Random
@@ -29,7 +29,7 @@ import kotlinx.coroutines.launch
 import java.io.File
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.assembly.pagePacing
-import com.shlok.ezer.core.cap.web.WEB
+import com.shlok.ezer.core.engine.web.WEB
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.taskEngine
 

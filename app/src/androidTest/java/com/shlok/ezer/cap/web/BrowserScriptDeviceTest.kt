@@ -1,7 +1,7 @@
 package com.shlok.ezer.cap.web
 
 import com.shlok.ezer.runAction
-import com.shlok.ezer.core.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import android.net.LocalSocket
 import android.net.LocalSocketAddress
 import android.os.Process
@@ -15,16 +15,16 @@ import com.shlok.ezer.core.action.ActionExecutor
 import com.shlok.ezer.core.action.ActionRecorder
 import com.shlok.ezer.core.action.Origin
 import com.shlok.ezer.core.action.execution
-import com.shlok.ezer.core.cap.web.cdp.CdpDiscovery
-import com.shlok.ezer.core.cap.web.cdp.CdpSession
-import com.shlok.ezer.core.cap.web.cdp.CdpStream
-import com.shlok.ezer.core.cap.web.cdp.CdpTransport
-import com.shlok.ezer.core.cap.web.cdp.evaluate
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.web.cdp.CdpDiscovery
+import com.shlok.ezer.core.engine.web.cdp.CdpSession
+import com.shlok.ezer.core.engine.web.cdp.CdpStream
+import com.shlok.ezer.core.engine.web.cdp.CdpTransport
+import com.shlok.ezer.core.engine.web.cdp.evaluate
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
-import com.shlok.ezer.core.cap.web.SCRIPT_MAX_ACTIONS
+import com.shlok.ezer.core.engine.web.SCRIPT_MAX_ACTIONS
 import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.cap.web.cdp.WebDevtools
 import kotlinx.coroutines.Dispatchers

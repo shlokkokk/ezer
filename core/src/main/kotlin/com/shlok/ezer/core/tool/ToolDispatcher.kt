@@ -22,7 +22,7 @@ import com.shlok.ezer.core.safety.gate.SecretText
 import com.shlok.ezer.core.safety.gate.GateTarget
 import com.shlok.ezer.core.engine.run.SKIPPED_FOR_NEW_MESSAGE
 import com.shlok.ezer.core.engine.run.waitOrSteer
-import com.shlok.ezer.core.safety.verify.Evidence
+import com.shlok.ezer.core.engine.safety.verify.Evidence
 import com.shlok.ezer.core.screen.vision.ImageOps
 import com.shlok.ezer.core.screen.vision.ModelImage
 import com.shlok.ezer.core.screen.vision.VisionService

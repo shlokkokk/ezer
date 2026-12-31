@@ -9,7 +9,7 @@ import com.shlok.ezer.core.engine.tool.error
 import com.shlok.ezer.core.engine.tool.worked
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.run.RunProvenance
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.safety.gate.Irreversible
 import com.shlok.ezer.core.safety.gate.Permit

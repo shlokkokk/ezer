@@ -9,10 +9,10 @@ import com.shlok.ezer.core.capability.PromptEnv
 import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.prompt.Prompts
-import com.shlok.ezer.core.safety.gate.CommandSteer
+import com.shlok.ezer.core.engine.safety.gate.CommandSteer
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
-import com.shlok.ezer.core.safety.gate.RootCommandClass
+import com.shlok.ezer.core.engine.safety.gate.RootCommandClass
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.observation.Place

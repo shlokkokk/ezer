@@ -10,7 +10,7 @@ import com.shlok.ezer.core.device.access.AppAccessPolicy
 import com.shlok.ezer.core.device.access.AppAccessState
 import com.shlok.ezer.core.screen.uistate.AppAccessScreenPort
 import com.shlok.ezer.core.tool.ToolDispatcher
-import com.shlok.ezer.core.cap.web.FakeWebPort
+import com.shlok.ezer.core.engine.web.FakeWebPort
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

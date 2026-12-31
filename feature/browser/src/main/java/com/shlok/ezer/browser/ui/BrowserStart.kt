@@ -68,7 +68,7 @@ import com.shlok.ezer.browser.SearchEngineSpec
 import com.shlok.ezer.browser.SiteFace
 import com.shlok.ezer.browser.StartPageModel
 import com.shlok.ezer.browser.Suggestion
-import com.shlok.ezer.core.cap.web.WebUrlPolicy
+import com.shlok.ezer.core.engine.web.WebUrlPolicy
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.browser
 import com.shlok.ezer.strings.design

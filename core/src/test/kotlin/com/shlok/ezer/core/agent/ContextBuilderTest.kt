@@ -239,7 +239,7 @@ class RuntimeStateHistoryTest {
     
     private fun wire(req: List<Message>) = req.joinToString("\n") { it.toString() }
 
-    private fun run(flags: SpeedFlags, vararg script: ModelReply, web: com.shlok.ezer.core.cap.web.FakeWebPort? = null): FakeModel {
+    private fun run(flags: SpeedFlags, vararg script: ModelReply, web: com.shlok.ezer.core.engine.web.FakeWebPort? = null): FakeModel {
         val m = FakeModel(*script, finish)
         runBlocking {
             AgentLoop(m, toolDispatcher(FakeScreen(), web = web), "BASE", maxSteps = 20, clock = { 0L },
@@ -280,7 +280,7 @@ class RuntimeStateHistoryTest {
     }
 
     @Test fun webSurfaceAlwaysShowsCurrentMode() {
-        val web = com.shlok.ezer.core.cap.web.FakeWebPort()
+        val web = com.shlok.ezer.core.engine.web.FakeWebPort()
         val go = tools(Part.ToolCall("n1", "web_navigate", """{"url":"https://shop.example.com/a"}"""))
         val desktop = run(SpeedFlags.OFF, go, web = web)
         assertTrue(desktop.requests[1].runtimeStates().last(), desktop.requests[1].runtimeStates().last().startsWith("Current place: website shop.example.com (desktop version)"))

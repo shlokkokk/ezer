@@ -2,8 +2,8 @@ package com.shlok.ezer.core.learn.replay
 
 import com.shlok.ezer.core.action.ActionExecutor
 import com.shlok.ezer.core.action.ActionRecorder
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
-import com.shlok.ezer.core.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.screen.map.ScreenGraph
 import com.shlok.ezer.core.screen.map.ScreenNode

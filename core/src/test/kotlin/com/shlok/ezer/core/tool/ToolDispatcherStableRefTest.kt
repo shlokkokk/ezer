@@ -2,8 +2,8 @@ package com.shlok.ezer.core.tool
 
 import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.FakeModel
-import com.shlok.ezer.core.safety.gate.IrreversibleDetector
-import com.shlok.ezer.core.safety.gate.classify
+import com.shlok.ezer.core.engine.safety.gate.IrreversibleDetector
+import com.shlok.ezer.core.engine.safety.oldtests.classify
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
@@ -159,7 +159,7 @@ class ToolDispatcherStableRefTest {
         val s = ScriptedScreen(listOf("Place order", "Back"), listOf("New", "Place order", "Back"))
         kotlinx.coroutines.runBlocking {
             AgentLoop(m, toolDispatcher(s, stableRefs = true), "BASE", sink = sink,
-                confirmations = com.shlok.ezer.core.safety.gate.ConfirmationGate()).run("Look")
+                confirmations = com.shlok.ezer.core.engine.safety.gate.ConfirmationGate()).run("Look")
         }
         assertTrue(s.calls.isEmpty())
         val tap = events.filterIsInstance<RunEvent.ToolResult>().single { it.tool == "phone_tap" }

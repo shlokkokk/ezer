@@ -25,8 +25,8 @@ import com.shlok.ezer.cap.web.PageScript
 import com.shlok.ezer.cap.web.SiteRegistry
 import com.shlok.ezer.cap.web.WebSites
 import com.shlok.ezer.cap.web.WebTab
-import com.shlok.ezer.core.cap.web.ExternalLink
-import com.shlok.ezer.core.cap.web.WebUrlPolicy
+import com.shlok.ezer.core.engine.web.ExternalLink
+import com.shlok.ezer.core.engine.web.WebUrlPolicy
 import com.shlok.ezer.core.screen.uistate.PageDialog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException

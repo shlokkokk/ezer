@@ -41,7 +41,7 @@ internal object DetectorWords {
     /** At the start of a label of any length. */
     val LEADING: List<Pair<Regex, IrrevAction>> = listOf(
         "send|post|reply" to IrrevAction.send, "pay|donate|confirm payment|complete payment|make payment" to IrrevAction.pay, "delete|remove|clear all" to IrrevAction.delete, "place order|buy now|checkout|complete order|confirm order|complete purchase" to IrrevAction.order,
-    ).map { (words, action) -> Regex("^[^\\p{L}\\p{N}\"'“‘(]*(?:${words.replace(" ", "\\s+")})(?!\\p{L})", RegexOption.IGNORE_CASE) to action }
+    ).map { (words, action) -> Regex("^[^\\p{L}\\p{N}\"'“‘(]*(?:" + words.replace(" ", "\\s+") + ")(?!\\p{L})", RegexOption.IGNORE_CASE) to action }
 
     // Whole labels, written without spaces and marks.
     val SUBMIT = words("submit|submitnow|confirmsubmit|confirmandsubmit")

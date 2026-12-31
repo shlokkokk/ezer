@@ -1,12 +1,12 @@
 package com.shlok.ezer.core.tool
 
 import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.cap.web.DownloadInfo
-import com.shlok.ezer.core.cap.web.FakeWebPort
-import com.shlok.ezer.core.cap.web.NavResult
-import com.shlok.ezer.core.cap.web.WebPort
-import com.shlok.ezer.core.safety.gate.IrreversibleDetector
-import com.shlok.ezer.core.safety.gate.classify
+import com.shlok.ezer.core.engine.web.DownloadInfo
+import com.shlok.ezer.core.engine.web.FakeWebPort
+import com.shlok.ezer.core.engine.web.NavResult
+import com.shlok.ezer.core.engine.web.WebPort
+import com.shlok.ezer.core.engine.safety.gate.IrreversibleDetector
+import com.shlok.ezer.core.engine.safety.oldtests.classify
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.screen.uistate.ScreenPort
@@ -110,7 +110,7 @@ class RealTaskFailuresTest {
     
     @Test fun misaimedCallsDoNotMoveTheRememberedScreen() = runTest {
         val d = toolDispatcher(FakeScreen(), web = FakeWebPort())
-        val ex = com.shlok.ezer.core.action.ActionExecutor(d, com.shlok.ezer.core.safety.guard.OperationGuards(), null, gate = {},
+        val ex = com.shlok.ezer.core.action.ActionExecutor(d, com.shlok.ezer.core.engine.safety.guard.OperationGuards(), null, gate = {},
             recorder = com.shlok.ezer.core.action.ActionRecorder(com.shlok.ezer.core.run.record.RunSink.NONE))
         d.execute(call("web_navigate", """{"url":"https://shop.example.com/"}"""))
         val webSid = d.execute(call("web_observe")).content.s("snapshotId")

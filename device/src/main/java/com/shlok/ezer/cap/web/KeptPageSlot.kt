@@ -1,7 +1,7 @@
 package com.shlok.ezer.cap.web
 
-import com.shlok.ezer.core.cap.web.KEEP_OPEN_HOURS
-import com.shlok.ezer.core.cap.web.KeptPageClose
+import com.shlok.ezer.core.engine.web.KEEP_OPEN_HOURS
+import com.shlok.ezer.core.engine.web.KeptPageClose
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

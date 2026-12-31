@@ -22,11 +22,11 @@ import com.shlok.ezer.core.testing.label
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.ScriptWebPort
 import com.shlok.ezer.core.tool.ToolDispatcher
-import com.shlok.ezer.core.safety.verify.Verifier
+import com.shlok.ezer.core.engine.safety.verify.Verifier
 import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.core.cap.web.FakeWebPort
-import com.shlok.ezer.core.cap.web.PageText
-import com.shlok.ezer.core.cap.web.ScriptRun
+import com.shlok.ezer.core.engine.web.FakeWebPort
+import com.shlok.ezer.core.engine.web.PageText
+import com.shlok.ezer.core.engine.web.ScriptRun
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.advanceUntilIdle

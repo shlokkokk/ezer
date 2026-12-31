@@ -2,13 +2,13 @@ package com.shlok.ezer.cap.web
 
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
-import com.shlok.ezer.core.cap.web.DownloadInfo
-import com.shlok.ezer.core.cap.web.EvalJs
-import com.shlok.ezer.core.cap.web.NavResult
-import com.shlok.ezer.core.cap.web.PageText
-import com.shlok.ezer.core.cap.web.TabInfo
-import com.shlok.ezer.core.cap.web.WebPort
-import com.shlok.ezer.core.cap.web.WebTabCrashed
+import com.shlok.ezer.core.engine.web.DownloadInfo
+import com.shlok.ezer.core.engine.web.EvalJs
+import com.shlok.ezer.core.engine.web.NavResult
+import com.shlok.ezer.core.engine.web.PageText
+import com.shlok.ezer.core.engine.web.TabInfo
+import com.shlok.ezer.core.engine.web.WebPort
+import com.shlok.ezer.core.engine.web.WebTabCrashed
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
@@ -94,7 +94,7 @@ class LazyWebPortTest {
     @Test
     fun interactionsWaitForTheFirstNavigation() = runTest {
         val combo = com.shlok.ezer.core.screen.uistate.CdpKeys.parseCombo("Escape")!!
-        val at = com.shlok.ezer.core.cap.web.WebPoint.Xy(1, 1)
+        val at = com.shlok.ezer.core.engine.web.WebPoint.Xy(1, 1)
         assertEquals("no_tab_open", (lazy.hover(at) as ActionResult.Failed).reason)
         assertEquals("no_tab_open", (lazy.pressCombo(combo) as ActionResult.Failed).reason)
         assertEquals(0, made)

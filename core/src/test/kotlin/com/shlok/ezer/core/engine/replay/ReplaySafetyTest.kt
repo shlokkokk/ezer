@@ -8,7 +8,7 @@ import com.shlok.ezer.core.learn.replay.Selector as EventSelector
 import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
-import com.shlok.ezer.core.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
@@ -303,7 +303,7 @@ class ReplaySafetyTest {
         val screen = StaticScreen(ScreenSnapshot("s1", "com.example.app", listOf(dup1, dup2), 100, 100))
         val tools = toolDispatcher(screen)
         val sink = object : RunSink { override fun event(event: RunEvent) {} }
-        val exec = ActionExecutor(tools, OperationGuards(), com.shlok.ezer.core.safety.gate.ConfirmationGate(), {}, ActionRecorder(sink) { "1" })
+        val exec = ActionExecutor(tools, OperationGuards(), com.shlok.ezer.core.engine.safety.gate.ConfirmationGate(), {}, ActionRecorder(sink) { "1" })
 
         val ambiguousStep = RouteStep(
             tool = "phone_tap",
@@ -333,7 +333,7 @@ class ReplaySafetyTest {
         val openLinkName = tools.index.nameOf(Verb.OpenLink)
         assertNotNull(openLinkName)
         val sink = object : RunSink { override fun event(event: RunEvent) {} }
-        val exec = ActionExecutor(tools, OperationGuards(), com.shlok.ezer.core.safety.gate.ConfirmationGate(), {}, ActionRecorder(sink) { "1" })
+        val exec = ActionExecutor(tools, OperationGuards(), com.shlok.ezer.core.engine.safety.gate.ConfirmationGate(), {}, ActionRecorder(sink) { "1" })
 
         val step = RouteStep(
             tool = openLinkName!!,
@@ -355,7 +355,7 @@ class ReplaySafetyTest {
         val protectedScreen = StaticScreen(ScreenSnapshot("s1", "com.example.bank", listOf(btn), 100, 100, protected = true))
         val tools = toolDispatcher(protectedScreen)
         val sink = object : RunSink { override fun event(event: RunEvent) {} }
-        val exec = ActionExecutor(tools, OperationGuards(), com.shlok.ezer.core.safety.gate.ConfirmationGate(), {}, ActionRecorder(sink) { "1" })
+        val exec = ActionExecutor(tools, OperationGuards(), com.shlok.ezer.core.engine.safety.gate.ConfirmationGate(), {}, ActionRecorder(sink) { "1" })
 
         val step = RouteStep(
             tool = "phone_tap",
@@ -388,7 +388,7 @@ class ReplaySafetyTest {
         val screen = StaticScreen(ScreenSnapshot("s1", "com.example.shop", listOf(payBtn), 100, 100))
         val tools = toolDispatcher(screen)
         val sink = object : RunSink { override fun event(event: RunEvent) {} }
-        val exec = ActionExecutor(tools, OperationGuards(), com.shlok.ezer.core.safety.gate.ConfirmationGate(), {}, ActionRecorder(sink) { "1" })
+        val exec = ActionExecutor(tools, OperationGuards(), com.shlok.ezer.core.engine.safety.gate.ConfirmationGate(), {}, ActionRecorder(sink) { "1" })
 
         val step = RouteStep(
             tool = "phone_tap",

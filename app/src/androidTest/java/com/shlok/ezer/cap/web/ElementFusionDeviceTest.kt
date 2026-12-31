@@ -9,11 +9,11 @@ import android.view.WindowManager
 import android.webkit.WebView
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.webkit.WebViewAssetLoader
-import com.shlok.ezer.core.cap.web.cdp.CdpDiscovery
-import com.shlok.ezer.core.cap.web.cdp.CdpSession
-import com.shlok.ezer.core.cap.web.cdp.CdpStream
-import com.shlok.ezer.core.cap.web.cdp.CdpTransport
-import com.shlok.ezer.core.cap.web.cdp.evaluate
+import com.shlok.ezer.core.engine.web.cdp.CdpDiscovery
+import com.shlok.ezer.core.engine.web.cdp.CdpSession
+import com.shlok.ezer.core.engine.web.cdp.CdpStream
+import com.shlok.ezer.core.engine.web.cdp.CdpTransport
+import com.shlok.ezer.core.engine.web.cdp.evaluate
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement

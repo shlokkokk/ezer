@@ -188,7 +188,7 @@ class AppPacingTest {
     @Test fun fastPaceAddsNoGapBetweenSendsOrPages() {
         val fast = AppPacePlan(OperatingPace.FAST)
         assertSame(com.shlok.ezer.core.action.OutwardPacing.Off, fast.outwardPacing())
-        assertSame(com.shlok.ezer.core.cap.web.PagePacing.Off, fast.pagePacing())
+        assertSame(com.shlok.ezer.core.engine.web.PagePacing.Off, fast.pagePacing())
         val mixed = AppPacePlan(OperatingPace.FAST, mapOf("com.insta" to OperatingPace.HUMAN)).outwardPacing(Random(1))
         mixed.noteDone("com.other", 0); mixed.noteDone("example.com", 0); mixed.noteDone("com.insta", 0)
         assertEquals(0, mixed.waitBefore("com.other", 1))

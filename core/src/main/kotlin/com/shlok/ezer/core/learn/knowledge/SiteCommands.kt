@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.learn.knowledge
 
-import com.shlok.ezer.core.safety.guard.JsSource
+import com.shlok.ezer.core.engine.safety.guard.JsSource
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject

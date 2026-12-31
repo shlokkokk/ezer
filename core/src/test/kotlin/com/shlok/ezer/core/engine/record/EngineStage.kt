@@ -8,7 +8,6 @@ import com.shlok.ezer.core.agent.SystemPrompt
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.cap.mcp.McpCapability
 import com.shlok.ezer.core.cap.mcp.McpConnection
-import com.shlok.ezer.core.assembly.LegacyWebPortAdapter
 import com.shlok.ezer.core.engine.phone.PHONE_FAMILY
 import com.shlok.ezer.core.engine.phone.PhoneCapability
 import com.shlok.ezer.core.engine.screen.session.Interfaces
@@ -16,7 +15,7 @@ import com.shlok.ezer.core.engine.screen.tools.ScreenTool
 import com.shlok.ezer.core.engine.web.PagePacing
 import com.shlok.ezer.core.engine.web.WEB_FAMILY
 import com.shlok.ezer.core.engine.web.WebCapability
-import com.shlok.ezer.core.cap.web.WebPort
+import com.shlok.ezer.core.engine.web.WebPort
 import com.shlok.ezer.core.general.GeneralGroup
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
@@ -63,7 +62,7 @@ internal class EngineStage(val tape: RunTape) {
     ): ToolDispatcher {
         val capabilities = listOf(
             PhoneCapability(screen.through(tape), deepLinks = false, screenTools = ScreenTool.of(PHONE_FAMILY)),
-            WebCapability(web?.let(::LegacyWebPortAdapter), null, PagePacing.Off, screenTools = ScreenTool.of(WEB_FAMILY)),
+            WebCapability(web, null, PagePacing.Off, screenTools = ScreenTool.of(WEB_FAMILY)),
         ) + mcp.map { McpCapability(it, "mcp:${it.endpoint.serverId}") }
         val config = ToolConfig(visionEnabled = false, skills = null, recordFrames = false, vision = null, inlineScreen = tables, adaptiveVision = false,
             memory = null, profile = null, utterances = null, conversationId = "thread", imageOps = null, scheduleTrigger = schedule, childHost = childHost, runSpec = spec)

@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.general
 
 import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.cap.web.FakeWebPort
+import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.screen.observation.Untrusted
 import com.shlok.ezer.core.engine.proactive.DigestLevel

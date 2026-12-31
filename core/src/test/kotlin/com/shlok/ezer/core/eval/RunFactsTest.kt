@@ -15,7 +15,7 @@ class RunFactsTest {
         val long = (1..500).map { "Title $it" }.toTypedArray()
         val ev = listOf(screen(1, "Old"), screen(2, "A"), screen(3, "B"), screen(4, *long))
         val l = RunFacts.ledger(ev, TOOLS).all
-        assertEquals(listOf("Old", "A", "B", long.joinToString("\n").take(com.shlok.ezer.core.safety.verify.EvidenceLedger.READ_CHARS)), l.map { it.text })
+        assertEquals(listOf("Old", "A", "B", long.joinToString("\n").take(com.shlok.ezer.core.engine.safety.verify.EvidenceLedger.READ_CHARS)), l.map { it.text })
         assertEquals(listOf(1, 2, 3, 4), l.map { it.step })
         assertEquals("com.x", l.first().where)
     }

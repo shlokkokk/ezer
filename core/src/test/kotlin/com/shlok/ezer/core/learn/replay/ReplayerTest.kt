@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.learn.replay
 
 import com.shlok.ezer.core.tool.execute
-import com.shlok.ezer.core.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import com.shlok.ezer.core.action.ActionExecutor
 import com.shlok.ezer.core.action.ActionRecorder
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.safety.gate.TargetAppRestoreFailed
 import com.shlok.ezer.core.engine.knowledge.Link
 import com.shlok.ezer.core.run.record.RunEvent

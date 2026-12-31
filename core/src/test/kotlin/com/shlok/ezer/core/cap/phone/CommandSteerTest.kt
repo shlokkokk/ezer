@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.phone
 
-import com.shlok.ezer.core.safety.gate.CommandSteer
+import com.shlok.ezer.core.engine.safety.gate.CommandSteer
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.tool.Args

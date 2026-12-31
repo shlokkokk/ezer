@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.phone
 
 import com.shlok.ezer.core.prompt.Feedback
-import com.shlok.ezer.core.safety.verify.EvidenceLedger
+import com.shlok.ezer.core.engine.safety.verify.EvidenceLedger
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.uistate.ActionResult

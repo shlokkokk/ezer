@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.tool
 
 import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.safety.gate.IrreversibleDetector
+import com.shlok.ezer.core.engine.safety.gate.IrreversibleDetector
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.safety.gate.GateTarget

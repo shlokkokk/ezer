@@ -1,6 +1,6 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.agent.RetryingChatModel
 import com.shlok.ezer.diag.EzerLog
 import android.content.Context
@@ -15,7 +15,7 @@ import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.ModelRouter
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.cap.web.WEB
+import com.shlok.ezer.core.engine.web.WEB
 import com.shlok.ezer.core.engine.knowledge.ChannelFacts
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.learn.replay.RouteMatcher

@@ -4,7 +4,7 @@ import com.shlok.ezer.core.assembly.knownTools
 import com.shlok.ezer.core.assembly.legacyNames
 import com.shlok.ezer.core.assembly.recordedTools
 import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.cap.web.FakeWebPort
+import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import com.shlok.ezer.core.engine.memory.MemoryContext
 import com.shlok.ezer.core.engine.memory.MemoryItem

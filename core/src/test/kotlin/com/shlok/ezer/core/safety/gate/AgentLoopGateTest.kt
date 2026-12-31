@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.safety.gate
 
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.action.ApprovalSettings
 import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.FailKind

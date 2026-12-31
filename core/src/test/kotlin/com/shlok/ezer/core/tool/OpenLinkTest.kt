@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.tool
 
-import com.shlok.ezer.core.safety.gate.IrreversibleDetector
-import com.shlok.ezer.core.safety.gate.needsCheck
+import com.shlok.ezer.core.engine.safety.gate.IrreversibleDetector
+import com.shlok.ezer.core.engine.safety.oldtests.needsCheck
 import com.shlok.ezer.core.engine.knowledge.Link
 import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
 import com.shlok.ezer.core.engine.knowledge.Surface

@@ -5,9 +5,9 @@ import com.shlok.ezer.core.workspace.SandboxTree
 import com.shlok.ezer.core.workspace.GatedFile
 import com.shlok.ezer.core.workspace.SandboxError
 import com.shlok.ezer.core.workspace.WorkspaceFileGate
-import com.shlok.ezer.core.cap.web.DownloadAddressPolicy
-import com.shlok.ezer.core.cap.web.DownloadInfo
-import com.shlok.ezer.core.cap.web.WebUrlPolicy
+import com.shlok.ezer.core.engine.web.DownloadAddressPolicy
+import com.shlok.ezer.core.engine.web.DownloadInfo
+import com.shlok.ezer.core.engine.web.WebUrlPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart

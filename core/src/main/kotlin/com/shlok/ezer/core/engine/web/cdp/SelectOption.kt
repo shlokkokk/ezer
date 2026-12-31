@@ -13,7 +13,6 @@ import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
-import kotlin.math.roundToInt
 
 data class SelectOption(val text: String, val value: String, val disabled: Boolean)
 
@@ -43,11 +42,11 @@ object SelectMatch {
 
 /** Chooses in the drop-down list at a point. The arrow keys come first, because pages trust those most. */
 suspend fun InputTrack.selectOptionAt(x: Double, y: Double, wanted: String): SelectOutcome {
-    // Without it the browser knows no nodes.
-    query("DOM.enable")
+    // Without it some browsers know no nodes.
+    quietly("DOM.enable", JsonObject(emptyMap()))
     val hit = query(
         "DOM.getNodeForLocation",
-        buildJsonObject { put("x", x.roundToInt()); put("y", y.roundToInt()); put("includeUserAgentShadowDOM", false); put("ignorePointerEventsNone", true) },
+        buildJsonObject { put("x", x.toInt()); put("y", y.toInt()); put("includeUserAgentShadowDOM", false); put("ignorePointerEventsNone", true) },
     )
     val node = hit.whole("backendNodeId") ?: return SelectOutcome.NotASelect
     val held = ArrayList<String>()
@@ -64,7 +63,7 @@ suspend fun InputTrack.selectOptionAt(x: Double, y: Double, wanted: String): Sel
 private suspend fun InputTrack.choose(box: String, wanted: String): SelectOutcome {
     val state = call(box, STATE).obj("value") ?: return SelectOutcome.NotASelect
     if (state.flag("disabled")) return SelectOutcome.Disabled
-    val options = state.list("options").filterIsInstance<JsonObject>().map { SelectOption(it.text("text").orEmpty(), it.text("value").orEmpty(), it.flag("disabled")) }
+    val options = state.list("options").filterIsInstance<JsonObject>().map { SelectOption(it.text("text").orEmpty().trim(), it.text("value").orEmpty(), it.flag("disabled")) }
     val goal = SelectMatch.indexOf(options, wanted) ?: return SelectOutcome.NoSuchOption(options.map { it.text })
     val text = options[goal].text
     if (options[goal].disabled) return SelectOutcome.OptionDisabled(text)

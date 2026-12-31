@@ -5,8 +5,8 @@ import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.FakeModel
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
-import com.shlok.ezer.core.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role

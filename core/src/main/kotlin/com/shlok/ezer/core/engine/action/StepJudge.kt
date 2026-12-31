@@ -9,7 +9,7 @@ import com.shlok.ezer.core.engine.tool.textAt
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.safety.gate.Irreversible
-import com.shlok.ezer.core.safety.gate.IrreversibleDetector
+import com.shlok.ezer.core.engine.safety.gate.IrreversibleDetector
 import com.shlok.ezer.core.screen.uistate.PageDialog
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.tool.Risk as ToolRisk

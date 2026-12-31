@@ -2,7 +2,7 @@ package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.core.cap.web.FakeWebPort
+import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.miniapp.PageValues
 import com.shlok.ezer.core.tool.FakeScreen
 import org.junit.Assert.assertEquals

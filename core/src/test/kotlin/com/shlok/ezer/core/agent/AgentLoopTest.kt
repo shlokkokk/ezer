@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.engine.model.TokenEstimate
-import com.shlok.ezer.core.safety.guard.DIAGNOSTIC_VERBS
+import com.shlok.ezer.core.engine.safety.guard.DIAGNOSTIC_VERBS
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel

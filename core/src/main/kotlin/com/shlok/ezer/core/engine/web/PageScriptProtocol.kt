@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.web
 
-import com.shlok.ezer.core.safety.guard.JsSource
+import com.shlok.ezer.core.engine.safety.guard.JsSource
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject

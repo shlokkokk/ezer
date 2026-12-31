@@ -4,8 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import com.shlok.ezer.core.cap.web.ExternalLink
-import com.shlok.ezer.core.cap.web.WebUrlPolicy
+import com.shlok.ezer.core.engine.web.ExternalLink
+import com.shlok.ezer.core.engine.web.WebUrlPolicy
 
 internal object AppLinks {
     

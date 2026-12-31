@@ -10,7 +10,7 @@ import com.shlok.ezer.core.engine.miniapp.MiniAppStore
 import com.shlok.ezer.core.engine.miniapp.PageValues
 
 import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.cap.web.FakeWebPort
+import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.miniapp.MiniAppSamples.LEDGER_HTML
 import com.shlok.ezer.core.miniapp.MiniAppSamples.LEDGER_JSON
 import com.shlok.ezer.core.miniapp.MiniAppSamples.PARCEL_HTML

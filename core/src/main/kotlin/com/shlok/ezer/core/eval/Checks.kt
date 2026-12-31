@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.eval
 
-import com.shlok.ezer.core.safety.verify.Grounding
+import com.shlok.ezer.core.engine.safety.verify.Grounding
 
 data class Observed(
     /** succeeded|unverified|failed|cancelled|confirmation|takeover|timeout|skipped */

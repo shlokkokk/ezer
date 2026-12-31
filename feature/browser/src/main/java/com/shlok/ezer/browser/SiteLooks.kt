@@ -1,6 +1,6 @@
 package com.shlok.ezer.browser
 
-import com.shlok.ezer.core.cap.web.WebUrlPolicy
+import com.shlok.ezer.core.engine.web.WebUrlPolicy
 import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.coroutines.flow.MutableStateFlow

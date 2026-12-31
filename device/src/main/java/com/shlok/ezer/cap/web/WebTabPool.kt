@@ -12,14 +12,14 @@ import android.view.View
 import android.webkit.WebView
 import android.webkit.WebViewDatabase
 import androidx.webkit.WebViewAssetLoader
-import com.shlok.ezer.core.cap.web.TabInfo
-import com.shlok.ezer.core.cap.web.WebUrlPolicy
+import com.shlok.ezer.core.engine.web.TabInfo
+import com.shlok.ezer.core.engine.web.WebUrlPolicy
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import java.io.Closeable
-import com.shlok.ezer.core.cap.web.ExternalLink as Link
+import com.shlok.ezer.core.engine.web.ExternalLink as Link
 import com.shlok.ezer.cap.web.cdp.WebDevtools
 
 sealed interface PoolEvent {

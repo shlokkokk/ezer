@@ -5,7 +5,7 @@ import com.shlok.ezer.core.agent.FakeModel
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.screen.observation.Place
-import com.shlok.ezer.core.safety.verify.EvidenceLedger
+import com.shlok.ezer.core.engine.safety.verify.EvidenceLedger
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.Usage
 import com.shlok.ezer.core.screen.uistate.ActionResult

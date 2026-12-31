@@ -4,9 +4,9 @@ import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.action.ActionRisk
 import com.shlok.ezer.core.action.Risk as ApprovalRisk
 import com.shlok.ezer.core.prompt.Feedback
-import com.shlok.ezer.core.safety.gate.CommandSteer
+import com.shlok.ezer.core.engine.safety.gate.CommandSteer
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
-import com.shlok.ezer.core.safety.gate.RootCommandClass
+import com.shlok.ezer.core.engine.safety.gate.RootCommandClass
 import com.shlok.ezer.core.screen.observation.Untrusted
 import com.shlok.ezer.core.engine.screen.session.screen
 import com.shlok.ezer.core.tool.Args

@@ -5,7 +5,7 @@ import com.shlok.ezer.core.safety.guard.GuardCode
 import com.shlok.ezer.core.safety.guard.GuardVerdict
 import com.shlok.ezer.core.safety.guard.OffScreenGuard
 import com.shlok.ezer.core.safety.guard.Severity
-import com.shlok.ezer.core.safety.guard.actionSignature
+import com.shlok.ezer.core.engine.safety.guard.actionSignature
 import com.shlok.ezer.core.tool.fail
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive

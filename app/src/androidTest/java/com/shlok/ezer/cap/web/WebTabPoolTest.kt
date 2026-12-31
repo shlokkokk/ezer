@@ -8,7 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.webkit.WebViewAssetLoader
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport
-import com.shlok.ezer.core.cap.web.PageRead
+import com.shlok.ezer.core.engine.web.PageRead
 import com.shlok.ezer.core.engine.run.ResourceScope
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import kotlinx.coroutines.CoroutineScope

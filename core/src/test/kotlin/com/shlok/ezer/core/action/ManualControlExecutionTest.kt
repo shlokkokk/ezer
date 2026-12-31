@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.action
 
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.engine.run.ManualControl
 import com.shlok.ezer.core.tool.FakeScreen
@@ -26,7 +26,7 @@ class ManualControlExecutionTest {
             nextStep.await()
             bridge.call("snapshot", kotlinx.serialization.json.JsonObject(emptyMap()))
             continued = true
-            com.shlok.ezer.core.cap.web.ScriptRun.Done(null)
+            com.shlok.ezer.core.engine.web.ScriptRun.Done(null)
         }
         val control = ManualControl()
         val tools = toolDispatcher(FakeScreen(), web = web).also { it.manualControl = control }

@@ -21,8 +21,10 @@ import java.util.concurrent.atomic.AtomicReference
 
 suspend fun InputTrack.viewportCssWidth(): Double {
     val metrics = query("Page.getLayoutMetrics")
-    return metrics.obj("cssVisualViewport")?.number("clientWidth") ?: metrics.obj("cssLayoutViewport")?.number("clientWidth") ?: error("no viewport size")
+    return metrics.obj("cssVisualViewport")?.width() ?: metrics.obj("cssLayoutViewport")?.width() ?: throw CdpException(0, "no viewport size", "Page.getLayoutMetrics")
 }
+
+private fun JsonObject.width() = number("clientWidth")?.takeIf { it > 0 }
 
 suspend fun InputTrack.mouseMove(x: Double, y: Double) {
     val path = pacing.path(session.pointer ?: pacing.origin(x, y), x to y)
@@ -57,11 +59,12 @@ suspend fun InputTrack.mouseWheel(x: Double, y: Double, deltaY: Double) {
     wheelInPlace(x, y, deltaY)
 }
 
-/** Without moving the mouse there first, which would open or close what reacts to hovering. */
+/** Where the mouse is already. To move it first would open or close what reacts to hovering. The point only counts for a mouse that has not moved yet. */
 suspend fun InputTrack.wheelInPlace(x: Double, y: Double, deltaY: Double) {
+    val (atX, atY) = session.pointer ?: (x to y)
     pacing.notches(deltaY).forEachIndexed { i, notch ->
         if (i > 0) pause(pacing.wheelGap())
-        wheel(x, y, notch)
+        wheel(atX, atY, notch)
     }
 }
 
@@ -77,6 +80,7 @@ suspend fun InputTrack.mouseDrag(fromX: Double, fromY: Double, toX: Double, toY:
         mouseMove(fromX, fromY)
         pause(pacing.dwell())
         mouse(InputTrack.PRESSED, fromX, fromY, "left", 1, 1)
+        pause(pacing.press())
         for (i in 1..steps.coerceAtLeast(1)) {
             pause(stepDelayMs)
             if (taken.get() != null) break
@@ -104,10 +108,12 @@ suspend fun InputTrack.pressCombo(combo: KeyCombo) {
         pause(pacing.modifierGap())
     }
     val text = combo.text
+    // With Shift a key has another name: "A", not "a".
+    val pressed = if (text != null && text != combo.key.text) combo.key.copy(key = text) else combo.key
     // Only a key with text writes something.
-    key(if (text == null) "rawKeyDown" else "keyDown", combo.key, bits, text)
+    key(if (text == null) "rawKeyDown" else "keyDown", pressed, bits, text)
     pause(pacing.keyHold())
-    key(InputTrack.KEY_UP, combo.key, bits, null)
+    key(InputTrack.KEY_UP, pressed, bits, null)
     for (m in combo.modifiers.asReversed()) {
         pause(pacing.modifierGap())
         bits = bits and m.bit.inv()

@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.safety.guard.DIAGNOSTIC_VERBS
+import com.shlok.ezer.core.engine.safety.guard.DIAGNOSTIC_VERBS
 import com.shlok.ezer.core.screen.observation.Place
 import com.shlok.ezer.core.screen.observation.PlaceKind
 import com.shlok.ezer.core.prompt.Feedback

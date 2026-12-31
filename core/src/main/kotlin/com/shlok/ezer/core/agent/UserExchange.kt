@@ -2,7 +2,7 @@ package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.action.ConfirmChoice
 import com.shlok.ezer.core.action.Refusals
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.safety.gate.DeclareResult
 import com.shlok.ezer.core.safety.gate.TargetAppRestoreFailed
 import com.shlok.ezer.core.general.RequestConfirmation

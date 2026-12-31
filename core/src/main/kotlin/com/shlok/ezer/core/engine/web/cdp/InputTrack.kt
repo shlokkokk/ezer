@@ -117,7 +117,7 @@ class InputTrack internal constructor(internal val session: CdpSession, private 
     private fun keyParams(type: String, key: CdpKey, modifiers: Int, text: String?) = buildJsonObject {
         put("type", type)
         if (modifiers != 0) put("modifiers", modifiers)
-        put("key", if (text != null && text.length == 1 && text[0].isLetter()) text else key.key)
+        put("key", key.key)
         put("code", key.code); put("windowsVirtualKeyCode", key.keyCode); put("nativeVirtualKeyCode", key.keyCode)
         if (text != null) { put("text", text); put("unmodifiedText", text) }
     }

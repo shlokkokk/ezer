@@ -3,9 +3,9 @@ package com.shlok.ezer.core.model
 import com.shlok.ezer.core.agent.FakeModel
 import com.shlok.ezer.core.model.ModelJson.field
 import com.shlok.ezer.core.safety.verify.Criteria
-import com.shlok.ezer.core.safety.verify.Evidence
+import com.shlok.ezer.core.engine.safety.verify.Evidence
 import com.shlok.ezer.core.safety.verify.Verdict
-import com.shlok.ezer.core.safety.verify.Verifier
+import com.shlok.ezer.core.engine.safety.verify.Verifier
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
@@ -40,7 +40,7 @@ class ModelJsonTest {
 
     @Test fun verifierRetriesOnceAskingForJsonOnly() = runTest {
         val criteria = Criteria(listOf("Battery"), "read", fallback = false)
-        val ev = Evidence(com.shlok.ezer.core.safety.verify.freshOf("Current app: Settings\nBattery 86%"), null, com.shlok.ezer.core.safety.verify.EvidenceLedger(), emptyList(), protected = false)
+        val ev = Evidence(com.shlok.ezer.core.safety.verify.freshOf("Current app: Settings\nBattery 86%"), null, com.shlok.ezer.core.engine.safety.verify.EvidenceLedger(), emptyList(), protected = false)
         fun reply(s: String) = ModelReply(listOf(Part.Text(s)), StopReason.EndTurn, null)
         val m = FakeModel(reply("I think it passed."), reply(verdict))
         val v = Verifier(m, null).verify("Check the battery", criteria, "Battery 86%\nBasis: \"Battery 86%\"", ev)

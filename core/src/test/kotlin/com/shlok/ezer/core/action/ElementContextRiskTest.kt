@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.action
 
-import com.shlok.ezer.core.safety.gate.IrreversibleDetector
-import com.shlok.ezer.core.safety.gate.classify
+import com.shlok.ezer.core.engine.safety.gate.IrreversibleDetector
+import com.shlok.ezer.core.engine.safety.oldtests.classify
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement

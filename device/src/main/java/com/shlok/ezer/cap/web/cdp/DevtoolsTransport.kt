@@ -5,8 +5,8 @@ import android.net.LocalSocketAddress
 import android.os.ParcelFileDescriptor
 import android.system.Os
 import android.system.OsConstants
-import com.shlok.ezer.core.cap.web.cdp.CdpStream
-import com.shlok.ezer.core.cap.web.cdp.CdpTransport
+import com.shlok.ezer.core.engine.web.cdp.CdpStream
+import com.shlok.ezer.core.engine.web.cdp.CdpTransport
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException

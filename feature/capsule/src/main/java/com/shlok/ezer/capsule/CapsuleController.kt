@@ -21,7 +21,7 @@ import androidx.compose.runtime.snapshotFlow
 import android.graphics.Rect
 import com.shlok.ezer.record.RunRecordStore
 import com.shlok.ezer.cap.web.KeptPage
-import com.shlok.ezer.core.cap.web.KeptPageClose
+import com.shlok.ezer.core.engine.web.KeptPageClose
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.CurrentChat
 import kotlinx.coroutines.withContext

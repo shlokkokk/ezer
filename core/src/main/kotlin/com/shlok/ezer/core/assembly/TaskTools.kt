@@ -13,15 +13,15 @@ import com.shlok.ezer.core.sandbox.SandboxPort
 import com.shlok.ezer.core.cap.devicefiles.DEVICE_FILES
 import com.shlok.ezer.core.cap.devicefiles.DeviceFilesCapability
 import com.shlok.ezer.core.cap.devicefiles.DeviceFilesGroup
-import com.shlok.ezer.core.cap.web.WEB
-import com.shlok.ezer.core.cap.web.WebCapability
-import com.shlok.ezer.core.cap.web.WebGroup
-import com.shlok.ezer.core.cap.web.WebPort
+import com.shlok.ezer.core.engine.web.WEB
+import com.shlok.ezer.core.engine.web.WEB_FAMILY
+import com.shlok.ezer.core.engine.web.WebCapability
+import com.shlok.ezer.core.engine.web.WebPort
 import com.shlok.ezer.core.safety.gate.SecretText
 import com.shlok.ezer.core.screen.uistate.CoveredScreenPort
 import com.shlok.ezer.core.screen.vision.ModelImage
 import com.shlok.ezer.core.screen.uistate.IdleScroll
-import com.shlok.ezer.core.cap.web.PagePacing
+import com.shlok.ezer.core.engine.web.PagePacing
 import com.shlok.ezer.core.screen.uistate.PlacePace
 import com.shlok.ezer.core.engine.mcpclient.McpConnection
 import com.shlok.ezer.core.tool.PluginCapability
@@ -235,20 +235,14 @@ fun toolDispatcher(
             )
         },
         object : CapabilityProvider {
-            override val id = com.shlok.ezer.core.engine.web.WEB
-            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.web.WebCapability(
-                web?.let(::LegacyWebPortAdapter),
+            override val id = WEB
+            override fun open(spec: RunSpec) = WebCapability(
+                web,
                 workspacePath,
-                pacing = webPacing().let { p ->
-                    fun com.shlok.ezer.core.cap.web.PagePacing.Limits.engine() = com.shlok.ezer.core.engine.web.PagePacing.Limits(
-                        firstDwellMs, perPageMs.first..perPageMs.second, maxDwellMs, windowMs, pageCap,
-                    )
-                    if (!p.paced) com.shlok.ezer.core.engine.web.PagePacing.Off
-                    else com.shlok.ezer.core.engine.web.PagePacing.human(limits = p.limits.engine(), careful = p.careful.engine())
-                },
+                pacing = webPacing(),
                 pace = webPlacePace,
                 idle = webIdleScroll(),
-                screenTools = com.shlok.ezer.core.engine.screen.tools.ScreenTool.of(com.shlok.ezer.core.engine.web.WEB_FAMILY),
+                screenTools = com.shlok.ezer.core.engine.screen.tools.ScreenTool.of(WEB_FAMILY),
             )
         },
         object : CapabilityProvider {
@@ -397,7 +391,7 @@ fun legacyNames(): LegacyNames =
 fun recordedTools(): ToolIndex = legacyNames().let { legacy -> ToolIndex(allTools()) { legacy.resolve(it) } }
 
 internal fun allTools(): List<AgentTool> =
-    GeneralGroup.tools + (com.shlok.ezer.core.engine.screen.tools.ScreenTool.of(com.shlok.ezer.core.engine.phone.PHONE_FAMILY) + com.shlok.ezer.core.engine.phone.PhoneGroup.tools) + (com.shlok.ezer.core.engine.screen.tools.ScreenTool.of(com.shlok.ezer.core.engine.web.WEB_FAMILY) + com.shlok.ezer.core.engine.web.WEB_ONLY_TOOLS) + com.shlok.ezer.core.engine.sandbox.SandboxTools.all + com.shlok.ezer.core.engine.media.AudioGroup.tools + com.shlok.ezer.core.engine.media.TranscribeGroup.tools + com.shlok.ezer.core.engine.media.ImageGroup.tools + com.shlok.ezer.core.engine.media.VideoGroup.tools + com.shlok.ezer.core.engine.miniapp.MiniAppGroup.tools + com.shlok.ezer.core.engine.root.RootGroup.tools + com.shlok.ezer.core.calls.callAgentTools + com.shlok.ezer.core.engine.phonedata.PhoneDataGroup.tools + com.shlok.ezer.core.cap.appactions.AppActionsGroup.tools + CopyMediaToWorkspace + com.shlok.ezer.core.engine.media.DeviceFilesGroup.tools + com.shlok.ezer.core.engine.channels.channelOwnerAgentTools
+    GeneralGroup.tools + (com.shlok.ezer.core.engine.screen.tools.ScreenTool.of(com.shlok.ezer.core.engine.phone.PHONE_FAMILY) + com.shlok.ezer.core.engine.phone.PhoneGroup.tools) + (com.shlok.ezer.core.engine.screen.tools.ScreenTool.of(WEB_FAMILY) + com.shlok.ezer.core.engine.web.WEB_ONLY_TOOLS) + com.shlok.ezer.core.engine.sandbox.SandboxTools.all + com.shlok.ezer.core.engine.media.AudioGroup.tools + com.shlok.ezer.core.engine.media.TranscribeGroup.tools + com.shlok.ezer.core.engine.media.ImageGroup.tools + com.shlok.ezer.core.engine.media.VideoGroup.tools + com.shlok.ezer.core.engine.miniapp.MiniAppGroup.tools + com.shlok.ezer.core.engine.root.RootGroup.tools + com.shlok.ezer.core.calls.callAgentTools + com.shlok.ezer.core.engine.phonedata.PhoneDataGroup.tools + com.shlok.ezer.core.cap.appactions.AppActionsGroup.tools + CopyMediaToWorkspace + com.shlok.ezer.core.engine.media.DeviceFilesGroup.tools + com.shlok.ezer.core.engine.channels.channelOwnerAgentTools
 
 fun knownTools(): ToolIndex = ToolIndex(allTools())
 

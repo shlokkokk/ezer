@@ -11,7 +11,7 @@ internal object CommandSteer {
 
     private const val START = "(?:^|[;&|(\\s/])"
     private const val SOURCES = "touchscreen|touchpad|keyboard|mouse|stylus|trackball|dpad|gamepad|joystick|rotaryencoder|touchnavigation"
-    private val INPUT = Regex("${START}input\\s+(?:(?:$SOURCES)\\s+)?(?:-d\\s+(\\S+)\\s+)?([a-z]+)")
+    private val INPUT = Regex(START + "input\\s+(?:(?:$SOURCES)\\s+)?(?:-d\\s+(\\S+)\\s+)?([a-z]+)")
     private val LAUNCH = Regex("$START(?:am\\s+start(?:-activity)?\\b|cmd\\s+activity\\s+start(?:-activity)?\\b|monkey\\s+(?:.*\\s)?-p\\s)")
     private val RESET = Regex("$START(?:pm|cmd\\s+package)\\s+(?:--?\\S+\\s+(?:\\d+\\s+)?)*(?:uninstall|clear)\\b")
     private val APP_ACTION = Regex("\\bapp_function\\s+(?:execute-app-function|set-enabled)\\b")

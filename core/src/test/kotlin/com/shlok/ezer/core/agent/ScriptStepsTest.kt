@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.tool.execute
-import com.shlok.ezer.core.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import com.shlok.ezer.core.safety.guard.GuardVerdict
 import com.shlok.ezer.core.action.ActionExecutor
 import com.shlok.ezer.core.action.ActionOutcome
@@ -18,8 +18,8 @@ import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.ScriptWebPort
 import com.shlok.ezer.core.tool.ToolDispatcher
-import com.shlok.ezer.core.cap.web.FakeWebPort
-import com.shlok.ezer.core.cap.web.ScriptRun
+import com.shlok.ezer.core.engine.web.FakeWebPort
+import com.shlok.ezer.core.engine.web.ScriptRun
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -62,7 +62,7 @@ class ScriptStepsTest {
     }
 
     private fun steps(d: ToolDispatcher, guards: OperationGuards = OperationGuards()) =
-        Steps(ActionExecutor(d, guards, com.shlok.ezer.core.safety.gate.ConfirmationGate(), gate = { gates++ }, recorder = ActionRecorder(sink)), step = 4)
+        Steps(ActionExecutor(d, guards, com.shlok.ezer.core.engine.safety.gate.ConfirmationGate(), gate = { gates++ }, recorder = ActionRecorder(sink)), step = 4)
 
     @Test fun ordinaryActionRunsAndIsRecordedAsScriptStep() = runTest {
         val web = shop()
@@ -96,7 +96,7 @@ class ScriptStepsTest {
 
     @Test fun startedActionFinishesAndIsRecordedEvenIfCancelled() = runTest {
         val web = shop()
-        val slow = object : com.shlok.ezer.core.cap.web.WebPort by web {
+        val slow = object : com.shlok.ezer.core.engine.web.WebPort by web {
             override suspend fun tapRef(ref: String, snapshotId: String): com.shlok.ezer.core.screen.uistate.ActionResult {
                 kotlinx.coroutines.delay(5_000); return web.tapRef(ref, snapshotId)
             }

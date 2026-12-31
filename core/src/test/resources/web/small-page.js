@@ -43,6 +43,7 @@ const page = () => {
       get innerHTML() { return this.at.kids.map((k) => (k.nodeType === 3 ? k.data : k.outerHTML)).join(''); }
       set innerHTML(h) { count(); }
       get innerText() { return this.textContent; }
+      get attributes() { return Object.entries(this.at.attrs).map(([name, value]) => ({ name, value })); }
       getAttribute(n) { return this.at.attrs[n] ?? null; }
       setAttribute(n, v) { count(); this.at.attrs[n] = v; }
       closest() { return null; }
@@ -91,7 +92,8 @@ const page = () => {
     const { G, changes } = page();
     if (name.startsWith('unmasked')) vm.runInContext('fromPage()', G);
     G.code = code;
-    const answer = await vm.runInContext('__ezerReadRun(code, { n: 3 }, { resultChars: 300, sleepMs: 200 })', G);
+    const ask = typeof code === 'string' ? '__ezerReadRun(code, { n: 3 }, { resultChars: 300, sleepMs: 200 })' : '__ezerRead(' + JSON.stringify(code) + ')';
+    const answer = await vm.runInContext(ask, G);
     answers[name] = { ...answer, changes: changes() };
   }
   console.log(JSON.stringify(answers));

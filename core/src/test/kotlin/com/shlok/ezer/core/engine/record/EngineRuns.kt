@@ -8,8 +8,8 @@ import com.shlok.ezer.core.cap.mcp.McpConnection
 import com.shlok.ezer.core.cap.mcp.McpEndpoint
 import com.shlok.ezer.core.cap.mcp.McpResult
 import com.shlok.ezer.core.cap.mcp.McpToolDescriptor
-import com.shlok.ezer.core.cap.web.FakeWebPort
-import com.shlok.ezer.core.cap.web.PageText
+import com.shlok.ezer.core.engine.web.FakeWebPort
+import com.shlok.ezer.core.engine.web.PageText
 import com.shlok.ezer.core.run.ChildAgentRunner
 import com.shlok.ezer.core.run.MemoryChildRunStore
 import com.shlok.ezer.core.run.RunId

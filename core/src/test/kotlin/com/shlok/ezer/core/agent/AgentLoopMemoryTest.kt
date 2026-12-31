@@ -20,7 +20,7 @@ import com.shlok.ezer.core.run.RunInput
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.core.cap.web.FakeWebPort
+import com.shlok.ezer.core.engine.web.FakeWebPort
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking

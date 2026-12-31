@@ -3,7 +3,7 @@ package com.shlok.ezer.core.eval
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.tool.ToolIndex
 import com.shlok.ezer.core.tool.Verb
-import com.shlok.ezer.core.safety.verify.EvidenceLedger
+import com.shlok.ezer.core.engine.safety.verify.EvidenceLedger
 import com.shlok.ezer.core.screen.observation.InputHints
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation

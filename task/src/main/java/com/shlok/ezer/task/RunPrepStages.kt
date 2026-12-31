@@ -29,7 +29,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.shlok.ezer.core.assembly.legacyNames
-import com.shlok.ezer.core.cap.web.WEB
+import com.shlok.ezer.core.engine.web.WEB
 import com.shlok.ezer.task.TaskRun.Companion.WEB_FRAME_MS
 import com.shlok.ezer.task.TaskRun.Companion.TAG
 

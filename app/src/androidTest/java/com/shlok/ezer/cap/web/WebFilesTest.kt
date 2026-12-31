@@ -6,7 +6,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.webkit.WebViewAssetLoader
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport
 import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.cap.web.DownloadInfo
+import com.shlok.ezer.core.engine.web.DownloadInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine

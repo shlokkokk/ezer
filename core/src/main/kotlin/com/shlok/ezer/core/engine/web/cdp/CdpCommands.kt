@@ -20,6 +20,13 @@ suspend fun CdpSession.evaluate(
     return answer["result"] as? JsonObject ?: JsonObject(emptyMap())
 }
 
+/** One raw mouse event, for what is no gesture. */
+suspend fun CdpSession.dispatchMouseEvent(type: String, x: Double, y: Double, button: String = "none", clickCount: Int = 0) {
+    send("Input.dispatchMouseEvent", buildJsonObject {
+        put("type", type); put("x", x * inputScale); put("y", y * inputScale); put("button", button); put("clickCount", clickCount)
+    })
+}
+
 /** Whether a `Page.frameNavigated` event means that the page itself is gone, and not a frame in it. */
 fun mainFrameNavigated(params: JsonObject, mainFrameId: String?): Boolean {
     val frame = params["frame"] as? JsonObject ?: return false

@@ -12,7 +12,7 @@ import com.shlok.ezer.core.eval.Checks
 import com.shlok.ezer.core.eval.PROBE_ALLOWLIST
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.cap.phone.display.AgentDisplay
-import com.shlok.ezer.core.cap.web.WebUrlPolicy
+import com.shlok.ezer.core.engine.web.WebUrlPolicy
 import com.shlok.ezer.cap.web.PageScript
 import com.shlok.ezer.cap.web.WebHost
 import com.shlok.ezer.cap.web.WebSites

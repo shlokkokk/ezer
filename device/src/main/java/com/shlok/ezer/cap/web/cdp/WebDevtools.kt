@@ -13,12 +13,12 @@ import androidx.webkit.UserAgentMetadata
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
-import com.shlok.ezer.core.cap.web.cdp.CdpDiscovery
-import com.shlok.ezer.core.cap.web.cdp.CdpSession
-import com.shlok.ezer.core.cap.web.cdp.CdpTransport
-import com.shlok.ezer.core.cap.web.cdp.evaluate
+import com.shlok.ezer.core.engine.web.cdp.CdpDiscovery
+import com.shlok.ezer.core.engine.web.cdp.CdpSession
+import com.shlok.ezer.core.engine.web.cdp.CdpTransport
+import com.shlok.ezer.core.engine.web.cdp.evaluate
 import com.shlok.ezer.core.engine.device.DevtoolsSocketHelper
-import com.shlok.ezer.core.cap.web.WebUrlPolicy
+import com.shlok.ezer.core.engine.web.WebUrlPolicy
 import android.os.ParcelFileDescriptor
 import com.shlok.ezer.cap.web.WebHost
 import com.shlok.ezer.cap.web.WebTab

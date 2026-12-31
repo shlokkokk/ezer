@@ -7,7 +7,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
-import com.shlok.ezer.core.cap.web.DownloadAddressPolicy
+import com.shlok.ezer.core.engine.web.DownloadAddressPolicy
 import com.shlok.ezer.cap.sandbox.JVM_GATE
 import okhttp3.Dns
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull

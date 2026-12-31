@@ -1,35 +1,16 @@
 package com.shlok.ezer.core.engine.web
 
-import java.nio.file.Files
-import java.util.concurrent.TimeUnit
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /** Runs read scripts on a small pretended page: they may read, but not change anything, not reach the network and not see what is in a secret field. */
 class ReadScriptTest {
-    private fun run(cases: Map<String, String>): JsonObject {
-        assumeTrue("needs node", runCatching { ProcessBuilder("node", "--version").start().waitFor() == 0 }.getOrDefault(false))
-        val dir = Files.createTempDirectory("read-script").toFile()
-        try {
-            fun file(name: String, text: String) = dir.resolve(name).apply { writeText(text) }.path
-            val command = listOf("node", file("page.js", javaClass.getResource("/web/small-page.js")!!.readText()), file("prelude.js", ReadScriptProtocol.PRELUDE), file("cases.json", JsonObject(cases.mapValues { JsonPrimitive(it.value) }).toString()))
-            val out = dir.resolve("out.txt")
-            val p = ProcessBuilder(command).redirectErrorStream(true).redirectOutput(out).start()
-            assertTrue("node did not finish", p.waitFor(60, TimeUnit.SECONDS).also { if (!it) p.destroyForcibly() })
-            assertEquals(out.readText().take(2_000), 0, p.exitValue())
-            return Json.parseToJsonElement(out.readText()).jsonObject
-        } finally {
-            dir.listFiles().orEmpty().forEach { it.delete() }
-            dir.delete()
-        }
-    }
+    private fun run(cases: Map<String, String>): JsonObject = InNode.run("small-page.js", ReadScriptProtocol.PRELUDE, cases.mapValues { JsonPrimitive(it.value) })
 
     @Test fun readsWhatIsThere() {
         val expected = mapOf(

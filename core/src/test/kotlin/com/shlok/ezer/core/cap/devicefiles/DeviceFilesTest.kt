@@ -62,7 +62,7 @@ class DeviceFilesTest {
         assertTrue("list_device_files" in names(spec(attendance = Attendance.Unattended)))
         assertFalse("list_device_files" in names(spec(RunOrigin.Mcp)))
         assertFalse("list_device_files" in names(spec(RunOrigin.Channel, groupChat = true)))
-        val child = toolDispatcher(FakeScreen(), web = com.shlok.ezer.core.cap.web.FakeWebPort(), deviceFiles = port, runSpec = spec(RunOrigin.Child))
+        val child = toolDispatcher(FakeScreen(), web = com.shlok.ezer.core.engine.web.FakeWebPort(), deviceFiles = port, runSpec = spec(RunOrigin.Child))
         assertFalse(child.definitions().any { it.name == "list_device_files" })
     }
 

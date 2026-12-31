@@ -6,7 +6,7 @@ import com.shlok.ezer.core.action.Origin
 import com.shlok.ezer.core.action.execution
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.screen.uistate.IdleScroll
-import com.shlok.ezer.core.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.tool.FakeScreen

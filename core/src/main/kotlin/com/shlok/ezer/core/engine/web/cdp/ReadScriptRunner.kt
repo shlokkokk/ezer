@@ -24,7 +24,7 @@ import kotlinx.serialization.json.put
 import kotlin.random.Random
 
 /** Runs read scripts on one page, in a world of their own that stays for as long as the page does. */
-class ReadScriptRunner(private val session: CdpSession, private val sessionId: String? = null) {
+class ReadScriptRunner(val session: CdpSession, private val sessionId: String? = null) {
     private class World(val context: Int, val frame: String, val fresh: Boolean)
 
     private val lock = Mutex()
@@ -68,7 +68,9 @@ class ReadScriptRunner(private val session: CdpSession, private val sessionId: S
     /** What the browser does while the script runs. A script that only reads causes nothing of this, so it is ended. */
     private fun judge(e: CdpEvent, world: World, outcome: CompletableDeferred<EvalJs>) {
         when (e.method) {
-            "Page.frameNavigated" -> if (mainFrameNavigated(e.params, world.frame)) { known = null; outcome.complete(GONE) }
+            "Page.frameNavigated" -> if (mainFrameNavigated(e.params, world.frame)) gone(outcome)
+            "Runtime.executionContextDestroyed" -> if (e.params.whole("executionContextId") == world.context) gone(outcome)
+            "Runtime.executionContextsCleared" -> gone(outcome)
             "Page.frameRequestedNavigation" -> if (e.params.text("frameId") == world.frame) {
                 outcome.complete(EvalJs.Failed(BLOCKED_NAVIGATION, "the page tried to go to another address while the script ran, so both were stopped; scripts may only read the page"))
             }
@@ -76,9 +78,14 @@ class ReadScriptRunner(private val session: CdpSession, private val sessionId: S
         }
     }
 
+    private fun gone(outcome: CompletableDeferred<EvalJs>) {
+        known = null
+        outcome.complete(GONE)
+    }
+
     private suspend fun ask(code: String, args: JsonObject?, world: World, timeoutMs: Long): EvalJs = try {
         val answer = evaluate(ReadScriptProtocol.run(code, args, EVAL_RESULT_MAX_CHARS), world.context, timeoutMs + STEP_TIMEOUT_MS)
-        answer.obj("exceptionDetails")?.let { EvalJs.Failed("script_error", errorText(it)) } ?: ReadScriptProtocol.result(answer.obj("result")?.obj("value"), world.fresh)
+        answer.obj("exceptionDetails")?.let { EvalJs.Failed("script_error", errorText(it).lineSequence().first()) } ?: ReadScriptProtocol.result(answer.obj("result")?.obj("value"), world.fresh)
     } catch (e: CdpException) {
         // The world went away with its page.
         known = null
@@ -102,15 +109,15 @@ class ReadScriptRunner(private val session: CdpSession, private val sessionId: S
     private fun cannotRun(why: String) = EvalJs.Failed(DEVTOOLS_UNAVAILABLE, why)
 
     private suspend fun ensureWorld(): World {
-        known?.let { if (isThere(it.context)) return World(it.context, it.frame, fresh = false) }
-        known = null
         session.send("Page.enable", sessionId = sessionId, timeoutMs = STEP_TIMEOUT_MS)
         session.send("Network.enable", sessionId = sessionId, timeoutMs = STEP_TIMEOUT_MS)
         val frame = session.send("Page.getFrameTree", sessionId = sessionId, timeoutMs = STEP_TIMEOUT_MS).obj("frameTree")?.obj("frame")?.text("id") ?: throw CdpException(0, "no main frame", "Page.getFrameTree")
+        known?.let { if (it.frame == frame && isThere(it.context)) return World(it.context, frame, fresh = false) }
+        known = null
         val world = buildJsonObject {
             put("frameId", frame); put("worldName", worldName)
-            // The browser spells it like this.
-            put("grantUniveralAccess", true)
+            // The browser spells it like this. With it a script could read other sites.
+            put("grantUniveralAccess", false)
         }
         val context = session.send("Page.createIsolatedWorld", world, sessionId, STEP_TIMEOUT_MS).whole("executionContextId") ?: throw CdpException(0, "no execution context", "Page.createIsolatedWorld")
         evaluate(ReadScriptProtocol.PRELUDE, context, STEP_TIMEOUT_MS).obj("exceptionDetails")?.let { throw CdpEvaluationException(it) }

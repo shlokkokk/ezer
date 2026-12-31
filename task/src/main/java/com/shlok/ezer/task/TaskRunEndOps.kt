@@ -23,7 +23,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.update
-import com.shlok.ezer.core.cap.web.KeptPageClose
+import com.shlok.ezer.core.engine.web.KeptPageClose
 import com.shlok.ezer.task.TaskService.Companion.openApp
 import com.shlok.ezer.task.TaskService.Companion.ACTION_CLOSE_KEPT_PAGE
 import com.shlok.ezer.task.TaskService.Companion.CHANNEL_PROGRESS

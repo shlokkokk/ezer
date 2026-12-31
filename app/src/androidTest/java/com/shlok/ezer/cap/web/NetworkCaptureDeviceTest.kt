@@ -10,14 +10,14 @@ import android.webkit.WebView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.webkit.WebViewAssetLoader
-import com.shlok.ezer.core.cap.web.cdp.CdpDiscovery
-import com.shlok.ezer.core.cap.web.cdp.CdpSession
-import com.shlok.ezer.core.cap.web.cdp.CdpStream
-import com.shlok.ezer.core.cap.web.cdp.CdpTransport
-import com.shlok.ezer.core.cap.web.cdp.evaluate
+import com.shlok.ezer.core.engine.web.cdp.CdpDiscovery
+import com.shlok.ezer.core.engine.web.cdp.CdpSession
+import com.shlok.ezer.core.engine.web.cdp.CdpStream
+import com.shlok.ezer.core.engine.web.cdp.CdpTransport
+import com.shlok.ezer.core.engine.web.cdp.evaluate
 import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.cap.web.CapturedResponse
-import com.shlok.ezer.core.cap.web.WaitKind
+import com.shlok.ezer.core.engine.web.CapturedResponse
+import com.shlok.ezer.core.engine.web.WaitKind
 import com.shlok.ezer.cap.web.cdp.NetworkTracker
 import com.shlok.ezer.cap.web.cdp.WebDevtools
 import kotlinx.coroutines.Dispatchers
@@ -146,7 +146,7 @@ class NetworkCaptureDeviceTest {
         val s = screen.snapshot()
         val r = screen.tapRef(s.elements.first { it.resourceId == "#load" }.ref, s.snapshotId) as ActionResult.Ok
         assertEquals(null, r.settled)
-        assertTrue(runCatching { screen.captures(null, null, false) }.exceptionOrNull() is com.shlok.ezer.core.cap.web.DevtoolsUnavailable)
+        assertTrue(runCatching { screen.captures(null, null, false) }.exceptionOrNull() is com.shlok.ezer.core.engine.web.DevtoolsUnavailable)
     }
 
     

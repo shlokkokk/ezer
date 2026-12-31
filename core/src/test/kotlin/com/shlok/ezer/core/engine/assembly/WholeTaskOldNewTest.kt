@@ -60,7 +60,7 @@ class WholeTaskOldNewTest {
 
     private fun task(run: RunSpec, web: Boolean, scripts: Boolean = false): ToolDispatcher = toolDispatcher(
         FakeScreen(), visionEnabled = true, runSpec = run, conversationId = "chat", utterances = said, skills = GuideCatalog.withPersonal(GuideCatalog.loadBundled(), own),
-        web = if (web) com.shlok.ezer.core.cap.web.FakeWebPort() else null, sandbox = if (scripts) sandbox() else null,
+        web = if (web) com.shlok.ezer.core.engine.web.FakeWebPort() else null, sandbox = if (scripts) sandbox() else null,
         personalSkills = own, skillFetch = SkillFetch(okhttp3.OkHttpClient()), memory = MemoryStore(stub<MemoryPersistence>(), { 1L }, { "m" }),
         profile = ProfileStore(stub<ProfileBackend>(), { 1L }, { "p" }), taskMemory = TaskMemoryStore(stub<TaskMemoryPersistence>(), { 1L }, { "t" }),
         runRecords = stub<RunRecords>(), notices = stub<NoticeSource>(), webSearch = stub<WebSearch>(), webFetch = stub<WebFetch>(),

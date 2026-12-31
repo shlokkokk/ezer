@@ -28,7 +28,7 @@ internal val webPageLabel: String get() = S.design.browserAskWeb
 @Composable
 internal fun SentPage(page: AttachedPage.Page, maxWidth: androidx.compose.ui.unit.Dp) {
     val c = EzerTheme.colors
-    val host = com.shlok.ezer.core.cap.web.WebUrlPolicy.host(page.url) ?: page.url
+    val host = com.shlok.ezer.core.engine.web.WebUrlPolicy.host(page.url) ?: page.url
     Column(
         Modifier.padding(bottom = 4.dp).widthIn(max = maxWidth).background(c.ink.copy(alpha = 0.05f), EzerShapes.Chip)
             .padding(horizontal = 10.dp, vertical = 6.dp).testTag("sent-page"),

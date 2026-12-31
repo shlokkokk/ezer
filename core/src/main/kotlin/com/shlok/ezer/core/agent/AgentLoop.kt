@@ -2,7 +2,7 @@ package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.engine.run.trace.RunTrace
-import com.shlok.ezer.core.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import com.shlok.ezer.core.safety.guard.GuardVerdict
 import com.shlok.ezer.core.screen.observation.Place
 import com.shlok.ezer.core.screen.observation.tag
@@ -21,7 +21,7 @@ import com.shlok.ezer.core.action.Presented
 import com.shlok.ezer.core.action.Refusals
 import com.shlok.ezer.core.device.access.AppAccessDenied
 import com.shlok.ezer.core.model.Author
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.engine.knowledge.AppKindLookup
 import com.shlok.ezer.core.engine.knowledge.ChannelFacts
@@ -58,7 +58,7 @@ import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.Verb
 import com.shlok.ezer.core.learn.replay.RouteMatcher
 import com.shlok.ezer.core.screen.map.ScreenMapStore
-import com.shlok.ezer.core.safety.verify.Verifier
+import com.shlok.ezer.core.engine.safety.verify.Verifier
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
