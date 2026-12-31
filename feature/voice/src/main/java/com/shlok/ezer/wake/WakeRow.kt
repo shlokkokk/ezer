@@ -45,6 +45,7 @@ import com.shlok.ezer.ui.components.EzerSheet
 import com.shlok.ezer.ui.components.EzerTextField
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
+import com.shlok.ezer.ui.components.ValueTone
 import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.RadioRow
 import com.shlok.ezer.ui.components.RowChevron
@@ -74,17 +75,18 @@ fun WakeRow() {
         if (granted) wanted?.let(::choose)
         wanted = null
     }
-    GroupCard {
-        ListRow(EzerIcons.Wave, S.voice.wakeTitle, S.voice.wakeSub, first = true, onClick = { open = true }, modifier = Modifier.testTag("wake-phrase")) {
-            RowValue(if (now.choice == WakeWhen.Off) S.voice.wakeOff else now.phrase)
-            RowChevron()
-        }
-    }
     // Back from the system settings, where the assistant is chosen.
     var held by remember { mutableStateOf(AssistantRole.held(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { held = AssistantRole.held(context) }
+    GroupCard {
+        ListRow(EzerIcons.Wave, S.voice.wakeTitle, S.voice.wakeSub, first = true, onClick = { open = true }, modifier = Modifier.testTag("wake-phrase")) {
+            if (now.choice != WakeWhen.Off && !(held && micAllowed(context))) RowValue(S.voice.wakeBlocked, ValueTone.Warn)
+            else RowValue(if (now.choice == WakeWhen.Off) S.voice.wakeOff else now.phrase)
+            RowChevron()
+        }
+    }
     if (open) EzerSheet(onDismissRequest = { open = false }) {
-        val problem = if (held) null else WakeState.NotAssistant
+        val problem = if (!held) WakeState.NotAssistant else if (now.choice != WakeWhen.Off && !micAllowed(context)) WakeState.NoMic else null
         WakeContent(
             choice = now.choice, phrase = now.phrase, own = prefs.ownPhrase() != null, state = problem ?: state,
             onChoice = { choice ->
@@ -110,6 +112,13 @@ fun WakeRow() {
         }
     }
 }
+
+private fun micAllowed(context: android.content.Context) =
+    context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+/** The phrase is chosen, but Ezer is not the assistant any more or may not use the microphone. */
+fun wakeBlocked(context: android.content.Context): Boolean =
+    WakePrefs.get(context).choice() != WakeWhen.Off && !(AssistantRole.held(context) && micAllowed(context))
 
 @Composable
 internal fun WakeContent(choice: WakeWhen, phrase: String, own: Boolean, state: WakeState, onChoice: (WakeWhen) -> Unit, onPhrase: (String?) -> Unit, learn: suspend () -> Boolean = { false }, onAssistant: () -> Unit = {}, locked: @Composable () -> Unit = {}) {

@@ -1344,6 +1344,14 @@ section_voice:
   text: "Voice and calls"
 section_voice_sub:
   text: "Wake-up phrase, reading aloud, phone calls"
+calls_steps_left:
+  text: "{count} to finish"
+  args: { count: number }
+calls_need_steps:
+  text: "AI phone calls can’t work yet. Steps left: {count}"
+  args: { count: number }
+wake_cannot_listen:
+  text: "The wake-up phrase can’t listen yet"
 hands_free:
   text: "Start {assistant} hands-free"
 voice_talking:

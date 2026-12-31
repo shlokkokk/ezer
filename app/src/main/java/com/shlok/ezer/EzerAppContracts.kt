@@ -1,5 +1,6 @@
 package com.shlok.ezer
 
+import com.shlok.ezer.calls.setupStepsLeft
 import com.shlok.ezer.channel.ownerTargets
 import com.shlok.ezer.core.miniapp.AppOrigin
 import com.shlok.ezer.core.miniapp.InstallResult
@@ -79,6 +80,7 @@ internal class AppMcpResultStoreFactory(private val app: EzerApp) : com.shlok.ez
 
 internal class AppSystemPermissionAccess(private val app: EzerApp) : com.shlok.ezer.contracts.SystemPermissionAccess {
     override fun callsEnabled(): Boolean = com.shlok.ezer.calls.CallRuntime.of(app).settings.state.value.enabled
+    override fun callStepsLeft(): Int = com.shlok.ezer.calls.CallRuntime.of(app).setupStepsLeft()
     override fun proactiveEnabled(): Boolean = com.shlok.ezer.proactive.ProactiveRuntime.of(app).enabled.value
     override fun proactiveAuthorized(): Boolean = com.shlok.ezer.proactive.ProactiveRuntime.of(app).authorized()
     override fun canScheduleExactAlarms(): Boolean = com.shlok.ezer.task.TriggerRuntime.canScheduleExactly(app)

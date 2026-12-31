@@ -46,7 +46,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(props, {"ezerReleaseStorePassword": "ab=c", "sdk.dir": "/sdk"})
 
     def test_apk_names_match_the_published_assets(self):
-        self.assertEqual(release.apk_names("0.1.55"), ["Ezer-v0.1.55.apk", "Ezer-v0.1.55-arm64.apk"])
+        self.assertEqual(release.apk_names("0.1.55"), ["Ezer-v0.1.55.apk"])
 
     def test_the_first_full_version(self):
         text, code = release.bump(GRADLE.replace("0.1.54", "0.1.67"), "1.0.0")

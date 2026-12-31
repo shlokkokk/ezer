@@ -8,6 +8,7 @@ import kotlinx.serialization.json.*
 /** One native runtime for the local agent, UI and authenticated MCP endpoint. */
 class AndroidPhoneCallPort(private val runtime: CallRuntime) : PhoneCallPort {
     override suspend fun state(): JsonObject {
+        runtime.onMain { runtime.ensureSetup() }
         runtime.refresh()
         return snapshot()
     }
@@ -39,6 +40,11 @@ class AndroidPhoneCallPort(private val runtime: CallRuntime) : PhoneCallPort {
         state.callId?.let { put("call_id", it) }
         state.number?.let { put("number", it) }
         state.detail?.let { put("detail", it.model) }
+        val needs = runtime.setupNeeds()
+        if (needs.isNotEmpty()) {
+            putJsonArray("setup_missing") { needs.forEach { add(it.model) } }
+            put("setup_where", "Settings › Voice and calls › AI phone calls")
+        }
         if (runtime.work != null) put("ending", state.callId == null)
         runtime.lastEnd?.let { put("last_call", it.json()) }
         putJsonArray("sims") {

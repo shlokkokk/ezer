@@ -42,6 +42,8 @@ wake_letters:
   text: "Only English letters can be heard for now. Write numbers and other names the way they sound."
 wake_reset:
   text: "Use the name of my assistant"
+wake_blocked:
+  text: "Can’t listen yet"
 wake_off:
   text: "Off"
 wake_when_open:

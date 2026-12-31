@@ -3,11 +3,11 @@
 
   changes            previous tag and the commit subjects since it (input for the release notes)
   bump [VERSION]     raises versionName and versionCode in app/build.gradle.kts, for a pull request of its own
-  build              on a clean, current main: builds the APKs, signs them with the key of this computer and runs `verify`
-  sign               signs APKs that are already built, with the key named in EZER_KEYSTORE, EZER_KEYSTORE_PASSWORD and EZER_KEY_ALIAS
-  verify [VERSION]   checks both signed APKs: package, version, not debuggable, page size and the release certificate
+  build              on a clean, current main: builds the APK, signs it with the key of this computer and runs `verify`
+  sign               signs the APK that is already built, with the key named in EZER_KEYSTORE, EZER_KEYSTORE_PASSWORD and EZER_KEY_ALIAS
+  verify [VERSION]   checks the signed APK: package, version, not debuggable, page size and the release certificate
   publish NOTES SOURCES
-                     re-verifies and makes a draft release with both APKs, their hashes and the archive of sources that
+                     re-verifies and makes a draft release with the APK, the hashes and the archive of sources that
                      the licences ask for. A person reads it and publishes it; only then the tag exists and phones see it
 
 Every check stops the script with an error. Nothing is pushed to main.
@@ -69,7 +69,8 @@ def bump(gradle: str, version: str) -> tuple[str, int]:
 
 
 def apk_names(version: str) -> list[str]:
-    return [f"Ezer-v{version}.apk", f"Ezer-v{version}-arm64.apk"]
+    """One file that installs on every phone, so nobody has to choose."""
+    return [f"Ezer-v{version}.apk"]
 
 
 def parse_badging(text: str) -> dict:
@@ -202,7 +203,7 @@ def cmd_sign(_args) -> None:
     if not Path(keys["EZER_KEYSTORE"]).is_file():
         raise ReleaseError("EZER_KEYSTORE points to a missing file")
     version, _ = read_version(GRADLE_FILE.read_text(encoding="utf-8"))
-    for abi, name in zip(("universal", "arm64-v8a"), apk_names(version)):
+    for abi, name in zip(("universal",), apk_names(version)):
         built = APK_DIR / f"app-{abi}-release-unsigned.apk"
         if not built.is_file():
             raise ReleaseError(f"missing {built.name}: run assembleRelease first")
@@ -259,7 +260,6 @@ def cmd_publish(args) -> None:
         raise ReleaseError(f"{tag} is already published")
     hashes = APK_DIR / "SHA256SUMS.txt"
     hashes.write_text(hash_lines([*apks, sources]), encoding="utf-8", newline="\n")
-    # The APK for every phone goes first: it is what an app without a choice takes.
     files = [*apks, hashes, sources]
     url = run("gh", "release", "create", tag, "--repo", GITHUB_REPO, "--target", head, "--title", f"Ezer {version}",
               "--notes-file", str(notes), "--draft", *map(str, files)).strip()

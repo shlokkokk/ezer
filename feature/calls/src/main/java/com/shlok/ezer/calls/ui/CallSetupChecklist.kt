@@ -37,7 +37,13 @@ import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.calls
 
 /** What an AI phone call needs on this phone, in the order a person sets it up. */
-internal enum class CallSetupStep { Voice, Phone, Helper, Audio, Standby }
+internal enum class CallSetupStep(/** For the model, which tells the user in their language. */ val model: String) {
+    Voice("a voice for calls with its models"),
+    Phone("phone permission, call notifications and call access"),
+    Helper("phone control is not connected"),
+    Audio("the sound check failed"),
+    Standby("permission to stay ready in the background"),
+}
 
 /** The steps still to do; standby only counts once auto-answer is wanted. */
 internal fun callSetupMissing(
