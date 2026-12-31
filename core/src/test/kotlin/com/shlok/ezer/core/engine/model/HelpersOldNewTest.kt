@@ -60,7 +60,8 @@ class HelpersOldNewTest {
         assertEquals(text, OldEstimate.of(text), TokenEstimate.of(text))
         assertEquals("$max '$text'", OldEstimate.clip(text, max), TokenEstimate.clip(text, max))
         assertEquals(text, OldJson.firstObject(text), ModelJson.firstObject(text))
-        for ((old, new) in listOf(OldName.Title to ModelName.Title, OldName.Task to ModelName.Task)) assertEquals("'$text'", OldName.accept(text, old), ModelName.accept(text, new))
+        // The new one also takes formatting signs out of the middle of a name.
+        if ("**" !in text && "`" !in text) for ((old, new) in listOf(OldName.Title to ModelName.Title, OldName.Task to ModelName.Task)) assertEquals("'$text'", OldName.accept(text, old), ModelName.accept(text, new))
         assertEquals(OldSession.of(text).id, ModelSession.of(text).id)
         assertEquals(text, runCatching { OldLoopback.parseQuery("$text&a=b%20c") }.getOrNull() ?: LoopbackCallback.parseQuery("$text&a=b%20c"), LoopbackCallback.parseQuery("$text&a=b%20c"))
     }

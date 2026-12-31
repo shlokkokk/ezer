@@ -55,6 +55,10 @@ class HelpersTest {
     @Test fun `7_70 a name is taken whole or not at all`() {
         assertEquals("Buy milk", ModelName.accept("\n## \"Buy milk.\"\nmore", ModelName.Title))
         assertEquals("Buy milk", ModelName.accept("Title: Buy milk", ModelName.Title))
+        assertEquals("The capital is Canberra", ModelName.accept("The capital is **Canberra**.", ModelName.Title))
+        assertEquals("Fix build.gradle", ModelName.accept("Fix `build.gradle`", ModelName.Title))
+        assertEquals("Read the guide", ModelName.accept("Read [the guide](https://example.com/a)", ModelName.Title))
+        assertEquals("2 * 3 = 6", ModelName.accept("2 * 3 = 6", ModelName.Title))
         assertNull(ModelName.accept("x".repeat(41), ModelName.Title))
         assertEquals("x".repeat(40), ModelName.accept("x".repeat(40), ModelName.Title))
         assertNull(ModelName.accept("\u4E2D".repeat(17), ModelName.Title))
