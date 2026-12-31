@@ -332,8 +332,9 @@ tasks.matching { it.name == "assembleDebug" }.configureEach { finalizedBy(checkM
 
 // The walk through every page of the app takes minutes, so it only runs when asked for: -Pwalk, or -Pwalk=dark,large,rtl,full.
 // Add android10 or android17 for the oldest or the newest phone. Those bring their own runtime, and Android 17 needs Java 21.
+val walkOnOtherPhone = "android1" in providers.gradleProperty("walk").getOrElse("")
+if (!walkOnOtherPhone) tasks.withType<Test>().configureEach { exclude("**/walk/Android1*") }
 providers.gradleProperty("walk").orNull?.let { walk ->
-    val otherPhone = "android1" in walk
     // One configuration each: together, Gradle would keep only the newest of the three.
     val walkRuntimes = listOf(libs.robolectric.sdk29, libs.robolectric.sdk35, libs.robolectric.sdk37)
         .map { phone -> configurations.detachedConfiguration(dependencies.create(phone.get())).apply { isTransitive = false } }
@@ -341,7 +342,7 @@ providers.gradleProperty("walk").orNull?.let { walk ->
     tasks.withType<Test>().configureEach {
         systemProperty("ezer.walk", walk)
         providers.gradleProperty("walkMinutes").orNull?.let { systemProperty("ezer.walkMinutes", it) }
-        if (otherPhone) {
+        if (walkOnOtherPhone) {
             dependsOn(syncWalkRuntime)
             doFirst { systemProperty("robolectric.dependency.dir", syncWalkRuntime.get().destinationDir.path) }
             javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
