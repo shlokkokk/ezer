@@ -295,26 +295,24 @@ private enum class OtherWay(val abilities: Set<Ability>, val icon: ImageVector, 
     }
 }
 
-/** How a new user can get going without a key. Signing in is the shortest way, so it stands out. */
+/** How a new user can get going without a key. */
 @Composable
 private fun WaysIn(actions: VendorDirectoryActions) {
     val c = EzerTheme.colors
     Column(Modifier.fillMaxWidth().padding(bottom = EzerTheme.dims.sectionGap / 2), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         OtherWay.entries.forEach { way ->
-            val lead = way == OtherWay.SignIn
-            val ink = if (lead) c.surface else c.ink
             Row(
-                Modifier.fillMaxWidth().pressScale().clip(EzerShapes.Card).background(if (lead) c.ink else c.fill)
+                Modifier.fillMaxWidth().pressScale().clip(EzerShapes.Card).background(c.fill)
                     .clickable { way.open(actions) }.testTag(way.tag)
-                    .padding(horizontal = EzerTheme.rowInset, vertical = if (lead) 20.dp else 14.dp),
+                    .padding(horizontal = EzerTheme.rowInset, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Icon(way.icon, null, Modifier.size(24.dp), tint = ink)
+                Icon(way.icon, null, Modifier.size(24.dp), tint = c.ink)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(way.title, style = EzerType.BodyStrong, color = ink)
-                    Text(way.hint, style = EzerType.Caption, color = if (lead) ink.copy(alpha = 0.78f) else c.ink2)
+                    Text(way.title, style = EzerType.BodyStrong, color = c.ink)
+                    Text(way.hint, style = EzerType.Caption, color = c.ink2)
                 }
-                Icon(EzerIcons.Chevron, null, Modifier.size(16.dp), tint = ink.copy(alpha = 0.6f))
+                Icon(EzerIcons.Chevron, null, Modifier.size(16.dp), tint = c.ink.copy(alpha = 0.6f))
             }
         }
     }
