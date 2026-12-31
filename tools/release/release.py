@@ -97,7 +97,9 @@ def hash_lines(files: list[Path]) -> str:
 
 
 def parse_certs(text: str) -> list[str]:
-    return re.findall(r"Signer #[0-9]+ certificate SHA-256 digest: ([0-9a-f]{64})", text)
+    """Every certificate that signed the APK, each once. Build tools 37 write `V3.0 Signer:` where older ones write `Signer #1`."""
+    found = re.findall(r"^(?!Source Stamp).*\bSigner\b.*certificate SHA-256 digest: ([0-9a-f]{64})", text, re.MULTILINE)
+    return list(dict.fromkeys(found))
 
 
 def read_properties(text: str) -> dict:
