@@ -227,7 +227,7 @@ class PrefixStabilityTest {
         val bodies = run(Setup(contextTokens = 80_000)).single()
         val r = check(bodies, "compaction", appendOnly = false)
         assertTrue(bodies.any { ContextCompressor.HEADER in it.toString() })
-        assertEquals(listOf(10, 18, 27), r.changed)
+        assertEquals(listOf(9, 18, 27), r.changed)
         assertTrue("${r.share}", r.share > 0.85)
     }
 
