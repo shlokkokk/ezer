@@ -153,7 +153,7 @@ internal fun CallRuntime.prerequisite(
     !settings.state.value.enabled -> CallMsg.TURNED_OFF()
     configuring -> CallMsg.CONFIGURING()
     !armed || !access.hasPhonePermissions() -> CallMsg.PREPARE_FIRST()
-    // Also shown on the standby checklist the blocked-standby notification opens (FlashPhone v1.1.15).
+    // Also shown on the standby checklist the blocked-standby notification opens.
     shell == null -> CallText.raw(S.calls.setupShell)
     standardCalls && cascade.blocker(CallUse.Phone) != null -> CallMsg.PICK_CALL_MODELS()
     !activeVoiceProfile().credentialsConfigured -> CallMsg.CONFIGURE_CREDENTIALS_FIRST()
