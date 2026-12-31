@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Rect
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -13,6 +14,7 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.ViewGroup
+import android.window.OnBackInvokedDispatcher
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -68,6 +70,8 @@ open class WebTakeoverPage : Activity() {
         scope.launch {
             WebHandover.session.collect { now -> if (now !== s) leave() }
         }
+        // From Android 16 on the system no longer calls onBackPressed.
+        if (Build.VERSION.SDK_INT >= 33) onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { goBack(s) }
     }
 
     private fun header(s: WebHandover.Session): LinearLayout {
@@ -133,6 +137,10 @@ open class WebTakeoverPage : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         val s = session ?: return super.onBackPressed()
+        goBack(s)
+    }
+
+    private fun goBack(s: WebHandover.Session) {
         record()
         if (s.loginMode) s.onAction(WebHandover.Action.Cancel) else s.onAction(WebHandover.Action.PutAside)
     }
