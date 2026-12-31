@@ -1,6 +1,7 @@
 plugins {
     id("ezer.android.application")
     id("ezer.compose")
+    id("ezer.screen-tests")
     id("ezer.hilt")
     alias(libs.plugins.kotlin.serialization)
 }
@@ -154,6 +155,7 @@ dependencies {
     testImplementation(libs.hilt.android.testing)
     kspTest(libs.hilt.compiler)
     testImplementation(testFixtures(project(":platform")))
+    testImplementation(testFixtures(project(":design")))
     testImplementation(testFixtures(project(":voice")))
     testImplementation(testFixtures(project(":device")))
     testImplementation(testFixtures(project(":task")))
@@ -327,3 +329,9 @@ val checkMergedManifest by tasks.registering {
     }
 }
 tasks.matching { it.name == "assembleDebug" }.configureEach { finalizedBy(checkMergedManifest) }
+
+// The walk through every page of the app takes minutes, so it only runs when asked for: -Pwalk, or -Pwalk=dark,large,rtl,full.
+tasks.withType<Test>().configureEach {
+    providers.gradleProperty("walk").orNull?.let { systemProperty("ezer.walk", it) }
+    providers.gradleProperty("walkMinutes").orNull?.let { systemProperty("ezer.walkMinutes", it) }
+}
