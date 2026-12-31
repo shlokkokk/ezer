@@ -1,6 +1,7 @@
 package com.shlok.ezer.task.ui
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -40,21 +41,22 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.shlok.ezer.core.person.Person
-import com.shlok.ezer.core.person.PersonSearch
+import com.shlok.ezer.contracts.SystemPermissionAccess
 import com.shlok.ezer.core.engine.trigger.CALL_NUMBER_LIST
 import com.shlok.ezer.core.engine.trigger.callNumbers
-import com.shlok.ezer.core.trigger.PlanDraft
 import com.shlok.ezer.core.engine.trigger.normalizedCallNumber
+import com.shlok.ezer.core.person.Person
+import com.shlok.ezer.core.person.PersonSearch
+import com.shlok.ezer.core.trigger.PlanDraft
 import com.shlok.ezer.platform.findActivity
 import com.shlok.ezer.settings.PhoneContacts
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.data
 import com.shlok.ezer.strings.task
 import com.shlok.ezer.ui.components.BarIconButton
-import com.shlok.ezer.ui.components.ConfirmDialog
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
+import com.shlok.ezer.ui.components.ConfirmDialog
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.EzerSwitch
 import com.shlok.ezer.ui.components.EzerTextField
@@ -66,6 +68,7 @@ import com.shlok.ezer.ui.components.Question
 import com.shlok.ezer.ui.components.keepsKeyboard
 import com.shlok.ezer.ui.components.nameWhenEmpty
 import com.shlok.ezer.ui.components.named
+import com.shlok.ezer.ui.components.tapPaths
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -79,6 +82,8 @@ internal fun PlanPeopleField(draft: PlanDraft, asksFirst: Boolean, onChange: (Pl
     var allowed by remember { mutableStateOf(contacts.allowed) }
     var refused by rememberSaveable { mutableStateOf(false) }
     LifecycleResumeEffect(Unit) { allowed = contacts.allowed; onPauseOrDispose {} }
+    var callsOn by remember { mutableStateOf(callsOn(context)) }
+    LifecycleResumeEffect(Unit) { callsOn = callsOn(context); onPauseOrDispose {} }
     val people by produceState(emptyList<Person>(), allowed) { value = contacts.all() }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = it; refused = !it }
     PlanPeople(draft, asksFirst, people, onChange, onAllow = {
@@ -86,12 +91,16 @@ internal fun PlanPeopleField(draft: PlanDraft, asksFirst: Boolean, onChange: (Pl
         if (refused && context.findActivity()?.shouldShowRequestPermissionRationale(Manifest.permission.READ_CONTACTS) == false) {
             context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + context.packageName)))
         } else launcher.launch(Manifest.permission.READ_CONTACTS)
-    }.takeIf { !allowed })
+    }.takeIf { !allowed }, callsOn = callsOn)
 }
+
+/** A plan can only call by itself while calls are switched on in the settings. */
+private fun callsOn(context: Context): Boolean =
+    (context.applicationContext as? SystemPermissionAccess.Owner)?.systemPermissionAccess?.callsEnabled() != false
 
 /** [onAllow] is null when the contacts may be read. */
 @Composable
-internal fun PlanPeople(draft: PlanDraft, asksFirst: Boolean, contacts: List<Person>, onChange: (PlanDraft) -> Unit, onAllow: (() -> Unit)?) {
+internal fun PlanPeople(draft: PlanDraft, asksFirst: Boolean, contacts: List<Person>, onChange: (PlanDraft) -> Unit, onAllow: (() -> Unit)?, callsOn: Boolean = true) {
     val c = EzerTheme.colors
     var typed by rememberSaveable { mutableStateOf("") }
     /** The open name that is being settled. */
@@ -179,6 +188,10 @@ internal fun PlanPeople(draft: PlanDraft, asksFirst: Boolean, contacts: List<Per
                     onChange(draft.copy(preauthorizedCallNumber = if (on) callable.mapNotNull { it.callNumber() }.distinct().joinToString(CALL_NUMBER_LIST) else ""))
                 }, Modifier.testTag("plan-to-call"))
             }
+            if (!callsOn && (called.isNotEmpty() || CALLS.containsMatchIn(draft.content))) Text(
+                tapPaths(S.task.plansCallsOff), Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, bottom = 12.dp).testTag("plan-to-calls-off"),
+                style = EzerType.Caption, color = c.warn,
+            )
         }
     }
     FooterNote(if (draft.people.size > 1) S.task.plansToSeveral else S.task.plansToFoot)
@@ -188,6 +201,7 @@ internal fun PlanPeople(draft: PlanDraft, asksFirst: Boolean, contacts: List<Per
 private fun Person.callNumber(): String? = numbers.firstOrNull()?.let(::normalizedCallNumber)
 
 private const val NAME_MAX = 80
+private val CALLS = Regex("\\b(?:call|dial|phone|ring)\\b", RegexOption.IGNORE_CASE)
 
 @Composable
 private fun PersonRow(person: Person, tag: String, onClick: (() -> Unit)? = null, trailing: @Composable () -> Unit = {}) {

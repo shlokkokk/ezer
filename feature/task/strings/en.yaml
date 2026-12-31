@@ -386,6 +386,8 @@ plans_preauth_call_sub:
 plans_preauth_call_only:
   text: "Only {names}. {assistant} still asks for anyone else."
   args: { names: text }
+plans_calls_off:
+  text: "{assistant} can’t call yet: calls are off. Turn them on in Settings › Voice and calls › AI phone calls."
 plans_call_also_title:
   text: "Also call {name} without asking?"
   args: { name: text }

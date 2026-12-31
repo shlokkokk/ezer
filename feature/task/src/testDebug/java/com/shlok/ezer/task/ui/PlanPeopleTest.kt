@@ -42,10 +42,10 @@ class PlanPeopleTest {
     private var draft by mutableStateOf(PlanDraft("text nora good night", firstAt = "2026-12-24 23:00", zone = "UTC"))
     private var allowed = 0
 
-    private fun show(asksFirst: Boolean = false, contacts: List<Person> = listOf(nora, dash), mayRead: Boolean = true) = compose.setContent {
+    private fun show(asksFirst: Boolean = false, contacts: List<Person> = listOf(nora, dash), mayRead: Boolean = true, callsOn: Boolean = true) = compose.setContent {
         GalleryFrame(GalleryLook()) {
             Column(Modifier.testTag("page").width(360.dp).background(EzerTheme.colors.bg).padding(horizontal = EzerTheme.rowInset)) {
-                PlanPeople(draft, asksFirst, contacts, { draft = it }, onAllow = { allowed++; Unit }.takeIf { !mayRead })
+                PlanPeople(draft, asksFirst, contacts, { draft = it }, onAllow = { allowed++; Unit }.takeIf { !mayRead }, callsOn = callsOn)
             }
         }
     }
@@ -93,6 +93,17 @@ class PlanPeopleTest {
         compose.onNodeWithTag("plan-to-remove-0").performClick()
         assertEquals(false, draft.sendsAllowed)
         compose.onAllNodesWithTag("plan-to-always").assertCountEquals(0)
+    }
+
+    @Test fun aPlanThatCallsSaysWhenCallsAreOff() {
+        draft = draft.copy(people = listOf(dash))
+        show(callsOn = false)
+        compose.onAllNodesWithTag("plan-to-calls-off").assertCountEquals(0)
+        draft = draft.copy(content = "call nora and say hello")
+        compose.onAllNodesWithTag("plan-to-calls-off").assertCountEquals(1)
+        looks("plan-to-calls-off")
+        draft = draft.copy(content = "text nora", preauthorizedCallNumber = "+919123456789")
+        compose.onAllNodesWithTag("plan-to-calls-off").assertCountEquals(1)
     }
 
     @Test fun somebodyNewIsAskedAboutRightAwayWhenThePlanSendsWithoutAsking() {
