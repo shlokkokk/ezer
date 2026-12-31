@@ -192,4 +192,22 @@ class ConversationDeleterTest {
         assertFalse(calls.any { it.startsWith("workspace:") })
         assertEquals("a", removedImportFor)
     }
+
+    @Test fun theRecordsOfItsTasksGoWithTheChat() = runTest {
+        val store = store()
+        store.append("a", Turn("and tomorrow", "rain", "succeeded", runId = "run-1"))
+        store.append("a", Turn("and after", "sun", "succeeded", runId = "run-2"))
+        store.append("b", Turn("a train", "ready", "succeeded", runId = "run-3"))
+        store.copyBranchImpl("a", "branch", turn = 1, includeTurn = true, title = null, origin = BranchOrigin("a", 1, true, 1L))
+        val gone = mutableListOf<Set<String>>()
+        fun delete() = ConversationDeleter(store, active, {}, { emptyList() }, {}, io = EmptyCoroutineContext, deleteRuns = { gone += it })
+
+        delete().delete("branch")
+        assertEquals("the chat it came from still shows that task", emptySet<String>(), gone.last())
+        store.copyBranchImpl("a", "branch", turn = 1, includeTurn = true, title = null, origin = BranchOrigin("a", 1, true, 1L))
+        delete().delete("a")
+        assertEquals("the branch still shows the first", setOf("run-2"), gone.last())
+        delete().delete("branch")
+        assertEquals(setOf("run-1"), gone.last())
+    }
 }

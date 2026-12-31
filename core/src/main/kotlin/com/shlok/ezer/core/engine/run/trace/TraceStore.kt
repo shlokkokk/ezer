@@ -41,6 +41,13 @@ class TraceStore(private val directory: File, private val byteLimit: Int = 8 * 1
 
     private fun end(trace: RunTrace, reason: String?) = try { trace.finish(reason) } finally { disk.close(trace.archive.dir) }
 
+    /** For good. A trace that is still written ends first. */
+    @Synchronized fun delete(id: String) {
+        if (!TraceDisk.RUN_ID.matches(id)) return
+        running.remove(id)?.let { end(it, "deleted") }
+        disk.remove(File(directory, id))
+    }
+
     /** Whether more may come. A page that shows the trace then reads it again. */
     @Synchronized fun recording(id: String): Boolean = id in running
 

@@ -31,6 +31,7 @@ class ConversationDeleter(
     private val io: CoroutineContext = Dispatchers.IO,
     private val forgetRemoteTasks: (String) -> Unit = {},
     private val isSharedWorkspace: (String) -> Boolean = { store.projectId(it) != null },
+    private val deleteRuns: suspend (Set<String>) -> Unit = {},
     private val onDeleted: suspend (String) -> Unit = {},
 ) {
     fun impact(conversationId: String): DeleteImpact =
@@ -42,6 +43,8 @@ class ConversationDeleter(
             cancelTasks(conversationId)
             withTimeoutOrNull(stopWaitMs) { active.first { conversationId !in it } }
         }
+        // Read before the chat goes: afterwards nobody knows which records were its own.
+        val runs = try { withContext(io) { store.runsOnlyIn(conversationId) } } catch (e: CancellationException) { throw e } catch (e: Exception) { emptySet() }
         val sharedWorkspace = withContext(io) {
             val shared = isSharedWorkspace(conversationId)
             forgetRemoteTasks(conversationId)
@@ -52,6 +55,7 @@ class ConversationDeleter(
         if (!sharedWorkspace) {
             try { deleteWorkspace(conversationId) } catch (e: CancellationException) { throw e } catch (e: Exception) { }
         }
+        try { withContext(io) { deleteRuns(runs) } } catch (e: CancellationException) { throw e } catch (e: Exception) { }
         try { onDeleted(conversationId) } catch (e: CancellationException) { throw e } catch (e: Exception) { }
     }
 }

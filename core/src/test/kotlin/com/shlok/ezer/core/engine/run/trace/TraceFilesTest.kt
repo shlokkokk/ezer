@@ -202,4 +202,16 @@ class TraceFilesTest {
             }
         }
     }
+
+    @Test fun aDeletedTraceIsGoneAlsoWhileItIsWritten() {
+        val dir = temp.newFolder()
+        val store = TraceStore(dir)
+        store.finish(store.start("done"))
+        val open = store.start("open")!!
+        listOf("done", "open", "never-there", "../${dir.name}").forEach(store::delete)
+        assertEquals(emptyList<String>(), dir.list()!!.toList())
+        assertFalse(store.recording("open"))
+        store.finish(open)
+        assertNotNull("the same task may be recorded again", store.start("open"))
+    }
 }

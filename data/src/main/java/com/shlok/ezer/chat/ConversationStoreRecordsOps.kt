@@ -209,3 +209,20 @@ fun ConversationStore.runApproval(conversationId: String): ApprovalMode? {
     val parent = deskParent(conversationId)?.takeIf { it != conversationId } ?: return null
     return (pendingSettings(parent) ?: settings(parent)).approval
 }
+
+/**
+ * The task records that go when this chat is deleted. A branch keeps the ids of the turns it was copied with, so what another branch, or the
+ * chat it came from, still shows is not among them.
+ */
+fun ConversationStore.runsOnlyIn(id: String): Set<String> {
+    val own = turns(id).mapNotNullTo(LinkedHashSet()) { it.runId }
+    val isBranch = branchFile(id).isFile
+    val main = file(id)
+    dir.listFiles().orEmpty().forEach { other ->
+        if (own.isEmpty()) return own
+        if (other.extension != "json" || other == main || !(isBranch || File(dir, "${other.nameWithoutExtension}.branch").isFile)) return@forEach
+        val text = other.readText()
+        own.removeAll { it in text }
+    }
+    return own
+}

@@ -37,6 +37,12 @@ internal class TraceDisk(private val directory: File, private var limit: Long) {
         if (free < 0) lookAgain(0)
     }
 
+    @Synchronized fun remove(dir: File) {
+        if (!dir.exists()) return
+        FolderQuota.delete(dir)
+        lookAgain(0)
+    }
+
     @Synchronized fun setLimit(bytes: Long) {
         require(bytes > 0) { "the limit must be positive" }
         limit = bytes

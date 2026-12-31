@@ -59,6 +59,7 @@ class RunRecordStore internal constructor(
     
     private class DirState {
         val live = mutableSetOf<String>()
+        val unwanted = mutableSetOf<String>()
         val sizes = mutableMapOf<String, Long>()
     }
 
@@ -89,7 +90,8 @@ class RunRecordStore internal constructor(
         val state = stateOf(root)
         synchronized(state.live) { state.live += id }
         val handle = RunHandle(id, dir, RunSummary(id = id, goal = Redactor.text(goal), startedAtMs = start), encode, metrics::append) {
-            synchronized(state.live) { state.live -= id }
+            val unwanted = synchronized(state.live) { state.live -= id; state.unwanted.remove(id) }
+            if (unwanted) erase(id)
         }
         prune(root, runDirs())
         return handle
@@ -174,6 +176,22 @@ class RunRecordStore internal constructor(
     }
 
     
+    /** For good, with the screenshots and the copy for a computer. What was asked goes from the numbers too; the numbers themselves stay. */
+    fun delete(runIds: Set<String>) = runIds.filter(ID_RE::matches).forEach { id ->
+        val state = stateOf(root)
+        // Its writer still works. It is removed when that is done.
+        val writing = synchronized(state.live) { (id in state.live).also { if (it) state.unwanted += id } }
+        if (!writing) erase(id)
+    }
+
+    private fun erase(id: String) {
+        listOfNotNull(root, externalDir()?.let { File(it, "runs") }).forEach { parent ->
+            FolderQuota.delete(File(parent, id))
+            invalidateSize(parent, id)
+        }
+        metrics.update(id) { it.copy(goal = "") }
+    }
+
     private fun dirOf(runId: String): File? =
         File(root, runId).takeIf { ID_RE.matches(runId) && it.isDirectory }
 

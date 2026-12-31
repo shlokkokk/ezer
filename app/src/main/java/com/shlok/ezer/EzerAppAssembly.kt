@@ -72,6 +72,10 @@ internal fun conversationDeleter(app: EzerApp): ConversationDeleter {
             SandboxDirs(app).deleteWorkspace(WorkspaceKey.Conversation(id))
         },
         isSharedWorkspace = { id -> app.workspaceResolver.isShared(id) },
+        deleteRuns = { ids ->
+            app.runRecords.delete(ids)
+            ids.forEach(app.detailedTraces.store::delete)
+        },
         onDeleted = { id ->
             com.shlok.ezer.task.DeviceImportStore.get(app).removeConversation(id)
             com.shlok.ezer.chat.KeptFiles.deleteFor(app, id)

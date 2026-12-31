@@ -351,4 +351,28 @@ class RunRecordStoreTest {
         s1.open("open it again").close()
         assertTrue("after clearing screenshots the size is within the limit,should not delete based on old cache $first", first in s1.list().map { it.id })
     }
+
+    @Test fun aDeletedRunLeavesNothingButNumbers() {
+        val external = tmp.newFolder("external")
+        val s = store(external = external)
+        val gone = s.open("a private wish").also { it.event(RunEvent.TaskStarted(clock, "a private wish", "m1")); it.close() }.runId
+        val kept = s.open("another").also { it.event(RunEvent.TaskStarted(clock, "another", "m1")); it.close() }.runId
+        s.mirrorToExternal(gone)
+        s.delete(setOf(gone, "../files", "not-a-run"))
+        assertNull(s.summary(gone))
+        assertFalse(external.resolve("runs/$gone").exists())
+        assertEquals(kept, s.list().single().id)
+        assertEquals(mapOf(gone to "", kept to "another"), s.metrics.all().associate { it.runId to it.goal })
+    }
+
+    @Test fun aRunThatIsStillWrittenGoesWhenItIsDone() {
+        val s = store()
+        val h = s.open("a private wish")
+        s.delete(setOf(h.runId))
+        h.event(RunEvent.TaskStarted(clock, "a private wish", "m1"))
+        h.close()
+        assertTrue(s.list().isEmpty())
+        assertFalse(tmp.root.resolve("files/runs/${h.runId}").exists())
+        assertEquals("", s.metrics.all().single().goal)
+    }
 }
