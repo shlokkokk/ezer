@@ -1,6 +1,9 @@
 package com.shlok.ezer.setup.ui
 
-import androidx.compose.animation.core.Animatable
+import com.shlok.ezer.ui.components.softEnd
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -62,10 +64,11 @@ import kotlinx.coroutines.delay
 @Composable
 fun WelcomeScreen(onStart: () -> Unit) {
     val c = EzerTheme.colors
+    val scroll = rememberScrollState()
     PageBackground {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars)) {
             Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(top = 32.dp, bottom = 16.dp),
+                Modifier.weight(1f).softEnd(scroll).verticalScroll(scroll).padding(horizontal = 24.dp).padding(top = 32.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(28.dp),
             ) {
                 Column {
@@ -74,9 +77,7 @@ fun WelcomeScreen(onStart: () -> Unit) {
                     Text(S.setup.welcomeLead, Modifier.padding(top = 6.dp), style = EzerType.Value, color = c.ink2)
                     (LocalContext.current.applicationContext as? PersonaStore.Owner)?.personas?.let { AssistantName(it) }
                 }
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    WelcomeCopy.EXAMPLES.forEachIndexed { i, example -> Asked(example, i) }
-                }
+                Examples(WelcomeCopy.EXAMPLES)
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(S.setup.welcomeNext, style = EzerType.BodyStrong, color = c.ink)
                     Step(1, S.setup.welcomeStepModel, S.setup.welcomeStepModelBody)
@@ -107,21 +108,38 @@ private fun AssistantName(store: PersonaStore) {
     }
 }
 
-/** A request as it looks in the chat, and below it how Ezer does it. They come in one after the other. */
+/** One request at a time, in turn. All lie in the same place, so the page keeps its height and fits the screen. */
 @Composable
-private fun Asked(example: WelcomeCopy.Example, index: Int) {
-    val c = EzerTheme.colors
+private fun Examples(all: List<WelcomeCopy.Example>) {
     val still = EzerTheme.reduceMotion
-    val shown = remember { Animatable(if (still) 1f else 0f) }
-    LaunchedEffect(Unit) {
-        delay(120L * index)
-        shown.animateTo(1f, EzerMotion.expressive(still))
+    var now by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(still) {
+        while (!still) {
+            delay(EXAMPLE_MS)
+            now = (now + 1) % all.size
+        }
     }
+    Box(Modifier.fillMaxWidth().testTag("welcome-examples")) {
+        all.forEachIndexed { i, example ->
+            val shown by animateFloatAsState(if (i == now) 1f else 0f, EzerMotion.expressive(still), label = "example")
+            Asked(
+                example,
+                Modifier.graphicsLayer {
+                    alpha = shown.coerceIn(0f, 1f)
+                    // The next one comes from below, the last one leaves to the top, like messages in a chat.
+                    translationY = (1f - shown) * 20.dp.toPx() * if (i == now) 1f else -1f
+                }.then(if (i == now) Modifier else Modifier.clearAndSetSemantics {}),
+            )
+        }
+    }
+}
+
+/** A request as it looks in the chat, and below it how Ezer does it. */
+@Composable
+private fun Asked(example: WelcomeCopy.Example, modifier: Modifier) {
+    val c = EzerTheme.colors
     Column(
-        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.graphicsLayer {
-            alpha = shown.value.coerceIn(0f, 1f)
-            translationY = (1f - shown.value) * 18.dp.toPx()
-        },
+        modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
         horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
@@ -135,6 +153,8 @@ private fun Asked(example: WelcomeCopy.Example, index: Int) {
         }
     }
 }
+
+private const val EXAMPLE_MS = 3_600L
 
 @Composable
 private fun Step(number: Int, title: String, body: String) {

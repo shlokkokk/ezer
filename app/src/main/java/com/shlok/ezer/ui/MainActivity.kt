@@ -79,6 +79,7 @@ class MainActivity : ComponentActivity() {
     private var verifiedShareUris: List<String> = emptyList()
 
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) com.shlok.ezer.settings.AutoPermissions.refused(this, com.shlok.ezer.settings.SystemPermission.Notifications)
         if (!granted && !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) openNotificationSettings()
         monitor.refresh()
     }
@@ -129,7 +130,8 @@ class MainActivity : ComponentActivity() {
                 chosen to chosenDark, colours = { (look, dark) -> Triple(dark, look.accent, look.skin.accentHue) },
                 reduceMotion = animationsOff(this), picture = { pictureOf(window) },
             ) { (appearance, dark) ->
-                LaunchedEffect(dark) { systemBarsFor(dark) }
+                // Again whenever the app comes to the front: the window that starts the app may leave its own icon colour behind.
+                androidx.lifecycle.compose.LifecycleResumeEffect(dark) { systemBarsFor(dark); onPauseOrDispose {} }
                 androidx.compose.runtime.CompositionLocalProvider(
                     com.shlok.ezer.ui.theme.LocalLogoVersion provides com.shlok.ezer.settings.rememberLogoVersion(),
                     com.shlok.ezer.chat.ui.LocalChatSlots provides com.shlok.ezer.rememberEzerChatSlots(),
