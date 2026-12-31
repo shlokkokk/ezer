@@ -1013,7 +1013,7 @@ permissions:
 permissions_row_sub:
   text: "What Android lets Ezer do"
 perm_intro:
-  text: "System permissions Ezer keeps using. While the built-in helper is connected, Ezer turns on what it can by itself."
+  text: "System permissions Ezer keeps using. While phone control is on, Ezer turns on what it needs by itself. One you turn off stays off."
 perm_group_work:
   text: "Ezer needs these to work"
 perm_group_features:
@@ -1049,7 +1049,10 @@ perm_unused_foot:
 perm_all_on:
   text: "All on"
 perm_missing:
-  text: "{count, plural, one {# to fix} other {# to fix}}"
+  text: "{count, plural, one {# is off} other {# are off}}"
+perm_one_off:
+  text: "{name}: off"
+  args: { name: text }
 plugins_count:
   text: "{count, plural, one {# plugin} other {# plugins}}"
 env_vars_add:

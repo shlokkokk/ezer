@@ -397,7 +397,7 @@ plans_to_more:
 plans_preauth_call_invalid:
   text: "Enter a phone number: 7–15 digits, optionally starting with +"
 plans_screen_off_pending:
-  text: "{count, plural, one {# item to fix} other {# items to fix}}"
+  text: "{count, plural, one {# setting is off} other {# settings are off}}"
 perm_screen_off_hint:
   text: "{count, plural, one {# permission is off, so tasks may stop with the screen off} other {# permissions are off, so tasks may stop with the screen off}}"
 report_title:
