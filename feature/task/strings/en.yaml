@@ -590,8 +590,10 @@ duration_m_s:
   args: { minutes: number, seconds: number }
 timeline_title:
   text: "How it went"
-timeline_sources:
-  text: "Where the answer came from"
+timeline_reply:
+  text: "Wrote a reply"
+proof_row_note:
+  text: "What was on the screen"
 timeline_total_steps:
   text: "{count, plural, one {# step} other {# steps}}"
 timeline_criteria:

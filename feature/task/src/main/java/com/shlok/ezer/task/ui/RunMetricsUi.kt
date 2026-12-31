@@ -36,6 +36,7 @@ import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.ListRow
+import com.shlok.ezer.ui.components.Unfold
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.RowActions
@@ -143,7 +144,7 @@ fun RunMetricsSummary(m: RunMetrics) {
         Text(RunMetricsCopy.summaryLine(m), style = EzerType.Caption, color = c.ink2)
         Text(if (open) S.design.collapse else S.task.metricsWhereTime, Modifier.padding(top = 2.dp), style = EzerType.Hint, color = c.accent)
     }
-    if (open) RunMetricsCopy.breakdown(m).forEach { (k, v) -> ListRow(null, k) { RowValue(v) } }
+    Unfold(open) { RunMetricsCopy.breakdown(m).forEach { (k, v) -> ListRow(null, k) { RowValue(v) } } }
 }
 
 @Composable

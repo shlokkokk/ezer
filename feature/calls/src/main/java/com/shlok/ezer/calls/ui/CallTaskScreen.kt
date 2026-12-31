@@ -281,7 +281,7 @@ internal fun CallTaskScreen(
             if (filledExtras > 0) RowValue("$filledExtras/3")
             if (!anyExtra) CallExpandIcon(showExtras)
         }
-        if (showExtras) {
+        Unfold(showExtras) {
             CallQuestionsField(
                 questions = savedQuestions,
                 pending = pendingQuestion,

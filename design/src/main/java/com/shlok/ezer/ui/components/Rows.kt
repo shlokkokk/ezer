@@ -348,7 +348,7 @@ private fun Modifier.collapsedUnless(shown: () -> Boolean): Modifier = layout { 
 
 /** Gives way a little under the finger. Only drawing changes, so nothing around it moves. */
 @Composable
-private fun Modifier.sinksWhenPressed(touch: InteractionSource): Modifier {
+fun Modifier.sinksWhenPressed(touch: InteractionSource): Modifier {
     val pressed by touch.collectIsPressedAsState()
     val scale = animateFloatAsState(if (pressed && !EzerTheme.reduceMotion) 0.975f else 1f, EzerMotion.expressive(EzerTheme.reduceMotion), label = "press")
     return graphicsLayer { scaleX = scale.value; scaleY = scale.value }
@@ -356,7 +356,7 @@ private fun Modifier.sinksWhenPressed(touch: InteractionSource): Modifier {
 
 /** The rows of a page that opens settle one after the other, from the top down. */
 @Composable
-private fun Modifier.arrives(): Modifier {
+fun Modifier.arrives(): Modifier {
     val arrival = LocalPageArrival.current ?: return this
     val down = remember { floatArrayOf(0f) }
     return onPlaced {
@@ -467,8 +467,9 @@ fun RowScope.RowValue(text: String, tone: ValueTone = ValueTone.Plain, modifier:
     )
 }
 
+/** The arrow at the end of a row. With [open] the row shows more below itself, and the arrow turns down for it. */
 @Composable
-fun RowChevron() {
+fun RowChevron(open: Boolean = false) {
     val arrow = LocalRowArrow.current
     DirectionalIcon(
         EzerIcons.Chevron, null,
@@ -479,7 +480,7 @@ fun RowChevron() {
             val tuck = room.coerceAtMost(p.width)
             arrow?.width = p.width - tuck
             layout(p.width - tuck, p.height) { p.placeRelative(-tuck, -(arrow?.up?.intValue ?: 0)) }
-        }.size(EzerSize.SmallIcon),
+        }.size(EzerSize.SmallIcon).turnsWhen(open),
         tint = EzerTheme.colors.ink3.copy(alpha = 0.6f),
     )
 }

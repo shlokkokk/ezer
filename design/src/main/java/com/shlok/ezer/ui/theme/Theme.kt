@@ -18,6 +18,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.font.FontWeight
@@ -142,7 +143,11 @@ fun EzerTheme(
         LocalEzerDims provides rememberDims(),
     ) {
         MaterialTheme(colorScheme = materialColors, typography = EzerTypography) {
-            CompositionLocalProvider(LocalContentColor provides colors.ink, content = content)
+            CompositionLocalProvider(
+                LocalContentColor provides colors.ink,
+                LocalIndication provides remember(colors.ink, reduceMotion) { TouchLight(colors.ink, reduceMotion) },
+                content = content,
+            )
         }
     }
 }

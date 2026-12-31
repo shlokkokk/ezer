@@ -297,8 +297,8 @@ drawer_search_clear:
 drawer_search_truncated:
   text: "Showing the first {count} results"
   args: { count: number }
-source_label:
-  text: "Source"
+source_note:
+  text: "What the task saw before it answered. Tap a picture to look closer."
 attach_add:
   text: "Add attachment"
 attach_blocked_running:
@@ -356,8 +356,6 @@ source_none:
   text: "No source was saved for this answer"
 source_image:
   text: "Source screen"
-zoom_in:
-  text: "Zoom in"
 message_actions:
   text: "Message options"
 quote:
