@@ -27,13 +27,11 @@ wake_title:
 wake_sub:
   text: "Say it and {assistant} listens, no tap needed"
 wake_about:
-  text: "Choose any English words you like. They don’t have to be the name of your assistant."
+  text: "Say it and {assistant} opens. Any English words work."
 wake_field:
   text: "Say this to wake {assistant}"
-wake_good:
-  text: "Sounds good. Longer phrases like this are rarely heard by mistake."
 wake_short:
-  text: "Short phrases are heard by mistake more often. Two words work better."
+  text: "This works. Two words are just heard by mistake less often."
 wake_empty:
   text: "Type the words you want to say."
 wake_long:
@@ -51,9 +49,11 @@ wake_when_open:
 wake_when_charging:
   text: "While the phone is charging"
 wake_when_always:
-  text: "Always, uses more battery"
+  text: "Always"
+wake_when_always_sub:
+  text: "Also when {assistant} is closed. Uses a little more battery."
 wake_privacy:
-  text: "The phone listens by itself. No sound is saved, and nothing is sent before it hears the phrase. Android shows the microphone dot. It pauses during calls and while {assistant} speaks, and while the phone is locked unless you allow that."
+  text: "The phone listens by itself. No sound is saved, and nothing is sent before it hears the phrase. Your voice is kept as numbers on this phone, never as a recording. Android shows the microphone dot. It pauses during calls and while {assistant} speaks, and while the phone is locked unless you allow that."
 wake_say:
   text: "Say “{phrase}”"
   args: { phrase: text }
@@ -83,24 +83,56 @@ wake_mic_used:
   text: "Paused, something else uses the microphone"
 wake_speaks:
   text: "Paused while {assistant} is speaking"
-wake_learn:
+wake_teach:
   text: "Teach it your voice"
-wake_learn_sub:
-  text: "Say it three times. This makes accents and made-up names work much better."
-wake_learn_now:
-  text: "Now say “{phrase}”"
+wake_teach_sub:
+  text: "Tap, then say “{phrase}” three times"
   args: { phrase: text }
-wake_learn_count:
-  text: "Learned {times} of {of}"
+wake_stop:
+  text: "Stop"
+wake_known:
+  text: "It knows your voice"
+wake_known_sub:
+  text: "Tap to teach it again"
+wake_starting:
+  text: "One moment"
+wake_say_first:
+  text: "Listening now"
+wake_say_next:
+  text: "Good. And again, {times} of {of} done."
   args: { times: number, of: number }
-wake_learn_again:
-  text: "That didn’t sound like the phrase. Tap to try again, a little closer to the phone."
-wake_learn_done:
-  text: "Learned your voice"
+wake_say_check:
+  text: "One last time, to see that it works"
+wake_works:
+  text: "Heard you"
+wake_works_sub:
+  text: "It works. Say “{phrase}” and {assistant} opens."
+  args: { phrase: text }
+wake_works_off:
+  text: "It works. Now switch it on below."
+wake_hint_louder:
+  text: "Nothing heard yet. Come a little closer to the phone."
+wake_hint_short:
+  text: "That was very short. Say the whole phrase."
+wake_hint_long:
+  text: "That was long. Say only the phrase, then pause."
+wake_hint_different:
+  text: "That one sounded different. Say it the way you always do."
+wake_nobody:
+  text: "Nothing heard"
+wake_nobody_sub:
+  text: "Tap to try again"
+wake_mic_busy:
+  text: "The microphone is not free"
+wake_mic_busy_sub:
+  text: "End the call or recording that uses it, then tap again"
+wake_switch:
+  text: "Listen for “{phrase}”"
+  args: { phrase: text }
+wake_short_fine:
+  text: "Keep this phrase"
 wake_locked_title:
   text: "When the phone is locked"
-wake_locked_where:
-  text: "What happens on a locked phone can be chosen here once it listens while charging or always."
 wake_locked_rest:
   text: "Don’t listen"
 wake_locked_wait:
@@ -125,14 +157,6 @@ wake_sending_locked:
   text: "Unlock the phone and this is sent. Tap the text or close this to stop."
 wake_sending:
   text: "Sending in a moment. Tap the text or close this to stop."
-wake_test:
-  text: "Try it: say “{phrase}”"
-  args: { phrase: text }
-wake_test_count:
-  text: "Heard {times} of {of} times"
-  args: { times: number, of: number }
-wake_test_done:
-  text: "Works. Close this and say it any time"
 assistant_role_title:
   text: "Default digital assistant"
 assistant_role_on:

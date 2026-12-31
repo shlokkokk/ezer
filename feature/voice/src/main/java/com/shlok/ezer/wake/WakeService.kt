@@ -24,6 +24,7 @@ import android.os.PowerManager
 import com.shlok.ezer.assist.EzerVoiceInteractionService
 import com.shlok.ezer.assistant.AssistantRole
 import com.shlok.ezer.assistant.LockedWords
+import com.shlok.ezer.core.voice.VoicePrint
 import com.shlok.ezer.core.voice.WakePhrase
 import com.shlok.ezer.core.voice.WakeRules
 import com.shlok.ezer.core.voice.WakeSituation
@@ -58,7 +59,8 @@ class WakeService : Service() {
     private val prefs by lazy { WakePrefs.get(this) }
     private val audio by lazy { getSystemService(AudioManager::class.java) }
     private var ear: WakeEar? = null
-    private var listeningFor: String? = null
+    private var listeningFor: Pair<String, VoicePrint?>? = null
+    private var plugged = false
     private var othersRecord = false
     private var quietUntil = 0L
     private var failures = 0
@@ -73,6 +75,10 @@ class WakeService : Service() {
     }
     private val events = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                Intent.ACTION_POWER_CONNECTED -> plugged = true
+                Intent.ACTION_POWER_DISCONNECTED -> plugged = false
+            }
             if (intent.action == Intent.ACTION_USER_PRESENT) LockedWords.take()?.let(EzerVoiceInteractionService::goOn)
             check()
         }
@@ -106,6 +112,8 @@ class WakeService : Service() {
                 Intent.ACTION_SCREEN_ON, PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)) addAction(a)
         }
         registerReceiver(events, filter)
+        // Whether the battery is filling up comes later than the cable and stops when it is full, so the cable counts.
+        plugged = (registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
         othersRecord = audio.activeRecordingConfigurations.isNotEmpty()
         audio.registerAudioRecordingCallback(recordings, main)
         getSystemService(PowerManager::class.java).addThermalStatusListener(mainExecutor, thermal)
@@ -124,7 +132,7 @@ class WakeService : Service() {
             isAssistant = AssistantRole.held(this),
             phraseUsable = WakePhrase.usable(prefs.phrase()) && WakeEar.supported(),
             appOpen = visible(this).value,
-            charging = getSystemService(BatteryManager::class.java).isCharging,
+            charging = plugged,
             locked = getSystemService(KeyguardManager::class.java).isKeyguardLocked,
             whileLocked = prefs.whileLocked(),
             batterySaver = power.isPowerSaveMode,
@@ -144,10 +152,12 @@ class WakeService : Service() {
         }
         when {
             WakeRules.gone(now) -> { quiet(); stopSelf() }
-            now != WakeState.Listening || listeningFor != null && listeningFor != prefs.lines() -> { quiet(); if (now == WakeState.Listening) listen() }
+            now != WakeState.Listening || listeningFor != null && listeningFor != wanted() -> { quiet(); if (now == WakeState.Listening) listen() }
             else -> listen()
         }
     }
+
+    private fun wanted() = prefs.lines() to prefs.voice()
 
     private fun quiet() {
         ear?.stop()
@@ -163,13 +173,14 @@ class WakeService : Service() {
             main.postDelayed(again, wait)
             return
         }
-        val lines = prefs.lines()
+        val wanted = wanted()
+        val keyguard = getSystemService(KeyguardManager::class.java)
         val mine = WakeEar(applicationContext)
         ear = mine
-        listeningFor = lines
+        listeningFor = wanted
         Thread({
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
-            val end = mine.listen(lines)
+            val end = mine.listen(wanted.first, wanted.second, careful = keyguard::isKeyguardLocked)
             main.post { ended(mine, end) }
         }, "ezer-wake").start()
     }
@@ -183,9 +194,9 @@ class WakeService : Service() {
         when (end) {
             WakeEar.End.Heard -> {
                 failures = 0
-                val tried = heard.subscriptionCount.value > 0
-                pause(if (tried) AFTER_TRY_MS else AFTER_HEARD_MS)
-                if (tried) heard.tryEmit(Unit) else { lightUp(); EzerVoiceInteractionService.wake() }
+                pause(AFTER_HEARD_MS)
+                lightUp()
+                EzerVoiceInteractionService.wake()
             }
             WakeEar.End.Stopped -> Unit
             // Another app may hold the microphone without the system telling. Try again, less and less often.
@@ -245,15 +256,11 @@ class WakeService : Service() {
         private const val NOTIFICATION = 90_127
         private const val ACTION_OFF = "com.shlok.ezer.wake.OFF"
         private const val AFTER_HEARD_MS = 3_000L
-        private const val AFTER_TRY_MS = 300L
         private const val RETRY_MS = 2_000L
         private const val LIGHT_MS = 20_000L
 
         private val _state = MutableStateFlow(WakeState.Off)
         val state: StateFlow<WakeState> = _state.asStateFlow()
-
-        /** While a page tests the phrase it collects this, and nothing opens. */
-        val heard = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
         private val never = MutableStateFlow(false)
         private fun visible(context: Context): StateFlow<Boolean> = (context.applicationContext as? AppVisible)?.appVisible ?: never

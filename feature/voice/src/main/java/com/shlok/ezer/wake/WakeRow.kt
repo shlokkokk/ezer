@@ -3,10 +3,13 @@ package com.shlok.ezer.wake
 import android.Manifest
 import android.app.KeyguardManager
 import android.content.pm.PackageManager
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -14,14 +17,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -32,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shlok.ezer.assistant.AssistantRole
 import com.shlok.ezer.assistant.LockedWords
+import com.shlok.ezer.core.voice.VoicePrint
 import com.shlok.ezer.core.voice.WakePhrase
 import com.shlok.ezer.core.voice.WakeState
 import com.shlok.ezer.core.voice.WakeWhen
@@ -42,7 +47,10 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.voice
 import com.shlok.ezer.ui.components.EzerSheet
+import com.shlok.ezer.ui.components.EzerSwitch
 import com.shlok.ezer.ui.components.EzerTextField
+import com.shlok.ezer.ui.components.FieldClearButton
+import com.shlok.ezer.ui.components.Unfold
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.ValueTone
@@ -53,9 +61,8 @@ import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.voice.wake.WakeEar
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlin.coroutines.resume
+import com.shlok.ezer.voice.wake.LessonStep
+import com.shlok.ezer.voice.wake.WakeLessons
 
 /** The wake-up phrase among the settings of the assistant. Only the app that is the assistant may listen all the time. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -87,18 +94,16 @@ fun WakeRow() {
     }
     if (open) EzerSheet(onDismissRequest = { open = false }) {
         val problem = if (!held) WakeState.NotAssistant else if (now.choice != WakeWhen.Off && !micAllowed(context)) WakeState.NoMic else null
+        val lesson = rememberLesson(now.phrase, prefs::setVoice)
+        val askToTeach = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) lesson.toggle() }
         WakeContent(
             choice = now.choice, phrase = now.phrase, own = prefs.ownPhrase() != null, state = problem ?: state,
-            onChoice = { choice ->
-                if (choice == WakeWhen.Off || context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) choose(choice)
-                else { wanted = choice; askMic.launch(Manifest.permission.RECORD_AUDIO) }
-            },
+            onChoice = { choice -> if (choice == WakeWhen.Off || micAllowed(context)) choose(choice) else { wanted = choice; askMic.launch(Manifest.permission.RECORD_AUDIO) } },
             onPhrase = prefs::setPhrase,
             onAssistant = { runCatching { context.startActivity(AssistantRole.settingsIntent(context)) } },
-            learn = {
-                val heard = listenOnce(WakeEar(context.applicationContext))
-                heard?.let { WakePhrase.taught(prefs.phrase(), it) }?.also(prefs::teach) != null
-            },
+            known = now.voice != null, step = lesson.step, level = { lesson.level },
+            onTeach = { if (micAllowed(context)) lesson.toggle() else askToTeach.launch(Manifest.permission.RECORD_AUDIO) },
+            shortIsFine = now.shortIsFine, onShortIsFine = prefs::setShortIsFine,
         ) {
             val key = LockedWords.unlockKey(context)
             val secure = remember(context) { context.getSystemService(KeyguardManager::class.java).isDeviceSecure }
@@ -121,89 +126,104 @@ fun wakeBlocked(context: android.content.Context): Boolean =
     WakePrefs.get(context).choice() != WakeWhen.Off && !(AssistantRole.held(context) && micAllowed(context))
 
 @Composable
-internal fun WakeContent(choice: WakeWhen, phrase: String, own: Boolean, state: WakeState, onChoice: (WakeWhen) -> Unit, onPhrase: (String?) -> Unit, learn: suspend () -> Boolean = { false }, onAssistant: () -> Unit = {}, locked: @Composable () -> Unit = {}) {
+internal fun WakeContent(
+    choice: WakeWhen, phrase: String, own: Boolean, state: WakeState, onChoice: (WakeWhen) -> Unit, onPhrase: (String?) -> Unit, onAssistant: () -> Unit = {},
+    known: Boolean = false, step: LessonStep? = null, level: () -> Float = { 0f }, onTeach: () -> Unit = {},
+    shortIsFine: Boolean = false, onShortIsFine: () -> Unit = {}, locked: @Composable () -> Unit = {},
+) {
     val c = EzerTheme.colors
     var text by rememberSaveable { mutableStateOf(phrase) }
     val quality = WakePhrase.quality(text)
-    val on = choice != WakeWhen.Off && state != WakeState.NotAssistant
+    val on = choice != WakeWhen.Off
+    // Off and on again keeps what was chosen.
+    var last by rememberSaveable { mutableStateOf(if (on) choice else WakeWhen.Always) }
+    if (on) last = choice
+    val focus = LocalFocusManager.current
     Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp).testTag("wake-sheet")) {
         Text(
             S.voice.wakeTitle, Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 6.dp).semantics { heading() },
             style = EzerType.Heading, color = c.ink,
         )
-        Text(S.voice.wakeAbout, Modifier.padding(horizontal = EzerTheme.rowInset).padding(bottom = 8.dp), style = EzerType.Caption, color = c.ink3)
-        Box(Modifier.padding(horizontal = EzerTheme.rowInset)) {
+        Text(S.voice.wakeAbout, Modifier.padding(horizontal = EzerTheme.rowInset).padding(bottom = 4.dp), style = EzerType.Caption, color = c.ink3)
+        WakeStage(phrase, known, on && state != WakeState.NotAssistant, step, level, { focus.clearFocus(); onTeach() })
+        Box(Modifier.padding(horizontal = EzerTheme.rowInset).padding(top = 8.dp)) {
             EzerTextField(
                 text, { new -> text = new.take(WakePhrase.MAX_LENGTH + 1); if (WakePhrase.usable(text)) onPhrase(text) },
                 Modifier.fillMaxWidth().testTag("wake-text"), label = { Text(S.voice.wakeField) }, singleLine = true,
             )
         }
-        Text(
-            WakeCopy.quality(quality),
-            Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
-            style = EzerType.Caption, color = if (quality == WakePhrase.Quality.Good) c.ink3 else c.warn,
-        )
+        val short = quality == WakePhrase.Quality.Short
+        val note = WakeCopy.quality(quality)?.takeUnless { short && shortIsFine }
+        Unfold(note != null) {
+            Row(Modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = if (short) 4.dp else EzerTheme.rowInset), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    note.orEmpty(), Modifier.weight(1f).padding(vertical = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    style = EzerType.Caption, color = if (short) c.ink3 else c.warn,
+                )
+                if (short) FieldClearButton(S.voice.wakeShortFine, onShortIsFine, Modifier.testTag("wake-short-ok"))
+            }
+        }
         if (own) ListRow(EzerIcons.Undo, S.voice.wakeReset, onClick = { onPhrase(null); text = WakePrefs.phraseFor(com.shlok.ezer.strings.Strings.assistant) }, modifier = Modifier.testTag("wake-reset"))
-        WakeWhen.entries.forEachIndexed { i, w ->
-            RadioRow(WakeCopy.choice(w), selected = w == choice, onClick = { onChoice(w) }, first = i == 0, modifier = Modifier.testTag("wake-${w.name.lowercase()}"))
+        ListRow(EzerIcons.Wave, S.voice.wakeSwitch(phrase = phrase), if (on && state != WakeState.NotAssistant) WakeCopy.state(state) else null, first = !own) {
+            EzerSwitch(on, { onChoice(if (it) last else WakeWhen.Off) }, Modifier.testTag("wake-switch"))
         }
         if (state == WakeState.NotAssistant) ListRow(
             EzerIcons.Mic, S.voice.assistantRoleTitle, detail = S.voice.wakeNotAssistant, detailColor = c.warn, onClick = onAssistant,
             modifier = Modifier.testTag("wake-assistant"),
         ) { RowChevron() }
-        else if (on) {
-            WakeLearn(phrase, learn)
-            WakeTest(phrase)
-            FooterNote(WakeCopy.state(state))
+        Unfold(on) {
+            WHEN.forEach { w ->
+                RadioRow(
+                    WakeCopy.choice(w), selected = w == choice, onClick = { onChoice(w) }, modifier = Modifier.testTag("wake-${w.name.lowercase()}"),
+                    subtitle = if (w == WakeWhen.Always) S.voice.wakeWhenAlwaysSub else null,
+                )
+            }
             // While the app is open the phone is not locked.
-            if (choice != WakeWhen.AppOpen) locked()
+            if (choice != WakeWhen.AppOpen && state != WakeState.NotAssistant) locked()
         }
-        if (choice == WakeWhen.Off || choice == WakeWhen.AppOpen) FooterNote(S.voice.wakeLockedWhere)
         FooterNote(S.voice.wakePrivacy)
     }
 }
 
-private suspend fun listenOnce(ear: WakeEar): List<String>? = suspendCancellableCoroutine { waiting ->
-    waiting.invokeOnCancellation { ear.stop() }
-    Thread({ waiting.resume(runCatching { ear.learn() }.onFailure { EzerLog.w("WakeRow", "listening once failed", it) }.getOrNull()) }, "ezer-wake-learn").start()
-}
+/** The most useful first. */
+private val WHEN = listOf(WakeWhen.Always, WakeWhen.Charging, WakeWhen.AppOpen)
 
-/** The user says the phrase three times, and Ezer keeps how it sounds. */
-@Composable
-private fun WakeLearn(phrase: String, learn: suspend () -> Boolean) {
-    var done by remember(phrase) { mutableIntStateOf(0) }
-    var hears by remember(phrase) { mutableStateOf(false) }
-    var missed by remember(phrase) { mutableStateOf(false) }
-    // Ends with the page and with another phrase, and the microphone with it.
-    LaunchedEffect(phrase, hears) {
-        if (!hears) return@LaunchedEffect
-        while (done < TESTS && !missed) if (learn()) done++ else missed = true
-        hears = false
-    }
-    ListRow(
-        EzerIcons.Wave, if (hears) S.voice.wakeLearnNow(phrase = phrase) else if (done >= TESTS) S.voice.wakeLearnDone else S.voice.wakeLearn,
-        subtitle = if (missed) S.voice.wakeLearnAgain else if (hears || done in 1 until TESTS) S.voice.wakeLearnCount(times = done, of = TESTS) else S.voice.wakeLearnSub,
-        onClick = {
-            if (!hears) {
-                if (done >= TESTS) done = 0
-                missed = false
-                hears = true
+/** The lesson on the page. It ends with the page, with another phrase, and when the user leaves the app. */
+private class Lesson(private val onVoice: (VoicePrint) -> Unit) {
+    private val main = Handler(Looper.getMainLooper())
+    private var running by mutableStateOf<WakeLessons?>(null)
+    private var over by mutableStateOf<LessonStep?>(null)
+    val step: LessonStep? @Composable get() = running?.step?.collectAsStateWithLifecycle()?.value ?: over
+    val level: Float get() = running?.level ?: 0f
+
+    fun toggle() {
+        if (running != null) return stop()
+        val mine = WakeLessons()
+        over = null
+        running = mine
+        Thread({
+            val voice = runCatching { mine.run() }.onFailure { EzerLog.w("WakeRow", "the lesson failed", it) }.getOrNull()
+            main.post {
+                if (running === mine) {
+                    voice?.let(onVoice)
+                    over = mine.step.value.takeUnless { it is LessonStep.Say || it == LessonStep.Starting }
+                    running = null
+                }
             }
-        },
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("wake-learn"),
-    )
+        }, "ezer-wake-lesson").start()
+    }
+
+    fun stop() {
+        running?.stop()
+        running = null
+        over = null
+    }
 }
 
-/** Counts how often the phrase is heard. While this is on the screen the phrase opens nothing. */
 @Composable
-private fun WakeTest(phrase: String) {
-    var times by remember(phrase) { mutableIntStateOf(0) }
-    LaunchedEffect(phrase) { WakeService.heard.collect { times++ } }
-    ListRow(
-        EzerIcons.Mic, if (times >= TESTS) S.voice.wakeTestDone else S.voice.wakeTest(phrase = phrase),
-        subtitle = S.voice.wakeTestCount(times = times.coerceAtMost(TESTS), of = TESTS),
-        modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }.testTag("wake-test"),
-    )
+private fun rememberLesson(phrase: String, onVoice: (VoicePrint) -> Unit): Lesson {
+    val lesson = remember(phrase) { Lesson(onVoice) }
+    DisposableEffect(lesson) { onDispose { lesson.stop() } }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { lesson.stop() }
+    return lesson
 }
-
-private const val TESTS = 3
