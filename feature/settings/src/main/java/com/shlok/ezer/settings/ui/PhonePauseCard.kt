@@ -1,5 +1,14 @@
 package com.shlok.ezer.settings.ui
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.util.lerp
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.Path
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -102,8 +111,10 @@ private fun PauseRing(pause: PhonePause?) {
         else -> pause.left(now)?.let { (it.toFloat() / PhonePause.HOUR_MS).coerceIn(0f, 1f) } ?: 0f
     }
     val ring by animateFloatAsState(part, EzerMotion.expressive(reduce), label = "pause-ring")
-    val bars by animateFloatAsState(if (pause == null) 0f else 1f, EzerMotion.standard(reduce), label = "pause-bars")
+    val paused by animateFloatAsState(if (pause == null) 0f else 1f, EzerMotion.standard(reduce), label = "pause-bars")
     val ink by animateColorAsState(if (pause == null) c.ok else c.ink2, EzerMotion.standard(reduce), label = "pause-ink")
+    val touch = if (pause != null || reduce) null else rememberInfiniteTransition(label = "touch")
+        .animateFloat(0f, 1f, infiniteRepeatable(tween(TOUCH_MS, easing = LinearEasing)), label = "touch")
     val track = c.hair
     Canvas(Modifier.size(48.dp)) {
         val line = 3.dp.toPx()
@@ -111,12 +122,37 @@ private fun PauseRing(pause: PhonePause?) {
         val box = Size(size.width - line, size.height - line)
         drawArc(track, 0f, 360f, false, Offset(inset, inset), box, style = Stroke(line))
         drawArc(ink, -90f, 360f * ring, false, Offset(inset, inset), box, style = Stroke(line, cap = StrokeCap.Round))
-        // A dot while Ezer may work, which parts into the two bars of a pause.
-        val half = size.height * (0.05f + 0.06f * bars)
-        val apart = size.width * 0.09f * bars
-        val thick = size.width * (0.1f - 0.02f * bars)
-        listOf(-apart, apart).forEach { x ->
-            drawLine(ink, center + Offset(x, -half * bars), center + Offset(x, half * bars + 0.1f), thick * (2f - bars), StrokeCap.Round)
-        }
+        drawPhoneOrPause(ink, paused, touch?.value)
     }
 }
+
+/**
+ * A phone that is being touched, while Ezer may use it. For a pause its top and bottom go and its two sides come together:
+ * they are the two bars. [touch] runs from 0 to 1 with each tap, null draws the finger still.
+ */
+private fun DrawScope.drawPhoneOrPause(ink: Color, paused: Float, touch: Float?) {
+    val side = lerp(size.width * 0.15f, size.width * 0.075f, paused)
+    val half = lerp(size.height * 0.25f, size.height * 0.12f, paused)
+    val thick = lerp(2.dp.toPx(), 3.5.dp.toPx(), paused)
+    val corner = lerp(4.dp.toPx(), 0f, paused)
+    listOf(-side, side).forEach { x -> drawLine(ink, center + Offset(x, corner - half), center + Offset(x, half - corner), thick, StrokeCap.Round) }
+    val open = 1f - paused
+    if (open < 0.02f) return
+    val frame = ink.copy(alpha = ink.alpha * open)
+    listOf(-1f, 1f).forEach { end ->
+        val edge = Path().apply {
+            moveTo(center.x - side, center.y + end * (half - corner))
+            quadraticTo(center.x - side, center.y + end * half, center.x - side + corner, center.y + end * half)
+            lineTo(center.x + side - corner, center.y + end * half)
+            quadraticTo(center.x + side, center.y + end * half, center.x + side, center.y + end * (half - corner))
+        }
+        drawPath(edge, frame, style = Stroke(thick, cap = StrokeCap.Round))
+    }
+    val finger = center + Offset(0f, half * 0.2f)
+    drawCircle(frame, 2.dp.toPx(), finger)
+    // A tap spreads in the first third and then rests.
+    val spread = touch?.let { (it * 3f).coerceAtMost(1f) } ?: return
+    if (spread < 1f) drawCircle(frame.copy(alpha = frame.alpha * (1f - spread) * 0.8f), lerp(2.dp.toPx(), side * 0.95f, spread), finger, style = Stroke(1.25.dp.toPx()))
+}
+
+private const val TOUCH_MS = 3_000
