@@ -6,6 +6,7 @@ import com.shlok.ezer.core.agent.GuardWhy
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.engine.agent.loop.Closeout
 import com.shlok.ezer.core.engine.agent.progress.NewDataTracker
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.safety.guard.GuardCode
 import com.shlok.ezer.core.safety.guard.GuardVerdict
@@ -14,6 +15,8 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /** What ends a task before its answer, and with which reason. */
 internal object StopRules {
+    private const val SAID_CHARS = 300
+
     /** Null: the task goes on. */
     fun afterAction(outcome: Outcome?, stop: GuardVerdict?): TaskState? = gaveUp(outcome) ?: stop?.let(::guard)
     fun afterFinalTurn(outcome: Outcome?, maxSteps: Int): TaskState = gaveUp(outcome) ?: stepLimit(maxSteps)
@@ -22,6 +25,7 @@ internal object StopRules {
 
     fun stepLimit(maxSteps: Int): TaskState.Failed = FailureTexts.failed(FailureCode.StepLimit(maxSteps), FailKind.StepLimit)
     fun noAnswer(): TaskState.Failed = FailureTexts.failed(FailureCode.NoAnswer, FailKind.Model)
+    fun nothingDone(said: String): TaskState.Failed = FailureTexts.failed(FailureCode.NothingDone(said.trim().takeWhole(SAID_CHARS)), FailKind.Model)
     fun toolCallAsText(): TaskState.Failed = FailureTexts.failed(FailureCode.ToolCallAsText, FailKind.Model)
 
     fun closeoutFailed(reason: Closeout, maxSteps: Int): TaskState.Failed = when (reason) {

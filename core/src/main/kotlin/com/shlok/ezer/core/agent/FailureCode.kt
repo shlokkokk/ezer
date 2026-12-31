@@ -11,6 +11,8 @@ sealed interface FailureCode {
     data class NoNewData(val limit: Int) : FailureCode
     data object NoAnswer : FailureCode
     data object ToolCallAsText : FailureCode
+    /** The model only talked. [said]: what it wrote. */
+    data class NothingDone(val said: String) : FailureCode
     
     data class ModelException(val detail: String) : FailureCode
     
@@ -107,6 +109,7 @@ object FailureTexts {
         is FailureCode.NoNewData -> "No new data was read ${code.limit} times in a row, so the task stopped."
         FailureCode.NoAnswer -> "The model stopped acting without giving an answer."
         FailureCode.ToolCallAsText -> "The server did not recognize the model's tool call and returned it as plain text, so it could not run."
+        is FailureCode.NothingDone -> "Nothing was done: the model only wrote an answer. It said: “${code.said}”"
         is FailureCode.ModelException -> "Model call error: ${code.detail}"
         is FailureCode.GuardStop -> "Safely stopped (${code.code.wire}): ${guardWhy(code.why)}."
         FailureCode.ModelAuth -> "The model service rejected the request: the API key is invalid or lacks permission. Check in Settings that the API key is correct and allowed to use this model."

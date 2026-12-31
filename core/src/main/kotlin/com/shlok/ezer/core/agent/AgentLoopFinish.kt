@@ -20,6 +20,8 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.selects.select
 import com.shlok.ezer.core.agent.AgentLoop.Companion.VERIFYING_NOTE
+import com.shlok.ezer.core.engine.agent.loop.NothingDone
+import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.agent.AgentLoop.Companion.UNCONFIRMED_NOTE
 
 internal suspend fun AgentLoop.keepFinished(history: MutableList<Message>, inbox: RunInbox?): Boolean {
@@ -69,6 +71,21 @@ internal fun AgentLoop.owedFollowUp(answered: String?): String? {
         return Feedback.format("followup_approved", "action" to what)
     }
     return answered?.let { Feedback.format("followup_answered", "prompt" to it.take(200)) }
+}
+
+/** The same as in the present loop, see [NothingDone]. */
+internal fun AgentLoop.forgotToAct(plan: CompletionPlan, lookedUp: Boolean): Boolean = !handsOn && NothingDone.suspicious(
+    latestWords, open = plan.criteria.isNotEmpty() && !plan.complete,
+    sentToWork = provenance.origin == RunOrigin.Trigger || deskNote != null || deskWords.isNotEmpty(), lookedUp = lookedUp,
+)
+
+internal fun AgentLoop.onlyTalked(said: String, step: Int, plan: CompletionPlan): TaskState? {
+    val text = tools.secrets.fill(AnswerCarry.merge(carriedBody, said))
+    if (NothingDone.asksForAct(latestWords)) return StopRules.nothingDone(text)
+    val open = if (plan.complete) emptyList() else plan.criteria.filterIndexed { i, _ -> i + 1 !in plan.confirmedIds }
+    if (open.isEmpty()) return null
+    emit(RunEvent.Unconfirmed(now(), step, open.map(::detail)))
+    return TaskState.Succeeded(text, verified = false, note = UNCONFIRMED_NOTE + open.joinToString(", "), unconfirmed = open)
 }
 
 internal suspend fun AgentLoop.conclude(task: String, reply: String, step: Int, facts: ReviewFacts, history: MutableList<Message>?): TaskState? {

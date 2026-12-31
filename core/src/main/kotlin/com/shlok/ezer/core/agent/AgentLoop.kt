@@ -100,14 +100,10 @@ class AgentLoop(
     internal val maxSteps: Int = DEFAULT_MAX_STEPS,
     internal val gate: suspend (setWaiting: (TaskState?) -> Unit) -> Unit = {},
     internal val knowledge: KnowledgeStore? = null,
-    
     internal val screenMaps: ScreenMapStore? = null,
     sink: RunSink = RunSink.NONE,
-    
     internal val installedApps: suspend () -> List<Pair<String, String>> = { emptyList() },
-    
     internal val appKinds: AppKindLookup? = null,
-    
     internal val verifier: Verifier? = null,
     
     internal val confirmations: ConfirmationGate? = ConfirmationGate(),
@@ -437,6 +433,7 @@ class AgentLoop(
         private var resultReadNudged = false
         private var languageNudged = false
         private var leakNudged = false
+        private var toldToAct = false
         private var changeWentThrough = false
         private var endQuestioned = false
         private fun facts() = ReviewFacts(acted, paymentHandedOver || recorder.outwardActs > 0, recorder.lastChangeMark?.let { !tools.readSince(it) } == true)
@@ -545,7 +542,6 @@ class AgentLoop(
             }
         }
 
-        
         private suspend fun handleAnswer(
             step: Int,
             calls: ReplyCalls,
@@ -577,6 +573,11 @@ class AgentLoop(
                 TurnPolicy.leakedToolCall(leaked).let { history += ctx.notice(it.source, it.text) }
                 return null
             }
+            if (!toldToAct && forgotToAct(progress.plan, acted)) {
+                toldToAct = true
+                TurnPolicy.nothingDone().let { history += ctx.notice(it.source, it.text) }
+                return null
+            }
             val owed = owedFollowUp(answered).takeIf { !followUpNudged }
             if (owed != null) {
                 followUpNudged = true
@@ -602,7 +603,7 @@ class AgentLoop(
                     return null
                 }
             }
-            val result = conclude(task, text, step, currentFacts, history)
+            val result = (if (toldToAct && !handsOn) onlyTalked(text, step, progress.plan) else null) ?: conclude(task, text, step, currentFacts, history)
             if (result != null) {
                 if (inbox?.closeUnlessSteered() == false) { keepFinished(history, inbox); return null }
                 return result
@@ -610,7 +611,6 @@ class AgentLoop(
             return null
         }
 
-        
         private suspend fun handleTool(
             step: Int,
             calls: ReplyCalls,

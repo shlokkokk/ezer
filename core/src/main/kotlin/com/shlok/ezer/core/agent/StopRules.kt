@@ -2,6 +2,7 @@ package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.safety.guard.GuardCode
 import com.shlok.ezer.core.safety.guard.GuardVerdict
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.tool.Outcome
 import kotlinx.serialization.json.JsonPrimitive
@@ -32,6 +33,7 @@ internal object StopRules {
     fun noAnswer() = FailureTexts.failed(FailureCode.NoAnswer, FailKind.Model)
 
     
+    fun nothingDone(said: String) = FailureTexts.failed(FailureCode.NothingDone(said.trim().takeWhole(300)), FailKind.Model)
     fun toolCallAsText() = FailureTexts.failed(FailureCode.ToolCallAsText, FailKind.Model)
 
     

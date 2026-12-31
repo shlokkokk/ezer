@@ -34,6 +34,7 @@ object FailureTexts {
         FailureCode.CloseoutNoResult -> "The task steps were completed, but the model did not return a result."
         FailureCode.NoAnswer -> "The model stopped acting without giving an answer."
         FailureCode.ToolCallAsText -> "The server did not recognize the model's tool call and returned it as plain text, so it could not run."
+        is FailureCode.NothingDone -> "Nothing was done: the model only wrote an answer. It said: “${code.said}”"
         FailureCode.ContentRefused -> "The model refused to process this content. Rephrase the task or try another model."
         FailureCode.ContextTooLong -> "The conversation exceeds the model's context length. Use a model with a longer context, or split the task into smaller parts."
         is FailureCode.ModelException -> "Model call error: ${code.detail}"

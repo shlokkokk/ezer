@@ -4,6 +4,7 @@ import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.engine.action.ActionRecorder
 import com.shlok.ezer.core.engine.agent.end.StopRules
 import com.shlok.ezer.core.engine.agent.loop.Closeout
+import com.shlok.ezer.core.engine.agent.loop.NothingDone
 import com.shlok.ezer.core.engine.agent.loop.ReplyCalls
 import com.shlok.ezer.core.engine.agent.loop.ReviewFacts
 import com.shlok.ezer.core.engine.agent.loop.TurnPolicy
@@ -73,6 +74,15 @@ internal class TaskEnd(
         val said = tools.secrets.fill(answer)
         return if (missing.isEmpty()) TaskState.Succeeded(said, r.verified, r.note, r.sources, reviewed = r.reviewed)
         else TaskState.Succeeded(said, verified = false, note = AgentLoop.UNCONFIRMED_NOTE + missing.joinToString(", "), sources = r.sources, unconfirmed = missing)
+    }
+
+    /** For a task in which nothing was done, although the model was told so. Null when its words may be all that was wanted. */
+    fun onlyTalked(said: String, step: Int, open: List<String>): TaskState? {
+        val text = tools.secrets.fill(AnswerCarry.merge(body, said))
+        if (NothingDone.asksForAct(talk.latestWords)) return StopRules.nothingDone(text)
+        if (open.isEmpty()) return null
+        loop.emit(RunEvent.Unconfirmed(loop.now(), step, open.map(loop::detail)))
+        return TaskState.Succeeded(text, verified = false, note = AgentLoop.UNCONFIRMED_NOTE + open.joinToString(", "), unconfirmed = open)
     }
 
     private fun recordSources(sources: List<AnswerSource>) { if (sources.isNotEmpty()) loop.emit(RunEvent.Sources(loop.now(), sources)) }

@@ -41,6 +41,7 @@ internal object TurnPolicy {
 
     fun language(m: ReplyLanguage.Mismatch): Notice = notice("language_source", "language_nudge", "answer" to m.answer.display, "user" to m.user.display)
     fun leakedToolCall(tool: String): Notice = notice("leaked_call_source", "leaked_call_nudge", "tool" to tool)
+    fun nothingDone(): Notice = notice("nothing_done_source", "nothing_done_nudge")
     fun followUp(what: String): Notice = notice("followup_source", "followup_nudge", "what" to what)
     fun finalTurn(): Notice = notice("final_source", "final_turn")
 

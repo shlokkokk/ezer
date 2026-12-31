@@ -295,6 +295,9 @@ fail_no_answer:
   text: "The model stopped working without giving an answer."
 fail_tool_call_as_text:
   text: "The server did not recognize the model’s tool call and returned it as plain text, so it could not run."
+fail_nothing_done:
+  text: "Nothing was done. The AI model only answered: “{said}”"
+  args: { said: text }
 fail_model_exception:
   text: "The model call failed: {detail}"
   args: { detail: text }

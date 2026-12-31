@@ -27,6 +27,7 @@ class TaskFailureCopyTest {
         FailureCode.NoNewData(4) to listOf("4"),
         FailureCode.NoAnswer to emptyList(),
         FailureCode.ToolCallAsText to emptyList(),
+        FailureCode.NothingDone("SaidX") to listOf("SaidX"),
         FailureCode.ModelException("BoomX") to listOf("BoomX"),
         FailureCode.ModelAuth to emptyList(),
         FailureCode.IllegalHeader to emptyList(),

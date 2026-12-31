@@ -18,6 +18,7 @@ import com.shlok.ezer.core.engine.agent.context.ScreenElementTable
 import com.shlok.ezer.core.engine.agent.end.StopRules
 import com.shlok.ezer.core.engine.agent.loop.Closeout
 import com.shlok.ezer.core.engine.agent.loop.EachLoopDetector
+import com.shlok.ezer.core.engine.agent.loop.NothingDone
 import com.shlok.ezer.core.engine.agent.loop.Notice
 import com.shlok.ezer.core.engine.agent.loop.NoticePolicy
 import com.shlok.ezer.core.engine.agent.loop.ReplyCalls
@@ -49,6 +50,7 @@ import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.engine.prompt.Feedback
+import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.guard.GuardVerdict
@@ -106,7 +108,7 @@ internal class TaskSteps private constructor(
     private var cutOffCalls = 0
 
     /** Things the model is told only once. */
-    private enum class Once { Empty, CallAsText, FollowUp, ReadResult, Language, EndAfterChange }
+    private enum class Once { Empty, CallAsText, NothingDone, FollowUp, ReadResult, Language, EndAfterChange }
     private val told = HashSet<Once>()
 
     private fun facts() = ReviewFacts(acted, outward = paid || recorder.outwardActs > 0, unreadChange = recorder.lastChangeMark?.let { !tools.readSince(it) } == true)
@@ -205,14 +207,24 @@ internal class TaskSteps private constructor(
         }
         val objection = objection(r.text)
         if (objection != null) { talk.tell(objection); return null }
-        val result = end.conclude(r.text, step, facts(), mayAskAgain = true) ?: return null
+        val result = (if (onlyTalked()) end.onlyTalked(r.text, step, progress.plan.takeUnless { it.complete }?.open.orEmpty().map { it.value }) else null)
+            ?: end.conclude(r.text, step, facts(), mayAskAgain = true) ?: return null
         if (talk.close()) return result
         talk.goOnAfterAnswer()
         return null
     }
 
+    /** Told that nothing was done, and still nothing was. */
+    private fun onlyTalked() = !loop.handsOn && Once.NothingDone in told
+
+    private fun forgotToAct(): Boolean = !loop.handsOn && NothingDone.suspicious(
+        talk.latestWords, open = progress.plan.criteria.isNotEmpty() && !progress.plan.complete,
+        sentToWork = loop.provenance.origin == RunOrigin.Trigger || loop.deskNote != null || loop.deskWords.isNotEmpty(), lookedUp = acted,
+    )
+
     /** Why an answer is not taken yet. */
     private suspend fun objection(text: String): Notice? {
+        if (forgotToAct() && told.add(Once.NothingDone)) return TurnPolicy.nothingDone()
         owed()?.let { if (told.add(Once.FollowUp)) return TurnPolicy.followUp(it) }
         (loop.beforeAccept(text) as? BeforeAccept.Continue)?.let { return Notice(Feedback["before_accept_source"], it.note) }
         if (!loop.reviewFinalAnswer && facts().unreadChange && told.add(Once.ReadResult)) return Notice(

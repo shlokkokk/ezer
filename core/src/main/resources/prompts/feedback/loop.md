@@ -28,6 +28,9 @@ These items in your answer do not appear in anything you read during this task:
 An independent check of your answer against what you read during this task found a problem:
 {{reasons}}
 
+## nothing_done_nudge
+Before this goes to the user: no tool was used for this task, so nothing has happened yet. Writing that you are calling, sending or opening something does not do it. If the task asks for something to be done, do it now with a real tool call. If you cannot, call end_not_done and say plainly why. Only if the task asks for nothing but words, reply with them again and confirm its goals. This check happens once.
+
 ## followup_nudge
 Before this goes to the user: {{what}}, and nothing has been done with it since. Carry it out now, or, if you are not going to, tell the user plainly why.
 
@@ -79,6 +82,9 @@ no answer given
 
 ## before_accept_source
 added before the answer
+
+## nothing_done_source
+nothing done yet
 
 ## followup_source
 not carried out yet

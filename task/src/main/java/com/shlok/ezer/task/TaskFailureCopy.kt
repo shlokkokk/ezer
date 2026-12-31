@@ -13,6 +13,7 @@ fun failureText(code: FailureCode): String = when (code) {
     is FailureCode.NoNewData -> S.taskEngine.failNoNewData(count = code.limit)
     FailureCode.NoAnswer -> S.taskEngine.failNoAnswer
     FailureCode.ToolCallAsText -> S.taskEngine.failToolCallAsText
+    is FailureCode.NothingDone -> S.taskEngine.failNothingDone(said = code.said)
     is FailureCode.ModelException -> S.taskEngine.failModelException(detail = code.detail)
     is FailureCode.GuardStop -> S.taskEngine.failGuardStop(code = code.code.wire, reason = guardWhy(code.why))
     FailureCode.ModelAuth -> S.taskEngine.failAuth
