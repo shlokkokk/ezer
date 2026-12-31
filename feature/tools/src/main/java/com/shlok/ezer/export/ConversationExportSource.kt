@@ -16,7 +16,7 @@ import com.shlok.ezer.core.export.ExportRunRecord
 import com.shlok.ezer.core.export.ExportSource
 import com.shlok.ezer.core.export.ExportTurnRecord
 import com.shlok.ezer.cap.sandbox.SandboxDirs
-import com.shlok.ezer.core.workspace.GatedFile
+import com.shlok.ezer.core.engine.workspace.CheckedFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.FilterInputStream
@@ -105,7 +105,7 @@ class ConversationExportSource(
         }.getOrNull()
     }
 
-    private fun gated(file: GatedFile): InputStream = object : FilterInputStream(file.input()) {
+    private fun gated(file: CheckedFile): InputStream = object : FilterInputStream(file.input()) {
         override fun close() {
             super.close()
             file.close()

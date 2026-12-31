@@ -4,7 +4,7 @@ import com.shlok.ezer.core.tool.ArgError
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.ok
 import com.shlok.ezer.core.workspace.SandboxError
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
+import com.shlok.ezer.core.engine.workspace.FileGate
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
@@ -22,7 +22,7 @@ import kotlinx.serialization.json.putJsonArray
 internal class FindLimits(val hits: Int = 100, val files: Int = 5000, val bytes: Long = 64L shl 20, val fileBytes: Long = 8L shl 20, val timeMs: Long = 10_000, val textChars: Int = 300)
 
 /** `list_files` and `search_files`. */
-internal class FileFinder(private val gate: WorkspaceFileGate, private val limits: FindLimits = FindLimits()) {
+internal class FileFinder(private val gate: FileGate, private val limits: FindLimits = FindLimits()) {
 
     fun list(place: FilePlace, glob: String?, recursive: Boolean, maxEntries: Int): ToolExecution {
         val fits = FileWalk.matcher(glob)

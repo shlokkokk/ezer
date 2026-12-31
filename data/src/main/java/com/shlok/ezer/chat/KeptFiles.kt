@@ -6,7 +6,7 @@ import androidx.core.content.FileProvider
 import com.shlok.ezer.contracts.FileTooLarge
 import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.cap.sandbox.ShareRules
-import com.shlok.ezer.core.workspace.GatedFile
+import com.shlok.ezer.core.engine.workspace.CheckedFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -28,7 +28,7 @@ object KeptFiles {
     private fun safe(id: String) = id.replace(Regex("[^A-Za-z0-9_-]"), "_").ifEmpty { "_" }
 
     
-    suspend fun keep(context: Context, conversationId: String, file: GatedFile, requestedName: String): SharedFile = withContext(Dispatchers.IO) {
+    suspend fun keep(context: Context, conversationId: String, file: CheckedFile, requestedName: String): SharedFile = withContext(Dispatchers.IO) {
         val name = ShareRules.fitName(requestedName)
         if (file.size > ShareRules.MAX_BYTES) throw FileTooLarge(file.size)
         val dir = File(dirOf(context, conversationId), UUID.randomUUID().toString()).apply { mkdirs() }

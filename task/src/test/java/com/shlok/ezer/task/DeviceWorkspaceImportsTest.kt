@@ -7,7 +7,7 @@ import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.core.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
 import com.shlok.ezer.core.workspace.SandboxError
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.TreeLock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -20,7 +20,7 @@ import java.io.InputStream
 
 class DeviceWorkspaceImportsTest {
     @get:Rule val temp = TemporaryFolder()
-    private val dirs by lazy { SandboxDirs(temp.newFolder(), temp.newFolder(), temp.newFolder(), JVM_GATE, SandboxTree()) }
+    private val dirs by lazy { SandboxDirs(temp.newFolder(), temp.newFolder(), temp.newFolder(), JVM_GATE, TreeLock()) }
     private val store = DeviceImportStore(com.shlok.ezer.platform.MemoryPrefs())
     private val workspace = WorkspaceKey.Project("test-project")
     private val path = "/folders/abc123/report.pdf"

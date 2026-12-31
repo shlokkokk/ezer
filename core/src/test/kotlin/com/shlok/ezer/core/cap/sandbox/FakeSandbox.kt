@@ -7,16 +7,16 @@ import com.shlok.ezer.core.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
 import com.shlok.ezer.core.sandbox.SandboxPort
 import java.io.File
 import java.nio.file.Files
-import com.shlok.ezer.core.workspace.NioFdSys
+import com.shlok.ezer.core.engine.workspace.JvmFdSys
 import com.shlok.ezer.core.workspace.SandboxPaths
 import com.shlok.ezer.core.engine.knowledge.ScriptEntry
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.FileGate
+import com.shlok.ezer.core.engine.workspace.TreeLock
 
 class FakeSandbox(var status: SandboxStatus = SandboxStatus.Ready(network = false)) : SandboxPort {
     class Run(val workspace: String, val argv: List<String>, val cwd: String?, val timeoutMs: Long)
 
-    override val tree = SandboxTree()
+    override val tree = TreeLock()
     val root: File = Files.createTempDirectory("fake-sandbox").toFile()
     val skillsDir = File(root, "skills").apply { mkdirs() }
     val runs = mutableListOf<Run>()
@@ -64,7 +64,7 @@ class FakeSandbox(var status: SandboxStatus = SandboxStatus.Ready(network = fals
         }
     }
 
-    override val files = WorkspaceFileGate(NioFdSys)
+    override val files = FileGate(JvmFdSys)
 
     override fun hostRoot(workspace: String, normalized: String, forWrite: Boolean): Pair<File, String>? = when {
         SandboxPaths.isWritable(normalized) -> workspaceDir(workspace) to normalized.removePrefix(SandboxPaths.WORKSPACE).trimStart('/')

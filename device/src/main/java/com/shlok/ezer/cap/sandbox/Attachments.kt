@@ -1,14 +1,14 @@
 package com.shlok.ezer.cap.sandbox
 
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.TreeLock
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
-import com.shlok.ezer.core.workspace.GatedFile
+import com.shlok.ezer.core.engine.workspace.CheckedFile
 import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
+import com.shlok.ezer.core.engine.workspace.FileGate
 import com.shlok.ezer.core.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -51,11 +51,11 @@ object Attachments {
         specificType(runCatching { context.contentResolver.getType(uri) }.getOrNull())?.let { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }
 
     
-    fun numbered(name: String, n: Int): String = WorkspaceFileGate.numbered(name, n)
+    fun numbered(name: String, n: Int): String = FileGate.numbered(name, n)
 
     
     suspend fun importInto(
-        context: Context, uris: List<Uri>, workspace: File, gate: WorkspaceFileGate, tree: SandboxTree,
+        context: Context, uris: List<Uri>, workspace: File, gate: FileGate, tree: TreeLock,
         freeBytes: () -> Long = { workspace.usableSpace }, workspaceBytes: () -> Long = { 0L },
         limits: AttachmentLimits = AttachmentLimits.DEFAULT,
     ): ImportResult = tree.shared { withContext(Dispatchers.IO) {
@@ -79,7 +79,7 @@ object Attachments {
     }
 
     suspend fun importOne(
-        workspace: File, gate: WorkspaceFileGate, base: String,
+        workspace: File, gate: FileGate, base: String,
         freeBytes: () -> Long, workspaceBytes: () -> Long, open: () -> InputStream,
         onCopied: (Pair<String, Long>) -> Unit = {},
         logFailure: (Exception) -> Unit = {}, limits: AttachmentLimits = AttachmentLimits.DEFAULT,
@@ -89,12 +89,12 @@ object Attachments {
     )
 
     internal suspend fun importBatch(
-        workspace: File, gate: WorkspaceFileGate, sources: Sequence<Pair<String, () -> InputStream>>,
+        workspace: File, gate: FileGate, sources: Sequence<Pair<String, () -> InputStream>>,
         freeBytes: () -> Long, workspaceBytes: () -> Long, limits: AttachmentLimits,
         onCopied: (Pair<String, Long>) -> Unit = {},
         logFailure: (String, Exception) -> Unit = { _, _ -> },
     ): ImportResult {
-        val created = mutableListOf<GatedFile>()
+        val created = mutableListOf<CheckedFile>()
         var keep = false
         try {
             val added = mutableListOf<Pair<String, Long>>()
@@ -137,11 +137,11 @@ object Attachments {
 
     /** Keep the exact handles until the phone accepts the task, so a failed batch leaves no partial input. */
     suspend fun <T> withTaskFiles(
-        sources: List<Pair<String, File>>, workspace: File, gate: WorkspaceFileGate, tree: SandboxTree,
+        sources: List<Pair<String, File>>, workspace: File, gate: FileGate, tree: TreeLock,
         room: () -> Boolean, limits: AttachmentLimits = AttachmentLimits.DEFAULT,
         launch: (List<Pair<String, Long>>) -> T,
     ): T = tree.shared {
-        val created = mutableListOf<GatedFile>()
+        val created = mutableListOf<CheckedFile>()
         try {
             for ((name, source) in sources) {
                 if (!room()) throw IOException("Not enough space for task attachments")
@@ -155,9 +155,9 @@ object Attachments {
     }
 
     private suspend fun copyOne(
-        workspace: File, gate: WorkspaceFileGate, base: String, room: () -> AttachmentFailureReason?,
+        workspace: File, gate: FileGate, base: String, room: () -> AttachmentFailureReason?,
         open: () -> InputStream, maxFileBytes: Long = AttachmentRules.MAX_BYTES, logCleanupFailure: (Exception) -> Unit = {},
-    ): GatedFile {
+    ): CheckedFile {
         val (_, g) = gate.createNumbered(workspace, INBOX, base, max = 1000)
         var size = 0L
         try {
@@ -180,11 +180,11 @@ object Attachments {
         }
     }
 
-    private fun GatedFile.discard(logFailure: (Exception) -> Unit) {
+    private fun CheckedFile.discard(logFailure: (Exception) -> Unit) {
         try { delete() } catch (e: Exception) { logFailure(e) }
     }
 
-    private fun GatedFile.entry() = "${SandboxPaths.WORKSPACE}/$INBOX/$name" to currentSize()
+    private fun CheckedFile.entry() = "${SandboxPaths.WORKSPACE}/$INBOX/$name" to currentSize()
 
     private const val INBOX = "inbox"
 

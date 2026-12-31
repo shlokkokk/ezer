@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.cap.sandbox
 
+import com.shlok.ezer.core.workspace.WorkspaceFileGate
 import com.shlok.ezer.core.sandbox.SandboxPort
 import com.shlok.ezer.core.workspace.SandboxError
 import com.shlok.ezer.core.workspace.SandboxPaths
@@ -24,7 +25,7 @@ internal class WorkspaceScreenshots(private val sandbox: SandboxPort, private va
             ?: throw SandboxError("path_outside_workspace", "savePath must be under /workspace.", recoverable = true)
         currentCoroutineContext().ensureActive()
         // Do not overwrite a result file already selected by the user or another tool.
-        sandbox.files.createNew(root, rel).use { file ->
+        WorkspaceFileGate(sandbox.files).createNew(root, rel).use { file ->
             try {
                 file.write(png)
                 currentCoroutineContext().ensureActive()

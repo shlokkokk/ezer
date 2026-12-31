@@ -15,12 +15,12 @@ import java.nio.file.attribute.PosixFilePermission
 import java.util.zip.GZIPInputStream
 
 /** [skipped] lists at most the first [ImageUnpacker.MAX_SKIPPED_NAMES] names, [skippedTotal] counts all. */
-internal data class Unpacked(val files: Int, val dirs: Int, val symlinks: Int, val hardlinksCopied: Int, val skipped: List<String>, val skippedTotal: Int)
+data class Unpacked(val files: Int, val dirs: Int, val symlinks: Int, val hardlinksCopied: Int, val skipped: List<String>, val skippedTotal: Int)
 
-internal class UnsafeImageException(message: String) : Exception(message)
+class UnsafeImageException(message: String) : Exception(message)
 
 /** Unpacks the system image into an own folder. Nothing in the archive can write outside it. */
-internal object ImageUnpacker {
+object ImageUnpacker {
     const val MAX_BYTES = 1L shl 30
     const val MAX_ENTRIES = 200_000
     const val MAX_SKIPPED_NAMES = 1000

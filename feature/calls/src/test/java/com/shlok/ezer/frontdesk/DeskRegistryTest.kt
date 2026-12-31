@@ -14,7 +14,7 @@ import com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase
 import com.shlok.ezer.core.engine.frontdesk.DeskTaskPort
 import com.shlok.ezer.core.engine.frontdesk.DeskTools
 import com.shlok.ezer.core.engine.frontdesk.DispatchOutcome
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.TreeLock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.runBlocking
@@ -103,7 +103,7 @@ class DeskRegistryTest {
 
     @Test fun carriedInboxFilesAreListedWithSizes() = runBlocking {
         assumeTrue("JVM gate requires Unix file attributes", tmp.root.toPath().fileSystem.supportedFileAttributeViews().contains("unix"))
-        val dirs = SandboxDirs(tmp.newFolder("sandbox"), tmp.newFolder("tmp"), tmp.newFolder("lib"), JVM_GATE, SandboxTree())
+        val dirs = SandboxDirs(tmp.newFolder("sandbox"), tmp.newFolder("tmp"), tmp.newFolder("lib"), JVM_GATE, TreeLock())
         val parent = dirs.workspace(WorkspaceKey.Conversation("p"))
         File(parent, "inbox/notes").mkdirs()
         File(parent, "inbox/a.pdf").writeText("PDF-1")
@@ -120,7 +120,7 @@ class DeskRegistryTest {
 
     @Test fun sharedWorkspaceListsExistingInboxFiles() = runBlocking {
         assumeTrue("JVM gate requires Unix file attributes", tmp.root.toPath().fileSystem.supportedFileAttributeViews().contains("unix"))
-        val dirs = SandboxDirs(tmp.newFolder("sandbox"), tmp.newFolder("tmp"), tmp.newFolder("lib"), JVM_GATE, SandboxTree())
+        val dirs = SandboxDirs(tmp.newFolder("sandbox"), tmp.newFolder("tmp"), tmp.newFolder("lib"), JVM_GATE, TreeLock())
         val shared = WorkspaceKey.Project("proj")
         File(dirs.workspace(shared), "inbox").mkdirs()
         File(dirs.workspace(shared), "inbox/a.pdf").writeText("PDF-1")

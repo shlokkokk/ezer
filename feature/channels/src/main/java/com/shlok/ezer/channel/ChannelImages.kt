@@ -9,8 +9,8 @@ import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.cap.sandbox.workspaceKeyOf
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
-import com.shlok.ezer.core.workspace.SandboxTree
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
+import com.shlok.ezer.core.engine.workspace.TreeLock
+import com.shlok.ezer.core.engine.workspace.FileGate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -56,8 +56,8 @@ data class SavedChannelImage(
 class StoredRemoteImages(
     private val tempDir: File,
     private val workspace: (String) -> File,
-    private val gate: WorkspaceFileGate,
-    private val tree: SandboxTree,
+    private val gate: FileGate,
+    private val tree: TreeLock,
     private val download: suspend (String, Long) -> ByteArray,
     private val maxDownloadBytes: () -> Long,
     private val room: (String) -> Boolean,

@@ -9,8 +9,8 @@ import com.shlok.ezer.contracts.FileTooLarge
 import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.core.sandbox.CommandResult
-import com.shlok.ezer.core.workspace.GatedFile
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
+import com.shlok.ezer.core.engine.workspace.CheckedFile
+import com.shlok.ezer.core.engine.workspace.FileGate
 import com.shlok.ezer.core.workspace.SandboxError
 import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import com.shlok.ezer.core.sandbox.SandboxPort
@@ -100,9 +100,9 @@ class AndroidSandbox internal constructor(
     private val bridges: Boolean = false,
     private val version: String = "",
     
-    private val exporter: (suspend (GatedFile, String) -> SharedFile)? = null,
+    private val exporter: (suspend (CheckedFile, String) -> SharedFile)? = null,
     
-    private val keeper: (suspend (GatedFile, String) -> SharedFile)? = null,
+    private val keeper: (suspend (CheckedFile, String) -> SharedFile)? = null,
     
     private val onShared: (SharedFile) -> Unit = {},
     
@@ -128,7 +128,7 @@ class AndroidSandbox internal constructor(
     
     constructor(
         context: Context, state: SandboxState,
-        keeper: (suspend (GatedFile, String) -> SharedFile)? = null,
+        keeper: (suspend (CheckedFile, String) -> SharedFile)? = null,
         onShared: (SharedFile) -> Unit = {},
     ) : this(
         SandboxDirs(context), { state.status.value }, { dns(context) }, bridges = true, version = versionOf(context),
@@ -332,7 +332,7 @@ class AndroidSandbox internal constructor(
         }
     }
 
-    override val files: WorkspaceFileGate get() = dirs.gate
+    override val files: FileGate get() = dirs.gate
 
     override fun hostRoot(workspace: String, normalized: String, forWrite: Boolean): Pair<File, String>? = when {
         SandboxPaths.isWritable(normalized) -> dir(workspace) to normalized.removePrefix(SandboxPaths.WORKSPACE).trimStart('/')
@@ -351,7 +351,7 @@ class AndroidSandbox internal constructor(
             files.openRead(root, rel).close()
             WorkspacePathCheck.Ok
         } catch (e: SandboxError) {
-            if (e.code == WorkspaceFileGate.OUTSIDE) WorkspacePathCheck.Outside else WorkspacePathCheck.NotFound
+            if (e.code == FileGate.OUTSIDE) WorkspacePathCheck.Outside else WorkspacePathCheck.NotFound
         }
     }
 
@@ -425,7 +425,7 @@ class AndroidSandbox internal constructor(
                 files.createNew(root, rel, under = ".ezer").use { it.write(text.toByteArray(Charsets.UTF_8)) }
                 return "${SandboxPaths.WORKSPACE}/$rel"
             } catch (e: SandboxError) {
-                if (e.code != WorkspaceFileGate.FILE_EXISTS) throw IOException("cannot save output: ${e.code}")
+                if (e.code != FileGate.FILE_EXISTS) throw IOException("cannot save output: ${e.code}")
                 next++
             }
         }
@@ -583,7 +583,7 @@ private fun stopNow(p: Process) {
 
 private class SandboxProcessHandle(
     private val process: Process,
-    private val lease: com.shlok.ezer.core.workspace.SandboxTree.Lease,
+    private val lease: com.shlok.ezer.core.engine.workspace.TreeLock.Lease,
 ) : SandboxProcess {
     override val stdin: java.io.OutputStream get() = process.outputStream
     override val stdout: java.io.InputStream get() = process.inputStream

@@ -2,7 +2,7 @@ package com.shlok.ezer.cap.sandbox
 
 import org.junit.Rule
 import com.shlok.ezer.strings.EnglishStrings
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.TreeLock
 import com.shlok.ezer.core.cap.sandbox.SANDBOX_PACKAGES
 import com.shlok.ezer.core.sandbox.SandboxStatus
 import kotlinx.coroutines.runBlocking
@@ -46,7 +46,7 @@ class BundledRuntimeTest {
     @Test
     fun bundledRuntimeInstalls() = runBlocking {
         val tmp = Files.createTempDirectory("bundled-runtime").toFile()
-        val dirs = SandboxDirs(File(tmp, "files/sandbox"), File(tmp, "cache/proot-tmp"), File(tmp, "lib"), JVM_GATE, SandboxTree())
+        val dirs = SandboxDirs(File(tmp, "files/sandbox"), File(tmp, "cache/proot-tmp"), File(tmp, "lib"), JVM_GATE, TreeLock())
         val state = SandboxState(dirs, File(tmp, "files/sandbox-settings.json")) { listOf("arm64-v8a") }
         val bundle = RuntimeBundle(
             BundledRuntime.VERSION, BundledRuntime.SHA256,
@@ -64,6 +64,6 @@ class BundledRuntimeTest {
         val installed = File(dirs.rootfs, "lib/apk/db/installed").readText()
         SANDBOX_PACKAGES.forEach { assertTrue(it, installed.contains("\nP:$it\n")) }
         assertEquals(BundledRuntime.VERSION.substringBefore('-'), File(dirs.rootfs, "etc/alpine-release").readText().trim())
-        com.shlok.ezer.core.cap.sandbox.RootfsExtractor.deleteTree(tmp)
+        com.shlok.ezer.core.engine.sandbox.ImageUnpacker.deleteTree(tmp)
     }
 }

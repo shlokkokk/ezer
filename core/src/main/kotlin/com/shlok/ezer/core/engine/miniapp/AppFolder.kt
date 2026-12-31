@@ -4,7 +4,7 @@ import com.shlok.ezer.core.miniapp.AppOrigin
 import com.shlok.ezer.core.miniapp.MiniAppJson
 import com.shlok.ezer.core.miniapp.MiniAppManifest
 import com.shlok.ezer.core.miniapp.parseManifest
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -25,7 +25,7 @@ internal class AppFolder(private val dir: File, private val id: String) {
 
     fun current(): Int = pointer.readText().trim().toIntOrNull() ?: error("bad current version of $id")
 
-    fun makeCurrent(version: Int) { AtomicFiles.write(pointer, version.toString(), durable = true) }
+    fun makeCurrent(version: Int) { FileSaver.write(pointer, version.toString(), durable = true) }
 
     fun versions(): List<Int> = versionsDir.list().orEmpty().mapNotNull { it.toIntOrNull() }.sorted()
 

@@ -11,7 +11,7 @@ import java.util.UUID
  * The only way to files in a workspace. Scripts there can change every name at any moment, so nothing follows a link,
  * and a file is checked on its open handle before one byte of it is read, written or cut.
  */
-class FileGate(private val sys: FdSys, private val freshName: () -> String = { UUID.randomUUID().toString() }) {
+class FileGate(internal val sys: FdSys, private val freshName: () -> String = { UUID.randomUUID().toString() }) {
 
     fun openRead(root: File, rel: String, under: String? = null): CheckedFile = open(root, rel, under, OpenHow.READ)
 

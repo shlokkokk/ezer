@@ -14,10 +14,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
+import com.shlok.ezer.core.engine.workspace.FileGate
 import com.shlok.ezer.core.engine.net.NetProxy
 import java.io.File
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.TreeLock
 
 class WebStack private constructor(
     private val context: Context,
@@ -29,7 +29,7 @@ class WebStack private constructor(
     private val keeper: PageKeeper?,
 ) {
     
-    class Workspace(val dir: File, val gate: WorkspaceFileGate, val tree: SandboxTree)
+    class Workspace(val dir: File, val gate: FileGate, val tree: TreeLock)
 
     private val transfers = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

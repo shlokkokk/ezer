@@ -13,7 +13,8 @@ import com.shlok.ezer.core.miniapp.SqlDb
 import com.shlok.ezer.core.miniapp.SqlOpener
 import com.shlok.ezer.core.miniapp.VersionInfo
 import com.shlok.ezer.core.miniapp.parseManifest
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.DamagedFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver
 import java.io.File
 import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
@@ -59,7 +60,7 @@ class MiniAppStore(
     fun list(): List<MiniAppEntry> = synchronized(lock) {
         val file = indexFile
         if (!file.isFile) emptyList() else runCatching { AppFolder.JSON.decodeFromString(Index.serializer(), file.readText()).apps }.getOrElse {
-            AtomicFiles.quarantine(file, AtomicFiles.Quarantine.RenameCorrupt, clock())
+            DamagedFiles.quarantine(file, DamagedFiles.Quarantine.RenameCorrupt, clock())
             foundOnDisk().also { apps -> if (apps.isNotEmpty()) save(apps) }
         }
     }
@@ -76,7 +77,7 @@ class MiniAppStore(
 
     private fun save(apps: List<MiniAppEntry>) {
         root.mkdirs()
-        AtomicFiles.write(indexFile, AppFolder.JSON.encodeToString(Index.serializer(), Index(apps)), durable = true)
+        FileSaver.write(indexFile, AppFolder.JSON.encodeToString(Index.serializer(), Index(apps)), durable = true)
     }
 
     fun entry(id: String): MiniAppEntry? = if (ID.matches(id)) list().firstOrNull { it.id == id } else null

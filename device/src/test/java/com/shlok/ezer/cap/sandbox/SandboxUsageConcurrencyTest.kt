@@ -2,10 +2,10 @@ package com.shlok.ezer.cap.sandbox
 
 import com.shlok.ezer.core.workspace.FdStat
 import com.shlok.ezer.core.workspace.FdSys
-import com.shlok.ezer.core.workspace.NioFdSys
+import com.shlok.ezer.core.engine.workspace.JvmFdSys
 import com.shlok.ezer.core.workspace.OpenFd
-import com.shlok.ezer.core.workspace.SandboxTree
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
+import com.shlok.ezer.core.engine.workspace.TreeLock
+import com.shlok.ezer.core.engine.workspace.FileGate
 import java.io.File
 import java.nio.file.Files
 import java.util.concurrent.CopyOnWriteArrayList
@@ -27,14 +27,14 @@ class SandboxUsageConcurrencyTest {
     private val attempts = CopyOnWriteArrayList<String>()
     private var onDelete: (String) -> Unit = {}
     // Record entry into the real file gate; pretend the entry has already disappeared.
-    private val gate = WorkspaceFileGate(object : FdSys by NioFdSys {
+    private val gate = FileGate(object : FdSys by JvmFdSys {
         override fun lstat(dir: OpenFd, name: String): FdStat? {
             attempts += name
             onDelete(name)
             return null
         }
     })
-    private val dirs = SandboxDirs(File(tmp, "sandbox"), File(tmp, "cache"), File(tmp, "lib"), gate, SandboxTree())
+    private val dirs = SandboxDirs(File(tmp, "sandbox"), File(tmp, "cache"), File(tmp, "lib"), gate, TreeLock())
     private val reader = SandboxUsageReader(dirs, { emptyList() }, { active })
 
     private fun workspace(id: String) = dirs.workspace(WorkspaceKey.Conversation(id)).apply { mkdirs() }

@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.remote
 
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -77,7 +77,7 @@ class ClientHolds(private val file: File? = null) {
         val f = file ?: return
         try {
             f.parentFile?.mkdirs()
-            AtomicFiles.write(f, json.encodeToString(gaveUpAfter.toMap()).toByteArray(Charsets.UTF_8), durable = false)
+            FileSaver.write(f, json.encodeToString(gaveUpAfter.toMap()).toByteArray(Charsets.UTF_8), durable = false)
         } catch (_: IOException) {
             // Learned again after a restart.
         }

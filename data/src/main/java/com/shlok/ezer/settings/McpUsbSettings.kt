@@ -1,6 +1,6 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.mcp.McpUsb
+import com.shlok.ezer.core.engine.mcp.UsbConnection
 import com.shlok.ezer.core.engine.remote.RemoteOwnership
 import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -69,7 +69,7 @@ class McpUsbSettings(
         val t = token ?: return
         val f = infoFile() ?: return
         f.parentFile?.mkdirs()
-        val ok = AtomicFiles.write(f, McpUsb.info(port, t, bootId()), durable = false,
+        val ok = AtomicFiles.write(f, UsbConnection.info(port, t, bootId()), durable = false,
             move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.DeleteAndRetry)
         check(ok) { "rename failed" }
     }

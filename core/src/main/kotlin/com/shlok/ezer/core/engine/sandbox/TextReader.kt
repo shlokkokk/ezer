@@ -3,8 +3,8 @@ package com.shlok.ezer.core.engine.sandbox
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.tool.ok
-import com.shlok.ezer.core.workspace.GatedFile
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
+import com.shlok.ezer.core.engine.workspace.CheckedFile
+import com.shlok.ezer.core.engine.workspace.FileGate
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
@@ -15,7 +15,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.put
 
 /** `read_file` for text: by bytes or by lines. */
-internal class TextReader(private val gate: WorkspaceFileGate) {
+internal class TextReader(private val gate: FileGate) {
 
     fun bytes(place: FilePlace, offset: Long, limit: Int): ToolExecution = opened(place) { file ->
         val size = file.size
@@ -71,10 +71,10 @@ internal class TextReader(private val gate: WorkspaceFileGate) {
 
     private fun ends(starts: List<Int>, all: ByteArray, line: Int) = starts.getOrElse(line) { all.size }
 
-    private fun opened(place: FilePlace, block: (GatedFile) -> ToolExecution): ToolExecution =
+    private fun opened(place: FilePlace, block: (CheckedFile) -> ToolExecution): ToolExecution =
         naming(place.path) { gate.openRead(place.root, place.rel) }.use(block)
 
-    private fun JsonObjectBuilder.hash(file: GatedFile) {
+    private fun JsonObjectBuilder.hash(file: CheckedFile) {
         if (file.size <= MAX_WHOLE) put("sha256", sha256(file.read(0, file.size.toInt())))
     }
 

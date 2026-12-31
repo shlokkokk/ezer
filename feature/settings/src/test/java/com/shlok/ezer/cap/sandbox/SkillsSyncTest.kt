@@ -2,7 +2,7 @@ package com.shlok.ezer.cap.sandbox
 
 import org.junit.Rule
 import com.shlok.ezer.strings.EnglishStrings
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.TreeLock
 import com.shlok.ezer.core.sandbox.SandboxStatus
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -16,7 +16,7 @@ class SkillsSyncTest {
     @get:Rule val texts = EnglishStrings()
 
     private val tmp: File = Files.createTempDirectory("skills-sync").toFile()
-    private val dirs = SandboxDirs(File(tmp, "files/sandbox"), File(tmp, "cache"), File(tmp, "lib"), JVM_GATE, SandboxTree())
+    private val dirs = SandboxDirs(File(tmp, "files/sandbox"), File(tmp, "cache"), File(tmp, "lib"), JVM_GATE, TreeLock())
 
     private val v1 = mapOf(
         "skills/report/scripts/manifest.json" to """[{"file":"scripts/tabulate.py","runnable":true}]""".toByteArray(),

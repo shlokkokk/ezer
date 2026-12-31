@@ -21,7 +21,7 @@ import com.shlok.ezer.core.engine.remote.TailscaleNode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import com.shlok.ezer.core.mcp.McpUsb
+import com.shlok.ezer.core.engine.mcp.UsbConnection
 import com.shlok.ezer.core.engine.device.HandoffProtocol
 import com.shlok.ezer.device.AndroidDeviceAccess
 import com.shlok.ezer.core.engine.remote.RemoteTasks
@@ -63,7 +63,7 @@ class McpRuntime(
     
     val tokenClients = com.shlok.ezer.core.engine.remote.TokenClients(
         load = { File(context.filesDir, TOKEN_CLIENTS_FILE).takeIf { it.isFile }?.readText() },
-        save = { text -> com.shlok.ezer.core.workspace.AtomicFiles.write(File(context.filesDir, TOKEN_CLIENTS_FILE), text.toByteArray(), durable = false) })
+        save = { text -> com.shlok.ezer.core.engine.workspace.FileSaver.write(File(context.filesDir, TOKEN_CLIENTS_FILE), text.toByteArray(), durable = false) })
     private val mcpServer = McpServer(onProblem = { EzerLog.w(TAG, "MCP error", it) })
     private val endpoints = RemoteEndpoints(tasks, com.shlok.ezer.platform.AppInfo.of(context).versionName, device = device.access, history = history, records = records, calls = calls, companion = companion,
         log = taskLog, tokenClients = tokenClients,
@@ -259,11 +259,11 @@ class McpRuntime(
     
     fun writeUsbScript() {
         val dir = context.getExternalFilesDir(null) ?: return
-        val f = File(dir, McpUsb.SCRIPT)
-        val text = McpUsb.script(
+        val f = File(dir, UsbConnection.SCRIPT)
+        val text = UsbConnection.script(
             scriptPath = shortPath(f.absolutePath),
             helperScript = File(dir, HandoffProtocol.USB_SCRIPT).absolutePath,
-            infoPath = File(dir, McpUsb.INFO_FILE).absolutePath,
+            infoPath = File(dir, UsbConnection.INFO_FILE).absolutePath,
             component = "${context.packageName}/${McpService::class.java.name}",
             onAction = McpModes.ACTION_USB_ON, offAction = McpModes.ACTION_USB_OFF, port = settings.port,
         )
@@ -273,8 +273,8 @@ class McpRuntime(
 
     
     fun usbCommand(): String {
-        val path = context.getExternalFilesDir(null)?.let { File(it, McpUsb.SCRIPT).absolutePath }
-            ?: "/storage/emulated/0/Android/data/${context.packageName}/files/${McpUsb.SCRIPT}"
+        val path = context.getExternalFilesDir(null)?.let { File(it, UsbConnection.SCRIPT).absolutePath }
+            ?: "/storage/emulated/0/Android/data/${context.packageName}/files/${UsbConnection.SCRIPT}"
         return "adb shell sh " + shortPath(path)
     }
 

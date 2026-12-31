@@ -6,8 +6,8 @@ import java.io.InputStream
 import java.io.OutputStream
 import com.shlok.ezer.core.engine.knowledge.ScriptEntry
 import com.shlok.ezer.core.workspace.SandboxError
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.FileGate
+import com.shlok.ezer.core.engine.workspace.TreeLock
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.json.JsonObject
@@ -30,7 +30,7 @@ interface SandboxPort {
     val folderFiles: FolderFiles? get() = null
 
     
-    val tree: SandboxTree
+    val tree: TreeLock
 
     fun status(): SandboxStatus
 
@@ -60,7 +60,7 @@ interface SandboxPort {
     fun hostPath(workspace: String, sandboxPath: String, forWrite: Boolean): File?
 
     
-    val files: WorkspaceFileGate
+    val files: FileGate
 
     
     fun hostRoot(workspace: String, normalized: String, forWrite: Boolean): Pair<File, String>?

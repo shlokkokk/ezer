@@ -13,8 +13,8 @@ import com.shlok.ezer.core.engine.channels.DiscordAttachment
 import com.shlok.ezer.core.engine.channels.DiscordMessage
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
-import com.shlok.ezer.core.workspace.SandboxTree
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
+import com.shlok.ezer.core.engine.workspace.TreeLock
+import com.shlok.ezer.core.engine.workspace.FileGate
 import java.io.File
 import java.io.InputStream
 
@@ -34,8 +34,8 @@ class StoredDiscordImages(private val remote: StoredRemoteImages) : DiscordImage
     constructor(
         tempDir: File,
         workspace: (String) -> File,
-        gate: WorkspaceFileGate,
-        tree: SandboxTree,
+        gate: FileGate,
+        tree: TreeLock,
         download: suspend (String, Long) -> ByteArray,
         maxDownloadBytes: () -> Long,
         room: (String) -> Boolean,

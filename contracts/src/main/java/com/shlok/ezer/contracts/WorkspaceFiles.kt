@@ -1,14 +1,14 @@
 package com.shlok.ezer.contracts
 
 import android.content.Context
-import com.shlok.ezer.core.workspace.SandboxTree
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
+import com.shlok.ezer.core.engine.workspace.TreeLock
+import com.shlok.ezer.core.engine.workspace.FileGate
 import java.io.File
 
 /** Where the files of each chat live, for stores that read and write them. */
 interface WorkspaceFiles {
-    val tree: SandboxTree
-    val gate: WorkspaceFileGate
+    val tree: TreeLock
+    val gate: FileGate
 
     /** The folder of this chat. Chats in one project share a folder. */
     fun dirOf(conversationId: String): File

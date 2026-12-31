@@ -88,7 +88,7 @@ internal fun mcpRuntime(app: EzerApp): com.shlok.ezer.mcp.McpRuntime {
     return com.shlok.ezer.mcp.McpRuntime(app, settings,
         com.shlok.ezer.settings.McpUsbSettings(settingsDir,
             bootId = { android.provider.Settings.Global.getString(app.contentResolver, android.provider.Settings.Global.BOOT_COUNT) ?: "null" },
-            infoFile = { app.getExternalFilesDir(null)?.let { java.io.File(it, com.shlok.ezer.core.mcp.McpUsb.INFO_FILE) } },
+            infoFile = { app.getExternalFilesDir(null)?.let { java.io.File(it, com.shlok.ezer.core.engine.mcp.UsbConnection.INFO_FILE) } },
             migrateTaskOwner = { app.remoteTasks.migrateOwner(it, com.shlok.ezer.core.engine.remote.RemoteOwnership.USB) }),
         app.remoteTasks, app.deviceAccess,
         com.shlok.ezer.settings.RelaySettings(settingsDir, com.shlok.ezer.settings.KeystoreKeyCipher("ezer-remote-relay")),

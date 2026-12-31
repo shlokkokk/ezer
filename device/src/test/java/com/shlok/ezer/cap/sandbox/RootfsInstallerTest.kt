@@ -2,8 +2,8 @@ package com.shlok.ezer.cap.sandbox
 
 import org.junit.Rule
 import com.shlok.ezer.strings.EnglishStrings
-import com.shlok.ezer.core.workspace.SandboxTree
-import com.shlok.ezer.core.cap.sandbox.RootfsExtractor
+import com.shlok.ezer.core.engine.workspace.TreeLock
+import com.shlok.ezer.core.engine.sandbox.ImageUnpacker
 import com.shlok.ezer.core.sandbox.SandboxStatus
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -28,7 +28,7 @@ class RootfsInstallerTest {
     @get:Rule val texts = EnglishStrings()
 
     private val tmp: File = Files.createTempDirectory("rootfs-installer").toFile()
-    private val dirs = SandboxDirs(File(tmp, "files/sandbox"), File(tmp, "cache/proot-tmp"), File(tmp, "lib"), JVM_GATE, SandboxTree())
+    private val dirs = SandboxDirs(File(tmp, "files/sandbox"), File(tmp, "cache/proot-tmp"), File(tmp, "lib"), JVM_GATE, TreeLock())
     private val state = SandboxState(dirs, File(tmp, "files/sandbox-settings.json")) { listOf("arm64-v8a") }
     private val v1: ByteArray = makeBundle("one")
     private var opens = 0
@@ -283,7 +283,7 @@ class RootfsInstallerTest {
             .apply { environment()["COPYFILE_DISABLE"] = "1" }.start()
         val log = p.inputStream.bufferedReader().readText()
         check(p.waitFor() == 0) { "tar failed: $log" }
-        RootfsExtractor.deleteTree(src)
+        ImageUnpacker.deleteTree(src)
         val out = java.io.ByteArrayOutputStream()
         XZOutputStream(out, LZMA2Options()).use { it.write(tar.readBytes()) }
         tar.delete()

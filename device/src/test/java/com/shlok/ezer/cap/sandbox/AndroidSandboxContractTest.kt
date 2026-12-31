@@ -1,6 +1,6 @@
 package com.shlok.ezer.cap.sandbox
 
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.TreeLock
 import com.shlok.ezer.core.cap.sandbox.SandboxPathContract
 import com.shlok.ezer.core.sandbox.SandboxPort
 import com.shlok.ezer.core.sandbox.SandboxStatus
@@ -13,7 +13,7 @@ import com.shlok.ezer.contracts.WorkspaceKey
 
 class AndroidSandboxContractTest : SandboxPathContract() {
     private val tmp: File = Files.createTempDirectory("android-sandbox").toFile()
-    private fun dirs() = SandboxDirs(File(tmp, "files/sandbox"), File(tmp, "cache/proot-tmp"), File(tmp, "lib"), JVM_GATE, SandboxTree())
+    private fun dirs() = SandboxDirs(File(tmp, "files/sandbox"), File(tmp, "cache/proot-tmp"), File(tmp, "lib"), JVM_GATE, TreeLock())
     override fun sandbox(): SandboxPort = AndroidSandbox(dirs(), { SandboxStatus.Ready(false) }, { emptyList() })
     override fun outsideDir(): File = File(tmp, "outside").apply { mkdirs() }
 

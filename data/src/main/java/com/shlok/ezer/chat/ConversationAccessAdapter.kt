@@ -10,7 +10,7 @@ import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.engine.model.ConversationMeter
 import com.shlok.ezer.core.engine.screen.user.UserScreenSource
 import com.shlok.ezer.core.model.ChatModel
-import com.shlok.ezer.core.workspace.GatedFile
+import com.shlok.ezer.core.engine.workspace.CheckedFile
 import com.shlok.ezer.settings.ModelChoice
 
 /** Bridges [ConversationStore], [UserScreenFiles], and [KeptFiles] to [ConversationAccess] without leaking `chat` internals. */
@@ -71,7 +71,7 @@ class ConversationAccessAdapter(
     override fun userScreenSource(conversationId: String): UserScreenSource =
         requireNotNull(userScreens) { "userScreens not provided" }.source(conversationId)
 
-    override suspend fun keepSharedFile(conversationId: String, file: GatedFile, name: String): SharedAttachment {
+    override suspend fun keepSharedFile(conversationId: String, file: CheckedFile, name: String): SharedAttachment {
         val kept = KeptFiles.keep(requireNotNull(context) { "context not provided" }, conversationId, file, name)
         return SharedAttachment(kept.name, kept.size, kept.savedAs, kept.uri, kept.sha256)
     }

@@ -1,7 +1,7 @@
 package com.shlok.ezer.cap.sandbox
 
 import com.shlok.ezer.core.sandbox.SandboxStatus
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.TreeLock
 import com.shlok.ezer.strings.EnglishStrings
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -22,7 +22,7 @@ class RootfsPackageRestoreTest {
     private val bundle = RuntimeBundle("v1", "", 0, 0) { error("ready rootfs must not be extracted again") }
 
     private fun ready(packages: String) {
-        dirs = SandboxDirs(tmp.newFolder("sandbox"), tmp.newFolder("cache"), tmp.newFolder("lib"), JVM_GATE, SandboxTree())
+        dirs = SandboxDirs(tmp.newFolder("sandbox"), tmp.newFolder("cache"), tmp.newFolder("lib"), JVM_GATE, TreeLock())
         state = SandboxState(dirs, File(tmp.root, "sandbox-settings.json")) { listOf("arm64-v8a") }
         File(dirs.rootfs, "bin/sh").apply { parentFile?.mkdirs(); writeText("shell") }
         state.markStep(InstallStep.Done, "v1")

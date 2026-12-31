@@ -10,6 +10,8 @@ import java.nio.channels.Channels
 import java.util.UUID
 
 class WorkspaceFileGate(private val sys: FdSys) {
+    constructor(present: com.shlok.ezer.core.engine.workspace.FileGate) : this(present.sys)
+
 
     
     fun openRead(root: File, rel: String, under: String? = null): GatedFile = open(root, rel, under, OpenHow.READ, createDirs = false)

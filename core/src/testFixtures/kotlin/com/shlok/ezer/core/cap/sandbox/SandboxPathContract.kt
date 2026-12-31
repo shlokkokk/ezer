@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import java.nio.file.Files
-import com.shlok.ezer.core.workspace.SandboxPaths
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths
 
 abstract class SandboxPathContract {
     protected abstract fun sandbox(): SandboxPort
@@ -19,7 +19,7 @@ abstract class SandboxPathContract {
     protected open val workspace = "contract-ws"
 
     private val sb by lazy { sandbox() }
-    private fun wsRoot(): File = sb.hostPath(workspace, SandboxPaths.WORKSPACE, forWrite = true)!!.also { it.mkdirs() }
+    private fun wsRoot(): File = sb.hostPath(workspace, WorkspacePaths.WORKSPACE, forWrite = true)!!.also { it.mkdirs() }
     private fun freshOutside(): File = File(outsideDir(), "case-${System.nanoTime()}").apply { mkdirs() }
 
     @Test fun relativeAndAbsoluteNameTheSameFile() {

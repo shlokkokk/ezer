@@ -1,10 +1,10 @@
 package com.shlok.ezer.cap.web
 
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.core.workspace.SandboxTree
-import com.shlok.ezer.core.workspace.GatedFile
+import com.shlok.ezer.core.engine.workspace.TreeLock
+import com.shlok.ezer.core.engine.workspace.CheckedFile
 import com.shlok.ezer.core.workspace.SandboxError
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
+import com.shlok.ezer.core.engine.workspace.FileGate
 import com.shlok.ezer.core.engine.web.DownloadAddressPolicy
 import com.shlok.ezer.core.engine.web.DownloadInfo
 import com.shlok.ezer.core.engine.web.WebUrlPolicy
@@ -30,9 +30,9 @@ import java.util.concurrent.atomic.AtomicInteger
 
 class WebDownloads(
     private val workspaceDir: File,
-    private val gate: WorkspaceFileGate,
+    private val gate: FileGate,
     
-    private val tree: SandboxTree,
+    private val tree: TreeLock,
     http: OkHttpClient,
     private val cookies: (String) -> String?,
     private val scope: CoroutineScope,
@@ -50,7 +50,7 @@ class WebDownloads(
         @Volatile var status = RUNNING
         @Volatile var error: String? = null
         
-        var gated: GatedFile? = null
+        var gated: CheckedFile? = null
         
         var counted = false
         var charged = 0L

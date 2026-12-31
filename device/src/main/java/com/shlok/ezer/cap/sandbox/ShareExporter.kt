@@ -8,7 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
 import android.webkit.MimeTypeMap
-import com.shlok.ezer.core.workspace.GatedFile
+import com.shlok.ezer.core.engine.workspace.CheckedFile
 import com.shlok.ezer.core.workspace.SandboxError
 import com.shlok.ezer.core.cap.sandbox.ShareRules
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +22,7 @@ import com.shlok.ezer.contracts.FileTooLarge
 
 class ShareExporter(private val context: Context) {
     
-    suspend fun export(file: GatedFile, requestedName: String): SharedFile = withContext(Dispatchers.IO) {
+    suspend fun export(file: CheckedFile, requestedName: String): SharedFile = withContext(Dispatchers.IO) {
         if (!ShareRules.plainName(requestedName)) throw SandboxError("invalid_arguments", "name: must be a plain file name", recoverable = true)
         val name = ShareRules.fitName(requestedName)
         if (file.size > ShareRules.MAX_BYTES) throw FileTooLarge(file.size)

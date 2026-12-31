@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.remote
 
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -116,7 +116,7 @@ class Handovers(private val file: File) {
         flow.value = next
         try {
             file.parentFile?.mkdirs()
-            AtomicFiles.write(file, JSON.encodeToString(next).toByteArray(Charsets.UTF_8), durable = true)
+            FileSaver.write(file, JSON.encodeToString(next).toByteArray(Charsets.UTF_8), durable = true)
         } catch (_: IOException) {
             // Holds until the app closes. The phone then works on the chat itself again, which is the safe side.
         }

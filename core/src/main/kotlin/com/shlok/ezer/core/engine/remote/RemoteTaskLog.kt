@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.remote
 
 import com.shlok.ezer.core.engine.run.record.Redactor
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -35,8 +35,8 @@ class RemoteTaskLog(
         if (all.any { it.taskId == taskId }) return
         val next = (all + RemoteTaskLogEntry(clock(), transport, source, summary(goal), taskId)).takeLast(max)
         file.parentFile?.mkdirs()
-        AtomicFiles.write(file, json.encodeToString(next).toByteArray(Charsets.UTF_8), durable = false,
-            move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.DeleteAndRetry)
+        FileSaver.write(file, json.encodeToString(next).toByteArray(Charsets.UTF_8), durable = false,
+            move = FileSaver.Move.Rename, fallback = FileSaver.Fallback.DeleteAndRetry)
     }
 
     @Synchronized

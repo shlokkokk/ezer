@@ -3,7 +3,7 @@ package com.shlok.ezer.chat
 import android.content.Context
 import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import com.shlok.ezer.core.workspace.SandboxError
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
+import com.shlok.ezer.core.engine.workspace.FileGate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -122,10 +122,10 @@ private fun retryRelative(path: String): String? {
 }
 
 private fun failureStatus(e: Exception): RetryAttachmentStatus =
-    if (e is SandboxError && e.code == WorkspaceFileGate.FILE_NOT_FOUND) RetryAttachmentStatus.MISSING
+    if (e is SandboxError && e.code == FileGate.FILE_NOT_FOUND) RetryAttachmentStatus.MISSING
     else RetryAttachmentStatus.FAILED
 
-internal fun checkRetryAttachments(workspace: File, paths: List<String>, gate: WorkspaceFileGate): List<RetryAttachmentResult> =
+internal fun checkRetryAttachments(workspace: File, paths: List<String>, gate: FileGate): List<RetryAttachmentResult> =
     paths.map { path ->
         val rel = retryRelative(path)
         if (rel == null) RetryAttachmentResult(path, RetryAttachmentStatus.FAILED)
@@ -153,7 +153,7 @@ private fun inboxPaths(workspace: File, ensureActive: () -> Unit): List<String> 
 }
 
 internal fun copyRetryAttachments(
-    source: File, target: File, paths: List<String>, maxBytes: Long, gate: WorkspaceFileGate,
+    source: File, target: File, paths: List<String>, maxBytes: Long, gate: FileGate,
     ensureActive: () -> Unit = {},
 ): List<RetryAttachmentResult> {
     val requested = paths.distinct()

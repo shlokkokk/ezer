@@ -1,14 +1,14 @@
 package com.shlok.ezer.cap.sandbox
 
 import android.content.Context
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
+import com.shlok.ezer.core.engine.workspace.FileGate
 import java.io.File
 import java.io.IOException
 import java.nio.file.StandardCopyOption
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.security.MessageDigest
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.TreeLock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.shlok.ezer.contracts.WorkspaceKey
@@ -16,9 +16,9 @@ import com.shlok.ezer.contracts.WorkspaceKey
 class SandboxDirs internal constructor(
     val root: File, val tmp: File, val nativeDir: File,
     
-    val gate: WorkspaceFileGate,
+    val gate: FileGate,
     
-    val tree: SandboxTree,
+    val tree: TreeLock,
 ) {
     constructor(context: Context) : this(
         File(context.filesDir, "sandbox"), File(context.cacheDir, "proot-tmp"), File(context.applicationInfo.nativeLibraryDir),

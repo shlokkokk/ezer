@@ -3,7 +3,7 @@ package com.shlok.ezer.cap.web
 import android.content.Context
 import android.net.Uri
 import androidx.core.content.FileProvider
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
+import com.shlok.ezer.core.engine.workspace.FileGate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -14,7 +14,7 @@ class WebFiles(
     private val context: Context,
     val workspaceDir: File,
     val downloads: WebDownloads,
-    gate: WorkspaceFileGate,
+    gate: FileGate,
     private val scope: CoroutineScope,
     private val keepMs: Long = 10 * 60_000L,
 ) {
@@ -65,7 +65,7 @@ class WebFiles(
 
     companion object {
         
-        fun clearStale(context: Context, gate: WorkspaceFileGate) {
+        fun clearStale(context: Context, gate: FileGate) {
             UploadStaging(File(context.cacheDir, UploadStaging.DIR), gate).clear()
         }
     }

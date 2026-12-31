@@ -6,13 +6,13 @@ import com.shlok.ezer.core.engine.screen.sight.VisionService
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.tool.okObj
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
+import com.shlok.ezer.core.engine.workspace.FileGate
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.put
 
 /** Pictures of the workspace, for a model that sees them itself or for the one that describes them to it. */
-internal class PictureFiles(private val gate: WorkspaceFileGate) {
+internal class PictureFiles(private val gate: FileGate) {
 
     /** The picture with what is known of it. Null when the file is something else. [seen]: by the model that asked. */
     fun open(place: FilePlace, seen: Boolean): ToolExecution? = naming(place.path) { gate.openRead(place.root, place.rel) }.use { file ->
