@@ -6,43 +6,43 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GroundingNumbersTest {
-    private val douban = listOf(
+    private val topMovies = listOf(
         "1",
-        "The Shawshank Redemption / Rita Hayworth and Shawshank Redemption [Playable]",
-        "Director: Frank Darabont Cast: Tim Robbins /...",
-        "1994 / USA / Crime Drama",
-        "9.7 3353028 ratings",
-        "Hope sets you free.",
+        "The Harbor Signal / Harbor Signal (Director's Cut) [Available]",
+        "Director: Claire Bennett Cast: David Cole / Maya Patel",
+        "2014 / Canada / Drama Mystery",
+        "9.2 1842310 ratings",
+        "Every signal leaves a trace.",
         "2",
-        "Farewell My Concubine / Ba wang bie ji [Playable]",
-        "Director: Kaige Chen Cast: Leslie Cheung / Fengyi Zha...",
-        "1993 / China Hong Kong / Drama Romance",
-        "9.6 2461563 ratings",
-        "Peerless.",
+        "Northern Freight / The Winter Crossing [Available]",
+        "Director: Martin Brooks Cast: Hannah Reid / Tom Morales",
+        "2016 / UK / Thriller Drama",
+        "9.0 1428790 ratings",
+        "Built to endure the storm.",
         "3",
-        "Titanic / Le Titanic [Playable]",
-        "Director: James Cameron Cast: Leonardo...",
-        "1997 / USA / Drama Romance Disaster",
-        "9.5 2539108 ratings",
-        "What is lost is forever.",
+        "Glass Meridian / Meridian [Available]",
+        "Director: Priya Nair Cast: Ben Carter / Sofia Alvarez",
+        "2019 / USA / Sci-Fi Adventure",
+        "8.9 1594205 ratings",
+        "Beyond the map edge.",
         "4",
-        "Forrest Gump / Run Forrest [Playable]",
-        "Director: Robert Zemeckis Cast: Tom Hanks / ...",
-        "1994 / USA / Drama Romance",
-        "9.5 2465323 ratings",
-        "A modern history of America.",
+        "Paper Bridges / Bridges of Autumn [Available]",
+        "Director: Daniel Kim Cast: Rachel Foster / Owen Grant",
+        "2012 / Australia / Drama History",
+        "8.8 1186430 ratings",
+        "Small towns remember everything.",
         "5",
-        "Spirited Away / Sen to Chihiro no Kamikakushi",
-        "Director: Hayao Miyazaki Cast: Rumi Hîragi / Miy...",
-        "2001 / Japan / Drama Animation Fantasy",
-        "9.4 2577745 ratings",
+        "Lantern Bay / The Quiet Coast",
+        "Director: Laura Chen Cast: Sam Turner / Nora Hughes",
+        "2021 / Ireland / Animation Family",
+        "8.7 1320980 ratings",
     ).joinToString("\n")
-    private val doubanGoal = "Use the web to open the IMDb Top 250 (https://www.imdb.com/chart/top), and tell me the titles and ratings of the top five movies. Only look; do not sign in or add to a watchlist"
-    private val doubanAnswer = "The movie Top250 top five are (from the page text, read only, not signed in, nothing marked):\n\n1. The Shawshank Redemption - 9.7 points (3353028 ratings)\n2. Farewell My Concubine - 9.6 points (2461563 ratings)\n3. Titanic - 9.5 points (2539108 ratings)\n4. Forrest Gump - 9.5 points (2465323 ratings)\n5. Spirited Away - 9.4 points (2577745 ratings)\n\nBasis: the page https://movie.example.com/top250 shows \"1 The Shawshank Redemption…9.7\" \"2 Farewell My Concubine…9.6\" \"3 Titanic…9.5\" \"4 Forrest Gump…9.5\" \"5 Spirited Away…9.4\"."
+    private val movieGoal = "Use the web to open the Top Rated Movies list (https://movies.example.com/top), and tell me the titles and ratings of the top five movies. Only look; do not sign in or add to a watchlist"
+    private val movieAnswer = "The top five movies are (from the page text, read only, not signed in, nothing saved):\n\n1. The Harbor Signal - 9.2 points (1842310 ratings)\n2. Northern Freight - 9.0 points (1428790 ratings)\n3. Glass Meridian - 8.9 points (1594205 ratings)\n4. Paper Bridges - 8.8 points (1186430 ratings)\n5. Lantern Bay - 8.7 points (1320980 ratings)\n\nBasis: the page https://movies.example.com/top shows \"1 The Harbor Signal…9.2\" \"2 Northern Freight…9.0\" \"3 Glass Meridian…8.9\" \"4 Paper Bridges…8.8\" \"5 Lantern Bay…8.7\"."
 
     @Test fun listIndexBeforeANameIsNotAMagnitude() {
-        val g = Grounding.check(doubanGoal, doubanAnswer, listOf(douban))
-        assertFalse(g.claims.toString(), g.claims.any { it.kind == Grounding.Kind.Number && "Spirited" in it.text })
+        val g = Grounding.check(movieGoal, movieAnswer, listOf(topMovies))
+        assertFalse(g.claims.toString(), g.claims.any { it.kind == Grounding.Kind.Number && "Lantern" in it.text })
         assertEquals(g.unmatched.toString(), true, g.found)
         assertEquals(false, Grounding.check("", "46 thousand downloads", listOf("4.6 billion installs")).found)
         assertEquals(true, Grounding.check("", "4.6 billion downloads\nBasis: \"4.6 billion installs\"", listOf("4.6 billion installs")).found)
