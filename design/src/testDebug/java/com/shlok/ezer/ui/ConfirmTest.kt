@@ -8,11 +8,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.shlok.ezer.ui.components.ActionSheet
 import com.shlok.ezer.ui.components.ConfirmDialog
@@ -25,6 +28,7 @@ import com.shlok.ezer.ui.gallery.GalleryFrame
 import com.shlok.ezer.ui.gallery.GalleryLook
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -97,6 +101,18 @@ class ConfirmTest {
     @Test fun aLongNameIsCutBetweenSigns() {
         assertEquals("one two", " one\n  two ".named())
         assertEquals("😀😀…", "😀😀😀".named(2))
+    }
+
+    /** A label too long for its half: one below the other, equally high, the action first. */
+    @Test fun aLongLabelGetsTheWholeWidth() {
+        val import = Question("Overwrite matching files?", "Importing replaces local files that are also in the backup, including entire preference files.", "Import and overwrite")
+        compose.setContent { GalleryFrame(GalleryLook(dark = true)) { Box(Modifier.fillMaxSize()) { ConfirmDialog(import, {}, {}) } } }
+        val yes = compose.onNodeWithTag("confirm-yes").getBoundsInRoot()
+        val no = compose.onNodeWithTag("confirm-no").getBoundsInRoot()
+        assertEquals(no.height, yes.height)
+        assertEquals(no.width, yes.width)
+        assertTrue(yes.bottom < no.top)
+        compose.onNode(isDialog()).captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "confirm-long.png"))
     }
 
     @Test fun light() = picture("confirm-light", GalleryLook())
