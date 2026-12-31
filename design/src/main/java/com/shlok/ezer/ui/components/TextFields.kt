@@ -146,7 +146,7 @@ fun EzerTextField(
             // The label is a part of the field, so a screen reader says it and a tap on it opens the keyboard.
             decorationBox = { inner -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (label != null) CompositionLocalProvider(LocalContentColor provides labelColor, LocalTextStyle provides EzerType.Label) {
-                    Box(Modifier.padding(start = 4.dp)) { label() }
+                    label()
                 }
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -176,7 +176,7 @@ fun EzerTextField(
         ) {
             if (supportingText != null) {
                 CompositionLocalProvider(LocalContentColor provides supportColor, LocalTextStyle provides EzerType.Hint) {
-                    Box(Modifier.padding(start = 4.dp)) { supportingText() }
+                    supportingText()
                 }
             }
         }
