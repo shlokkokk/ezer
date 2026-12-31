@@ -134,7 +134,7 @@ object UsageCopy {
     val OTHERS: String get() = S.settings.usageOthers
     val DELETED: String get() = S.settings.usageDeleted
     val CHANGE_DATES: String get() = S.settings.usageChangeDates
-    const val UNIT = TokenFormat.UNIT
+    val UNIT: String get() = TokenFormat.UNIT
 
     
     const val COLORED = 3
@@ -639,6 +639,6 @@ private fun UsageRangePicker(today: LocalDate, from: LocalDate?, to: LocalDate?,
         },
         dismissButton = { TextButton(onDismiss) { Text(S.design.cancel) } },
     ) {
-        DateRangePicker(state, Modifier.weight(1f), showModeToggle = false)
+        DateRangePicker(state, Modifier.weight(1f).padding(top = 20.dp), showModeToggle = false)
     }
 }

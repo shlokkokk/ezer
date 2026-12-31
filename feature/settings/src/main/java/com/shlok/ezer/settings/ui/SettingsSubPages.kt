@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.ui.components.EzerSlider
 import com.shlok.ezer.ui.theme.EzerTheme
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -11,7 +12,6 @@ import com.shlok.ezer.contracts.SkinBlur
 import com.shlok.ezer.contracts.SkinSpec
 import com.shlok.ezer.ui.components.EzerSwitch
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Slider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -37,18 +37,18 @@ fun appearanceLabel(mode: ThemeMode): String = (when (mode) {
 internal fun SkinControls(skin: SkinSpec, onChange: (SkinSpec) -> Unit) {
     val scrimLabel = S.settings.skinScrim
     ListRow(null, scrimLabel) { RowValue("${skin.scrim}%") }
-    Slider(
+    EzerSlider(
         value = skin.scrim.toFloat(),
         onValueChange = { v -> v.roundToInt().let { if (it != skin.scrim) onChange(skin.copy(scrim = it)) } },
-        valueRange = SkinSpec.MIN_SCRIM.toFloat()..SkinSpec.MAX_SCRIM.toFloat(),
+        range = SkinSpec.MIN_SCRIM.toFloat()..SkinSpec.MAX_SCRIM.toFloat(),
         modifier = Modifier.padding(horizontal = EzerTheme.rowInset).semantics { contentDescription = scrimLabel }.testTag("skin-scrim"),
     )
     val positionLabel = S.settings.skinPosition
     ListRow(null, positionLabel)
-    Slider(
+    EzerSlider(
         value = skin.focus,
         onValueChange = { v -> ((v * 20).roundToInt() / 20f).let { if (it != skin.focus) onChange(skin.copy(focus = it)) } },
-        valueRange = -1f..1f,
+        range = -1f..1f,
         modifier = Modifier.padding(horizontal = EzerTheme.rowInset).semantics { contentDescription = positionLabel }.testTag("skin-position"),
     )
     ListRow(null, S.settings.skinBlur)

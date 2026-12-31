@@ -148,7 +148,7 @@ assistant_role_set_failed:
 voicecall_standard_title:
   text: "Choose how {assistant} listens and speaks"
 voicecall_standard_body:
-  text: "Voice calls listen → think → speak: a service's recognition model hears you, your chat model answers, and a speech model reads the answer aloud."
+  text: "Pick what hears you and what reads the answer aloud. Your chat model does the thinking."
 voicecall_see_task_page:
   text: "Needs you. Open the task page"
 voicecall_task_running:
@@ -221,21 +221,21 @@ voicecall_speaker:
 voicecall_mic_needed_title:
   text: "Voice chat needs the microphone"
 voicecall_mic_needed_body:
-  text: "Hearing you and letting you interrupt needs the microphone. The call starts only after you allow it."
+  text: "{assistant} can only hear you with it. The call starts once you allow it."
 voicecall_mic_denied_body:
-  text: "It was denied before, so the phone won't ask again. Turn on the microphone on Ezer's permission page in system settings."
+  text: "You said no before, so the phone won't ask again. Turn on the microphone for {assistant} in the phone's settings."
 voicecall_mic_allow:
   text: "Allow microphone"
 voicecall_setup_title:
-  text: "Set up realtime voice first"
+  text: "Pick a voice service first"
 voicecall_setup_body:
-  text: "Voice chat runs on the realtime voice service (the same setup as AI calls). Add credentials to start."
+  text: "Voice chat and AI calls use the same service. Add its key to start."
 voicecall_go_setup:
   text: "Set up"
 voicecall_protocol_title:
-  text: "Voice chat needs a compatible setup"
+  text: "This service can't do voice chat"
 voicecall_protocol_body:
-  text: "Voice chat only runs on a duplex realtime voice setup. The selected one uses a different protocol. Add a compatible setup to start."
+  text: "It can't listen and talk at the same time. Pick another one to start."
 voicecall_title:
   text: "On a call with {assistant}"
 voicecall_status_listening:

@@ -85,7 +85,8 @@ internal fun CompareModelsContent(models: List<ComparedModel>, state: ModelScore
         }
         // The best first, and of two that are equally good the faster one.
         val done = models.filter { it.id in state.scores }.sortedWith(compareByDescending<ComparedModel> { state.scores.getValue(it.id).passed }.thenBy { state.scores.getValue(it.id).ms })
-        if (done.isNotEmpty()) {
+        // While a test runs, the list below shows each result as it comes in.
+        if (done.isNotEmpty() && !busy) {
             GroupLabel(S.settings.compareResults)
             GroupCard {
                 done.forEachIndexed { i, m ->

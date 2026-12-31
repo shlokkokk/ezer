@@ -176,7 +176,6 @@ fun DiscordSettingsScreen(
                     )
                 }
 
-                GroupLabel(S.channels.discordTokenLabel)
                 GroupCard {
                     Column(
                         Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 16.dp),

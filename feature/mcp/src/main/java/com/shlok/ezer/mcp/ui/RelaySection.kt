@@ -1,5 +1,6 @@
 package com.shlok.ezer.mcp.ui
 
+import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.components.rememberAsk
 import com.shlok.ezer.ui.components.Question
 import com.shlok.ezer.ui.components.EzerDialog
@@ -114,12 +115,10 @@ internal fun RelayControls(config: RelayConfig, state: RelayState, busy: Boolean
                 "https://ezer.example.com", keyboard = KeyboardType.Uri, modifier = Modifier.testTag("relay-gateway"))
             InputRow(S.mcp.relayCode, code, { if (!busy) code = it.take(64) },
                 S.mcp.relayCodeHint, secret = true, keyboard = KeyboardType.Password, modifier = Modifier.testTag("relay-code"))
-            RowActions {
-                EzerButton(if (busy) S.mcp.relayBusy else S.mcp.relayPair, {
-                    onPair(gateway.trim(), code.trim()); code = ""
-                }, size = ButtonSize.Small, enabled = !busy && code.trim().length in 8..64 && runCatching { RelayGateway.parse(gateway) }.isSuccess,
-                    modifier = Modifier.testTag("relay-pair"))
-            }
+            EzerButton(if (busy) S.mcp.relayBusy else S.mcp.relayPair, {
+                onPair(gateway.trim(), code.trim()); code = ""
+            }, Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 8.dp).testTag("relay-pair"),
+                enabled = !busy && code.trim().length in 8..64 && runCatching { RelayGateway.parse(gateway) }.isSuccess)
         }
     } else {
         val status = when {

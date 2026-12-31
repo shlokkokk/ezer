@@ -214,7 +214,11 @@ plans_repeat_interval:
 plans_repeat_weekly:
   text: "Weekly"
 plans_interval_minutes:
-  text: "Repeat every (minutes)"
+  text: "Or your own, in minutes"
+plans_repeat_every:
+  text: "Repeat every"
+plans_first_time:
+  text: "First time"
 plans_pick_time:
   text: "Pick a time"
 plans_add_time:
@@ -594,6 +598,8 @@ timeline_criteria:
   text: "What counts as done"
 timeline_check:
   text: "Check"
+timeline_tokens:
+  text: "Tokens"
 timeline_duration:
   text: "Time taken"
 timeline_more:

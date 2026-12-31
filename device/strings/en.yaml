@@ -38,9 +38,9 @@ phone_bar_title:
 phone_skip_note:
   text: "You can skip this for now and just use web, files and chat; {assistant} will remind you the first time it needs an app."
 phone_unavailable:
-  text: "This environment can’t operate the apps on your phone; chat, web, files and calculations work as usual."
+  text: "{assistant} can’t use other apps on this phone"
 phone_unavailable_reason:
-  text: "Phone control needs Android’s Developer options and Wireless debugging, and neither is available here."
+  text: "That needs Android’s Developer options and Wireless debugging, and this phone has neither. Chat, web, files and calculations work as usual."
 phone_step_dev:
   text: "Turn on Developer options"
 phone_step_dev_body:

@@ -308,7 +308,6 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                 )
             }
 
-            GroupLabel(S.channels.telegramTokenLabel)
             GroupCard {
                 InputRow(
                     label = S.channels.telegramBotToken,

@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.ui.components.fieldBox
 import com.shlok.ezer.ui.components.nameWhenEmpty
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -110,7 +111,7 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
             S.settings.personaAppliesNote,
         ).joinToString("\n")
         GroupCard(note = promptNote, noteColor = if (tooLong) c.bad else Color.Unspecified) {
-            Box(Modifier.fillMaxWidth().heightIn(min = 132.dp).padding(horizontal = EzerTheme.rowInset, vertical = 14.dp)) {
+            Box(Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 8.dp).fillMaxWidth().fieldBox().heightIn(min = 132.dp).padding(horizontal = 12.dp, vertical = 12.dp)) {
                 if (prompt.isEmpty()) Text(S.settings.personaPromptHint, style = EzerType.Body, color = c.ink3)
                 BasicTextField(
                     prompt, { prompt = it },

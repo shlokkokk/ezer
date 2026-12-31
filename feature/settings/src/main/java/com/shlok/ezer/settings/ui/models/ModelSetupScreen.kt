@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui.models
 
+import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.rememberLeave
 import com.shlok.ezer.core.engine.model.ChatGptAuth
 import com.shlok.ezer.core.engine.model.OpenRouterAuth
@@ -522,37 +523,37 @@ fun ModelSetupContent(
     val scrollState = rememberSaveable(saver = androidx.compose.foundation.ScrollState.Saver) {
         androidx.compose.foundation.ScrollState(initial = 0)
     }
+    if (!onboarding) {
+        PageScaffold(ModelsCopy.TITLE, onBack, scrollState = scrollState) {
+        ProbeNote(ui, actions)
+        GroupLabel(S.settings.modelsGroupUses)
+        RolesSection(ui, onPick, ModelRole.entries)
+        CreateAndSearchSection(actions.openImage, actions.openVideo, actions.openWebSearch)
+        GroupLabel(S.settings.modelsGroupAccounts)
+        GroupCard {
+            ListRow(EzerIcons.Key, ModelsCopy.PROVIDERS, first = true, onClick = actions.openProviders, modifier = Modifier.testTag("models-providers")) {
+                RowValue(KeyPoolCopy.providersSubtitle(ui.providers.size, ui.providers.sumOf { p -> ui.providerKeyMap[p.id]?.size ?: 0 }))
+                RowChevron()
+            }
+            actions.openUsage?.let { ListRow(EzerIcons.Chart, UsageCopy.TITLE, onClick = it) { RowChevron() } }
+        }
+        MoreModelsSection(ui, actions)
+        }
+        return
+    }
     PageBackground {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).windowInsetsPadding(WindowInsets.ime)) {
-            TopBar(if (onboarding) ModelSetupCopy.TITLE else ModelsCopy.TITLE, EzerIcons.Back, onBack, S.design.back)
+            TopBar(ModelSetupCopy.TITLE, EzerIcons.Back, onBack, S.design.back)
             Column(Modifier.weight(1f).verticalScroll(scrollState).padding(horizontal = EzerTheme.rowInset)) {
-                if (onboarding) {
-                    if (ui.providers.isEmpty()) PageIntro(ModelSetupCopy.LEAD) else ReadyCard(ui)
-                }
-                if (onboarding) {
-                    ProvidersSection(ui, actions)
-                    if (ui.providers.isNotEmpty()) {
-                        RolesSection(ui, onPick)
-                        FooterNote(ModelSetupCopy.ONBOARDING_NOTE)
-                    }
-                } else {
-                    ProbeNote(ui, actions)
-                    GroupLabel(S.settings.modelsGroupUses)
-                    RolesSection(ui, onPick, ModelRole.entries)
-                    CreateAndSearchSection(actions.openImage, actions.openVideo, actions.openWebSearch)
-                    GroupLabel(S.settings.modelsGroupAccounts)
-                    GroupCard {
-                        ListRow(EzerIcons.Key, ModelsCopy.PROVIDERS, first = true, onClick = actions.openProviders, modifier = Modifier.testTag("models-providers")) {
-                            RowValue(KeyPoolCopy.providersSubtitle(ui.providers.size, ui.providers.sumOf { p -> ui.providerKeyMap[p.id]?.size ?: 0 }))
-                            RowChevron()
-                        }
-                        actions.openUsage?.let { ListRow(EzerIcons.Chart, UsageCopy.TITLE, onClick = it) { RowChevron() } }
-                    }
-                    MoreModelsSection(ui, actions)
+                if (ui.providers.isEmpty()) PageIntro(ModelSetupCopy.LEAD) else ReadyCard(ui)
+                ProvidersSection(ui, actions)
+                if (ui.providers.isNotEmpty()) {
+                    RolesSection(ui, onPick)
+                    FooterNote(ModelSetupCopy.ONBOARDING_NOTE)
                 }
                 Spacer(Modifier.height(16.dp))
             }
-            if (onboarding && WindowInsets.ime.getBottom(LocalDensity.current) == 0) {
+            if (WindowInsets.ime.getBottom(LocalDensity.current) == 0) {
                 Column(Modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 8.dp, bottom = 12.dp)) {
                     ProgressDots(Onboarding.DOTS, Onboarding.dot(OnboardingStep.Model), Modifier.padding(bottom = 14.dp))
                     EzerButton(ModelSetupCopy.NEXT, actions.next, Modifier.fillMaxWidth().testTag("setup-next"), enabled = ui.canNext)

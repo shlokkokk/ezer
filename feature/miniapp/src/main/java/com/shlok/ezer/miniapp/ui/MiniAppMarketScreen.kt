@@ -1,5 +1,8 @@
 package com.shlok.ezer.miniapp.ui
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.padding
 import android.text.format.Formatter
 import com.shlok.ezer.ui.components.ErrorNote
 import com.shlok.ezer.ui.components.LoadingNote
@@ -11,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -19,7 +21,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -37,9 +38,7 @@ import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.EzerTextField
-import com.shlok.ezer.ui.components.RowActions
 import com.shlok.ezer.ui.components.RowChevron
-import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.SubPage
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -96,8 +95,8 @@ internal fun MiniAppMarketScreen(onBack: () -> Unit) {
         when {
             current == null -> LoadingNote()
             current.isEmpty() -> {
-                EmptyNote(S.miniapp.marketNoRepo)
-                RowActions { EzerButton(S.miniapp.marketSetRepo, { editing = true }, size = ButtonSize.Small) }
+                EmptyNote(S.miniapp.marketNoRepo, icon = EzerIcons.Cube)
+                EzerButton(S.miniapp.marketSetRepo, { editing = true }, Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset))
             }
             else -> {
                 val index = key(current, refresh) { load { market.list(current) } }

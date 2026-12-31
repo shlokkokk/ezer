@@ -453,13 +453,8 @@ fun PhoneSetupContent(
                 } else null,
             )
             when {
-                view.phase == SetupPhase.Unavailable -> Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = EzerTheme.rowInset, vertical = 16.dp)) {
-                    GroupCard {
-                        Column(Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 16.dp).testTag("setup-unavailable")) {
-                            Text(PhoneSetupCopy.UNAVAILABLE, style = EzerType.BodyStrong, color = c.ink)
-                            Text(PhoneSetupCopy.UNAVAILABLE_REASON, Modifier.padding(top = 6.dp), style = EzerType.Caption, color = c.ink2)
-                        }
-                    }
+                view.phase == SetupPhase.Unavailable -> Centered(Modifier.weight(1f)) {
+                    Hero({ ArtTile(EzerIcons.Phone, dark = false) }, PhoneSetupCopy.UNAVAILABLE, PhoneSetupCopy.UNAVAILABLE_REASON, Modifier.testTag("setup-unavailable"))
                 }
                 view.phase == SetupPhase.Success -> Centered(Modifier.weight(1f)) {
                     Hero({ ArtTile(null, dark = true) }, PhoneSetupCopy.SUCCESS_LINE, PhoneSetupCopy.SUCCESS_SUB, Modifier.testTag("setup-success"))

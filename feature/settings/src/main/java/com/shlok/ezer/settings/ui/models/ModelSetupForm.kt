@@ -113,7 +113,7 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
         ) {
             Text(
                 ModelSetupCopy.API_KEY,
-                style = EzerType.Body, color = c.ink,
+                style = EzerType.Label, color = c.ink2,
                 modifier = Modifier.weight(1f),
             )
             Link(if (showKey) S.design.hide else S.design.show, { reveal.toggle() })

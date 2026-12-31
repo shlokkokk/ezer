@@ -230,7 +230,7 @@ models_main_add_first:
 models_main_pick:
   text: "Tap to choose one"
 models_same_as_main:
-  text: "Same as main model"
+  text: "Same as main"
 models_main_not_picked:
   text: "Main model not chosen yet"
 models_off_note:
@@ -1418,7 +1418,7 @@ model_provider_name:
 model_provider_name_hint:
   text: "Optional, defaults to the host"
 model_key_hint:
-  text: "Paste the key from your provider"
+  text: "Paste your key"
 model_key_optional:
   text: "Optional for local services"
 model_key_pool_hint:

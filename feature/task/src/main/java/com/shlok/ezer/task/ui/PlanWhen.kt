@@ -66,6 +66,9 @@ import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 import java.util.Locale
 
+@Composable
+private fun WhenLabel(text: String) = Text(text, Modifier.padding(start = 2.dp, bottom = 8.dp), style = EzerType.Label, color = EzerTheme.colors.ink2)
+
 /** When the plan runs: how often, then the time itself, large enough to be read at a glance. */
 @Composable
 internal fun PlanWhen(
@@ -96,6 +99,30 @@ internal fun PlanWhen(
                 tags = listOf("plan-editor-once", "plan-editor-interval", "plan-editor-daily", "plan-editor-weekly"),
             )
             Spacer(Modifier.height(12.dp))
+
+            if (draft.repeat == PlanRepeat.Interval) {
+                WhenLabel(S.task.plansRepeatEvery)
+                ChipRow {
+                    listOf(15, 30, 60, 120, 360).forEach { mins ->
+                        Chip(
+                            formatDuration(mins * 60_000L, locale),
+                            selected = draft.intervalMinutes.trim() == mins.toString(),
+                            tag = "plan-editor-interval-$mins",
+                        ) { onChange(draft.copy(intervalMinutes = mins.toString())) }
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                EzerTextField(
+                    value = draft.intervalMinutes,
+                    onValueChange = { onChange(draft.copy(intervalMinutes = it)) },
+                    modifier = Modifier.fillMaxWidth().testTag("plan-editor-interval-minutes").keepsKeyboard(),
+                    label = { Text(S.task.plansIntervalMinutes) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+                Spacer(Modifier.height(18.dp))
+                WhenLabel(S.task.plansFirstTime)
+            }
 
             if (draft.repeat in setOf(PlanRepeat.Once, PlanRepeat.Interval)) {
                 TimeBoard(
@@ -133,28 +160,6 @@ internal fun PlanWhen(
                         ) { Text(S.task.plansUseTomorrow) }
                     }
                 }
-            }
-
-            if (draft.repeat == PlanRepeat.Interval) {
-                Spacer(Modifier.height(12.dp))
-                ChipRow {
-                    listOf(15, 30, 60, 120, 360).forEach { mins ->
-                        Chip(
-                            formatDuration(mins * 60_000L, locale),
-                            selected = draft.intervalMinutes.trim() == mins.toString(),
-                            tag = "plan-editor-interval-$mins",
-                        ) { onChange(draft.copy(intervalMinutes = mins.toString())) }
-                    }
-                }
-                Spacer(Modifier.height(10.dp))
-                EzerTextField(
-                    value = draft.intervalMinutes,
-                    onValueChange = { onChange(draft.copy(intervalMinutes = it)) },
-                    modifier = Modifier.fillMaxWidth().testTag("plan-editor-interval-minutes").keepsKeyboard(),
-                    label = { Text(S.task.plansIntervalMinutes) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                )
             }
 
             if (draft.repeat in setOf(PlanRepeat.Daily, PlanRepeat.Weekly)) {

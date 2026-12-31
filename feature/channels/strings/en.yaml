@@ -36,7 +36,7 @@ discord_open_portal:
 discord_token_label:
   text: "Bot token"
 discord_token_placeholder:
-  text: "Paste your Discord bot token"
+  text: "Paste the token"
 discord_paste:
   text: "Paste"
 discord_verify_token:
@@ -199,11 +199,11 @@ slack_open_portal:
 slack_bot_token_label:
   text: "Bot token (xoxb-…)"
 slack_bot_token_placeholder:
-  text: "Paste xoxb-… token"
+  text: "xoxb-…"
 slack_app_token_label:
   text: "App-level token (xapp-…)"
 slack_app_token_placeholder:
-  text: "Paste xapp-… token"
+  text: "xapp-…"
 slack_paste:
   text: "Paste"
 slack_verify_tokens:
@@ -385,8 +385,6 @@ telegram_step2_title:
   text: "2. Copy the HTTP API token"
 telegram_step2_sub:
   text: "Paste the token @BotFather replies with below."
-telegram_token_label:
-  text: "Bot token"
 telegram_bot_token:
   text: "API token"
 telegram_paste:

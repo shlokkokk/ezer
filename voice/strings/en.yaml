@@ -405,6 +405,8 @@ packs_title:
   text: "Offline listening"
 packs_lead:
   text: "A voice pack lets {assistant} understand your speech without internet. It does not change how {assistant} speaks. One is enough."
+packs_none:
+  text: "No voice pack runs on this phone. {assistant} listens with the phone’s own speech recognition or an online service instead."
 packs_here:
   text: "On this phone"
 packs_best:

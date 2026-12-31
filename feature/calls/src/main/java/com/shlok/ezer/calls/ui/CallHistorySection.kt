@@ -1,5 +1,6 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.ui.components.EmptyNote
 import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.compose.animation.AnimatedVisibility
@@ -152,7 +153,7 @@ internal fun CallHistorySection(
             color = if (result.ok) EzerTheme.colors.ink3 else MaterialTheme.colorScheme.error)
     }
     if (history.isEmpty()) {
-        GroupCard { ListRow(EzerIcons.Clock, S.calls.historyEmpty, first = true) }
+        EmptyNote(S.calls.historyEmpty, icon = EzerIcons.Clock)
     } else {
         // Clearing the search keeps the status filter; only "reset filters" goes back to everything.
         SearchField(query, { query = it; showAll = false }, S.calls.historySearch,

@@ -1,5 +1,6 @@
 package com.shlok.ezer.channel.ui
 
+import com.shlok.ezer.ui.components.pageStart
 import com.shlok.ezer.ui.components.rememberAsk
 import com.shlok.ezer.ui.components.Question
 import androidx.compose.foundation.layout.padding
@@ -138,5 +139,5 @@ internal fun ChannelGroupMentionSection(
 @Composable
 internal fun ChannelDetails(paragraphs: List<String>, capabilitiesTitle: String, capabilities: List<Pair<String, String>>) {
     val caps = capabilitiesTitle + "\n" + capabilities.joinToString("\n") { (name, state) -> "· $name — $state" }
-    DetailNote("", (paragraphs + caps).joinToString("\n\n"), Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 4.dp, bottom = 12.dp))
+    DetailNote("", (paragraphs + caps).joinToString("\n\n"), Modifier.padding(start = pageStart(), end = pageStart(), top = 4.dp, bottom = 12.dp))
 }

@@ -1,5 +1,10 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.ui.components.nameWhenEmpty
+import com.shlok.ezer.ui.components.ButtonSize
+import com.shlok.ezer.ui.components.ButtonKind
+import com.shlok.ezer.ui.components.EzerButton
+import com.shlok.ezer.ui.components.EzerSlider
 import com.shlok.ezer.ui.components.FullPage
 import com.shlok.ezer.ui.components.rememberLeave
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -30,7 +35,6 @@ import android.provider.Settings
 import com.shlok.ezer.calls.CallPolicy
 import com.shlok.ezer.ui.components.*
 import com.shlok.ezer.ui.theme.EzerIcons
-import com.shlok.ezer.ui.theme.EzerSpace
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import kotlin.math.roundToInt
@@ -105,8 +109,8 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
                                 { mode = IncomingScope.STRANGERS }, enabled = !busy && draft.valid,
                                 note = if (strangers) S.calls.strangersNote else null)
                             if (strangers) permission?.actionLabel?.let { label ->
-                                TextButton(onClick = permission.action, enabled = !busy,
-                                    modifier = Modifier.padding(start = 50.dp)) { Text(label) }
+                                EzerButton(label, permission.action, Modifier.padding(start = EzerTheme.rowInset + CHOICE_TEXT, bottom = 8.dp),
+                                    kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = !busy)
                             }
                             RadioRow(S.calls.onlyTypes, showTypes,
                                 { mode = IncomingScope.TYPES }, enabled = !busy && draft.valid,
@@ -116,9 +120,9 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
                     if (showTypes) item {
                         val service by ScreenAccessibility.instance.collectAsStateWithLifecycle()
                         val context = LocalContext.current
-                        if (service == null) TextButton(onClick = {
+                        if (service == null) EzerButton(S.calls.typeAccessibility, {
                             context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                        }) { Text(S.calls.typeAccessibility) }
+                        }, Modifier.padding(start = CHOICE_TEXT, bottom = 8.dp), kind = ButtonKind.Tonal, size = ButtonSize.Small)
                         GroupCard {
                             for (type in IncomingCallType.entries) {
                                 val checked = type in types
@@ -137,8 +141,8 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
                         GroupCard {
                             Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 8.dp)) {
                                 Text(delayLabel, style = EzerType.Body)
-                                Slider(value = seconds.toFloat(), onValueChange = { seconds = it.roundToInt() },
-                                    valueRange = min.toFloat()..max.toFloat(), steps = max - min - 1, enabled = !busy,
+                                EzerSlider(value = seconds.toFloat(), onValueChange = { seconds = it.roundToInt() },
+                                    range = min.toFloat()..max.toFloat(), steps = max - min - 1, enabled = !busy,
                                     modifier = Modifier.fillMaxWidth().testTag("call-answer-delay")
                                         .semantics { contentDescription = delayLabel })
                             }
@@ -165,8 +169,8 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
                         }
                         if (manual) item {
                             EzerTextField(text, { text = it; saveFailed = false },
-                                Modifier.fillMaxWidth().testTag(if (personal) "call-bypass-numbers" else "call-allowlist"),
-                                label = { Text(S.calls.number) },
+                                Modifier.fillMaxWidth().testTag(if (personal) "call-bypass-numbers" else "call-allowlist").nameWhenEmpty(text, S.calls.number),
+                                label = if (personal) null else {{ Text(S.calls.number) }},
                                 supportingText = { Text(S.calls.allowlistHint) },
                                 textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Ltr),
                                 isError = !draft.valid, minLines = 3, maxLines = 8, enabled = !busy)
@@ -175,15 +179,11 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
                             if (contacts.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                             contacts.message?.let { message -> item {
                                 GroupCard {
-                                    Column(Modifier.padding(start = EzerSpace.S16, end = EzerSpace.S16,
-                                        top = EzerSpace.S8, bottom = EzerSpace.S16)) {
+                                    Column(Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        Text(message, style = EzerType.Caption, color = EzerTheme.colors.ink2)
                                         contacts.actionLabel?.let { label ->
-                                            TextButton(onClick = contacts.action, enabled = !busy,
-                                                contentPadding = PaddingValues(horizontal = 0.dp)) {
-                                                Text(label)
-                                            }
+                                            EzerButton(label, contacts.action, kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = !busy)
                                         }
-                                        Text(message, style = EzerType.Hint, color = EzerTheme.colors.ink3)
                                     }
                                 }
                             } }
@@ -219,3 +219,6 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
         }
     } }
 }
+
+/** Where the text of a choice starts behind its circle. */
+private val CHOICE_TEXT = 34.dp

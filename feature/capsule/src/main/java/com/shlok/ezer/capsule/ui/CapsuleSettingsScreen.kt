@@ -1,5 +1,6 @@
 package com.shlok.ezer.capsule.ui
 
+import com.shlok.ezer.ui.components.EzerSlider
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
@@ -13,7 +14,6 @@ import com.shlok.ezer.ui.components.EzerSwitch
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Slider
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
@@ -167,10 +167,10 @@ private fun StepSlider(title: String, value: String, index: Int, onStep: (Int) -
             Text(title, Modifier.weight(1f), style = EzerType.Body, color = c.ink)
             Text(value, style = EzerType.Value, color = c.ink3)
         }
-        Slider(
+        EzerSlider(
             value = index.toFloat(),
             onValueChange = { onStep(it.roundToInt()) },
-            valueRange = 0f..3f,
+            range = 0f..3f,
             steps = 2,
             modifier = Modifier.testTag(tag),
         )

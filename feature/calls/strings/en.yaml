@@ -106,6 +106,10 @@ call_instructions_business_reply:
   text: "Ask what they need, quantities or preferred times, and a contact method. Take a message without committing to a price or appointment."
 call_instructions_review_limit:
   text: "Review the reply and keep the instruction under 800 characters before saving."
+call_persona_your:
+  text: "your"
+call_persona_you:
+  text: "you"
 call_persona_title:
   text: "Call persona"
 call_persona_none_sub:
@@ -121,7 +125,7 @@ call_persona_owner_name:
 call_persona_owner_name_empty:
   text: "Not set"
 call_persona_owner_name_note:
-  text: "How {assistant} refers to you on calls, such as your surname with a title. '{'owner'}' on persona cards is replaced with it."
+  text: "How {assistant} refers to you on calls, such as your surname with a title. Persona cards use it too."
 call_persona_cards:
   text: "Persona cards"
 call_persona_card_add:
@@ -1551,7 +1555,7 @@ call_mode_lead:
 call_mode_standard:
   text: "Standard"
 call_mode_standard_sub:
-  text: "Listen → think → speak, with the speech-to-text, chat and speech models you chose. Each reply takes a few seconds."
+  text: "{assistant} listens, thinks and speaks with the three models below. A reply takes a few seconds."
 call_mode_recommended:
   text: "Recommended"
 call_mode_realtime:

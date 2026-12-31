@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.ui.components.pageStart
 import com.shlok.ezer.ui.components.rememberReveal
 import com.shlok.ezer.ui.components.rememberLeave
 import com.shlok.ezer.ui.components.SheetAction
@@ -279,7 +280,7 @@ fun JevSettingsContent(
                 TextButton({ reveal.toggle() }) { Text(if (showKey) S.design.hide else S.design.show) }
             }
         }
-        DetailNote("", S.settings.jevDetails, Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, bottom = 12.dp))
+        DetailNote("", S.settings.jevDetails, Modifier.padding(start = pageStart(), end = pageStart(), bottom = 12.dp))
         if (!canSave) {
             FooterNote(
                 if (aiPlatformUnsupported) S.settings.jevAiplatformUnsupported else S.settings.jevInvalid,

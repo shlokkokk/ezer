@@ -284,7 +284,7 @@ private fun ResultSummaryCard(h: TimelineHeader, stepCount: Int) {
         Row(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 12.dp)) {
             SummaryStat(S.task.timelineDuration, h.duration ?: "—")
             SummaryStat(S.task.metricsSteps, stepCount.toString())
-            SummaryStat(TokenFormat.UNIT, TokenFormat.tokens(h.tokensUsed))
+            SummaryStat(S.task.timelineTokens, TokenFormat.tokens(h.tokensUsed))
         }
     }
 }

@@ -51,6 +51,7 @@ import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.EzerDialog
+import com.shlok.ezer.ui.components.EmptyNote
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.Page
@@ -60,6 +61,7 @@ import com.shlok.ezer.ui.components.StatusPill
 import com.shlok.ezer.ui.components.rememberAsk
 import com.shlok.ezer.ui.theme.EzerMotion
 import com.shlok.ezer.ui.theme.EzerShapes
+import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.voice.model.VoiceCatalogSnapshot
@@ -75,7 +77,8 @@ fun VoicePacksScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val viewModel = remember { VoicePacksViewModel.forApp(context, scope) }
     Page(S.voiceEngine.packsTitle, onBack) {
-        VoicePacksSection(viewModel)
+        if (viewModel.visible) VoicePacksSection(viewModel)
+        else EmptyNote(S.voiceEngine.packsNone, Modifier.testTag("voice-packs-none"), icon = EzerIcons.Mic)
     }
 }
 
