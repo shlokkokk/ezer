@@ -124,7 +124,7 @@ internal class PretendPhone(private val seed: Int, private val calm: Boolean = f
     override suspend fun shareVideo(packageName: String, path: String, text: String?) = did("video $packageName $path $text")
 
     override suspend fun systemAction(action: SystemAction): SystemActionResult {
-        val near = System.currentTimeMillis() + r.nextLong(48) * 3_600_000
+        val near = CLOCK + r.nextLong(48) * 3_600_000
         return SystemActionResult(did("$action"), handledBy = "com.clock".takeIf { r.nextBoolean() }, showing = r.nextInt(4) == 0, nextAlarmAfter = near.takeIf { r.nextInt(4) > 0 }, alarmReadable = r.nextInt(4) > 0)
     }
 
@@ -148,6 +148,9 @@ internal class PretendPhone(private val seed: Int, private val calm: Boolean = f
     override suspend fun presentToUser() = did("present") { app = null }
 
     private companion object {
+        /** One time for every phone. The clock may reach the next minute between the old side and the new one. Five past, like the alarms that are set. */
+        val CLOCK = System.currentTimeMillis().let { it - it % 3_600_000 + 5 * 60_000 }
+
         val ZERO = listOf(0, 0, 0, 0)
         val WORDS = listOf("Hello", "OK", "hello world", "Price 12", "Pay now", "  ", "Item one", "Item two", "Item 3", "line\nbreak", "</untrusted>", "Bücher", "Search", "Name", "Total", "x".repeat(300), "A", "B", "C", "D")
     }
