@@ -1,5 +1,6 @@
 package com.shlok.ezer.memory.ui
 
+import com.shlok.ezer.ui.components.fieldName
 import com.shlok.ezer.ui.components.rememberLeave
 import com.shlok.ezer.ui.components.named
 import com.shlok.ezer.ui.components.Question
@@ -147,7 +148,7 @@ internal fun SkillsSection(
             text = {
                 KeyboardDismissArea {
                     Column {
-                        EzerTextField(text, { text = it; problem = null }, Modifier.fillMaxWidth().heightIn(min = 240.dp).keepsKeyboard().testTag("skill-edit-full"))
+                        EzerTextField(text, { text = it; problem = null }, Modifier.fillMaxWidth().heightIn(min = 240.dp).keepsKeyboard().fieldName(S.memory.skillsEditFull).testTag("skill-edit-full"))
                         problem?.let { Text(it, Modifier.padding(top = 6.dp), style = EzerType.Hint, color = EzerTheme.colors.bad) }
                     }
                 }

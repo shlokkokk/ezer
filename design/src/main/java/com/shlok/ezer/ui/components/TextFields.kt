@@ -206,3 +206,6 @@ fun SecretToggle(revealed: Boolean, onToggle: () -> Unit, modifier: Modifier = M
 /** An empty field shows its hint as a text of its own, so a screen reader needs it as the name of the field. */
 fun Modifier.nameWhenEmpty(value: CharSequence, hint: String): Modifier =
     if (value.isEmpty()) semantics { contentDescription = hint } else this
+
+/** What a screen reader calls a field without a label of its own, for example the only one in a dialog. */
+fun Modifier.fieldName(name: String): Modifier = semantics { contentDescription = name }

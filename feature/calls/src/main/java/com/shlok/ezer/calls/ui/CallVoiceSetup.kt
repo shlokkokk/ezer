@@ -207,9 +207,10 @@ private fun RealtimeForCalls(
     val s = snapshot.selections
     val own = s.callRealtime
     val effective = own ?: s.realtime
-    GroupLabel(S.calls.callModeRealtimeModel)
+    val options = voiceOptions(VoiceCapability.REALTIME, snapshot, providers)
+    if (options.isNotEmpty()) GroupLabel(S.calls.callModeRealtimeModel)
     VoiceOptionList(
-        voiceOptions(VoiceCapability.REALTIME, snapshot, providers), effective, S.voiceEngine.tryRealtime, viewModel,
+        options, effective, S.voiceEngine.tryRealtime, viewModel,
         onPick = { option -> run { runtime.selectCallVoice(viewModel.ensureInCatalog(option)) } },
         onTest = { option -> viewModel.tryChoice(option, "") },
         pickable = { !busy },

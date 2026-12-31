@@ -80,7 +80,7 @@ internal fun resolveAppAccessListMode(
 }
 
 internal fun formatFailureMessage(base: String, detail: String?): String =
-    detail?.takeIf { it.isNotBlank() }?.let { "$base — $it" } ?: base
+    detail?.takeIf { it.isNotBlank() }?.let { "$base: $it" } ?: base
 
 @Composable
 fun AppAccessScreen(
@@ -176,7 +176,7 @@ fun AppAccessScreen(
                     )
                 }
             }
-            AppAccessListMode.EmptyApps -> EmptyNote(S.settings.appaccessEmptyApps, Modifier.testTag("appaccess-empty-apps"))
+            AppAccessListMode.EmptyApps -> EmptyNote(S.settings.appaccessEmptyApps, Modifier.testTag("appaccess-empty-apps"), icon = EzerIcons.Apps)
             AppAccessListMode.Content -> {
                 listOf(
                     S.settings.appaccessBlocked to sections.blocked,

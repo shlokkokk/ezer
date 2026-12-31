@@ -138,6 +138,6 @@ internal fun ChannelGroupMentionSection(
 
 @Composable
 internal fun ChannelDetails(paragraphs: List<String>, capabilitiesTitle: String, capabilities: List<Pair<String, String>>) {
-    val caps = capabilitiesTitle + "\n" + capabilities.joinToString("\n") { (name, state) -> "· $name — $state" }
+    val caps = capabilitiesTitle + "\n" + capabilities.joinToString("\n") { (name, state) -> "· $name: $state" }
     DetailNote("", (paragraphs + caps).joinToString("\n\n"), Modifier.padding(start = pageStart(), end = pageStart(), top = 4.dp, bottom = 12.dp))
 }

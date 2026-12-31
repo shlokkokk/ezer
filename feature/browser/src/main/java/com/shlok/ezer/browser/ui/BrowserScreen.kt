@@ -1,5 +1,6 @@
 package com.shlok.ezer.browser.ui
 
+import com.shlok.ezer.ui.components.fieldName
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -474,7 +475,7 @@ private fun PageDialogBox(d: PageDialog, answer: (Boolean, String?) -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (d.message.isNotBlank()) Text(d.message)
                 if (leave && d.message.isBlank()) Text(S.browser.leaveBody)
-                if (d.kind == PageDialog.PROMPT) EzerTextField(input, { input = it }, singleLine = true)
+                if (d.kind == PageDialog.PROMPT) EzerTextField(input, { input = it }, Modifier.fieldName(d.message.ifBlank { S.browser.pageSays }), singleLine = true)
             }
         },
         confirmButton = {

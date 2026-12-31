@@ -1,5 +1,6 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.ui.components.fieldName
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import com.shlok.ezer.core.engine.model.takeWhole
@@ -280,7 +281,7 @@ private fun OwnerNameEditor(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(S.calls.callPersonaOwnerNameNote, style = EzerType.Hint, color = c.ink3)
                 EzerTextField(name, { name = it.take(CallPersonaStore.MAX_NAME_CHARS); onChange() },
-                    Modifier.testTag("call-persona-owner-name-field"), enabled = !saving, singleLine = true)
+                    Modifier.fieldName(S.calls.callPersonaOwnerName).testTag("call-persona-owner-name-field"), enabled = !saving, singleLine = true)
                 saveError?.let { Text(it, style = EzerType.Hint, color = c.bad) }
             }
         },

@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.components.fieldName
 import com.shlok.ezer.ui.components.FoundText
 import com.shlok.ezer.ui.components.pressScale
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -210,7 +211,7 @@ internal fun RenameConversationDialog(title: String, onSave: (String) -> Unit, o
         text = {
             KeyboardDismissArea {
                 EzerTextField(
-                    value, { value = it }, Modifier.fillMaxWidth().focusRequester(focus).keepsKeyboard().testTag("rename-conversation-field"),
+                    value, { value = it }, Modifier.fillMaxWidth().focusRequester(focus).keepsKeyboard().fieldName(S.chat.drawerRenameTitle).testTag("rename-conversation-field"),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { if (ok) onSave(value.text.trim()) }),

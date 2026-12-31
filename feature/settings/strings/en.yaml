@@ -91,7 +91,7 @@ appaccess_empty_search:
 appaccess_clear_search:
   text: "Clear search"
 appaccess_empty_apps:
-  text: "No launchable apps found"
+  text: "No apps found on this phone"
 appaccess_all_apps:
   text: "All apps"
 appaccess_blocked_count:

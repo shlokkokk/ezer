@@ -1,5 +1,6 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.ui.components.fieldName
 import com.shlok.ezer.ui.components.EzerSlider
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -273,7 +274,7 @@ private fun CustomIdleDialog(initial: Int, onDismiss: () -> Unit, onSave: (Int) 
         text = {
             EzerTextField(
                 text, { text = it.filter(Char::isDigit).take(3) },
-                modifier = Modifier.fillMaxWidth().testTag("call-idle-custom-input"),
+                modifier = Modifier.fillMaxWidth().fieldName(S.calls.callModeIdleDialogTitle).testTag("call-idle-custom-input"),
                 singleLine = true,
                 supportingText = { Text(S.calls.callModeIdleDialogHint) },
                 isError = text.isNotEmpty() && value == null,
