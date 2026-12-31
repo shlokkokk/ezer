@@ -1,6 +1,8 @@
 package com.shlok.ezer.core.cap.image
 
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.model.ImageModelWithBackups
+import com.shlok.ezer.core.engine.model.OpenAiImagesModel
 import com.shlok.ezer.core.media.ImagePort
 import com.shlok.ezer.core.media.SavedImage
 import com.shlok.ezer.core.media.StoredImage
@@ -9,12 +11,10 @@ import com.shlok.ezer.core.model.ImageAspect
 import com.shlok.ezer.core.model.ImageCapabilities
 import com.shlok.ezer.core.model.ImageError
 import com.shlok.ezer.core.model.ImageModel
-import com.shlok.ezer.core.engine.model.ImageModelWithBackups
 import com.shlok.ezer.core.model.ImageReference
 import com.shlok.ezer.core.model.ImageRequest
 import com.shlok.ezer.core.model.ImageResponse
 import com.shlok.ezer.core.model.ModelError
-import com.shlok.ezer.core.engine.model.OpenAiImagesModel
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.screen.vision.LocScreen
 import com.shlok.ezer.core.tool.ActionPass

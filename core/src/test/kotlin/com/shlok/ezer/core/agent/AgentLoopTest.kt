@@ -1,6 +1,5 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.engine.agent.context.ContextCompressor
 import com.shlok.ezer.core.engine.agent.context.ContextLimits
@@ -12,6 +11,7 @@ import com.shlok.ezer.core.engine.agent.model.ModelRouter
 import com.shlok.ezer.core.engine.agent.model.RetryPolicy
 import com.shlok.ezer.core.engine.agent.model.visibleReads
 import com.shlok.ezer.core.engine.agent.progress.NewDataTracker
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.engine.model.metered
 import com.shlok.ezer.core.engine.run.RunInbox

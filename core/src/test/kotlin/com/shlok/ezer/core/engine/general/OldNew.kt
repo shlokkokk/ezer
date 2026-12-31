@@ -1,12 +1,10 @@
 package com.shlok.ezer.core.engine.general
 
+import com.shlok.ezer.core.engine.assembly.EngineAgentTool
 import com.shlok.ezer.core.engine.tool.EngineTool
-import com.shlok.ezer.core.engine.tool.FormerNames
 import com.shlok.ezer.core.engine.tool.ToolArgs
-import com.shlok.ezer.core.engine.tool.ToolBook
 import com.shlok.ezer.core.engine.tool.flagAt
 import com.shlok.ezer.core.tool.EvidenceLog
-import com.shlok.ezer.core.engine.tool.ToolRunner
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.safety.gate.SecretText
 import com.shlok.ezer.core.tool.ActionPass
@@ -17,33 +15,31 @@ import org.junit.Assert.assertEquals
 
 /** The present tools and the new ones, given the same calls. Every difference is collected, and only the named ones may be there. */
 internal class OldNew(task: ToolDispatcher, tools: List<EngineTool>, private val shape: (ToolExecution) -> ToolExecution = { it }) {
-    val book = ToolBook(tools, emptyList()) { error(it) }
     val old = task.withFormerGeneral()
-    private val runner = ToolRunner(book, FormerNames(emptyList()), SecretText())
+    private val now = tools.map(::EngineAgentTool)
+    private val new = com.shlok.ezer.core.engine.tool.ToolDispatcher(emptyList(), now, emptyList(), old.ctx.config, { com.shlok.ezer.core.engine.tool.NoSurfaces })
     val differences = ArrayList<String>()
 
     fun sheets() {
         val before = old.definitions().associateBy { it.name }
-        for (now in book.offered()) assertEquals(now.name, before[now.name].toString().replace(", ", ",\n"), now.toString().replace(", ", ",\n"))
-        for (now in book.tools()) {
+        for (now in new.offeredNow()) assertEquals(now.name, before[now.name].toString().replace(", ", ",\n"), now.toString().replace(", ", ",\n"))
+        for (now in now) {
             val was = old.declared(now.name)!!
             assertEquals(now.name,
                 listOf(was.verb, was.risk, was.label, was.offScreen, was.batchable, was.routable, was.yieldsToSteer, was.boundedInside, was.composite, was.withScreens, was.sandboxCallable),
-                listOf(now.verb, now.risk, now.label, now.offScreen, now.batchable, now.routable, now.yields, now.boundsItself, now.composite, now.withScreens, now.sandboxCallable))
+                listOf(now.verb, now.risk, now.label, now.offScreen, now.batchable, now.routable, now.yieldsToSteer, now.boundedInside, now.composite, now.withScreens, now.sandboxCallable))
         }
     }
 
     suspend fun call(name: String, args: String) {
         val call = Part.ToolCall("c", name, args)
         val before = old.execute(call, ActionPass(), 1)
-        // The present tools hand some of their notes over in a second step.
-        val more = old.declared(name)?.takeIf { before.content.flagAt("ok") == true }?.observations(ToolArgs.parseOrNone(args), before, EvidenceLog()).orEmpty()
-        val was = facts(shape(before.with(observations = before.observations + more)))
-        val now = facts(shape(runner.run(call, 1)))
+        val was = facts(shape(before))
+        val now = facts(shape(new.execute(call, ActionPass(), 1)))
         if (was != now) differences += "$name ${args.take(120)}\n" + was.zip(now).filter { it.first != it.second }.joinToString("\n") { (a, b) -> a.commonPrefixWith(b).length.let { "  - ${a.substring((it - 60).coerceAtLeast(0)).take(OLD)}\n  + ${b.substring((it - 60).coerceAtLeast(0)).take(OLD)}" } }
     }
 
-    suspend fun new(name: String, args: String) = runner.run(Part.ToolCall("c", name, args), 1)
+    suspend fun new(name: String, args: String) = new.execute(Part.ToolCall("c", name, args), ActionPass(), 1)
 
     private fun facts(r: ToolExecution): List<String> {
         var o = r.content - "moreTools"

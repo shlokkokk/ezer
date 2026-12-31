@@ -1,17 +1,18 @@
 package com.shlok.ezer.core.engine.mcpclient
 
 import com.shlok.ezer.core.action.ActionRisk
-import com.shlok.ezer.core.action.ConfirmDecision
-import com.shlok.ezer.core.action.Decision
-import com.shlok.ezer.core.action.Origin
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.cap.mcp.MCP_TOOL_NAME_MAX
 import com.shlok.ezer.core.cap.mcp.assembleMcpTool
 import com.shlok.ezer.core.cap.mcp.mcpSafe
 import com.shlok.ezer.core.cap.mcp.mcpToolName
 import com.shlok.ezer.core.cap.mcp.mcpToolNames
+import com.shlok.ezer.core.engine.action.ConfirmDecision
+import com.shlok.ezer.core.engine.action.Decision
+import com.shlok.ezer.core.engine.action.Origin
 import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.run.Attendance
 import com.shlok.ezer.core.run.RunId
@@ -25,7 +26,6 @@ import com.shlok.ezer.core.testing.fakeModel
 import com.shlok.ezer.core.tool.ActionPass
 import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.tool.ToolDispatcher
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
@@ -479,7 +479,7 @@ class McpClientTest {
                 McpAnnotations(openWorldHint = true)))
         }
         val tools = toolDispatcher(FakeScreen(), mcpServers = listOf(McpConnection(endpoint)))
-        val decision = ConfirmDecision(tools, null, provenance = RunProvenance(RunOrigin.Trigger, Attendance.Unattended))
+        val decision = ConfirmDecision(tools, null, run = RunProvenance(RunOrigin.Trigger, Attendance.Unattended))
             .judge("mcp_demo__send", buildJsonObject {}, Origin.Model(1))
         assertEquals(Decision.Clear, decision)
         assertEquals(0, endpoint.calls)

@@ -1,16 +1,19 @@
 package com.shlok.ezer.task.ui
 
+import com.shlok.ezer.core.engine.assembly.knownTools
+import com.shlok.ezer.core.engine.run.record.Redactor
+import com.shlok.ezer.core.learn.replay.Anchors
+import com.shlok.ezer.core.learn.replay.Selector
+import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.safety.guard.GuardCode
-import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.safety.guard.GuardVerdict
 import com.shlok.ezer.core.safety.guard.Severity
 import com.shlok.ezer.core.safety.verify.AnswerSource
-import com.shlok.ezer.core.engine.run.record.Redactor
-import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.learn.replay.Anchors
-import com.shlok.ezer.core.learn.replay.Selector
+import com.shlok.ezer.core.tool.Verb
+import com.shlok.ezer.i18n.ToolLabels
 import com.shlok.ezer.record.RunHandle
 import com.shlok.ezer.record.RunRecordStore
+import com.shlok.ezer.strings.EnglishStrings
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -23,9 +26,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import com.shlok.ezer.core.assembly.knownTools
-import com.shlok.ezer.core.tool.Verb
-import com.shlok.ezer.i18n.ToolLabels
 
 class RunTimelineViewModelTest {
     @get:Rule val texts = EnglishStrings()

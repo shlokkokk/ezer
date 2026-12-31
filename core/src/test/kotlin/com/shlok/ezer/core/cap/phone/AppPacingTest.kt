@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.cap.phone
 
-import com.shlok.ezer.core.assembly.pagePacing
+import com.shlok.ezer.core.engine.assembly.pagePacing
 import com.shlok.ezer.core.engine.screen.PlacePace
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
@@ -187,7 +187,7 @@ class AppPacingTest {
     
     @Test fun fastPaceAddsNoGapBetweenSendsOrPages() {
         val fast = AppPacePlan(OperatingPace.FAST)
-        assertSame(com.shlok.ezer.core.action.OutwardPacing.Off, fast.outwardPacing())
+        assertSame(com.shlok.ezer.core.engine.action.OutwardPacing.Off, fast.outwardPacing())
         assertSame(com.shlok.ezer.core.engine.web.PagePacing.Off, fast.pagePacing())
         val mixed = AppPacePlan(OperatingPace.FAST, mapOf("com.insta" to OperatingPace.HUMAN)).outwardPacing(Random(1))
         mixed.noteDone("com.other", 0); mixed.noteDone("example.com", 0); mixed.noteDone("com.insta", 0)

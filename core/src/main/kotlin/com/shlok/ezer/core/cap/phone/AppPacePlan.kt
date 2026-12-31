@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.cap.phone
 
-import com.shlok.ezer.core.action.OutwardPacing
+import com.shlok.ezer.core.engine.action.OutwardPacing
 
 class AppPacePlan(
     

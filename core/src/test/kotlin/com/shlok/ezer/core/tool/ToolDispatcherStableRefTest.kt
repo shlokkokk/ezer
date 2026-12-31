@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.tool
 
 import com.shlok.ezer.core.agent.FakeModel
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.safety.gate.IrreversibleDetector
 import com.shlok.ezer.core.engine.safety.oldtests.classify
 import com.shlok.ezer.core.engine.screen.session.interfaces

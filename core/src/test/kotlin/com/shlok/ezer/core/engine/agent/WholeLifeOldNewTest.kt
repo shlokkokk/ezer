@@ -1,5 +1,15 @@
 package com.shlok.ezer.core.engine.agent
 
+import com.shlok.ezer.core.action.OutwardPacing as OldPacing
+import com.shlok.ezer.core.engine.action.OutwardPacing
+import com.shlok.ezer.core.cap.phone.AppPacing
+import com.shlok.ezer.core.person.Chosen
+import com.shlok.ezer.core.person.Person
+import com.shlok.ezer.core.person.PeoplePort
+import com.shlok.ezer.core.engine.memory.UserUtterances
+import com.shlok.ezer.core.safety.gate.TargetAppRestoreFailed
+import com.shlok.ezer.core.safety.gate.ScreenRecoveryRequired
+import com.shlok.ezer.core.engine.assembly.toolDispatcher as newDispatcher
 import com.shlok.ezer.core.action.ApprovalMode
 import com.shlok.ezer.core.action.ApprovalSettings
 import com.shlok.ezer.core.action.ConfirmChoice
@@ -59,7 +69,7 @@ import com.shlok.ezer.core.engine.agent.progress.TaskStages
 /** The same made-up task in the loop of before and in the present one, with a model that does all kinds of things and a user who gets in between. */
 class WholeLifeOldNewTest {
     /** Everything that can be seen from outside, in the order it happened. */
-    private class Diary { val lines = ArrayList<String>(); fun add(kind: String, what: Any?) { lines += "$kind ${"$what".replace(REAL_TIME, "(real)")}" } }
+    private class Diary { val lines = ArrayList<String>(); fun add(kind: String, what: Any?) { lines += "$kind ${"$what".replace(REAL_TIME, "(real)").replace(INNER_CALL, "$1.$2").replace(ANY_ORDER, "")}" } }
 
     /** What the user and the model do in a task. Only depends on [seed] and on how often it was asked. */
     private class Life(val seed: Int, val diary: Diary, val inbox: RunInbox, val now: () -> Long) {
@@ -215,11 +225,26 @@ class WholeLifeOldNewTest {
         val context = listOf(4_000, 12_000, 128_000)[r.nextInt(3)]
         val stream = r.nextBoolean(); val review = r.nextInt(3) > 0; val judged = r.nextBoolean(); val light = r.nextInt(2) == 0; val next = r.nextInt(3) == 0
         val picky = r.nextInt(4) == 0; val held = r.nextInt(4) == 0; val stages = r.nextBoolean(); val label = "Ezer".takeIf { r.nextBoolean() }
+        val shaky = r.nextInt(3) == 0; val human = r.nextInt(3) == 0; val known = r.nextInt(3) > 0
         val flags = List(7) { r.nextBoolean() }
         val mode = ApprovalMode.entries[r.nextInt(ApprovalMode.entries.size)]
         val from = RunProvenance(listOf(RunOrigin.Ui, RunOrigin.Ui, RunOrigin.Trigger, RunOrigin.Channel)[r.nextInt(4)], Attendance.entries[r.nextInt(5).coerceAtMost(2).let { if (it == 2) r.nextInt(3) else 0 }])
         val note = "Said to the desk".takeIf { r.nextInt(4) == 0 }
         val apps = listOf("com.shop" to "Shop", "com.chat" to "Chat", "com.bank" to "Bank")
+    }
+
+    /** Two of the same name, and one who is only alike. */
+    private class People(val diary: Diary) : PeoplePort {
+        private val chosen = HashMap<String, Chosen>()
+        override suspend fun contacts() = listOf("Anna", "Anna", "Annabel", "Row").mapIndexed { i, n -> Person(n, listOf("+4915100000$i")) }
+        override fun remembered(said: String, app: String) = chosen["$said $app"]
+        override fun remember(said: String, app: String, chosen: Chosen) { diary.add("people", "$said $app $chosen"); this.chosen["$said $app"] = chosen }
+        override fun question(said: String, similar: Boolean, text: String) = "Which $said? $similar $text"
+        override fun option(person: Person) = "$person"
+        override val nobody = "Nobody"
+        override fun alwaysSend(people: List<Person>) = Triple("Always to $people?", "Yes", "No")
+        override fun outside(to: String, text: String) = Triple("To $to: $text?", "Yes", "No")
+        override fun secret(text: String) = Triple("Secret $text?", "Yes", "No")
     }
 
     private suspend fun TestScope.live(seed: Int, new: Boolean): List<String> {
@@ -234,12 +259,13 @@ class WholeLifeOldNewTest {
             override fun media(mediaId: Int, png: ByteArray) { diary.add("picture", "$mediaId ${png.size}") }
         }
         val spec = RunSpec(RunId("r$seed"), s.task, "chat", s.turns, s.from)
-        val tools = toolDispatcher(phone, visionEnabled = s.vision, runSpec = spec)
         val main = Model("main", life, vision = s.vision, context = s.context)
         val light = if (s.light) Model("light", life, vision = false, context = 32_000) else null
         val more = if (s.next) listOf(Model("next", life, vision = s.vision, context = 32_000)) else emptyList()
         val judge = if (s.judged) Verifier(Judge(life), null) else null
         val gate: suspend ((TaskState?) -> Unit) -> Unit = { waiting ->
+            // Before, a stop at this very moment was noticed one step later.
+            if (s.shaky) when (life.luck.nextInt(12)) { 0 -> throw ScreenRecoveryRequired(); 1 -> throw TargetAppRestoreFailed("com.shop", "It was closed") }
             life.between("gate")
             if (s.held && life.luck.nextInt(5) == 0) { waiting(TaskState.Held(GateReason("paused"))); delay(300); waiting(null) }
         }
@@ -249,14 +275,16 @@ class WholeLifeOldNewTest {
         val states: StateFlow<TaskState>; val run: suspend () -> TaskState
         val changed = { diary.add("stage", "changed") }
         if (new) {
+            val tools = newDispatcher(phone, visionEnabled = s.vision, runSpec = spec, utterances = UserUtterances().takeIf { s.known }, people = People(diary).takeIf { s.known }, appPacing = { if (s.human) STEADY else AppPacing.Off })
             val loop = AgentLoop(main, tools, "BASE", s.steps, gate, sink = sink, installedApps = { s.apps }, verifier = judge, approvals = approvals, selfPackage = "com.me", flags = SpeedFlags(f[0], f[1], f[2], f[3], f[4] || s.light, f[5], f[6]), clock = now,
                 router = light?.let { ModelRouter(main, it) }, stagePlanner = Judge(life).takeIf { s.stages }, retry = RetryPolicy(jitter = { 1.0 }), beforeAccept = last, deskNote = s.note, streamReplies = s.stream, reviewFinalAnswer = s.review,
-                modelFallbacks = more, personaLabel = s.label, zone = java.time.ZoneOffset.UTC, stages = TaskStages(changed).takeIf { s.stages })
+                modelFallbacks = more, personaLabel = s.label, zone = java.time.ZoneOffset.UTC, outwardPacing = if (s.human) OutwardPacing.human(Random(seed)) else OutwardPacing.Off, stages = TaskStages(changed).takeIf { s.stages })
             states = loop.state; run = { loop.run(spec, inbox) }
         } else {
+            val tools = toolDispatcher(phone, visionEnabled = s.vision, runSpec = spec, utterances = UserUtterances().takeIf { s.known }, people = People(diary).takeIf { s.known }, appPacing = { if (s.human) STEADY else AppPacing.Off })
             val loop = OldLoop(main, tools, "BASE", s.steps, gate, sink = sink, installedApps = { s.apps }, verifier = judge, approvals = approvals, selfPackage = "com.me", flags = OldFlags(f[0], f[1], f[2], f[3], f[4] || s.light, f[5], f[6]), clock = now,
                 router = light?.let { OldRouter(main, it) }, stagePlanner = Judge(life).takeIf { s.stages }, retry = OldRetry(jitter = { 1.0 }), beforeAccept = last, deskNote = s.note, streamReplies = s.stream, reviewFinalAnswer = s.review,
-                modelFallbacks = more, personaLabel = s.label, zone = java.time.ZoneOffset.UTC, stages = OldStages(changed).takeIf { s.stages })
+                modelFallbacks = more, personaLabel = s.label, zone = java.time.ZoneOffset.UTC, outwardPacing = if (s.human) OldPacing.human(Random(seed)) else OldPacing.Off, stages = OldStages(changed).takeIf { s.stages })
             states = loop.state; run = { loop.run(spec, inbox) }
         }
         val watch = launch { states.collect { diary.add("state", it); if (it is TaskState.WaitingInput || it is TaskState.WaitingConfirmation || it is TaskState.WaitingTakeover) launch { life.answer(it) } } }
@@ -267,7 +295,8 @@ class WholeLifeOldNewTest {
         diary.add("left", inbox.nextTaskMessages())
         diary.add("phone", phone.calls)
         diary.add("at", now())
-        return diary.lines
+        // Before, a question that was broken off left no trace.
+        return diary.lines.filter { "resultJson={\"ok\":false,\"error\":\"cancelled\"}" !in it }.map { if (s.human) it.replace(PACED, "$1=(paced)") else it }
     }
 
     @Test fun theSameLifeGoesTheSameWay() {
@@ -291,7 +320,15 @@ class WholeLifeOldNewTest {
 
     private companion object {
         /** What was read carries the time of the machine. */
-        val REAL_TIME = Regex("(atMs=1[0-9]{12}|age=[0-9]+ms)")
+        /** Before, the second step inside another one was counted as a step inside the first. */
+        val INNER_CALL = Regex("\\b(c[0-9]+)\\.(?:[0-9]+\\.)+([0-9]+)\\b")
+        /** They stand at another place in the answer. */
+        val ANY_ORDER = Regex(",\"executed\":false|,\"package\":\"com.shop\"")
+        /** The assembler takes its own dice, so there is nothing to roll. */
+        val STEADY = AppPacing.Limits(sameScreenMs = 700L..700L, newScreenMs = 1_500L..1_500L, pauseChance = 0.0).let { AppPacing.human(Random(1), it, it) }
+        /** Pauses count from the clock of the machine, so they are a little longer or shorter each time. */
+        val PACED = Regex("\\b(at|atMs|repliedAtMs|latencyMs|durationMs|waitMs|pacedMs|paceMs)[ =][0-9]+")
+        val REAL_TIME = Regex("(atMs=1[0-9]{12}|age=[0-9]+ms|timing=null|timing=StepTiming\\(.*?\\))")
         val WORDS = listOf("Tea", "Coffee", "Send", "Pay now", "OK", "Search", "Delete", "Anna", "Row 3", "Cart", "Next")
     }
 }

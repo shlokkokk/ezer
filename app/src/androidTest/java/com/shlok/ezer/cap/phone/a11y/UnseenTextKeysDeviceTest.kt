@@ -5,7 +5,7 @@ import android.view.KeyEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport.TEST_PACKAGE
 import com.shlok.ezer.cap.phone.shell.AsciiTextKeys
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.shell.IEzerShell
 import kotlinx.coroutines.delay

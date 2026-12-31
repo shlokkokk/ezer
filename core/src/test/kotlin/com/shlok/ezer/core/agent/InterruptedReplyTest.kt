@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.run.RunInbox
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Capabilities

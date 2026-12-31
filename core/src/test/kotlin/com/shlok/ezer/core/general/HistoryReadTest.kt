@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.general
 
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.agent.talk.NoticeTurn
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunSpec
@@ -176,7 +176,7 @@ class HistoryReadTest {
             val result = runBlocking { dispatcher.execute(Part.ToolCall("h", HISTORY_READ, args), ActionPass()) }
             assertTrue(args, secret in result.content.toString())
             val emitted = mutableListOf<RunEvent>()
-            val recorder = com.shlok.ezer.core.action.ActionRecorder(object : com.shlok.ezer.core.run.record.RunSink {
+            val recorder = com.shlok.ezer.core.engine.action.ActionRecorder(object : com.shlok.ezer.core.run.record.RunSink {
                 override fun event(e: RunEvent) { emitted += e }
             })
             recorder.result(1, HISTORY_READ, com.shlok.ezer.core.tool.Verb.HistoryRead, result.content, JsonObject(emptyMap()), null, null, 0, "model", "h")

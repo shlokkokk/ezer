@@ -1,10 +1,14 @@
 package com.shlok.ezer.core.engine.knowledge
 
-import com.shlok.ezer.core.tool.execute
-import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.tool.FakeScreen
+import com.shlok.ezer.core.tool.execute
+import java.io.File
+import java.net.URLClassLoader
+import java.nio.file.Files
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -14,10 +18,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
-import java.net.URLClassLoader
-import java.nio.file.Files
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 class GuideCatalogTest {
     

@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.cap.video
 
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.media.SavedVideo
 import com.shlok.ezer.core.media.VideoFrame
 import com.shlok.ezer.core.media.VideoGenerationPort

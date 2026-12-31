@@ -1,11 +1,19 @@
 package com.shlok.ezer.core.tool
 
-import com.shlok.ezer.core.screen.observation.ObsKind
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
+import com.shlok.ezer.core.cap.sandbox.FakeSandbox
+import com.shlok.ezer.core.cap.sandbox.SandboxTools
+import com.shlok.ezer.core.cap.sandbox.SearchLimits
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.knowledge.ScriptEntry
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.sandbox.CommandResult
-import com.shlok.ezer.core.cap.sandbox.FakeSandbox
 import com.shlok.ezer.core.sandbox.SandboxStatus
-import com.shlok.ezer.core.engine.knowledge.ScriptEntry
+import com.shlok.ezer.core.screen.observation.ObsKind
+import com.shlok.ezer.core.screen.vision.JvmTestImageOps
+import com.shlok.ezer.core.screen.vision.VisionService
+import com.shlok.ezer.core.screen.vision.says
+import java.io.File
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -23,13 +31,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
-import com.shlok.ezer.core.cap.sandbox.SandboxTools
-import com.shlok.ezer.core.cap.sandbox.SearchLimits
-import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.screen.vision.JvmTestImageOps
-import com.shlok.ezer.core.screen.vision.VisionService
-import com.shlok.ezer.core.screen.vision.says
 
 private var seq = 0
 private fun call(name: String, args: JsonObject) = Part.ToolCall("c${++seq}", name, args.toString())

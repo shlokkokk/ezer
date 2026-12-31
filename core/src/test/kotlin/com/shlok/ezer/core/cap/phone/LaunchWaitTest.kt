@@ -1,13 +1,13 @@
 package com.shlok.ezer.core.cap.phone
 
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.tool.execute
 import com.shlok.ezer.core.screen.uistate.APP_IN_USE_BY_OTHER_TASK
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.AppWait
 import com.shlok.ezer.core.screen.uistate.ScreenPort
+import com.shlok.ezer.core.tool.FakeScreen
+import com.shlok.ezer.core.tool.execute
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals

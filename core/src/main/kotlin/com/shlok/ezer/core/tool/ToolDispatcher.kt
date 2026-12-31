@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.tool
 
+import com.shlok.ezer.core.engine.tool.Glance
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.Paced
 import com.shlok.ezer.core.capability.PromptEnv
@@ -490,7 +491,6 @@ class ToolDispatcher internal constructor(
     suspend fun imageNow(): Pair<ByteArray, Int>? = surfaces.imageNow()
 
     
-    class Glance(val content: JsonObject, val image: ByteArray?, val imageId: Int, val observations: List<Observation> = emptyList())
 
     
     suspend fun lookNow(): Glance? = surfaces.viewNow()?.let { v -> Glance(secrets.hide(v.content) as JsonObject, v.image, v.imageId, remember(v.observations, surface)) }

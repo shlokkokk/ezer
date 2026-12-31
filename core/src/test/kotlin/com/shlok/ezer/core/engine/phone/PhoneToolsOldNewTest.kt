@@ -11,10 +11,10 @@ import com.shlok.ezer.core.screen.uistate.Interfaces as OldInterfaces
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.engine.screen.tools.ScreenTool
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.NoSurfaces
+import com.shlok.ezer.core.engine.tool.NoSurfaces
 import com.shlok.ezer.core.tool.SubActions
 import com.shlok.ezer.core.tool.ToolConfig
-import com.shlok.ezer.core.tool.ToolDispatcher
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.execute
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -179,8 +179,6 @@ class PhoneToolsOldNewTest {
                 com.shlok.ezer.core.engine.screen.session.Interfaces.attach(ctx, it, false, null)
                 OldInterfaces.attach(ctx, it, false)
             } ?: NoSurfaces },
-            emptyMap(), emptyMap(), emptyMap(), emptyMap(),
-            dynamicCapabilities = capabilities.filter { it.dynamicAvailability }.map { it.id }.toSet(),
         )
     }
 

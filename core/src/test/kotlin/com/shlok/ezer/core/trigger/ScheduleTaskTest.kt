@@ -1,6 +1,7 @@
 package com.shlok.ezer.core.trigger
 
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.person.Person
 import com.shlok.ezer.core.run.Attendance
@@ -10,7 +11,6 @@ import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.tool.ActionPass
 import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.engine.web.FakeWebPort
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

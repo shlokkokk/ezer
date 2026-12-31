@@ -12,6 +12,7 @@ import com.shlok.ezer.core.engine.phone.PHONE_FAMILY
 import com.shlok.ezer.core.engine.phone.PhoneCapability
 import com.shlok.ezer.core.engine.screen.session.Interfaces
 import com.shlok.ezer.core.engine.screen.tools.ScreenTool
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.engine.web.PagePacing
 import com.shlok.ezer.core.engine.web.WEB_FAMILY
 import com.shlok.ezer.core.engine.web.WebCapability
@@ -34,7 +35,6 @@ import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.ToolConfig
 import com.shlok.ezer.core.tool.ToolContext
-import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.trigger.Scheduled
 import com.shlok.ezer.core.trigger.TriggerDefinition
@@ -67,8 +67,7 @@ internal class EngineStage(val tape: RunTape) {
         val config = ToolConfig(visionEnabled = false, skills = null, recordFrames = false, vision = null, inlineScreen = tables, adaptiveVision = false,
             memory = null, profile = null, utterances = null, conversationId = "thread", imageOps = null, scheduleTrigger = schedule, childHost = childHost, runSpec = spec)
         return ToolDispatcher(capabilities, (GeneralGroup.tools + capabilities.flatMap { it.tools() }).map { SteadyIds(it).through(tape.tools) },
-            listOf(CoreSections) + capabilities, config, { ctx -> Interfaces.attach(ctx, capabilities.mapNotNull { it.surface }, false) },
-            emptyMap(), emptyMap(), emptyMap(), emptyMap(), dynamicCapabilities = capabilities.filter { it.dynamicAvailability }.map { it.id }.toSet())
+            listOf(CoreSections) + capabilities, config, { ctx -> Interfaces.attach(ctx, capabilities.mapNotNull { it.surface }, false) })
     }
 
     fun loop(model: ChatModel, tools: ToolDispatcher, flags: SpeedFlags = SpeedFlags.OFF, backups: List<ChatModel> = emptyList(), maxSteps: Int = 20) =

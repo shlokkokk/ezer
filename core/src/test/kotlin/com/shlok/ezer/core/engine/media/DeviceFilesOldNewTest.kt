@@ -3,7 +3,7 @@ package com.shlok.ezer.core.engine.media
 import com.shlok.ezer.core.engine.phone.taskWith
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.ToolDispatcher
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.execute
 import com.shlok.ezer.core.workspace.DeviceFileEntry

@@ -1,14 +1,14 @@
 package com.shlok.ezer.core.cap.appactions
 
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.device.access.AppAccessDenied
 import com.shlok.ezer.core.device.access.AppAccessPolicy
 import com.shlok.ezer.core.device.access.AppAccessState
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.execute
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.*

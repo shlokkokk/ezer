@@ -1,6 +1,5 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
 import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.engine.agent.context.ContextCompressor
@@ -8,6 +7,7 @@ import com.shlok.ezer.core.engine.agent.context.HistoryPruner
 import com.shlok.ezer.core.engine.agent.context.SystemPrompt
 import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
 import com.shlok.ezer.core.engine.agent.model.ModelRouter
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.model.OpenAiCompatModel
 import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.model.Capabilities

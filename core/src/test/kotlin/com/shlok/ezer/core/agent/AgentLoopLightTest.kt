@@ -1,9 +1,9 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
 import com.shlok.ezer.core.engine.agent.model.ModelRouter
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.run.RunInbox
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message

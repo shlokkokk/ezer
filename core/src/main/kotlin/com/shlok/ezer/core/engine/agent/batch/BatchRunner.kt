@@ -1,19 +1,20 @@
 package com.shlok.ezer.core.engine.agent.batch
 
-import com.shlok.ezer.core.action.ActionExecutor
-import com.shlok.ezer.core.action.ActionOutcome
-import com.shlok.ezer.core.action.Origin
-import com.shlok.ezer.core.action.Refusals
 import com.shlok.ezer.core.device.access.AppAccessDenied
+import com.shlok.ezer.core.engine.action.ActionExecutor
+import com.shlok.ezer.core.engine.action.ActionOutcome
+import com.shlok.ezer.core.engine.action.Happened
+import com.shlok.ezer.core.engine.action.Origin
+import com.shlok.ezer.core.engine.action.Refusals
 import com.shlok.ezer.core.engine.run.SKIPPED_FOR_NEW_MESSAGE
 import com.shlok.ezer.core.engine.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.safety.guard.GuardVerdict
 import com.shlok.ezer.core.screen.observation.Observation
-import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.UntilOutcome
 import kotlinx.serialization.json.JsonArray
@@ -60,7 +61,7 @@ class BatchRunner(
             if (outcome !is ActionOutcome.Ran) {
                 val refused = outcome as? ActionOutcome.Refused
                 val why = refused?.content?.get("message")?.takeIf { AppAccessDenied.isAppAccessCode(refused.code) }
-                stop = notRun(i, s.tool, refused?.code ?: "cancelled", refused, why, before)
+                stop = notRun(i, s.tool, refused?.code ?: "cancelled", refused, why, before, refused?.happened ?: Happened.No)
                 break
             }
             val exec = outcome.exec
@@ -93,12 +94,20 @@ class BatchRunner(
 
     private fun leaveFrom(steps: List<BatchStep>, i: Int) = Stop(i, NEW_MESSAGE, executed = false, steps.drop(i).map { failed(it.tool, NEW_MESSAGE) })
 
-    private fun notRun(i: Int, tool: String, reason: String, refused: ActionOutcome.Refused? = null, message: JsonElement? = null, found: List<GuardVerdict> = emptyList()) =
-        Stop(i, reason, executed = false, listOf(JsonObject(failed(tool, reason) + listOfNotNull(
-            message?.let { "message" to it }, found.takeIf { it.isNotEmpty() }?.let { "guard" to JsonArray(it.map(GuardVerdict::toJson)) },
-        ))), refused)
+    /** [happened]: a step can turn out to be off limits only after it was made. */
+    private fun notRun(
+        i: Int, tool: String, reason: String, refused: ActionOutcome.Refused? = null, message: JsonElement? = null, found: List<GuardVerdict> = emptyList(),
+        happened: Happened = Happened.No,
+    ) = Stop(i, reason, executed = happened == Happened.Yes, listOf(JsonObject(failed(tool, reason, happened) + listOfNotNull(
+        message?.let { "message" to it }, found.takeIf { it.isNotEmpty() }?.let { "guard" to JsonArray(it.map(GuardVerdict::toJson)) },
+    ))), refused)
 
-    private fun failed(tool: String, reason: String) = entry(tool) { put("ok", false); put("error", reason); put("executed", false) }
+    private fun failed(tool: String, reason: String, happened: Happened = Happened.No) = entry(tool) {
+        put("ok", false)
+        put("error", reason)
+        if (happened == Happened.Maybe) put(Refusals.MAYBE, true) else put("executed", happened == Happened.Yes)
+    }
+
     private fun entry(tool: String, more: JsonObjectBuilder.() -> Unit) = buildJsonObject { put("tool", tool); more() }
 
     /** [failed]: why the steps after this one cannot simply go on. */

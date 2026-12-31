@@ -4,6 +4,7 @@ import com.shlok.ezer.core.capability.CapabilityKey
 import com.shlok.ezer.core.engine.screen.Resolved
 import com.shlok.ezer.core.engine.screen.sight.LocateRegistry
 import com.shlok.ezer.core.engine.screen.sight.Locator
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.OpenedElsewhere
@@ -15,7 +16,6 @@ import com.shlok.ezer.core.tool.FAILURE_MESSAGES
 import com.shlok.ezer.core.tool.HINT_NOT_SETTLED
 import com.shlok.ezer.core.tool.HINT_TAP_UNCHANGED
 import com.shlok.ezer.core.tool.ToolContext
-import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.tool.refExpired

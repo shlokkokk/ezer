@@ -1,7 +1,7 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.assembly.knownTools
+import com.shlok.ezer.core.engine.assembly.knownTools
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import com.shlok.ezer.core.engine.memory.MemoryExtractor
 import com.shlok.ezer.core.engine.memory.MemoryKind
@@ -102,7 +102,7 @@ class RunLearningMemoryTest {
                     else -> error("Unexpected screen access: ${m.name}")
                 }
             } as com.shlok.ezer.core.screen.uistate.ScreenPort
-            val dispatcher = com.shlok.ezer.core.assembly.toolDispatcher(screen, memory = store, utterances = utterances)
+            val dispatcher = com.shlok.ezer.core.engine.assembly.toolDispatcher(screen, memory = store, utterances = utterances)
             val agent = com.shlok.ezer.core.engine.agent.AgentLoop(TextModel("OK"), dispatcher, "base", memory = store, observed = observed,
                 sink = object : com.shlok.ezer.core.run.record.RunSink { override fun event(e: com.shlok.ezer.core.run.record.RunEvent) { events += e } })
             val goal = "good,do as he said,no cilantro from now on"

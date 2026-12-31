@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.engine.run.trace
 
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.model.ResponsesModel
 import com.shlok.ezer.core.model.*
 import com.shlok.ezer.core.run.record.RunEvent

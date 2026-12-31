@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.engine.agent.context.ContextBuilder
 import com.shlok.ezer.core.engine.agent.context.ContextKind
 import com.shlok.ezer.core.engine.agent.end.StopRules
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.safety.verify.Verifier
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel

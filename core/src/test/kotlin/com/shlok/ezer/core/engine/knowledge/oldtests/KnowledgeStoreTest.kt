@@ -1,7 +1,6 @@
 package com.shlok.ezer.core.engine.knowledge.oldtests
 
 import com.shlok.ezer.core.engine.knowledge.*
-
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -121,7 +120,7 @@ class KnowledgeStoreTest {
     }
 
     @Test fun bundledProfilesKeepTheirLinks() {
-        bundled.forEach { e -> e.links.forEach { assertNull(com.shlok.ezer.core.tool.LinkPolicy.check(null, it.uri, it.packageName)) } }
+        bundled.forEach { e -> e.links.forEach { assertNull(com.shlok.ezer.core.engine.tool.LinkRules.check(null, it.uri, it.packageName)) } }
     }
 
     @Test fun domainMatchesRespectWordBoundaries() {

@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.safety.gate
 
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.safety.gate.GateTarget
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.tool.FakeScreen
 import kotlinx.serialization.json.JsonObject
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 private val declarations by lazy { toolDispatcher(FakeScreen()) }
 

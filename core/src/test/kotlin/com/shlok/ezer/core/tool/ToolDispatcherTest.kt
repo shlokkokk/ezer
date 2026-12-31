@@ -1,12 +1,15 @@
 package com.shlok.ezer.core.tool
 
-import com.shlok.ezer.core.screen.observation.ObsKind
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.model.Part
+import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.PressKeys
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
+import com.shlok.ezer.core.screen.uistate.Verification
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -17,16 +20,13 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import com.shlok.ezer.core.engine.web.FakeWebPort
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import com.shlok.ezer.core.screen.uistate.Verification
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 class FakeScreen : ScreenPort {
     val calls = mutableListOf<String>()

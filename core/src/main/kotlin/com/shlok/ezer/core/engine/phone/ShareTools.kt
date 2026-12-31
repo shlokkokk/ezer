@@ -5,6 +5,7 @@ import com.shlok.ezer.core.engine.screen.ScreenDiagnosis
 import com.shlok.ezer.core.engine.screen.session.action
 import com.shlok.ezer.core.engine.screen.session.screen
 import com.shlok.ezer.core.engine.screen.session.session
+import com.shlok.ezer.core.engine.tool.LinkRules
 import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.screen.observation.ObsKind
@@ -14,7 +15,6 @@ import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.tool.ArgError
 import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.EvidenceLog
-import com.shlok.ezer.core.tool.LinkPolicy
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.ToolExecution
@@ -107,7 +107,7 @@ internal object OpenLink : PhoneTool(
         "uri" to str("The link to open, e.g. a link from the reference notes, or package:<name> for app details."), "action" to str("An Android settings action (android.settings.*)."),
         "package" to str("Exact package name of the app that should open the link; required for http(s) links."),
     ),
-    words = listOf("settings_actions" to LinkPolicy.SETTINGS_ACTIONS.joinToString(), "app_details" to LinkPolicy.APP_DETAILS),
+    words = listOf("settings_actions" to LinkRules.SETTINGS_ACTIONS.joinToString(), "app_details" to LinkRules.APP_DETAILS),
 ) {
     override val batchable get() = true
     override val routable get() = true
@@ -119,7 +119,7 @@ internal object OpenLink : PhoneTool(
         val uri = a.str("uri")
         val action = a.str("action")
         val pkg = a.str("package")
-        LinkPolicy.check(action, uri, pkg)?.let { return fail("invalid_link", it) }
+        LinkRules.check(action, uri, pkg)?.let { return fail("invalid_link", it) }
         if (action == null && !ctx.linkListed(uri, pkg)) return fail("invalid_link", Feedback["link_not_listed"])
         ctx.refusedPay = null
         val done = ctx.action(ctx.screen.openLink(action, uri, pkg))

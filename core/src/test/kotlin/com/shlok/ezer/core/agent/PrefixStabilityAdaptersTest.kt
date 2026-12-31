@@ -1,11 +1,11 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
 import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.engine.agent.context.ContextCompressor
 import com.shlok.ezer.core.engine.agent.context.HistoryPruner
 import com.shlok.ezer.core.engine.agent.context.SystemPrompt
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.model.AnthropicModel
 import com.shlok.ezer.core.engine.model.GeminiModel
 import com.shlok.ezer.core.engine.model.OpenAiCompatModel

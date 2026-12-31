@@ -21,7 +21,7 @@ import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.ToolDispatcher
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import kotlin.random.Random
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonNull

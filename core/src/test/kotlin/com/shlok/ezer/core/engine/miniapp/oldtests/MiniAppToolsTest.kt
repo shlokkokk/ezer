@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.miniapp.oldtests
 
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.miniapp.Change
 import com.shlok.ezer.core.engine.miniapp.Feeds
 import com.shlok.ezer.core.engine.miniapp.LocalMiniAppPort
@@ -8,6 +8,7 @@ import com.shlok.ezer.core.engine.miniapp.MINIAPP
 import com.shlok.ezer.core.engine.miniapp.MiniAppSaver
 import com.shlok.ezer.core.engine.miniapp.MiniAppStore
 import com.shlok.ezer.core.engine.miniapp.PageValues
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.miniapp.*
 import com.shlok.ezer.core.miniapp.MiniAppSamples.LEDGER_HTML
@@ -26,7 +27,6 @@ import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.screen.vision.LocScreen
 import com.shlok.ezer.core.tool.ActionPass
-import com.shlok.ezer.core.tool.ToolDispatcher
 import java.io.File
 import java.time.ZoneOffset
 import kotlin.random.Random

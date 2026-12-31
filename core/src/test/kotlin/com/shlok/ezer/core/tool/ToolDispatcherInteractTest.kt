@@ -1,9 +1,10 @@
 package com.shlok.ezer.core.tool
 
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.agent.FakeModel
-import com.shlok.ezer.core.assembly.knownToolNames
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.knownToolNames
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.engine.web.DEVTOOLS_UNAVAILABLE
 import com.shlok.ezer.core.engine.web.FakeWebPort

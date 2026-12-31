@@ -1,12 +1,12 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.cap.root.RootPort
 import com.shlok.ezer.core.cap.root.RootRun
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
 import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.engine.agent.context.SystemPrompt
 import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
 import com.shlok.ezer.core.engine.memory.MemoryItem
@@ -14,6 +14,7 @@ import com.shlok.ezer.core.engine.memory.MemoryPersistence
 import com.shlok.ezer.core.engine.memory.MemoryStore
 import com.shlok.ezer.core.engine.memory.UserUtterances
 import com.shlok.ezer.core.engine.model.TokenEstimate
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
@@ -24,7 +25,6 @@ import com.shlok.ezer.core.screen.vision.VisionService
 import com.shlok.ezer.core.screen.vision.says
 import com.shlok.ezer.core.testing.PromptSurface
 import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.tool.ToolDispatcher
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 

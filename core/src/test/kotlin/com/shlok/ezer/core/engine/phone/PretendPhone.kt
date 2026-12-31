@@ -1,11 +1,12 @@
 package com.shlok.ezer.core.engine.phone
 
-import com.shlok.ezer.core.assembly.CapabilityProvider
-import com.shlok.ezer.core.assembly.RunAssembler
+import com.shlok.ezer.core.engine.assembly.TaskRules
+import com.shlok.ezer.core.engine.assembly.assemble
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.device.access.AppAccessPolicy
 import com.shlok.ezer.core.device.access.AppAccessState
 import com.shlok.ezer.core.engine.screen.access.AfterTaskMarks
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.screen.uistate.APP_IN_USE_BY_OTHER_TASK
@@ -25,7 +26,6 @@ import com.shlok.ezer.core.screen.uistate.UiWindowTree
 import com.shlok.ezer.core.screen.uistate.VisibleTextLine
 import com.shlok.ezer.core.screen.uistate.WheelOutcome
 import com.shlok.ezer.core.tool.ToolConfig
-import com.shlok.ezer.core.tool.ToolDispatcher
 import kotlin.random.Random
 import kotlinx.coroutines.delay
 
@@ -154,7 +154,5 @@ internal class PretendPhone(private val seed: Int, private val calm: Boolean = f
 }
 
 /** A task that can do nothing but use these. */
-internal fun taskWith(vararg all: Capability): ToolDispatcher = RunAssembler(all.map { one -> object : CapabilityProvider {
-    override val id = one.id
-    override fun open(spec: RunSpec) = one
-} }).assemble(RunSpec(RunId("r"), "goal", "t"), ToolConfig(false, null, false, null, false, false, null, null, null, null, null), false, emptyMap(), emptyMap(), emptyMap(), emptyMap())
+internal fun taskWith(vararg all: Capability): ToolDispatcher =
+    assemble(all.toList(), TaskRules(RunSpec(RunId("r"), "goal", "t")), ToolConfig(false, null, false, null, false, false, null, null, null, null, null), false)

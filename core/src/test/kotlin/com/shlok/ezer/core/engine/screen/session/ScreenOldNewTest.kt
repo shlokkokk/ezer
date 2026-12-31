@@ -34,7 +34,7 @@ import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.SurfaceLayer
 import com.shlok.ezer.core.tool.ToolConfig
 import com.shlok.ezer.core.tool.ToolContext
-import com.shlok.ezer.core.tool.ToolDispatcher
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.Until
 import com.shlok.ezer.core.tool.execute

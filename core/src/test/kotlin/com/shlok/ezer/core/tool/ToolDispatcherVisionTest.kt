@@ -1,6 +1,7 @@
 package com.shlok.ezer.core.tool
 
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.screen.ScreenDiagnosis
 import com.shlok.ezer.core.engine.screen.session.interfaces
 import com.shlok.ezer.core.model.Part

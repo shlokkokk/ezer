@@ -1,7 +1,10 @@
 package com.shlok.ezer.core.engine.tool
 
 import com.shlok.ezer.core.action.ActionRisk
-import com.shlok.ezer.core.action.Risk as StepRisk
+import com.shlok.ezer.core.capability.Capability
+import com.shlok.ezer.core.capability.CapabilityStatus
+import com.shlok.ezer.core.capability.PromptEnv
+import com.shlok.ezer.core.engine.general.answer
 import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
@@ -9,12 +12,14 @@ import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.observation.Trust
 import com.shlok.ezer.core.screen.observation.Untrusted
+import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.PluginToolSpec
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ScriptResult
 import com.shlok.ezer.core.tool.ScriptRunner
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.Verb
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
@@ -24,12 +29,12 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import java.io.File
+import com.shlok.ezer.core.action.Risk as StepRisk
 
 /** A tool that a plugin brings as a script. It is judged like the tool of a connected service: nobody here knows what the script does. */
 class PluginTool(private val spec: PluginToolSpec, private val runner: ScriptRunner, private val argsDir: File) : EngineTool {
     override val name get() = spec.name
-    override val verb get() = Verb.Interact
+    override val verb get() = Verb.PluginScript
     override val capability get() = CAPABILITY
     override val risk get() = spec.risk
     override val offScreen get() = true
@@ -94,6 +99,14 @@ class PluginTool(private val spec: PluginToolSpec, private val runner: ScriptRun
             else -> Risk.External
         }
     }
+}
+
+/** The tools of all plugins together. */
+internal class PluginCapability(private val tools: List<AgentTool>) : Capability {
+    override val id get() = PluginTool.CAPABILITY
+    override fun status() = CapabilityStatus.Available
+    override fun tools() = tools
+    override fun sections(env: PromptEnv) = emptyList<String>()
 }
 
 /** The names plugin tools get for the model. */

@@ -1,16 +1,16 @@
 package com.shlok.ezer.core.engine.phone
 
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.safety.gate.CommandSteer
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.screen.uistate.ScreenPort
+import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
+import com.shlok.ezer.core.screen.uistate.SystemCommandResult
+import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.ToolExecution
-import com.shlok.ezer.core.tool.ToolDispatcher
-import com.shlok.ezer.core.screen.uistate.ScreenPort
-import com.shlok.ezer.core.screen.uistate.SystemCommandResult
-import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
-import com.shlok.ezer.core.screen.uistate.UiElement
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonPrimitive

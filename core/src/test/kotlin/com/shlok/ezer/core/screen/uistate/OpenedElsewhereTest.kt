@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.screen.uistate
 
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.tool.FakeScreen

@@ -1,13 +1,12 @@
-package com.shlok.ezer.core.assembly
+package com.shlok.ezer.core.engine.assembly
 
-import com.shlok.ezer.core.action.Risk as StepRisk
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.engine.agent.batch.DO_STEPS_TOOL
-import com.shlok.ezer.core.engine.assembly.GeneralParts
-import com.shlok.ezer.core.engine.assembly.KnownVerbs
 import com.shlok.ezer.core.engine.general.MemoryDesk
 import com.shlok.ezer.core.engine.general.PlanDesk
 import com.shlok.ezer.core.engine.general.ScreenChoice
+import com.shlok.ezer.core.engine.general.ViewPastScreens
+import com.shlok.ezer.core.engine.general.ViewUserScreen
 import com.shlok.ezer.core.engine.general.WantedPayment
 import com.shlok.ezer.core.engine.memory.UserUtterances
 import com.shlok.ezer.core.engine.screen.session.confirmTarget
@@ -17,8 +16,6 @@ import com.shlok.ezer.core.engine.tool.ArgProblem
 import com.shlok.ezer.core.engine.tool.EngineTool
 import com.shlok.ezer.core.engine.tool.RunningCall
 import com.shlok.ezer.core.engine.tool.ToolArgs
-import com.shlok.ezer.core.general.ViewPastScreens
-import com.shlok.ezer.core.general.ViewUserScreen
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
@@ -34,6 +31,7 @@ import com.shlok.ezer.core.tool.ToolInfo
 import com.shlok.ezer.core.tool.Verb
 import com.shlok.ezer.core.tool.argStr
 import kotlinx.serialization.json.JsonObject
+import com.shlok.ezer.core.action.Risk as StepRisk
 
 /** The tools every task has, for a dispatcher that knows only the older contract. [task] is the context of that dispatcher, which is made after them. */
 internal class GeneralTools(private val spec: RunSpec, private val config: ToolConfig, capabilities: List<Capability>, private val task: () -> ToolContext) {
@@ -64,18 +62,8 @@ internal class GeneralTools(private val spec: RunSpec, private val config: ToolC
             settings = config.selfConfig, self = config.self, selfOperate = config.selfOperate,
         ).tools().map(::EngineAgentTool)
         val pictures = listOf(ViewPastScreens, ViewUserScreen).filter { !spec.guest }
-        val absent = KnownVerbs.without(tools.mapTo(mutableSetOf()) { it.name }).map { (name, verb) -> AbsentTool(name, verb) }
-        return tools.take(1) + pictures + tools.drop(1) + absent
+        return tools.take(1) + pictures + tools.drop(1) + KnownGeneral.without(tools)
     }
-}
-
-/** One this task does not have. It is never listed and cannot be called. */
-private class AbsentTool(override val name: String, override val verb: Verb) : AgentTool {
-    override val def = ToolDef(name, "", emptyMap())
-    override val risk = if (KnownVerbs.acts(name)) Risk.Write else Risk.Read
-    override val offScreen = KnownVerbs.acts(name)
-    override fun available(ctx: ToolContext) = false
-    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution = error("$name is not here")
 }
 
 /** A new tool in the older contract. */

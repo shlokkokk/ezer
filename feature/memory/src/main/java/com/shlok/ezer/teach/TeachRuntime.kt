@@ -2,14 +2,12 @@ package com.shlok.ezer.teach
 
 import android.content.Context
 import android.view.Display
-import com.shlok.ezer.contracts.AppIntentExtras
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
-import com.shlok.ezer.core.assembly.knownToolNames
-import com.shlok.ezer.core.assembly.knownTools
+import com.shlok.ezer.contracts.AppIntentExtras
+import com.shlok.ezer.core.engine.assembly.knownToolNames
+import com.shlok.ezer.core.engine.assembly.knownTools
 import com.shlok.ezer.core.engine.knowledge.FrontMatter
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
-import com.shlok.ezer.core.model.ChatModel
-import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.engine.skills.PersonalSkill
 import com.shlok.ezer.core.engine.skills.PersonalSkills
 import com.shlok.ezer.core.engine.teach.TeachDraft
@@ -25,6 +23,8 @@ import com.shlok.ezer.core.engine.teach.TeachSummary
 import com.shlok.ezer.core.engine.teach.TeachTrace
 import com.shlok.ezer.core.engine.teach.TeachWatch
 import com.shlok.ezer.core.engine.teach.teachGoalAccepted
+import com.shlok.ezer.core.model.ChatModel
+import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.tool.Verb
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.modelFor

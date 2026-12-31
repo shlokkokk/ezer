@@ -1,16 +1,22 @@
 package com.shlok.ezer.core.action
 
-import com.shlok.ezer.core.tool.execute
-import com.shlok.ezer.core.engine.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.action.ActionExecutor
+import com.shlok.ezer.core.engine.action.ActionOutcome
+import com.shlok.ezer.core.engine.action.ActionRecorder
+import com.shlok.ezer.core.engine.action.CallerRules
+import com.shlok.ezer.core.engine.action.Origin
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
-import com.shlok.ezer.core.safety.gate.IrrevAction
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
+import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.tool.FakeScreen
+import com.shlok.ezer.core.tool.execute
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -18,7 +24,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 private class OneButton(label: String) : ScreenPort by FakeScreen() {
     val taps = mutableListOf<String>()
@@ -55,7 +60,7 @@ class ActionExecutorOriginsTest(private val label: String, private val action: I
         assertEquals(listOf(RunEvent.Confirmation(0, action.name, label, null, null, "required")), confirmations)
         val results = events.filterIsInstance<RunEvent.ToolResult>()
         assertTrue(results.all { it.changed == null && it.callId == "c1" && "confirmation_required" in it.resultJson })
-        assertEquals(if (origin.policy.recordsRefusal) 1 else 0, results.size)
+        assertEquals(if (CallerRules.of(origin).recordsRefusals) 1 else 0, results.size)
     }
 
     @Test fun ordinaryActionRunsAndIsRecordedTheSameWay() = runTest {
@@ -64,7 +69,7 @@ class ActionExecutorOriginsTest(private val label: String, private val action: I
         assertTrue("$out", out is ActionOutcome.Ran)
         assertEquals(listOf("@e2"), screen.taps)
         val r = events.filterIsInstance<RunEvent.ToolResult>().single()
-        assertEquals(listOf(origin.step, "phone_tap", "c2", origin.policy.source, true), listOf(r.step, r.tool, r.callId, r.source, r.changed))
+        assertEquals(listOf(origin.step, "phone_tap", "c2", CallerRules.of(origin).source, true), listOf(r.step, r.tool, r.callId, r.source, r.changed))
         assertTrue(events.none { it is RunEvent.Confirmation })
     }
 

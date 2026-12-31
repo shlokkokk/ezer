@@ -1,6 +1,5 @@
 package com.shlok.ezer.core.engine.tool
 
-import com.shlok.ezer.core.action.Risk as StepRisk
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.GateTarget
@@ -8,6 +7,7 @@ import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.ToolInfo
 import kotlinx.serialization.json.JsonObject
+import com.shlok.ezer.core.action.Risk as StepRisk
 
 /** What is still there after a tool ran. A preview is made from this, so a tool that says nothing counts as one that changes things. */
 enum class Leaves {

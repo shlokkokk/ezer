@@ -1,12 +1,12 @@
 package com.shlok.ezer.core.engine.knowledge
 
 import com.shlok.ezer.core.engine.skills.PersonalSkills
-import com.shlok.ezer.core.tool.LinkPolicy
+import com.shlok.ezer.core.engine.tool.LinkRules
+import java.io.File
+import kotlin.system.exitProcess
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.io.File
-import kotlin.system.exitProcess
 
 @Serializable
 data class IndexEntry(
@@ -263,7 +263,7 @@ object KnowledgeIndex {
                 e("Each links entry must be \"name | uri\" or \"name | uri | package\": $raw")
             } else {
                 val pkg = parts.getOrNull(2)
-                LinkPolicy.check(null, parts[1], pkg)?.let {
+                LinkRules.check(null, parts[1], pkg)?.let {
                     e("links entry ${parts[1]} is not allowed: $it")
                 }
             }

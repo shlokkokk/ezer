@@ -35,11 +35,11 @@
 {"type":"result","call":11,"content":{"ok":true,"asked":true},"outcome":{"kind":"confirm","message":"A pair of headphones","amount":"$25","action":"order","target":"Headphone store","app":"com.x","foregroundApp":"com.x"}}
 {"type":"clock","reads":[[1761300010750,1],[1761300011000,1]]}
 {"type":"given","kind":"confirm","value":"false"}
-{"type":"clock","reads":[[1761300011250,1],[1761300011500,1],[1761300011750,1],[1761300012000,1],[1761300012250,1],[1761300012500,1],[1761300012750,1],[1761300013000,1]]}
+{"type":"clock","reads":[[1761300011250,1],[1761300011500,1],[1761300011750,1],[1761300012000,1],[1761300012250,1],[1761300012500,1],[1761300012750,1]]}
 {"type":"request","call":13,"model":"main","stream":true,"kept":5,"messages":[{"role":"Assistant","author":"Ezer","parts":[{"use":"request_confirmation","id":"main_3","args":"{\"action\":\"order\",\"target\":\"Headphone store\",\"content\":\"A pair of headphones\",\"amount\":\"$25\",\"app\":\"com.x\"}"}]},{"role":"Tool","author":"Ezer","parts":[{"resultOf":"main_3","content":"{\"ok\":false,\"error\":\"confirmation_declined\",\"message\":\"The user did not approve. Do not try this action again; report where things stand, then end.\",\"recoverable\":false,\"counts_as_failure\":false}","error":true},{"text":"<context kind=\"runtime_state\" source=\"runtime\" trust=\"the state Ezer reads right now\">\nCurrent place: app com.x\nStep: 4 of at most 20\nLocal time: 2025-10-24 10:00 Friday\nWrite to the user in the language of their latest message: \"Buy a pair of headphones\"\n</context>"}]}]}
 {"type":"reply","call":13,"parts":[{"use":"end_not_done","id":"main_4","args":"{\"message\":\"You did not agree to the order\"}"}],"stop":"ToolUse"}
-{"type":"clock","reads":[[1761300013250,1],[1761300013500,1],[1761300013750,1]]}
+{"type":"clock","reads":[[1761300013000,1],[1761300013250,1],[1761300013500,1]]}
 {"type":"tool","call":14,"name":"end_not_done","args":{"message":"You did not agree to the order"}}
 {"type":"result","call":14,"content":{"ok":false,"reported":true,"subtype":"interaction_failed","recoverable":false,"counts_as_failure":false},"outcome":{"kind":"failure","message":"You did not agree to the order","subtype":"interaction_failed"}}
-{"type":"clock","reads":[[1761300014000,1],[1761300014250,1],[1761300014500,1],[1761300014750,1],[1761300015000,1]]}
+{"type":"clock","reads":[[1761300013750,1],[1761300014000,1],[1761300014250,1],[1761300014500,1]]}
 {"type":"end","state":"Failed","text":"You did not agree to the order"}

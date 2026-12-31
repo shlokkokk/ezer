@@ -1,14 +1,15 @@
 package com.shlok.ezer.core.tool
 
-import com.shlok.ezer.core.action.ActionExecutor
-import com.shlok.ezer.core.action.ActionRecorder
-import com.shlok.ezer.core.action.Origin
-import com.shlok.ezer.core.action.execution
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.agent.FakeModel
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.cap.phone.PHONE
+import com.shlok.ezer.core.engine.action.ActionExecutor
+import com.shlok.ezer.core.engine.action.ActionRecorder
+import com.shlok.ezer.core.engine.action.Origin
+import com.shlok.ezer.core.engine.action.execution
 import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.engine.agent.batch.BatchRunner
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import com.shlok.ezer.core.engine.screen.IdleScroll

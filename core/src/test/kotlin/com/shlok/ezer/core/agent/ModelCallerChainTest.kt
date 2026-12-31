@@ -1,11 +1,11 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
 import com.shlok.ezer.core.engine.agent.model.ModelCaller
 import com.shlok.ezer.core.engine.agent.model.ModelRetry
 import com.shlok.ezer.core.engine.agent.model.ModelRouter
 import com.shlok.ezer.core.engine.agent.model.RetryPolicy
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.net.RateLimits
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Capabilities

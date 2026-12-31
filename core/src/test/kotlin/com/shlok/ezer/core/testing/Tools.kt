@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.testing
 
-import com.shlok.ezer.core.assembly.knownTools
-import com.shlok.ezer.core.assembly.recordedTools
 import com.shlok.ezer.core.cap.sandbox.SANDBOX
+import com.shlok.ezer.core.engine.assembly.knownTools
+import com.shlok.ezer.core.engine.assembly.recordedTools
 import com.shlok.ezer.core.engine.web.WEB
 import com.shlok.ezer.core.tool.ToolIndex
 import com.shlok.ezer.core.tool.Verb

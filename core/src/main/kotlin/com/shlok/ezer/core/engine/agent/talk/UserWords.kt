@@ -2,7 +2,7 @@ package com.shlok.ezer.core.engine.agent.talk
 
 import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
-import com.shlok.ezer.core.tool.ToolDispatcher
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 
 /** What the user themselves said in a message, without what the app wrote around it. Only this counts as their will. */
 object UserWords {

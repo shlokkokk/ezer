@@ -1,18 +1,22 @@
 package com.shlok.ezer.core.engine.assembly
 
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.engine.tool.Door
 import com.shlok.ezer.core.engine.tool.EngineTool
-import com.shlok.ezer.core.engine.model.takeWhole
+import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.tool.AgentTool
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 
 /**
  * What a task can do, for the one who only talks to the user and hands work on. One line per tool, and a few words for those a task sees first.
  * [order] says how the groups follow each other, because a task opens them in another order.
  */
-internal object DeskList {
+object DeskToolIndex {
     const val HEADING = "Work tools (what a task you dispatch can use; you cannot call them yourself):"
 
     /** The groups in their order, with the words for them. */
-    val GROUPS: Map<String?, String> = linkedMapOf(
+    private val GROUPS: Map<String?, String> = linkedMapOf(
         null to "General (task basics: questions, memory, knowledge, web search, scheduling, Ezer itself)",
         "phone" to "Phone (apps on the phone's virtual display)",
         "web" to "Web (Ezer's built-in browser)",
@@ -33,15 +37,21 @@ internal object DeskList {
     private val SENTENCE = Regex("^(.+?[.!?])(?:\\s|$)")
     private const val LONGEST = 300
 
-    fun text(tools: List<EngineTool>): String {
+    /** All tools there are. */
+    val text: String by lazy { render(allTools()) }
+
+    internal fun render(tools: List<AgentTool>): String {
         val groups = tools.groupBy { it.capability }
         val order = GROUPS.keys.filter { it in groups } + groups.keys.filter { it !in GROUPS }
-        return (listOf(HEADING) + order.map { id -> "${GROUPS[id] ?: id ?: "Other"}:\n" + groups.getValue(id).joinToString("\n", transform = ::line) }).joinToString("\n\n")
+        return (listOf(HEADING) + order.map { id -> "${label(id)}:\n" + groups.getValue(id).joinToString("\n", transform = ::line) }).joinToString("\n\n")
     }
 
-    private fun line(tool: EngineTool): String {
-        val about = tool.sheet.brief?.takeIf { tool.door != Door.Inside } ?: return "- ${tool.name}"
-        val flat = about.trim().replace(Regex("\\s+"), " ")
+    internal fun label(id: String?): String = GROUPS[id] ?: id ?: "Other"
+    internal fun knownCapabilities(): Set<String?> = GROUPS.keys
+
+    private fun line(tool: AgentTool): String {
+        if (tool.entry == null) return "- ${tool.name}"
+        val flat = Prompts.entry(tool.name).trim().replace(Regex("\\s+"), " ")
         val first = SENTENCE.find(flat)?.groupValues?.get(1) ?: flat
         return "- ${tool.name} — " + if (first.length <= LONGEST) first else first.takeWhole(LONGEST - 1) + "…"
     }

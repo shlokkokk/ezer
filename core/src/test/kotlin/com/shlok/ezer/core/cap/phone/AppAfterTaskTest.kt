@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.cap.phone
 
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.screen.access.AfterTaskMarks
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.screen.uistate.ScreenPort

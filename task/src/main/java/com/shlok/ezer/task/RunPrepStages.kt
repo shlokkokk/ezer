@@ -9,8 +9,8 @@ import com.shlok.ezer.cap.web.WebStack
 import com.shlok.ezer.cap.web.WebTab
 import com.shlok.ezer.contracts.BrowserLoanAccess
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.assembly.legacyNames
 import com.shlok.ezer.core.engine.agent.context.SystemPrompt
+import com.shlok.ezer.core.engine.assembly.legacyNames
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
 import com.shlok.ezer.core.engine.memory.UserUtterances

@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.general
 
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.proactive.DigestLevel
 import com.shlok.ezer.core.engine.proactive.DigestNote
 import com.shlok.ezer.core.engine.proactive.DigestView

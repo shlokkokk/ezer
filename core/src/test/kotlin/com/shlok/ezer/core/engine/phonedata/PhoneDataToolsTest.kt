@@ -1,13 +1,16 @@
 package com.shlok.ezer.core.engine.phonedata
 
+import com.shlok.ezer.core.cap.phonedata.PhoneDataCapability as OldCapability
+import com.shlok.ezer.core.cap.phonedata.PhoneDataGroup as OldGroup
+import com.shlok.ezer.core.cap.phonedata.PhoneDataPort as OldPort
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.PromptEnv
 import com.shlok.ezer.core.engine.phone.PhoneCapability
 import com.shlok.ezer.core.engine.phone.taskWith
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.execute
 import kotlin.random.Random
 import kotlinx.coroutines.CancellationException
@@ -23,9 +26,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.cap.phonedata.PhoneDataCapability as OldCapability
-import com.shlok.ezer.core.cap.phonedata.PhoneDataGroup as OldGroup
-import com.shlok.ezer.core.cap.phonedata.PhoneDataPort as OldPort
 
 class PhoneDataToolsTest {
     private class Phone(var wrong: Throwable? = null) : PhoneDataPort, OldPort {

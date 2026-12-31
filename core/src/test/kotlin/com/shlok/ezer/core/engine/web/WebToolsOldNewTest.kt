@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.engine.web
 
+import com.shlok.ezer.core.engine.assembly.TaskRules
+import com.shlok.ezer.core.engine.assembly.assemble
 import com.shlok.ezer.core.agent.CoreSections
-import com.shlok.ezer.core.assembly.CapabilityProvider
-import com.shlok.ezer.core.assembly.RunAssembler
 import com.shlok.ezer.core.general.GeneralGroup
-import com.shlok.ezer.core.tool.NoSurfaces
+import com.shlok.ezer.core.engine.tool.NoSurfaces
 import com.shlok.ezer.core.screen.uistate.Interfaces as OldInterfaces
 import com.shlok.ezer.core.cap.web.FakeWebPort
 import com.shlok.ezer.core.capability.Capability
@@ -21,7 +21,7 @@ import com.shlok.ezer.core.engine.screen.tools.ScreenTool
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.SubActions
 import com.shlok.ezer.core.tool.ToolConfig
-import com.shlok.ezer.core.tool.ToolDispatcher
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.execute
 import com.shlok.ezer.core.workspace.WorkspacePathCheck
@@ -233,10 +233,8 @@ class WebToolsOldNewTest {
             "snapshot, " to "",
         ).map { (from, to) -> Regex(from) to to }
 
-        fun dispatcher(web: Capability, stable: Boolean): ToolDispatcher = RunAssembler(listOf(object : CapabilityProvider {
-            override val id = web.id
-            override fun open(spec: RunSpec) = web
-        })).assemble(RunSpec(RunId("r"), "goal", "t"), ToolConfig(false, null, false, null, false, false, null, null, null, null, null), stable, emptyMap(), emptyMap(), emptyMap(), emptyMap())
+        fun dispatcher(web: Capability, stable: Boolean): ToolDispatcher =
+            assemble(listOf(web), TaskRules(RunSpec(RunId("r"), "goal", "t")), ToolConfig(false, null, false, null, false, false, null, null, null, null, null), stable)
 
         fun oldDispatcher(web: Capability, stable: Boolean): ToolDispatcher {
             val capabilities = listOf(web)
@@ -247,8 +245,6 @@ class WebToolsOldNewTest {
                     com.shlok.ezer.core.engine.screen.session.Interfaces.attach(ctx, it, stable, null)
                     OldInterfaces.attach(ctx, it, stable)
                 } ?: NoSurfaces },
-                emptyMap(), emptyMap(), emptyMap(), emptyMap(),
-                dynamicCapabilities = capabilities.filter { it.dynamicAvailability }.map { it.id }.toSet(),
             )
         }
     }

@@ -1,12 +1,12 @@
 package com.shlok.ezer.core.engine.phone
 
+import com.shlok.ezer.core.engine.tool.LinkRules
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.screen.uistate.ScreenFamily
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.ArgError
 import com.shlok.ezer.core.tool.Args
-import com.shlok.ezer.core.tool.LinkPolicy
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.SubActions
 import com.shlok.ezer.core.tool.ToolContext
@@ -65,7 +65,7 @@ internal fun JsonObject.list(key: String): List<JsonObject> = (this[key] as? Jso
 /** A field that is there and not null. */
 internal fun JsonObject.given(key: String): Boolean = this[key].let { it != null && it !is JsonNull }
 
-internal fun Args.packageName(): String = str("package", max = 300)!!.takeIf(LinkPolicy.PACKAGE::matches) ?: throw ArgError("package", "must be an Android package name")
+internal fun Args.packageName(): String = str("package", max = 300)!!.takeIf(LinkRules.PACKAGE::matches) ?: throw ArgError("package", "must be an Android package name")
 
 /** The same answer with [more] added to its hint. */
 internal fun ToolExecution.hinting(more: String): ToolExecution =

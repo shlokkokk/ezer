@@ -36,8 +36,11 @@ class FormerNames(present: Collection<String>, table: Table = OLD_TOOL_NAMES) {
     fun resolve(name: String, accept: (String) -> Boolean = { true }): String? = replacements(name).firstOrNull(accept)
 
     /** Brings the text of a guide up to date. A bare word that could be an ordinary one ("tap") stays. */
-    fun rewrite(text: String): String =
-        BARE.replace(QUOTED.replace(text) { m -> instead(m.groupValues[1], "`") ?: m.value }) { m -> instead(m.value, "") ?: m.value }
+    fun rewrite(given: String): String {
+        // "Call `finish`" turns into what to do instead. Without the word before it, only a quoted name is surely one.
+        val text = retired.entries.fold(given) { t, (name, now) -> Regex("(?:\\b[Cc]all\\s+)?`" + name + "`|\\b[Cc]all\\s+" + name + "\\b").replace(t, Regex.escapeReplacement(now)) }
+        return BARE.replace(QUOTED.replace(text) { m -> instead(m.groupValues[1], "`") ?: m.value }) { m -> instead(m.value, "") ?: m.value }
+    }
 
     private fun instead(name: String, quote: String): String? =
         retired[name] ?: now[name]?.joinToString(" / ") { quote + it + quote }

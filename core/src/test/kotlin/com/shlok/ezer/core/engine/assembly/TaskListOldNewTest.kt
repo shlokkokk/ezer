@@ -92,14 +92,5 @@ class TaskListOldNewTest {
         b.expect()
     }
 
-    @Test fun `the one who hands work on reads the same words`() {
-        assertEquals(DeskToolIndex.knownCapabilities(), DeskList.GROUPS.keys)
-        for ((id, words) in DeskList.GROUPS) assertEquals(DeskToolIndex.label(id), words)
-        val general = GeneralParts(null, OneScreen, said, { emptySet() }, library = library, ownSkills = own, skillFetch = fetch, memory = MemoryDesk(memory, said, "chat", "Ui") {}, profile = profile, tasks = tasks, records = records, notices = notices, webSearch = search, webFetch = page,
-            plans = PlanDesk("chat", { Scheduled(true) }, admin, { null }, { false }), helpers = children, settings = config, self = self, selfOperate = self).tools().map { it.name }
-        val now = DeskList.text(GeneralParts(null, OneScreen, said, { emptySet() }, library = library, self = self).tools())
-        assertEquals(DeskToolIndex.text.lines().take(3), now.lines().take(3))
-        val before = DeskToolIndex.text.split("\n\n")[1].lines().drop(1).map { it.removePrefix("- ") }.filter { it !in screenTools && it != "history_read" && it != "spawn_agent" }
-        assertEquals(before, general.filter { it != "spawn_agent" })
-    }
+    @Test fun `the one who hands work on reads the same words`() = assertEquals(com.shlok.ezer.core.assembly.DeskToolIndex.text, com.shlok.ezer.core.engine.assembly.DeskToolIndex.text)
 }

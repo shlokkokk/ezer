@@ -1,6 +1,5 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
 import com.shlok.ezer.core.cap.sandbox.SandboxCapability
 import com.shlok.ezer.core.device.access.AppAccessPolicy
@@ -8,7 +7,9 @@ import com.shlok.ezer.core.device.access.AppAccessState
 import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.engine.agent.context.SystemPrompt
 import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.screen.access.AppAccessScreenPort
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
@@ -17,7 +18,6 @@ import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.testing.SANDBOX_TOOLS
 import com.shlok.ezer.core.testing.WEB_TOOLS
 import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.tool.ToolDispatcher
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals

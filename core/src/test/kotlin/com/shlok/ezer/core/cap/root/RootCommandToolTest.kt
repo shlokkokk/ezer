@@ -3,9 +3,9 @@ package com.shlok.ezer.core.cap.root
 import com.shlok.ezer.core.action.ApprovalMode
 import com.shlok.ezer.core.action.ApprovalSettings
 import com.shlok.ezer.core.agent.FakeModel
-import com.shlok.ezer.core.assembly.knownToolNames
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.knownToolNames
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.run.RunInbox
 import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.model.ModelReply

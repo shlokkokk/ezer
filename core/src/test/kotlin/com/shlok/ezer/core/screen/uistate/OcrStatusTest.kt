@@ -1,12 +1,12 @@
 package com.shlok.ezer.core.screen.uistate
 
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.prompt.Feedback
-import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.screen.vision.JvmTestImageOps
 import com.shlok.ezer.core.screen.vision.VisionService
 import com.shlok.ezer.core.screen.vision.says
+import com.shlok.ezer.core.tool.FakeScreen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject

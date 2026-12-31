@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.skills
 
-import com.shlok.ezer.core.action.PREVIEWED
+import com.shlok.ezer.core.engine.action.PREVIEWED
 import com.shlok.ezer.core.engine.knowledge.FrontMatter
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import com.shlok.ezer.core.engine.knowledge.PERSONAL_KIND

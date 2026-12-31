@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.engine.agent.context.Conversation
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunSpec

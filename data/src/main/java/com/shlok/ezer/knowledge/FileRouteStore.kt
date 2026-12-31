@@ -1,6 +1,10 @@
 package com.shlok.ezer.knowledge
 
 import android.content.Context
+import com.shlok.ezer.core.engine.assembly.knownTools
+import com.shlok.ezer.core.engine.assembly.legacyNames
+import com.shlok.ezer.core.engine.tool.FormerNames
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.core.learn.replay.MAX_ROUTE_BYTES
 import com.shlok.ezer.core.learn.replay.MAX_ROUTE_STEPS
 import com.shlok.ezer.core.learn.replay.Route
@@ -9,17 +13,13 @@ import com.shlok.ezer.core.learn.replay.RouteStore
 import com.shlok.ezer.core.learn.replay.replacing
 import com.shlok.ezer.core.learn.replay.sameTemplate
 import com.shlok.ezer.core.learn.replay.withCurrentToolNames
-import com.shlok.ezer.core.assembly.knownTools
-import com.shlok.ezer.core.assembly.legacyNames
 import com.shlok.ezer.core.tool.ToolIndex
-import com.shlok.ezer.core.tool.LegacyNames
-import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import java.io.File
 
 class FileRouteStore(
     private val dir: File, private val max: Int = 200,
     
-    private val legacy: LegacyNames = legacyNames(), private val tools: ToolIndex = knownTools(),
+    private val legacy: FormerNames = legacyNames(), private val tools: ToolIndex = knownTools(),
 ) : RouteStore {
     init { require(max > 0) { "max must be positive" } }
 

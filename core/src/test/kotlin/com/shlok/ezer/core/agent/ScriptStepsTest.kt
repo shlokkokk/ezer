@@ -1,13 +1,14 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.action.ActionExecutor
-import com.shlok.ezer.core.action.ActionOutcome
-import com.shlok.ezer.core.action.ActionRecorder
-import com.shlok.ezer.core.action.Origin
-import com.shlok.ezer.core.action.execution
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.action.ActionExecutor
+import com.shlok.ezer.core.engine.action.ActionOutcome
+import com.shlok.ezer.core.engine.action.ActionRecorder
+import com.shlok.ezer.core.engine.action.Origin
+import com.shlok.ezer.core.engine.action.execution
 import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.engine.web.ScriptRun
 import com.shlok.ezer.core.model.ModelReply
@@ -21,7 +22,6 @@ import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.testing.WEB_SCRIPT_TOOL
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.ScriptWebPort
-import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.execute
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest

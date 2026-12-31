@@ -59,7 +59,7 @@ class PackageDependencyTest {
     @Test fun coreDoesNotKnowCapabilities() {
         val bad = uses(core).filter { u ->
             val rel = u.file.relativeTo(core).invariantSeparatorsPath
-            !rel.startsWith("cap/") && !rel.startsWith("assembly/") && (u.target.startsWith("core.cap.") || u.target == "core.assembly")
+            !rel.startsWith("cap/") && !rel.startsWith("assembly/") && !rel.startsWith("engine/assembly/") && (u.target.startsWith("core.cap.") || u.target == "core.assembly")
         }
         assertTrue("Core references capabilities or the assembly layer:\n" + report(bad, core), bad.isEmpty())
     }

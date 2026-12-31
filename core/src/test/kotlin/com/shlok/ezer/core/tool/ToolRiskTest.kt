@@ -1,18 +1,9 @@
 package com.shlok.ezer.core.tool
 
-import com.shlok.ezer.core.safety.gate.gateTargetOf
-import com.shlok.ezer.core.safety.gate.GateTarget
 import com.shlok.ezer.core.calls.PhoneCallPort
 import com.shlok.ezer.core.calls.PhoneCallTask
-import com.shlok.ezer.core.model.Part
-import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import org.junit.Assert.assertEquals
-import org.junit.Test
-import com.shlok.ezer.core.testing.WEB_SCRIPT_TOOL
-import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.assembly.allTools
+import com.shlok.ezer.core.engine.assembly.everyTool
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.media.AudioPort
 import com.shlok.ezer.core.media.ImagePort
 import com.shlok.ezer.core.media.SavedImage
@@ -24,13 +15,22 @@ import com.shlok.ezer.core.model.ImageCapabilities
 import com.shlok.ezer.core.model.ImageReference
 import com.shlok.ezer.core.model.ImageRequest
 import com.shlok.ezer.core.model.ImageResponse
+import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.SavedAudio
 import com.shlok.ezer.core.model.StoredAudio
 import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.TtsRequest
 import com.shlok.ezer.core.model.TtsResponse
+import com.shlok.ezer.core.safety.gate.GateTarget
+import com.shlok.ezer.core.safety.gate.gateTargetOf
 import com.shlok.ezer.core.testing.SANDBOX_TOOLS
+import com.shlok.ezer.core.testing.WEB_SCRIPT_TOOL
 import com.shlok.ezer.core.testing.WEB_TOOLS
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Test
 
 class ToolRiskTest {
     private fun both(vararg verbs: String) = verbs.flatMap { listOf("phone_$it", "web_$it") }.toSet()
@@ -49,7 +49,7 @@ class ToolRiskTest {
         "web_site_mode", "web_script", "web_interact", "web_capture", "web_wait_for", "web_keep_open",
     ) + both("observe", "list_elements", "screenshot", "describe", "find_visually", "tap", "scroll", "swipe",
         "type_text", "clear_text", "back", "press_key", "diagnose").filter { it.startsWith("web_") }
-    private val names = allTools().map { it.name }
+    private val names = everyTool().map { it.name }
 
     @Test fun writingToolsDerivedFromRisk() {
         assertEquals(oldWriting, names.filter { isWritingTool(it, JsonObject(emptyMap())) }.toSet())
@@ -73,7 +73,7 @@ class ToolRiskTest {
                 "video_frames", "video_info", "video_save", "video_generate", "channel_send_owner",
                 "phone_data_read", "phone_data_write", "sms_send", "phone_actions_find", "phone_action_run", "copy_media_to_workspace",
                 "miniapp_open", "miniapp_query", "miniapp_run", "miniapp_undo", "miniapp_save")
-        assertEquals(refused, allTools().filter { !it.readOnly }.map { it.name }.toSet())
+        assertEquals(refused, everyTool().filter { !it.readOnly }.map { it.name }.toSet())
         val d = allCapabilitiesDispatcher()
         for (name in names) {
             val r = d.executeRead(Part.ToolCall("c", name, "{}")).content
@@ -82,10 +82,10 @@ class ToolRiskTest {
     }
 
     @Test fun externalToolsDeclareHowTheirTargetIsJudged() {
-        for (t in allTools()) assertEquals(t.name, t.risk == Risk.External, t.gateTarget != null || t.approvalRisk != null)
+        for (t in everyTool()) assertEquals(t.name, t.risk == Risk.External, t.gateTarget != null || t.approvalRisk != null)
         assertEquals(both("tap", "type_text", "press_key", "swipe", "scroll") + setOf("web_interact", "web_upload", "schedule_task", "phone_gesture",
             "ezer_open_in_browser", "ezer_search_in_browser", "ezer_login_site"),
-            allTools().filter { it.risk == Risk.External }.map { it.name }.toSet())
+            everyTool().filter { it.risk == Risk.External }.map { it.name }.toSet())
     }
 
     
@@ -94,7 +94,7 @@ class ToolRiskTest {
         val old = perVerb.flatMap { (v, g) -> listOf("phone_$v" to g, "web_$v" to g) }.toMap() +
             mapOf("web_upload" to GateTarget.FileControl, "web_interact" to GateTarget.Interact,
                 "phone_gesture" to GateTarget.Gesture)
-        for (t in allTools().map { it.name } + "do_steps" + "unknown") assertEquals(t, old[t], gateTargetOf(t))
+        for (t in everyTool().map { it.name } + "do_steps" + "unknown") assertEquals(t, old[t], gateTargetOf(t))
     }
 
     @Test fun everyToolHasAUniqueKnownName() {

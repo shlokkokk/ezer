@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.engine.agent.context.GuideRecommender
 import com.shlok.ezer.core.engine.agent.context.KNOWLEDGE_INDEX_HEADER
 import com.shlok.ezer.core.engine.agent.context.SKILL_INDEX_HEADER
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import com.shlok.ezer.core.engine.skills.InMemoryPersonalSkills
 import com.shlok.ezer.core.engine.skills.PersonalSkill

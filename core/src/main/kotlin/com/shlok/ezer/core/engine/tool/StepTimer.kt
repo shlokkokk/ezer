@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.engine.tool
 
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicLongArray
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.withContext
 
 /** Where the time of one step goes. Time inside a part that is already being counted belongs to that part, so no moment counts twice. */
 class StepTimer(private val nanoTime: () -> Long = System::nanoTime) : AbstractCoroutineContextElement(StepTimer) {

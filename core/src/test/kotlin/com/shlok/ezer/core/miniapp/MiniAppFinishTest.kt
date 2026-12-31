@@ -2,8 +2,8 @@ package com.shlok.ezer.core.miniapp
 
 import com.shlok.ezer.core.agent.FakeModel
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.miniapp.MiniAppSamples.LEDGER_HTML
 import com.shlok.ezer.core.miniapp.MiniAppSamples.LEDGER_JSON
 import com.shlok.ezer.core.model.ModelReply

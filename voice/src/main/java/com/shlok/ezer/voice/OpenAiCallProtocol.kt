@@ -1,10 +1,10 @@
 package com.shlok.ezer.voice
 
-import com.shlok.ezer.voice.LiveVoiceProtocol.string
-import com.shlok.ezer.core.assembly.DeskToolIndex
+import com.shlok.ezer.core.engine.assembly.DeskToolIndex
 import com.shlok.ezer.core.engine.frontdesk.DeskPrompt
 import com.shlok.ezer.core.engine.frontdesk.DeskToolSet
 import com.shlok.ezer.core.engine.frontdesk.DeskTools
+import com.shlok.ezer.voice.LiveVoiceProtocol.string
 import com.shlok.ezer.voice.model.RetiredVoiceModels
 import com.shlok.ezer.voice.model.VoiceCapability
 import kotlinx.serialization.json.*

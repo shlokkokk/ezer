@@ -6,6 +6,9 @@ import com.shlok.ezer.core.engine.screen.UntilWait
 import com.shlok.ezer.core.engine.screen.sight.LocateResult
 import com.shlok.ezer.core.engine.screen.sight.VisionService
 import com.shlok.ezer.core.engine.screen.visual.Shots
+import com.shlok.ezer.core.engine.tool.StepTimer
+import com.shlok.ezer.core.engine.tool.SurfaceLayer
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.learn.replay.Anchors
 import com.shlok.ezer.core.learn.replay.Selector
 import com.shlok.ezer.core.net.UrlHost
@@ -19,11 +22,8 @@ import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.FAILURE_MESSAGES
 import com.shlok.ezer.core.tool.LOCATED_REF
-import com.shlok.ezer.core.tool.StepTimer
-import com.shlok.ezer.core.tool.SurfaceLayer
 import com.shlok.ezer.core.tool.ToolConfig
 import com.shlok.ezer.core.tool.ToolContext
-import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.ToolIndex
 import com.shlok.ezer.core.tool.Until
@@ -246,7 +246,7 @@ internal class Interfaces(surfaces: List<Surface>, stableRefs: Boolean, private 
 
     override suspend fun imageNow(): Pair<ByteArray, Int>? = if (config.visionEnabled) session.currentFrame() else null
 
-    override suspend fun viewNow(): ToolDispatcher.Glance? = if (config.visionEnabled && session.somethingOpen()) session.currentView(rechecked = !config.adaptiveVision) else null
+    override suspend fun viewNow(): com.shlok.ezer.core.engine.tool.Glance? = if (config.visionEnabled && session.somethingOpen()) session.currentView(rechecked = !config.adaptiveVision) else null
 
     override fun setVisible(ids: Set<String>) = sessions.values.forEach { it.visible = ids }
 

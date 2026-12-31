@@ -8,6 +8,7 @@ import com.shlok.ezer.cap.web.cdp.PageScriptRunner
 import com.shlok.ezer.core.engine.screen.ScreenCheck
 import com.shlok.ezer.core.engine.screen.ScreenDiagnosis
 import com.shlok.ezer.core.engine.screen.ScreenFacts
+import com.shlok.ezer.core.engine.tool.StepTimer
 import com.shlok.ezer.core.engine.web.CapturedResponse
 import com.shlok.ezer.core.engine.web.DEVTOOLS_UNAVAILABLE
 import com.shlok.ezer.core.engine.web.DevtoolsUnavailable
@@ -63,7 +64,6 @@ import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.screen.uistate.Verification
 import com.shlok.ezer.core.screen.visual.FrameGrid
-import com.shlok.ezer.core.tool.StepTimer
 import java.util.WeakHashMap
 import kotlin.math.min
 import kotlin.math.roundToInt

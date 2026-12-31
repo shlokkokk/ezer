@@ -1,12 +1,23 @@
 package com.shlok.ezer.core.tool
 
-import com.shlok.ezer.core.model.Part
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
+import com.shlok.ezer.core.engine.assembly.knownToolNames
+import com.shlok.ezer.core.engine.assembly.knownTools
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.web.EVAL_RESULT_MAX_CHARS
 import com.shlok.ezer.core.engine.web.FakeWebPort
+import com.shlok.ezer.core.engine.web.SCRIPT_DEFAULT_TIMEOUT_MS
+import com.shlok.ezer.core.engine.web.SCRIPT_MAX_ACTIONS
+import com.shlok.ezer.core.engine.web.SCRIPT_MAX_NAVIGATIONS
+import com.shlok.ezer.core.engine.web.SCRIPT_MAX_READS
 import com.shlok.ezer.core.engine.web.ScriptAbort
 import com.shlok.ezer.core.engine.web.ScriptBridge
+import com.shlok.ezer.core.engine.web.ScriptCalls
 import com.shlok.ezer.core.engine.web.ScriptRun
 import com.shlok.ezer.core.engine.web.WebPort
 import com.shlok.ezer.core.engine.web.WebTabHandedOver
+import com.shlok.ezer.core.model.Part
+import com.shlok.ezer.core.testing.WEB_SCRIPT_TOOL
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -20,16 +31,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.engine.web.EVAL_RESULT_MAX_CHARS
-import com.shlok.ezer.core.engine.web.ScriptCalls
-import com.shlok.ezer.core.engine.web.SCRIPT_DEFAULT_TIMEOUT_MS
-import com.shlok.ezer.core.engine.web.SCRIPT_MAX_ACTIONS
-import com.shlok.ezer.core.engine.web.SCRIPT_MAX_NAVIGATIONS
-import com.shlok.ezer.core.engine.web.SCRIPT_MAX_READS
-import com.shlok.ezer.core.testing.WEB_SCRIPT_TOOL
-import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.assembly.knownTools
-import com.shlok.ezer.core.assembly.knownToolNames
 
 internal class ScriptWebPort(val inner: FakeWebPort = FakeWebPort(), var script: suspend (ScriptBridge) -> ScriptRun = { ScriptRun.Done(null) }) : WebPort by inner {
     var lastCode: String? = null

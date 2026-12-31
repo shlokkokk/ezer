@@ -1,10 +1,9 @@
 package com.shlok.ezer.core.engine.skills.oldtests
 
-import com.shlok.ezer.core.engine.skills.*
-
-import com.shlok.ezer.core.assembly.knownToolNames
+import com.shlok.ezer.core.engine.assembly.knownToolNames
 import com.shlok.ezer.core.engine.knowledge.FrontMatter
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.skills.*
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

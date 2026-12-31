@@ -7,12 +7,12 @@ import com.shlok.ezer.core.engine.agent.context.ContextCompressor
 import com.shlok.ezer.core.engine.agent.context.ContextRecovery
 import com.shlok.ezer.core.engine.agent.context.UsageMeter
 import com.shlok.ezer.core.engine.model.TokenEstimate
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.Usage
 import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.tool.ToolDispatcher
 import java.util.IdentityHashMap
 
 /** Makes the history of a task fit each model it is sent to. Every model has its own window and counts tokens in its own way. */

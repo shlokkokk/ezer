@@ -1,15 +1,15 @@
 package com.shlok.ezer.core.engine.memory
 
 import com.shlok.ezer.core.agent.FakeModel
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.run.GUEST_VERBS
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.testing.answerReply
 import com.shlok.ezer.core.testing.assertAnswered
 import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.tool.ToolDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertTrue
 import org.junit.Test

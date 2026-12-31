@@ -1,12 +1,17 @@
 package com.shlok.ezer.cap.sandbox
 
-import com.shlok.ezer.runAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.shlok.ezer.core.model.Part
+import com.shlok.ezer.contracts.WorkspaceKey
+import com.shlok.ezer.core.device.access.AppAccessPolicy
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.knowledge.ScriptManifest
+import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.screen.uistate.ScreenPort
+import com.shlok.ezer.runAction
+import java.io.File
+import java.lang.reflect.Proxy
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -20,11 +25,6 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
-import java.lang.reflect.Proxy
-import com.shlok.ezer.core.device.access.AppAccessPolicy
-import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.contracts.WorkspaceKey
 
 @RunWith(AndroidJUnit4::class)
 class SkillScriptsDeviceTest {

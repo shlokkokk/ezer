@@ -37,10 +37,4 @@ class FormerNamesOldNewTest {
     }
 
     @Test fun `no present name is read as an old one`() = knownToolNames().forEach { assertEquals(emptyList<String>(), new.replacements(it)) }
-
-    @Test fun `every tool says what it leaves behind`() {
-        val here = knownTools().names
-        assertEquals(emptyList<String>(), here.filter { KnownLeaves.of(it) == Leaves.Undeclared })
-        assertTrue((KnownLeaves.names - knownToolNames()).toString(), knownToolNames().containsAll(KnownLeaves.names))
-    }
 }

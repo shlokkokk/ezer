@@ -1,16 +1,15 @@
 package com.shlok.ezer.core.engine.knowledge.oldtests
 
-import com.shlok.ezer.core.engine.knowledge.*
-
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.FakeModel
 import com.shlok.ezer.core.agent.RunOutcome
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.engine.assembly.knownTools
+import com.shlok.ezer.core.engine.knowledge.*
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.assembly.knownTools
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

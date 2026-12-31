@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.general
 
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.memory.TaskMemory
 import com.shlok.ezer.core.engine.memory.TaskMemoryPersistence
 import com.shlok.ezer.core.engine.memory.TaskMemoryStep

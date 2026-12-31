@@ -7,9 +7,9 @@ import com.shlok.ezer.cap.web.WebStack
 import com.shlok.ezer.cap.web.WebTab
 import com.shlok.ezer.contracts.BrowserLoanAccess
 import com.shlok.ezer.core.action.ApprovalSettings
-import com.shlok.ezer.core.action.TaskApproval
 import com.shlok.ezer.core.cap.phone.AppPacePlan
 import com.shlok.ezer.core.device.access.AppAccessDenied
+import com.shlok.ezer.core.engine.action.TaskApproval
 import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
@@ -22,11 +22,11 @@ import com.shlok.ezer.core.engine.model.RunUsageTally
 import com.shlok.ezer.core.engine.run.ResourceScope
 import com.shlok.ezer.core.engine.run.trace.RunTrace
 import com.shlok.ezer.core.engine.screen.user.UserScreenSource
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.decision.DecisionModel
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.run.record.RunSink
-import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.record.DetailedTraces
 import com.shlok.ezer.record.RunHandle
 import com.shlok.ezer.record.RunRecordStore

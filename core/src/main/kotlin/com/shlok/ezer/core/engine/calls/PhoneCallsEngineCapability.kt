@@ -36,17 +36,11 @@ internal class PhoneCallsEngineCapability(
     val ownerConversationId: String? = null,
     val preauthorizedCallNumber: String? = null,
 ) : Capability {
-    override val id: String = "calls"
+    override val id: String = ID
 
     override fun status(): CapabilityStatus = CapabilityStatus.Available
 
-    override fun tools(): List<AgentTool> = listOf(
-        EngineCallTool("state", Verb.CallState, preauthorizedCallNumber),
-        EngineCallTool("dial", Verb.CallDial, preauthorizedCallNumber),
-        EngineCallTool("answer", Verb.CallAnswer, preauthorizedCallNumber),
-        EngineCallTool("hangup", Verb.CallHangup, preauthorizedCallNumber),
-        EngineCallTool("takeover", Verb.CallTakeover, preauthorizedCallNumber),
-    )
+    override fun tools(): List<AgentTool> = tools(preauthorizedCallNumber)
 
     override fun sections(env: PromptEnv): List<String> = listOfNotNull(
         GUIDANCE,
@@ -58,6 +52,17 @@ internal class PhoneCallsEngineCapability(
     }
 
     companion object {
+        const val ID = "calls"
+
+        /** Without a number: the tools as the front desk is told about them. */
+        fun tools(preauthorizedCallNumber: String? = null): List<AgentTool> = listOf(
+            EngineCallTool("state", Verb.CallState, preauthorizedCallNumber),
+            EngineCallTool("dial", Verb.CallDial, preauthorizedCallNumber),
+            EngineCallTool("answer", Verb.CallAnswer, preauthorizedCallNumber),
+            EngineCallTool("hangup", Verb.CallHangup, preauthorizedCallNumber),
+            EngineCallTool("takeover", Verb.CallTakeover, preauthorizedCallNumber),
+        )
+
         val KEY = CapabilityKey<PhoneCallsEngineCapability>("calls")
         private const val MAX_TEMPLATES = 30
         private const val MAX_TEMPLATE_TASK = 400

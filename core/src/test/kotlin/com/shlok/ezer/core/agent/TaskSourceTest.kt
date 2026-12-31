@@ -1,9 +1,9 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.engine.agent.context.ContextBuilder
 import com.shlok.ezer.core.engine.agent.context.ContextKind
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.run.RunInbox
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part

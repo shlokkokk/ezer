@@ -1,6 +1,5 @@
 package com.shlok.ezer.cap.phone.a11y
 
-import com.shlok.ezer.runAction
 import android.content.Intent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -9,6 +8,7 @@ import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.screen.uistate.Verification
+import com.shlok.ezer.runAction
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -109,7 +109,7 @@ class ScreenAccuracyTest {
     fun scrollDownShowsContentFurtherDown() = runBlocking<Unit> {
         ok(screen.openApp(DeviceSupport.SETTINGS, cold = true))
         val before = snapUntil { s -> s.elements.any { it.clickable && it.name.startsWith("WLAN") } }
-        val tools = com.shlok.ezer.core.assembly.toolDispatcher(screen)
+        val tools = com.shlok.ezer.core.engine.assembly.toolDispatcher(screen)
         val r = tools.runAction(com.shlok.ezer.core.model.Part.ToolCall("c1", "phone_scroll", """{"direction":"down"}""")).content
         assertEquals(r.toString(), "true", r["changed"].toString())
         assertEquals(r.toString(), "\"up\"", r["fingerMoved"].toString())

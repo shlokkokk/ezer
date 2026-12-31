@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.web.oldtests
 
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.screen.ScreenDiagnosis
 import com.shlok.ezer.core.engine.screen.ScreenFacts
 import com.shlok.ezer.core.engine.screen.ScreenState

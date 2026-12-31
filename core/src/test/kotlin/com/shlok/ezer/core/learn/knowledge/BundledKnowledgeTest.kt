@@ -1,11 +1,11 @@
 package com.shlok.ezer.core.engine.knowledge
 
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
 import com.shlok.ezer.core.engine.agent.context.GuideRecommender
 import com.shlok.ezer.core.engine.agent.context.KNOWLEDGE_BODY_LIMIT
 import com.shlok.ezer.core.engine.agent.context.KNOWLEDGE_TRUNCATED_HINT
 import com.shlok.ezer.core.engine.agent.context.clipBody
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.model.TokenEstimate
 import com.shlok.ezer.core.tool.FakeScreen
 import java.io.File

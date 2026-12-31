@@ -2,14 +2,17 @@ package com.shlok.ezer.core.action
 
 import com.shlok.ezer.core.agent.FakeModel
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.assembly.allTools
-import com.shlok.ezer.core.assembly.knownTools
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.action.ApprovalPolicy
+import com.shlok.ezer.core.engine.action.ConfirmDecision
+import com.shlok.ezer.core.engine.action.TaskApproval
 import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.engine.agent.context.SystemPrompt
 import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
 import com.shlok.ezer.core.engine.agent.previewOnly
 import com.shlok.ezer.core.engine.agent.startNothingMore
+import com.shlok.ezer.core.engine.assembly.everyTool
+import com.shlok.ezer.core.engine.assembly.knownTools
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.run.RunInbox
 import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.model.ChatModel
@@ -291,7 +294,7 @@ class AskFirstTest {
     @Test fun everyToolThatChangesSomethingHasADecision() {
         val text = buildString {
             appendLine("What Ask first does with a call. asks, by the screen: asks when the button or key says so, goes ahead: never asks.")
-            for (t in allTools().filter { it.risk == ToolRisk.Write || it.risk == ToolRisk.External }.sortedBy { it.name }) {
+            for (t in everyTool().filter { it.risk == ToolRisk.Write || it.risk == ToolRisk.External }.sortedBy { it.name }) {
                 fun level(args: String): String {
                     val o = Json.parseToJsonElement(args).jsonObject
                     val risk = ApprovalPolicy.declared(t.approvalRisk(o), t.askFirst(o))
@@ -383,7 +386,7 @@ class PreviewRunTest {
 
     /** What a preview does for real. A new tool shows up here, and somebody has to decide whether it leaves something behind. */
     @Test fun everyToolThatKeepsSomethingIsOnlyNoted() {
-        val real = allTools().filter { it.verb !in ConfirmDecision.STAYS && it.approvalRisk(JsonObject(emptyMap())) == null && it.askFirst(JsonObject(emptyMap())) == null }
+        val real = everyTool().filter { it.verb !in ConfirmDecision.STAYS && it.approvalRisk(JsonObject(emptyMap())) == null && it.askFirst(JsonObject(emptyMap())) == null }
         val text = "Tools a preview does not stop by their kind. Some are stopped by the screen or by what they are given.\n" +
             real.map { it.name }.sorted().joinToString("") { "$it\n" }
         val file = File("src/test/resources/approval/preview.txt")

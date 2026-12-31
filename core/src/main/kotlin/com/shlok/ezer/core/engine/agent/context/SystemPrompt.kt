@@ -1,9 +1,9 @@
 package com.shlok.ezer.core.engine.agent.context
 
 import com.shlok.ezer.core.action.ApprovalMode
-import com.shlok.ezer.core.action.ApprovalPolicy
 import com.shlok.ezer.core.capability.PromptEnv
 import com.shlok.ezer.core.capability.PromptSections
+import com.shlok.ezer.core.engine.action.ApprovalPolicy
 import com.shlok.ezer.core.engine.agent.batch.DO_STEPS_TOOL
 import com.shlok.ezer.core.prompt.PersonaPrompt
 import com.shlok.ezer.core.prompt.Prompts

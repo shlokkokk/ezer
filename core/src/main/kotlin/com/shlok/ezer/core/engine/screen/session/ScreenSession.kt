@@ -24,6 +24,8 @@ import com.shlok.ezer.core.engine.screen.sight.Locator
 import com.shlok.ezer.core.engine.screen.sight.VisionService
 import com.shlok.ezer.core.engine.screen.visual.Recall
 import com.shlok.ezer.core.engine.screen.visual.Shots
+import com.shlok.ezer.core.engine.tool.StepTimer
+import com.shlok.ezer.core.engine.tool.Glance
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.screen.observation.Look
 import com.shlok.ezer.core.screen.observation.Observation
@@ -34,8 +36,6 @@ import com.shlok.ezer.core.screen.uistate.Surface
 import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.screen.uistate.Verification
 import com.shlok.ezer.core.screen.uistate.VisibleTextLine
-import com.shlok.ezer.core.tool.StepTimer
-import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.Verb
 import kotlinx.coroutines.CancellationException
@@ -340,9 +340,9 @@ internal class ScreenSession(val surface: Surface, stableRefs: Boolean, private 
     }
 
     /** The screen now, without a call of the model. */
-    suspend fun currentView(rechecked: Boolean = false): ToolDispatcher.Glance? {
+    suspend fun currentView(rechecked: Boolean = false): Glance? {
         val r = attempt { observe(withImage = pictures.seen && !pictures.adaptive, recordFrame = pictures.recorded, adaptive = pictures.adaptive, rechecked = rechecked) } ?: return null
-        return ToolDispatcher.Glance(JsonObject(r.content - "ok"), r.image, shots.lastId, r.observations)
+        return Glance(JsonObject(r.content - "ok"), r.image, shots.lastId, r.observations)
     }
 
     /** [r] with the screen and its picture. */

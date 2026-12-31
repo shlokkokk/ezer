@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.tool
 
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.agent.context.HistoryPruner
 import com.shlok.ezer.core.engine.agent.model.visibleReads
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part

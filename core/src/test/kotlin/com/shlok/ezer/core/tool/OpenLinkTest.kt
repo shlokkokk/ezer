@@ -1,10 +1,12 @@
 package com.shlok.ezer.core.tool
 
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
+import com.shlok.ezer.core.engine.knowledge.Link
+import com.shlok.ezer.core.engine.knowledge.Surface
 import com.shlok.ezer.core.engine.safety.gate.IrreversibleDetector
 import com.shlok.ezer.core.engine.safety.oldtests.needsCheck
-import com.shlok.ezer.core.engine.knowledge.Link
-import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
-import com.shlok.ezer.core.engine.knowledge.Surface
+import com.shlok.ezer.core.engine.tool.LinkRules
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenPort
@@ -19,7 +21,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 private class LinkScreen(
     var result: ActionResult = ActionResult.Ok(),
@@ -57,7 +58,7 @@ class OpenLinkTest {
 
     @Test fun communicationLinksPassPolicy() {
         for (u in listOf("tel:10086", "sms:10086", "smsto:10086", "mailto:a@b.c", "mms:10086", "sip:a@b.c", "geo:0,0")) {
-            assertNull(u, LinkPolicy.check(null, u, null))
+            assertNull(u, LinkRules.check(null, u, null))
         }
     }
 
@@ -109,12 +110,12 @@ class OpenLinkTest {
     }
 
     @Test fun anyAndroidSettingsActionPassesPolicy() {
-        for (a in LinkPolicy.SETTINGS_ACTIONS) {
-            val uri = if (a == LinkPolicy.APP_DETAILS) "package:com.x.y" else null
-            assertNull(a, LinkPolicy.check(a, uri, null))
+        for (a in LinkRules.SETTINGS_ACTIONS) {
+            val uri = if (a == LinkRules.APP_DETAILS) "package:com.x.y" else null
+            assertNull(a, LinkRules.check(a, uri, null))
         }
-        assertNull(LinkPolicy.check("android.settings.APP_NOTIFICATION_SETTINGS", null, null))
-        assertNull(LinkPolicy.check("android.settings.MANAGE_UNKNOWN_APP_SOURCES", "package:com.x.y", null))
+        assertNull(LinkRules.check("android.settings.APP_NOTIFICATION_SETTINGS", null, null))
+        assertNull(LinkRules.check("android.settings.MANAGE_UNKNOWN_APP_SOURCES", "package:com.x.y", null))
     }
 
     @Test fun appDetailsNeedsPackageUri() = runTest {
@@ -163,9 +164,9 @@ class OpenLinkTest {
     @Test fun paymentLinksPassPolicy() {
         for (u in listOf("someapp://pay?order=1", "someapp://cashier/index", "https://m.example.com/checkout?id=1", "someapp://wallet/transfer", "someapp://pay\u652F\u4ED8",
             "someapp://wxpay/x", "otherpays://platform/1", "someapp://order/%E6%94%AF%E4%BB%98")) {
-            assertNull(u, LinkPolicy.check(null, u, "com.example.app"))
+            assertNull(u, LinkRules.check(null, u, "com.example.app"))
         }
-        assertNull(LinkPolicy.check(null, "someapp://display/playlist", null))
+        assertNull(LinkRules.check(null, "someapp://display/playlist", null))
     }
 
     @Test fun landingOnPaymentPageDoesNotRequestTakeover() = runTest {

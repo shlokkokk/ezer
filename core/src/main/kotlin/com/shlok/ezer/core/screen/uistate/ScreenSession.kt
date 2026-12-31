@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.screen.uistate
 
+import com.shlok.ezer.core.engine.tool.Glance
 import com.shlok.ezer.core.engine.screen.visual.Recall
 import com.shlok.ezer.core.engine.screen.visual.Shots
 import com.shlok.ezer.core.net.UrlHost
@@ -237,19 +238,19 @@ internal class ScreenSession(
     }
 
     
-    suspend fun currentView(): ToolDispatcher.Glance? {
+    suspend fun currentView(): Glance? {
         if (!visionEnabled && !adaptiveVision) return null
         val peeked = screenAttempt { screen.peek() } ?: return null
         if (peeked.packageName == null && peeked.elements.isEmpty() && !peeked.hasWindow) return null
         if (textOnlyDepth > 0) {
             val obs = screenAttempt { observe(withImage = false, recordFrame = false) } ?: return null
             val shotId = (obs.content["screenshotId"] as? JsonPrimitive)?.content?.toIntOrNull() ?: return null
-            return ToolDispatcher.Glance(JsonObject(obs.content - "ok"), null, shotId, obs.observations)
+            return Glance(JsonObject(obs.content - "ok"), null, shotId, obs.observations)
         }
         if (adaptiveVision) {
             val obs = screenAttempt { observe(withImage = false, adaptiveImage = visionEnabled) } ?: return null
             val shotId = (obs.content["screenshotId"] as? JsonPrimitive)?.content?.toIntOrNull() ?: return null
-            return ToolDispatcher.Glance(JsonObject(obs.content - "ok"), obs.image, shotId, obs.observations)
+            return Glance(JsonObject(obs.content - "ok"), obs.image, shotId, obs.observations)
         }
         val obs = screenAttempt { observe(withImage = false) } ?: return null
         val s = lastSnapshot ?: return null
@@ -259,7 +260,7 @@ internal class ScreenSession(
         if (png != null) recalls.indexOfLast { it.id == shotId }.takeIf { it >= 0 }?.let { i ->
             val r = recalls[i]; recalls[i] = Recall(r.id, r.step, r.app, png, r.elementsText)
         }
-        return ToolDispatcher.Glance(JsonObject(obs.content - "ok"), png, shotId, obs.observations)
+        return Glance(JsonObject(obs.content - "ok"), png, shotId, obs.observations)
     }
 
     

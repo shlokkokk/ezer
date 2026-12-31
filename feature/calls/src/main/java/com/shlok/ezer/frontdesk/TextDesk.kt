@@ -1,7 +1,9 @@
 package com.shlok.ezer.frontdesk
 
+import android.content.Context
+import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.ConversationTitler
-import com.shlok.ezer.core.assembly.DeskToolIndex
+import com.shlok.ezer.core.engine.assembly.DeskToolIndex
 import com.shlok.ezer.core.engine.frontdesk.DeskBackground
 import com.shlok.ezer.core.engine.frontdesk.DeskBrain
 import com.shlok.ezer.core.engine.frontdesk.DeskPrompt
@@ -12,11 +14,9 @@ import com.shlok.ezer.core.engine.model.ModelSession
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.settings.ModelChoice
-import kotlinx.coroutines.withContext
-import android.content.Context
-import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.settings.PersonaStore
 import com.shlok.ezer.task.TaskEnvironment
+import kotlinx.coroutines.withContext
 
 fun textDeskBrain(
     app: Context, background: (String) -> DeskBackground, conversationId: String, mainOverride: ModelChoice?, via: String? = null,

@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.screen.uistate
 
+import com.shlok.ezer.core.engine.tool.Glance
 import com.shlok.ezer.core.engine.screen.visual.Shots
 import com.shlok.ezer.core.learn.replay.Anchors
 import com.shlok.ezer.core.learn.replay.Selector
@@ -323,7 +324,7 @@ internal class Interfaces(
     override suspend fun imageNow(): Pair<ByteArray, Int>? = session.currentFrame()
 
     
-    override suspend fun viewNow(): ToolDispatcher.Glance? = session.currentView()
+    override suspend fun viewNow(): Glance? = session.currentView()
 
     
     override fun setVisible(ids: Set<String>) { sessions.values.forEach { it.visible = ids } }

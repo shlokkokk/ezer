@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.cap.transcribe
 
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.media.TranscribePort
 import com.shlok.ezer.core.media.Transcript
 import com.shlok.ezer.core.model.Part

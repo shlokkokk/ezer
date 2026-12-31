@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.agent
 
-import com.shlok.ezer.core.action.ActionRecorder
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.engine.action.ActionRecorder
 import com.shlok.ezer.core.engine.agent.end.StopRules
 import com.shlok.ezer.core.engine.agent.loop.Closeout
 import com.shlok.ezer.core.engine.agent.loop.ReplyCalls

@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.agent.model
 
-import com.shlok.ezer.core.action.ConfirmDecision
+import com.shlok.ezer.core.engine.action.ConfirmDecision
 import com.shlok.ezer.core.engine.agent.context.ScreenElementTable
 import com.shlok.ezer.core.engine.agent.context.jsonObjectIn
 import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
@@ -9,6 +9,7 @@ import com.shlok.ezer.core.engine.model.ConversationMeter
 import com.shlok.ezer.core.engine.model.OneToolCall
 import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.engine.run.trace.RunTrace
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
@@ -19,7 +20,6 @@ import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.model.Usage
 import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.parseArgs
 import java.util.IdentityHashMap
 import kotlinx.coroutines.CancellationException

@@ -1,6 +1,5 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.agent.context.ContextBuilder
 import com.shlok.ezer.core.engine.agent.context.ContextCompressor
 import com.shlok.ezer.core.engine.agent.context.ContextKind
@@ -10,6 +9,7 @@ import com.shlok.ezer.core.engine.agent.context.UsageMeter
 import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
 import com.shlok.ezer.core.engine.agent.model.ModelCaller
 import com.shlok.ezer.core.engine.agent.model.RetryPolicy
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.ChatModel

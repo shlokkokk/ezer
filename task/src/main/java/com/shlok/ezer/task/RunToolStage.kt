@@ -8,9 +8,9 @@ import com.shlok.ezer.cap.web.LazyWebPort
 import com.shlok.ezer.cap.web.WebStack
 import com.shlok.ezer.contracts.ChannelTaskAccess
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.assembly.pagePacing
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.pagePacing
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.run.ChildAgentRunner
 import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.engine.screen.IdleScroll
@@ -98,7 +98,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
             sink.event(RunEvent.State(System.currentTimeMillis(), "vision_fallback", "${from.name} -> ${to.name}"))
         })
     }
-    val approvals = com.shlok.ezer.core.action.ApprovalPolicy.inherited(a.approvals(this), provenance)
+    val approvals = com.shlok.ezer.core.engine.action.ApprovalPolicy.inherited(a.approvals(this), provenance)
     val childRunner = if (allowed.childAgents && web != null) ChildAgentRunner(
         create = { childSpec, childResources ->
             val childWeb = if (childSpec.parallelChild) {

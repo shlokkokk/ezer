@@ -1,12 +1,12 @@
 package com.shlok.ezer.core
 
-import com.shlok.ezer.core.assembly.knownToolNames
+import com.shlok.ezer.core.engine.assembly.knownToolNames
 import com.shlok.ezer.core.engine.frontdesk.DeskToolSet
 import com.shlok.ezer.core.engine.frontdesk.DeskTools
+import java.io.File
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 class DocsConsistencyTest {
     private val sources = RepoSources()

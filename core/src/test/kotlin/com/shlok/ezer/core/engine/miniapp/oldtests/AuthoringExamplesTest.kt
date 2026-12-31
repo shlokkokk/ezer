@@ -1,12 +1,11 @@
 package com.shlok.ezer.core.engine.miniapp.oldtests
 
-import com.shlok.ezer.core.miniapp.*
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.miniapp.LocalMiniAppPort
 import com.shlok.ezer.core.engine.miniapp.ManifestCheck
 import com.shlok.ezer.core.engine.miniapp.MiniAppSaver
 import com.shlok.ezer.core.engine.miniapp.MiniAppStore
-
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.miniapp.*
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunOrigin
@@ -14,6 +13,9 @@ import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.screen.vision.LocScreen
 import com.shlok.ezer.core.tool.ActionPass
+import java.io.File
+import java.time.ZoneOffset
+import kotlin.random.Random
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
@@ -29,9 +31,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
-import java.time.ZoneOffset
-import kotlin.random.Random
 
 class AuthoringExamplesTest {
     @get:Rule val tmp = TemporaryFolder()

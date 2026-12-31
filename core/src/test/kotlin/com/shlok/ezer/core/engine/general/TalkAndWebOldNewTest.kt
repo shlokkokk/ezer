@@ -119,8 +119,7 @@ class TalkAndWebOldNewTest {
     /** Before, one that broke down took the answers of all others with it. */
     @Test fun `one helper that breaks down costs only its own answer`() = runTest {
         val tool = HelperTool(RunSpec(RunId("p"), "g", "t"), { s, _ -> if (s.goal == "bad") error("broken") else ChildResult(s.id, ChildPhase.Completed, "fine") }) { "child" }
-        val book = OldNew(toolDispatcher(FakeScreen()), listOf(tool)).book
-        val sheet = book.tools().single().sheet
+        val sheet = tool.sheet
         val r = tool.run(com.shlok.ezer.core.engine.tool.ToolArgs("spawn_agent", sheet, com.shlok.ezer.core.engine.tool.ToolArgs.parse("""{"tasks":["bad","good"]}""")),
             com.shlok.ezer.core.engine.tool.RunningCall("c", 1, com.shlok.ezer.core.model.Part.ToolCall("c", "spawn_agent", "{}")))
         assertEquals(JsonPrimitive(false), r.content["ok"])
