@@ -328,3 +328,5 @@ owner_no_lock_set:
   text: "Set a screen lock"
 owner_no_lock_go:
   text: "Go on without"
+sheet_handle:
+  text: "Pull down to close"

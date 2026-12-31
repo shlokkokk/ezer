@@ -491,3 +491,5 @@ kept_m:
   args: { minutes: number }
 web_search_action:
   text: "Search the web"
+token_unit:
+  text: "tokens"

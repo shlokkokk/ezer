@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.ParentDataModifier
+import androidx.compose.ui.node.LayoutModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.ParentDataModifierNode
 import androidx.compose.ui.semantics.Role
@@ -134,20 +135,19 @@ fun EzerTextField(
     val labelColor by animateColorAsState(if (isError) c.bad else c.ink2, EzerMotion.switch(reduce), label = "tf-label")
     val supportColor by animateColorAsState(if (isError) c.bad else c.ink3, EzerMotion.switch(reduce), label = "tf-support")
     val base = EzerType.Body.merge(textStyle).let { it.copy(color = it.color.takeOrElse { c.ink }) }
-    val (outer, field) = remember(modifier) { modifier.splitParentData() }
+    val (outer, field) = remember(modifier) { modifier.splitPlace() }
     Column(outer.alpha(if (enabled) 1f else 0.5f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (label != null) {
-            CompositionLocalProvider(LocalContentColor provides labelColor, LocalTextStyle provides EzerType.Label) {
-                Box(Modifier.padding(start = 4.dp)) { label() }
-            }
-        }
         BasicTextField(
             value, onValueChange, field.fillMaxWidth(),
             enabled = enabled, readOnly = readOnly, textStyle = base,
             keyboardOptions = keyboard, keyboardActions = keyboardActions,
             singleLine = singleLine, maxLines = maxLines, minLines = minLines, interactionSource = touch,
             visualTransformation = visual, cursorBrush = SolidColor(c.accent),
-            decorationBox = { inner ->
+            // The label is a part of the field, so a screen reader says it and a tap on it opens the keyboard.
+            decorationBox = { inner -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (label != null) CompositionLocalProvider(LocalContentColor provides labelColor, LocalTextStyle provides EzerType.Label) {
+                    Box(Modifier.padding(start = 4.dp)) { label() }
+                }
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         .fieldBox(writing, isError)
@@ -167,7 +167,7 @@ fun EzerTextField(
                     suffix?.let { adorn(it) }
                     trailing?.let { adorn(it) }
                 }
-            },
+            } },
         )
         AnimatedVisibility(
             visible = supportingText != null,
@@ -183,9 +183,11 @@ fun EzerTextField(
     }
 }
 
-private fun Modifier.splitParentData(): Pair<Modifier, Modifier> =
+/** Place and size are for all of it, with label and note. The rest, such as a tag or the focus, is for the field alone. */
+private fun Modifier.splitPlace(): Pair<Modifier, Modifier> =
     foldIn(Modifier as Modifier to Modifier as Modifier) { (outer, field), e ->
-        if (e is ParentDataModifier || (e as? ModifierNodeElement<*>)?.create() is ParentDataModifierNode) outer.then(e) to field
+        val node = (e as? ModifierNodeElement<*>)?.create()
+        if (e is ParentDataModifier || node is ParentDataModifierNode || node is LayoutModifierNode) outer.then(e) to field
         else outer to field.then(e)
     }
 
