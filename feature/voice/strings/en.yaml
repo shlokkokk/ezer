@@ -53,7 +53,7 @@ wake_when_always:
 wake_when_always_sub:
   text: "Also when {assistant} is closed. Uses a little more battery."
 wake_privacy:
-  text: "The phone listens by itself. No sound is saved, and nothing is sent before it hears the phrase. Your voice is kept as numbers on this phone, never as a recording. Android shows the microphone dot. It pauses during calls and while {assistant} speaks, and while the phone is locked unless you allow that."
+  text: "The phone listens by itself. No sound is saved, and nothing is sent before it hears the phrase. What it learns about your voice are numbers, never a recording, and they are part of your backups. Android shows the microphone dot. It pauses during calls and while {assistant} speaks, and while the phone is locked unless you allow that."
 wake_say:
   text: "Say “{phrase}”"
   args: { phrase: text }
