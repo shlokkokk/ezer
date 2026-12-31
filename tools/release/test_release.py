@@ -1,4 +1,10 @@
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import tempfile
 import unittest
+from unittest import mock
 
 import release
 
@@ -41,6 +47,37 @@ class ReleaseTest(unittest.TestCase):
 
     def test_apk_names_match_the_published_assets(self):
         self.assertEqual(release.apk_names("0.1.55"), ["Ezer-v0.1.55.apk", "Ezer-v0.1.55-arm64.apk"])
+
+    def test_the_first_full_version(self):
+        text, code = release.bump(GRADLE.replace("0.1.54", "0.1.67"), "1.0.0")
+        self.assertEqual(release.read_version(text), ("1.0.0", code))
+        with self.assertRaises(release.ReleaseError):
+            release.bump(text, "0.9.0")
+
+    def test_a_debuggable_app_is_noticed(self):
+        self.assertTrue(release.is_debuggable("package: name='x'\napplication-debuggable\n"))
+        self.assertFalse(release.is_debuggable("package: name='x'\napplication-label:'Ezer'\n"))
+
+    def test_hashes_are_written_for_sha256sum(self):
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / "a.apk"
+            file.write_bytes(b"ezer")
+            self.assertEqual(release.hash_lines([file]), hashlib.sha256(b"ezer").hexdigest() + "  a.apk\n")
+
+    def test_signing_without_a_key_stops_and_names_what_is_missing(self):
+        with mock.patch.dict(os.environ, {"EZER_KEYSTORE_PASSWORD": "secret"}, clear=True), self.assertRaises(release.ReleaseError) as e:
+            release.cmd_sign(None)
+        self.assertIn("EZER_KEYSTORE,", str(e.exception))
+        self.assertNotIn("secret", str(e.exception))
+
+    def test_publishing_needs_notes_and_sources(self):
+        with tempfile.TemporaryDirectory() as folder:
+            notes = Path(folder) / "notes.md"
+            for text in (None, " \n", "News"):
+                if text is not None:
+                    notes.write_text(text)
+                with self.assertRaises(release.ReleaseError):
+                    release.cmd_publish(argparse.Namespace(notes=str(notes), sources=str(Path(folder) / "none.tar.gz")))
 
 
 if __name__ == "__main__":
