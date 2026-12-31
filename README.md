@@ -100,7 +100,7 @@ Run Settings › Phone control › **Check this phone** to test a device in abou
 
 ## Privacy and safety
 
-- **No Ezer server.** Prompts and screen content go only to the model provider you configure. API keys are stored encrypted on the device. Memories, conversations and run records stay on the phone.
+- **No Ezer server.** Prompts and screen content go to the model provider you configure, and to other services only when you connect them ([the full list](docs/privacy.md)). API keys and memories are stored encrypted on the device; conversations and run records stay on the phone.
 - **Memory is explicit.** Ezer stores only preferences and methods you clearly state, and you can view, edit or delete every entry.
 - **Ask mode** pauses before payments, purchases and other irreversible actions ([what Ezer asks first](docs/modes.md)).
 - Automating third-party apps and sites may conflict with their terms of service. Use your own judgment and verify important results ([disclaimer](docs/disclaimer.md)).

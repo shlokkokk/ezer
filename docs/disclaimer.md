@@ -14,9 +14,9 @@
 
 ## Data and privacy
 
-- **There is no Ezer server.** What you say, screen contents and screenshots go only to the model provider you configure.
+- **There is no Ezer server.** What you say, screen contents and screenshots go to the model provider you configure, and to the other services you connect yourself. The full list is in [Privacy](privacy.md).
 - API keys and other secrets are encrypted with the Android Keystore and stored on the phone. Memories, your user profile, conversations, run records and token usage stay on the device; when Android backup or phone transfer is on, they (not the keys) go with it to your backup or new phone.
-- By default, update checks and downloads contact GitHub only. Packages are still checked by package name, version and signing certificate before install.
+- Update checks and downloads contact GitHub, and Hugging Face for a voice pack GitHub does not have. Packages are still checked by package name, version and signing certificate before install.
 - The built-in browser visits only the sites you send it to; the sandbox is online by default, and you can turn it off in Settings.
 
 ## License and third-party components

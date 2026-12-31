@@ -61,9 +61,9 @@ Yes. AI tools on your computer can use either CLI + Skill or MCP; normally you p
 ## Language
 
 **Is the app in English?**
-Yes. Ezer is English-first. The UI also ships in several other languages, listed in Settings › App › Language & appearance › Language; by default it follows your system language (English when your system language isn't one of them). All UI text lives in Android string resources, so new languages can be added without code changes. You can talk to Ezer in any language your model understands.
+Yes. All texts are in one file per module, separate from the code. Under Settings › App › Language & appearance › Language your own model can translate the app into another language, or you add a language file someone made. You can talk to Ezer in any language your model understands.
 
 ## Privacy
 
 **Where does my data go?**
-There is no Ezer server: what you say and what's on your screen go only to the model provider you set up. API keys and memories are stored encrypted on the phone; conversations and run records stay on the device. See the [disclaimer and data privacy](disclaimer.md).
+There is no Ezer server. What you say and what is on the screen goes to the model provider you set up, and to other services only when you connect them. API keys and memories are encrypted on the phone; chats and task records stay in the private folder of the app. The full list is in [Privacy](privacy.md).
