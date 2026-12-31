@@ -37,6 +37,11 @@ class ApkUpdater(
     
     private val viaApp: Boolean get() = prefs.getBoolean("viaApp", false)
 
+    private val refused = RefusedUpdates(context.getSharedPreferences("apk-update-refused", Context.MODE_PRIVATE)) { installedInfo(0).firstInstallTime }
+
+    /** Why this very file was refused before. It is not downloaded by itself again. */
+    fun refusal(release: ReleaseInfo): ApkRejected.Reason? = refused.reason(release)
+
     @Synchronized
     fun state(release: ReleaseInfo): ApkDownloadState =
         if (prefs.getString("url", null) != release.apkUrl) ApkDownloadState() else recorded()
@@ -65,6 +70,7 @@ class ApkUpdater(
     fun download(release: ReleaseInfo, wifi: Network? = null) {
         val official = requireNotNull(release.apkUrl)
         ApkIntegrity.requireOfficialUrl(official)
+        if (wifi == null) refused.forget() else if (refusal(release) != null) return
         val proxy = net.proxyFor(Uri.parse(official).host.orEmpty())
         if (prefs.getString("url", null) == official && state(release).phase in
             listOf(DownloadPhase.Downloading, DownloadPhase.Ready)) return
@@ -72,11 +78,12 @@ class ApkUpdater(
         val folder = directory
         check(folder.mkdirs() || folder.isDirectory)
         folder.listFiles()?.forEach { it.delete() }
+        release.apkSize?.let { size -> UpdateSpace.require(folder.usableSpace, size) }
         val target = File(folder, "update-${UUID.randomUUID()}.apk")
         if (wifi != null || proxy != null) {
             check(prefs.edit().putBoolean("viaApp", true).putString("url", official).putString("file", target.name).commit()) { "could not save download" }
             proxied.start(listOf(official), target, wifi) {
-                verifyApk(it, release)
+                checkApk(it, release)
             }
             return
         }
@@ -119,7 +126,7 @@ class ApkUpdater(
         ApkIntegrity.requireOfficialUrl(requireNotNull(release.apkUrl))
         val target = requireNotNull(file)
         try {
-            verifyApk(target, release)
+            checkApk(target, release)
         } catch (e: ApkRejected) {
             cancel()
             throw e
@@ -128,6 +135,13 @@ class ApkUpdater(
             else manager.getUriForDownloadedFile(prefs.getLong("id", -1)) ?: error("missing APK")
         return Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+
+    private fun checkApk(target: File, release: ReleaseInfo) = try {
+        verifyApk(target, release)
+    } catch (e: ApkRejected) {
+        refused.remember(release, e.reason)
+        throw e
     }
 
     private fun verifyApk(target: File, release: ReleaseInfo) {

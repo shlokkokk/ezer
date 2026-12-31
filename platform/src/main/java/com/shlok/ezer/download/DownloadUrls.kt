@@ -18,7 +18,8 @@ object DownloadUrls {
         val parsed = url.toHttpUrl()
         requireHttps(parsed)
         require(parsed.host == release.host)
-        require(parsed.encodedPath.startsWith(release.encodedPath))
+        // GitHub takes the name of a repository in any case, and answers with the case it was created in.
+        require(parsed.encodedPath.startsWith(release.encodedPath, ignoreCase = true))
         requireSuffix(parsed, suffix)
     }
 

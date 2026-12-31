@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.shlok.ezer.about.ApkDownloadState
 import com.shlok.ezer.download.ApkRejected
 import com.shlok.ezer.download.DownloadPhase
+import com.shlok.ezer.about.NotEnoughSpace
 import com.shlok.ezer.about.ReleaseInfo
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -61,6 +62,7 @@ internal fun UpdateDownloadControls(release: ReleaseInfo) {
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<(() -> String)?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
+    var refusal by remember(release) { mutableStateOf<ApkRejected.Reason?>(null) }
 
     fun run(action: suspend () -> Unit) {
         if (busy) return
@@ -73,11 +75,9 @@ internal fun UpdateDownloadControls(release: ReleaseInfo) {
                 throw e
             } catch (e: ApkRejected) {
                 automaticUpdates.dismiss(release)
-                error = when (e.reason) {
-                    ApkRejected.Reason.Corrupt -> S.about::updateBadFile
-                    ApkRejected.Reason.NotNewer -> S.about::updateNotNewer
-                    ApkRejected.Reason.Signer -> S.about::updateBadSigner
-                }
+                error = { refusalText(e.reason) }
+            } catch (e: NotEnoughSpace) {
+                error = { S.about.updateNoSpace(size = Formatter.formatShortFileSize(context, e.needed)) }
             } catch (_: Exception) {
                 error = S.about::updateError
             } finally {
@@ -100,6 +100,7 @@ internal fun UpdateDownloadControls(release: ReleaseInfo) {
         try {
             do {
                 state = withContext(Dispatchers.IO) { updater.state(release) }
+                refusal = withContext(Dispatchers.IO) { updater.refusal(release) }
                 if (state.phase !in listOf(DownloadPhase.Downloading, DownloadPhase.Paused)) break
                 delay(1000)
             } while (true)
@@ -112,7 +113,7 @@ internal fun UpdateDownloadControls(release: ReleaseInfo) {
 
     val autoOn by automaticUpdates.enabled.collectAsStateWithLifecycle()
     val autoOnWifi = remember(autoOn, state, refresh) { automaticUpdates.willFetch(release) }
-    UpdateDownloadActions(state, busy, error, size = release.apkSize, autoOnWifi = autoOnWifi,
+    UpdateDownloadActions(state, busy, error ?: refusal?.let { { refusalText(it) } }?.takeIf { state.phase == DownloadPhase.Failed || state.phase == DownloadPhase.Idle }, size = release.apkSize, autoOnWifi = autoOnWifi,
         onDownload = { run { withContext(Dispatchers.IO) { updater.download(release) } } },
         onCancel = {
             run {
@@ -127,6 +128,12 @@ internal fun UpdateDownloadControls(release: ReleaseInfo) {
             }
         },
     )
+}
+
+private fun refusalText(reason: ApkRejected.Reason): String = when (reason) {
+    ApkRejected.Reason.Corrupt -> S.about.updateBadFile
+    ApkRejected.Reason.NotNewer -> S.about.updateNotNewer
+    ApkRejected.Reason.Signer -> S.about.updateBadSigner
 }
 
 @Composable

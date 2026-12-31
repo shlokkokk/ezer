@@ -90,10 +90,13 @@ update_error:
   text: "Download or installation did not complete. Please try again later."
 update_bad_file:
   text: "The downloaded package is incomplete or does not match the release. It was deleted; please download again."
+update_no_space:
+  text: "Not enough free storage. Free up about {size}, then try again."
+  args: { size: text }
 update_not_newer:
   text: "The downloaded package is not newer than the installed Ezer. It was deleted."
 update_bad_signer:
-  text: "This package is signed differently from the installed Ezer, so it cannot update it. It was deleted. If you built Ezer yourself, uninstall it first, then install the official version."
+  text: "This package is signed differently from the installed Ezer, so it cannot update it. It was deleted. To move to the official version, save a backup in Settings, uninstall Ezer, install the official one and restore the backup."
 update_later:
   text: "Later"
   note: "Button: not now"

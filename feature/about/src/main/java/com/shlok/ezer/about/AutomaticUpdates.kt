@@ -35,7 +35,7 @@ class AutomaticUpdates(context: Context, private val updater: ApkUpdater) {
     }
 
     
-    fun willFetch(release: ReleaseInfo): Boolean = enabled.value && release.apkUrl != dismissedUrl
+    fun willFetch(release: ReleaseInfo): Boolean = enabled.value && release.apkUrl != dismissedUrl && updater.refusal(release) == null
 
     fun dismiss(release: ReleaseInfo) {
         dismissedUrl = release.apkUrl
@@ -72,11 +72,11 @@ class AutomaticUpdates(context: Context, private val updater: ApkUpdater) {
 
     private fun wifiNetworks() = callbackFlow<Network?> {
         fun activeWifi(): Network? = connectivity.activeNetwork?.takeIf {
-            connectivity.getNetworkCapabilities(it)?.isPhysicalWifi() == true
+            connectivity.getNetworkCapabilities(it)?.isFreeWifi() == true
         }
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-                trySend(network.takeIf { capabilities.isPhysicalWifi() })
+                trySend(network.takeIf { capabilities.isFreeWifi() })
             }
 
             override fun onLost(network: Network) {
@@ -88,8 +88,9 @@ class AutomaticUpdates(context: Context, private val updater: ApkUpdater) {
         awaitClose { connectivity.unregisterNetworkCallback(callback) }
     }.distinctUntilChanged()
 
-    private fun NetworkCapabilities.isPhysicalWifi(): Boolean =
-        hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+    private fun NetworkCapabilities.isFreeWifi(): Boolean =
+        hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN) &&
+            hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) // A hotspot is somebody's mobile data.
 
     interface Owner {
         val automaticUpdates: AutomaticUpdates
