@@ -69,7 +69,7 @@ private fun DeskTaskCard(view: DeskTaskView, key: String, reduceMotion: Boolean,
     val style = deskPhaseStyle(view)
     val needsYou = view.state == DeskTaskPhase.NeedsYou && view.need != null
     val source = remember(view.taskId) { vm.runActivities(view.taskId) }
-    val activities = source?.collectAsState()?.value.orEmpty()
+    val activities by source.collectAsState(emptyList())
     val steps = remember(activities) { deskActionSteps(activities, vm.toolLabels::label, vm.appLabel) }
     val line = when {
         view.jumpTo != null && view.line != null -> view.line

@@ -69,7 +69,7 @@ internal fun chatViewModel(app: EzerApp): ChatViewModel = with(app) {
             runChecks = { taskState.run(it)?.checksOnly == true },
             runState = { taskState.run(it)?.state },
             runStage = { taskState.run(it)?.takeoverStage },
-            runActivities = { taskState.run(it)?.activities },
+            runActivities = taskState::activitiesOf,
             runOrigin = { id ->
                 taskState.runs.value.firstOrNull { it.runId.value == id }?.provenance?.origin
                     ?.takeIf { it != com.shlok.ezer.core.run.RunOrigin.Ui }?.name?.lowercase()

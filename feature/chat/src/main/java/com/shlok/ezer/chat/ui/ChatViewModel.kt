@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import kotlinx.coroutines.flow.Flow
 import com.shlok.ezer.cap.sandbox.ImportResult
 import com.shlok.ezer.cap.web.KeptPage
 import com.shlok.ezer.chat.BranchCopyResult
@@ -99,7 +100,8 @@ class ChatViewModel(
     
     internal val runStage: (String) -> StateFlow<Takeover.Stage>? = { null },
     
-    internal val runActivities: (String) -> StateFlow<List<RunEvent.Activity>>? = { null },
+    /** What the task of this chat does, also when the task starts only after somebody looks. */
+    internal val runActivities: (String) -> Flow<List<RunEvent.Activity>> = { flowOf(emptyList()) },
     
     internal val runOrigin: suspend (runId: String) -> String? = { null },
     

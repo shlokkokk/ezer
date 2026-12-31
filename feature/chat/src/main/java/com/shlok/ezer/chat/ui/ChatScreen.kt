@@ -46,6 +46,7 @@ import com.shlok.ezer.settings.TaskTemplate
 import com.shlok.ezer.settings.RecommendedTaskStore
 import com.shlok.ezer.ui.components.PageBackground
 import com.shlok.ezer.ui.components.ScrollToBottomButton
+import com.shlok.ezer.ui.components.fadeBehindButton
 import com.shlok.ezer.ui.components.scrollListToBottom
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerMotion
@@ -76,7 +77,6 @@ fun ChatScreen(
     webOpen: StateFlow<Boolean>,
     
     pipInput: StateFlow<com.shlok.ezer.cap.phone.display.PipInput?> = MutableStateFlow(null),
-    
     screens: StateFlow<Set<String>> = MutableStateFlow(emptySet()),
     
     pipSoundOn: StateFlow<Boolean> = MutableStateFlow(false),
@@ -388,7 +388,7 @@ fun ChatScreen(
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val sides = pageSides(maxWidth)
                 LazyColumn(
-                    Modifier.fillMaxSize().testTag("chat-list").behindMenu(menuOpen) { lift.value }.voiceDim(voiceHolding, reduceMotion),
+                    Modifier.fillMaxSize().testTag("chat-list").fadeBehindButton(showScrollToBottom, composerHeight, reduceMotion).behindMenu(menuOpen) { lift.value }.voiceDim(voiceHolding, reduceMotion),
                     state = listState,
                     contentPadding = with(density) {
                         PaddingValues(
