@@ -1,0 +1,85 @@
+name: Release
+
+# Builds the version that is on main, signs it and makes a draft release (Actions › Release › Run workflow).
+# Nobody sees the draft until a person publishes it on the releases page. How to set it up: docs/dev/release.md
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;35.0.0"
+      # The APK includes a small Tailscale program that is compiled with Go.
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: companions/tailscale/go.mod
+          cache: false
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: true
+      # The key is not here: what is downloaded for the build never runs next to it.
+      - name: Build
+        run: ./gradlew :app:assembleRelease --stacktrace
+      - name: Sources for the licences
+        run: tools/release/gpl-sources.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: unsigned
+          path: |
+            app/build/outputs/apk/release/*-unsigned.apk
+            build/gpl-sources/*.tar.gz
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: release
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: unsigned
+      - name: Sign and check
+        env:
+          KEYSTORE_BASE64: ${{ secrets.EZER_KEYSTORE_BASE64 }}
+          EZER_KEYSTORE_PASSWORD: ${{ secrets.EZER_KEYSTORE_PASSWORD }}
+          EZER_KEY_ALIAS: ${{ secrets.EZER_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          export EZER_KEYSTORE="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$EZER_KEYSTORE"' EXIT
+          (umask 077; printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$EZER_KEYSTORE")
+          python3 tools/release/release.py sign
+      - name: Draft release
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          python3 tools/release/release.py publish "docs/releases/$version.md" "build/gpl-sources/ezer-$version-gpl-sources.tar.gz"
+          echo "The draft of $version is on the releases page. Read it, install its APK once, then publish it." >> "$GITHUB_STEP_SUMMARY"
