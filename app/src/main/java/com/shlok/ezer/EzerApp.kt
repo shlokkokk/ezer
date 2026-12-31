@@ -144,6 +144,7 @@ class EzerApp : Application(), AppOwners, com.shlok.ezer.home.HomeFaceOwner {
 
     override fun ensureCallsIfReady() {
         val access = CallTelecomAccess(this)
-        if (access.preparedOnEarlierBoot() || access.ready()) CallRuntime.of(this)
+        // Turned on is enough: a setup that failed once leaves no trace of itself, and has to be tried again.
+        if (com.shlok.ezer.calls.CallSettings.turnedOn(this) || access.preparedOnEarlierBoot() || access.ready()) CallRuntime.of(this)
     }
 }
