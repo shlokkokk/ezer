@@ -41,6 +41,12 @@ class ReleaseTest(unittest.TestCase):
         certs = "Signer #1 certificate DN: CN=Ezer\nSigner #1 certificate SHA-256 digest: " + "a" * 64 + "\n"
         self.assertEqual(release.parse_certs(certs), ["a" * 64])
 
+    def test_parse_certs_reads_the_output_of_build_tools_37(self):
+        line = "{} Signer: certificate SHA-256 digest: {}\n"
+        self.assertEqual(release.parse_certs(line.format("V2", "a" * 64) + line.format("V3.0", "a" * 64)), ["a" * 64])
+        self.assertEqual(release.parse_certs(line.format("V2", "a" * 64) + line.format("V3.0", "b" * 64)), ["a" * 64, "b" * 64])
+        self.assertEqual(release.parse_certs(line.format("Source Stamp", "a" * 64)), [])
+
     def test_read_properties_skips_comments_and_keeps_equals_in_values(self):
         props = release.read_properties("# c\n\nezerReleaseStorePassword=ab=c\nsdk.dir = /sdk\n")
         self.assertEqual(props, {"ezerReleaseStorePassword": "ab=c", "sdk.dir": "/sdk"})
