@@ -21,6 +21,8 @@ internal object WirelessPairingNavigator {
     private const val MAX_NODES = 400
     private const val MAX_ROW_NODES = 24
     private const val MAX_CLICK_ATTEMPTS = 2
+    private const val MAX_OPEN_TAPS = 3
+    private const val PAGE_OPENS_MS = 1_500L
     private const val MAX_IDLE_CHECKS = 20
 
     private val developerTitles = setOf("Developer options")
@@ -52,6 +54,10 @@ internal object WirelessPairingNavigator {
         val pairingLabels = view.labels(pairingTitles, "adb_pair_method_code_title")
         var settingsSeen = false
         var wirelessAttempts = 0
+        var openTaps = 0
+        var enabledBefore: Boolean? = null
+        var wirelessRowAt: Rect? = null
+        var rowTurnedItOff = false
         var wirelessSwitchTapped = false
         var switchWindow: Int? = null
         var pairingRowVisible = false
@@ -127,21 +133,34 @@ internal object WirelessPairingNavigator {
 
                 if (wirelessAttempts < MAX_CLICK_ATTEMPTS && developerPage) {
                     if (wirelessRow != null || wirelessLabel != null) {
-                        if (!listSwitch || enabled == true) {
-                            wirelessAttempts++
+                        // The settings scroll to the row by themselves and light it up. A tap while it still moves goes nowhere.
+                        val at = Rect().also((wirelessLabel ?: wirelessRow)!!::getBoundsInScreen)
+                        if (at != wirelessRowAt) {
+                            wirelessRowAt = at
                             idle = 0
-                            val opened = if (wirelessRow?.hasSeparateSwitch(settings, wirelessLabels) == true) {
+                            delay(CHECK_INTERVAL_MS)
+                            continue
+                        }
+                        if (openTaps > 0 && enabled == false && enabledBefore == true) rowTurnedItOff = true
+                        if ((!listSwitch || enabled == true) && !(rowTurnedItOff && enabled == true)) {
+                            idle = 0
+                            enabledBefore = enabled
+                            val opened = if (wirelessRow?.hasSeparateSwitch(settings, wirelessLabels) == true && openTaps == 0) {
                                 wirelessRow.runAction(AccessibilityNodeInfo.ACTION_CLICK)
                             } else if (layout != WirelessSetupLayout.Standard) {
                                 wirelessLabel != null && tapVisibleNode(view, wirelessLabel)
                             } else {
-                                // Without a switch of its own the row opens the page. With one it might turn debugging off, so only while it is off.
+                                // In the standard list the name opens the page and only the switch beside it switches. A finger on the name is the
+                                // second way, for lists that say they were clicked and do nothing.
                                 val target = wirelessRow ?: wirelessLabel
-                                val opensOnly = wirelessRow != null && wirelessRow.breadthFirst(MAX_ROW_NODES).none { it.isSwitch() }
-                                (opensOnly || enabled == false) && target != null &&
-                                    (target.isClickable && target.runAction(AccessibilityNodeInfo.ACTION_CLICK) || tapVisibleNode(view, target))
+                                openTaps == 0 && target != null && target.isClickable && target.runAction(AccessibilityNodeInfo.ACTION_CLICK) ||
+                                    (wirelessLabel ?: target)?.let { tapVisibleNode(view, it) } == true
                             }
-                            if (opened) wirelessAttempts = MAX_CLICK_ATTEMPTS
+                            // Accepted is not opened: the page gets a moment, and is tapped again when the list is still there.
+                            if (opened) openTaps++ else wirelessAttempts++
+                            if (openTaps >= MAX_OPEN_TAPS) wirelessAttempts = MAX_CLICK_ATTEMPTS
+                            if (opened) delay(PAGE_OPENS_MS)
+                            continue
                         }
                     } else if (search.next(nodes)) {
                         idle = 0

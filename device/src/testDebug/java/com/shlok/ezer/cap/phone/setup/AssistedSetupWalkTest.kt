@@ -177,6 +177,34 @@ class AssistedSetupWalkTest {
         assertEquals(AssistOutcome.Done, pair(phone, WirelessSetupLayout.Standard))
     }
 
+    @Test fun aRowIsOpenedAlsoWhileWirelessDebuggingIsOn() = runTest {
+        val phone = FakeSettings().apply { wireless = true }
+        val page = phone.wirelessPage()
+        // Seen as one row with a switch that cannot be tapped by itself.
+        phone.open(Page("Developer options", { others(1, 4) + Entry("Wireless debugging", switch = { phone.wireless }, onTap = { phone.open(page) }) }))
+        assertEquals(AssistOutcome.Done, pair(phone, WirelessSetupLayout.Standard))
+        assertTrue(phone.wireless)
+    }
+
+    @Test fun aTapThatOpensNothingIsMadeAgain() = runTest {
+        val phone = FakeSettings()
+        val page = phone.wirelessPage()
+        var taps = 0
+        val row = Entry("Wireless debugging", switch = { phone.wireless }, onSwitch = { phone.switchWireless() }, onTap = { if (++taps == 2) phone.open(page) })
+        phone.open(Page("Developer options", { others(1, 4) + row }))
+        assertEquals(AssistOutcome.Done, pair(phone, WirelessSetupLayout.Standard))
+        assertEquals(2, taps)
+    }
+
+    @Test fun aRowThatNeverOpensIsGivenUp() = runTest {
+        val phone = FakeSettings()
+        var taps = 0
+        phone.open(Page("Developer options", { others(1, 4) + Entry("Wireless debugging", onTap = { taps++ }) }))
+        pair(phone, WirelessSetupLayout.Standard)
+        assertEquals(3, taps)
+        assertTrue("took $currentTime ms", currentTime < 25_000)
+    }
+
     @Test fun aXiaomiHasASwitchWithoutAName() = runTest {
         val phone = FakeSettings()
         val page = phone.wirelessPage(mainSwitch = null)
