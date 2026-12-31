@@ -17,6 +17,8 @@ import com.shlok.ezer.core.media.VideoInfo
 import com.shlok.ezer.core.media.VideoPort
 import com.shlok.ezer.core.media.VideoTake
 import com.shlok.ezer.core.capability.Capability
+import com.shlok.ezer.core.engine.model.BackupStopped
+import com.shlok.ezer.core.model.BackupStopped as OldStopped
 import com.shlok.ezer.core.model.*
 import com.shlok.ezer.core.net.ProxyFailure
 import com.shlok.ezer.core.tool.Args
@@ -49,7 +51,10 @@ import com.shlok.ezer.core.cap.video.VideoCapability as OldVideo
 class MediaRepliesOldNewTest {
     /** Which step of a tool goes wrong, and how. */
     private class Fault(val at: String = "", val error: Throwable? = null, val submitted: Boolean = false) {
-        fun check(step: String) { if (step == at) error?.let { throw it } }
+        /** Each part knows its own word for "the user stopped the backup". */
+        var now = false
+
+        fun check(step: String) { if (step == at) error?.let { throw if (now && it is OldStopped) BackupStopped(it.cause!!, "m1") else it } }
     }
 
     private class Ports(val f: Fault, val vision: Boolean, val edit: Boolean = true) {
@@ -107,12 +112,12 @@ class MediaRepliesOldNewTest {
             override suspend fun updateDirectoryDescription(path: String, description: String): String { f.check("describe"); return description }
         }
 
-        fun old(): List<Capability> = listOf(
+        fun old(): List<Capability> = listOf<Capability>(
             OldImage(image, true, true, 4), OldAudio(audio, true, true, true), OldVideo(video, film), OldTranscribe(fixedPort = words), OldFiles(files) { "/workspace/run" },
-        )
-        fun new(): List<Capability> = listOf(
+        ).also { f.now = false }
+        fun new(): List<Capability> = listOf<Capability>(
             ImageCapability(image, true, true, 4), AudioCapability(audio, true, true, true), VideoCapability(video, film), TranscribeCapability(fixedPort = words), DeviceFilesCapability(files) { "/workspace/run" },
-        )
+        ).also { f.now = true }
     }
 
     /** One tool as the task sees it, in words that can be compared. */
@@ -177,7 +182,7 @@ class MediaRepliesOldNewTest {
         "lost" to { ModelError.Network(SocketTimeoutException("read")) }, "bare" to { ModelError.Network() },
         "unreached" to { ModelError.Network(ConnectException("no")) }, "unnamed" to { ModelError.Network(UnknownHostException("h")) },
         "proxy" to { ModelError.Proxy(ProxyFailure.Unreachable) }, "s400" to { ModelError.Server(400, "bad") }, "s500" to { ModelError.Server(500) }, "s503" to { ModelError.Server(503) },
-        "garbled" to { ModelError.BadResponse("html") }, "stopped" to { BackupStopped(ModelError.Auth(), "m1") }, "disk" to { IOException("disk full") },
+        "garbled" to { ModelError.BadResponse("html") }, "stopped" to { OldStopped(ModelError.Auth(), "m1") }, "disk" to { IOException("disk full") },
         "memory" to { OutOfMemoryError("big") }, "cancel" to { CancellationException("stop") },
         "backup" to { ModelError.RateLimited(null).apply { addSuppressed(ModelError.Network(SocketTimeoutException("read"))) } },
     )

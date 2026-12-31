@@ -8,7 +8,7 @@ import com.shlok.ezer.chat.ProjectEnvStore
 import com.shlok.ezer.chat.ProjectStore
 import com.shlok.ezer.chat.SharedDraftStore
 import com.shlok.ezer.chat.WorkspaceResolver
-import com.shlok.ezer.core.model.usage.UsageLedger
+import com.shlok.ezer.core.engine.model.UsageLedger
 import com.shlok.ezer.core.engine.run.Outbox
 import com.shlok.ezer.core.run.RunStore
 import com.shlok.ezer.knowledge.FileRouteStore

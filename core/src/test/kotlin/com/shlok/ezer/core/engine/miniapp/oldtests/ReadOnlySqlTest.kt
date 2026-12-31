@@ -119,6 +119,6 @@ class ReadOnlySqlTest {
         assertTrue(r.shown > 0)
         assertEquals(200, r.total)
         assertEquals(r.shown + 1, r.text.lines().size)
-        assertTrue(com.shlok.ezer.core.model.TokenEstimate.of(r.text) <= 2_000)
+        assertTrue(com.shlok.ezer.core.engine.model.TokenEstimate.of(r.text) <= 2_000)
     }
 }

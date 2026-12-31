@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.web
 
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.engine.run.ManualControl
 import com.shlok.ezer.core.tool.SubActions
 import com.shlok.ezer.core.tool.ToolExecution

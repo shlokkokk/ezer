@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.proactive
 
-import com.shlok.ezer.core.model.ModelJson.field
+import com.shlok.ezer.core.engine.model.ModelJson.field
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject

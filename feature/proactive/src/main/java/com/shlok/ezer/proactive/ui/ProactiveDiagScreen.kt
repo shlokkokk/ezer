@@ -34,7 +34,7 @@ import com.shlok.ezer.core.engine.proactive.TriageMark
 import com.shlok.ezer.core.engine.proactive.TriageNote
 import com.shlok.ezer.core.engine.proactive.TriageTarget
 import com.shlok.ezer.core.engine.proactive.TriageVerdict
-import com.shlok.ezer.core.model.usage.ProactiveBudget
+import com.shlok.ezer.core.engine.model.ProactiveBudget
 import com.shlok.ezer.ui.components.EmptyNote
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel

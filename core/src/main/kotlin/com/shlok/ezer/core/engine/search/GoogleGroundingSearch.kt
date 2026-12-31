@@ -1,12 +1,11 @@
 package com.shlok.ezer.core.engine.search
 
-import com.shlok.ezer.core.model.HttpSupport
 import com.shlok.ezer.core.model.KeyLedger
 import com.shlok.ezer.core.model.KeyRejection
-import com.shlok.ezer.core.model.ModelHttp
-import com.shlok.ezer.core.model.headerOrReject
-import com.shlok.ezer.core.model.keyRejectionOf
-import com.shlok.ezer.core.model.withKeyRotation
+import com.shlok.ezer.core.model.ModelError
+import com.shlok.ezer.core.engine.model.ServiceCalls
+import com.shlok.ezer.core.engine.model.keyRejectionOf
+import com.shlok.ezer.core.engine.model.withKeyRotation
 import com.shlok.ezer.core.search.WebSearch
 import com.shlok.ezer.core.search.WebSearchResult
 import kotlinx.serialization.json.JsonObject
@@ -56,7 +55,7 @@ class GoogleGroundingSearch private constructor(
 
     private fun request(url: HttpUrl, query: String, key: String): Request {
         val request = JsonService.post(url, question(query))
-        headers.forEach { (name, value) -> request.headerOrReject(name, value) }
+        headers.forEach { (name, value) -> ServiceCalls.header(request, name, value) }
         return request.header("Accept", "application/json").key("x-goog-api-key", key).build()
     }
 
@@ -73,16 +72,18 @@ class GoogleGroundingSearch private constructor(
 
     private fun rejection(reply: Reply): KeyRejection? =
         if (reply.ok) null
-        else keyRejectionOf(ModelHttp.geminiError(reply.status, reply.headers["Retry-After"], reply.body.orEmpty(), model))
+        else keyRejectionOf(errorOf(reply))
+
+    private fun errorOf(reply: Reply): ModelError = ServiceCalls.errorOf(reply.status, reply.headers["Retry-After"], reply.body.orEmpty(), model)
 
     private fun result(reply: Reply, query: String, count: Int): WebSearchResult = when {
-        ModelHttp.isGeminiInvalidKey(reply.status, reply.body.orEmpty()) -> Trouble.badKey().ofSearch()
+        reply.status == 400 && errorOf(reply) is ModelError.Auth -> Trouble.badKey().ofSearch()
         !reply.ok -> Trouble.ofStatus(reply.status, reply.headers.retryAfterSeconds() ?: waitInText(reply)).ofSearch()
         reply.body == null -> Trouble.tooLarge().ofSearch()
         else -> reply.json?.let { GroundingAnswer.read(it, query, count) } ?: Trouble.badAnswer().ofSearch()
     }
 
-    private fun waitInText(reply: Reply): Long? = HttpSupport.retryAfterMs(null, reply.body)?.let { (it + 999) / 1_000 }
+    private fun waitInText(reply: Reply): Long? = ServiceCalls.waitMsOf(null, reply.body.orEmpty())?.let { (it + 999) / 1_000 }
 
     private fun badSetup(message: String) = Trouble("invalid_config", message).ofSearch()
 

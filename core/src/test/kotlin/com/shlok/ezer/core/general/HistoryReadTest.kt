@@ -198,7 +198,7 @@ class HistoryReadTest {
             }
         }
         val plain = runBlocking { dispatcher.execute(Part.ToolCall("h", HISTORY_READ, """{"turn":2}"""), ActionPass()) }
-        val kept = com.shlok.ezer.core.run.record.Redactor.result(com.shlok.ezer.core.tool.Verb.HistoryRead, plain.content)
+        val kept = com.shlok.ezer.core.engine.run.record.Redactor.result(com.shlok.ezer.core.tool.Verb.HistoryRead, plain.content)
         assertEquals(JsonPrimitive("Not found"), kept["outcome"])
     }
 

@@ -54,7 +54,7 @@ import com.shlok.ezer.voice.HoldToTalk
 import com.shlok.ezer.voice.VoiceSource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import com.shlok.ezer.core.model.ModelSwitch
+import com.shlok.ezer.core.engine.model.ModelSwitch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch

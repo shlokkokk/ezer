@@ -1,7 +1,7 @@
 package com.shlok.ezer.cap.phone.shell
 
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.core.model.Pcm16
+import com.shlok.ezer.core.engine.model.Pcm16
 import android.annotation.SuppressLint
 import android.content.Context
 import android.media.AudioAttributes

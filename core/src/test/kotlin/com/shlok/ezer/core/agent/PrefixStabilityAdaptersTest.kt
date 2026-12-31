@@ -1,17 +1,17 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.sandbox.CommandResult
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
-import com.shlok.ezer.core.model.AnthropicModel
+import com.shlok.ezer.core.engine.model.AnthropicModel
 import com.shlok.ezer.core.model.BearerToken
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
-import com.shlok.ezer.core.model.GeminiModel
-import com.shlok.ezer.core.model.OpenAiCompatModel
+import com.shlok.ezer.core.engine.model.GeminiModel
+import com.shlok.ezer.core.engine.model.OpenAiCompatModel
 import com.shlok.ezer.core.model.PromptCaching
-import com.shlok.ezer.core.model.ResponsesModel
+import com.shlok.ezer.core.engine.model.ResponsesModel
 import com.shlok.ezer.core.testing.Screen
 import com.shlok.ezer.core.testing.ScriptedScreen
 import com.shlok.ezer.core.testing.label

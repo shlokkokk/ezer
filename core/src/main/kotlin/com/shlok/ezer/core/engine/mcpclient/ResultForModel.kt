@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.mcpclient
 
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.observation.Trust

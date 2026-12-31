@@ -1,7 +1,7 @@
 package com.shlok.ezer.calls
 
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.core.model.Pcm16
+import com.shlok.ezer.core.engine.model.Pcm16
 import android.content.Context
 import android.os.SystemClock
 import com.shlok.ezer.settings.KeyCipher

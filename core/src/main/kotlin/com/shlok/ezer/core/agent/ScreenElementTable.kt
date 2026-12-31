@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.TokenEstimate
 import kotlinx.serialization.json.*
 
 /** A model-facing view only; evidence, recordings and the diff source keep the tool's original result. */

@@ -2,7 +2,7 @@ package com.shlok.ezer.capsule
 
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.components.BackupNotice
-import com.shlok.ezer.core.model.ModelSwitch
+import com.shlok.ezer.core.engine.model.ModelSwitch
 import android.graphics.Bitmap
 import android.graphics.Rect
 import androidx.compose.animation.core.Animatable

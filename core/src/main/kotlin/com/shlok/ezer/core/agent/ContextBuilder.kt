@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.engine.memory.MemoryContext
 import com.shlok.ezer.core.miniapp.IndexApp
 import com.shlok.ezer.core.engine.miniapp.MiniAppIndex
-import com.shlok.ezer.core.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
 import com.shlok.ezer.core.engine.knowledge.SiteCommandFile
 import com.shlok.ezer.core.engine.knowledge.Surface

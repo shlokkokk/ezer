@@ -1,6 +1,6 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.contracts.ConversationAccess
 import com.shlok.ezer.core.agent.StopSummary
 import com.shlok.ezer.core.agent.Turn

@@ -11,7 +11,7 @@ import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.prompt.Prompts
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable

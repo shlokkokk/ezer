@@ -6,7 +6,7 @@ import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.core.agent.SystemPrompt
 import com.shlok.ezer.core.prompt.PersonaPrompt
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.engine.memory.UserUtterances
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.run.RunId

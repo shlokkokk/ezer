@@ -8,7 +8,7 @@ import com.shlok.ezer.core.engine.skills.PluginSkills
 import com.shlok.ezer.core.engine.skills.SkillMeta
 import com.shlok.ezer.core.engine.skills.SkillStatus
 import com.shlok.ezer.core.engine.teach.TeachSkill
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 

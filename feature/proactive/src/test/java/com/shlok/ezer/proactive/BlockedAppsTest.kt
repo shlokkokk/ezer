@@ -17,7 +17,7 @@ import com.shlok.ezer.core.engine.proactive.TopicPoolData
 import com.shlok.ezer.core.engine.proactive.TriageConsent
 import com.shlok.ezer.core.engine.proactive.TriagePlanner
 import com.shlok.ezer.core.engine.proactive.TriageTarget
-import com.shlok.ezer.core.model.usage.ProactiveBudget
+import com.shlok.ezer.core.engine.model.ProactiveBudget
 import java.time.ZoneOffset
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi

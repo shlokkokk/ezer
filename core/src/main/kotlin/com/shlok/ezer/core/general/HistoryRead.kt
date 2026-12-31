@@ -2,7 +2,7 @@ package com.shlok.ezer.core.general
 
 import com.shlok.ezer.core.agent.NoticeTurn
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.observation.Trust

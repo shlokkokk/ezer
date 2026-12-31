@@ -12,7 +12,7 @@ import com.shlok.ezer.core.engine.proactive.TriagePlan
 import com.shlok.ezer.core.engine.proactive.TriagePlanner
 import com.shlok.ezer.core.engine.proactive.TriageResult
 import com.shlok.ezer.core.engine.proactive.TriageTarget
-import com.shlok.ezer.core.model.usage.ProactiveBudget
+import com.shlok.ezer.core.engine.model.ProactiveBudget
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart

@@ -14,7 +14,7 @@ import com.shlok.ezer.core.safety.guard.GuardScope
 import com.shlok.ezer.core.safety.guard.elementsHash
 import com.shlok.ezer.core.safety.guard.resultFingerprint
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.learn.replay.Anchors
 import com.shlok.ezer.core.learn.replay.effectiveWrite

@@ -19,7 +19,7 @@ internal object SecretKeys {
         """ya29\.[A-Za-z0-9_\-]{20,}""",
     )
     val SERVICE = Regex(SERVICE_KEYS.joinToString("|", "$BEFORE(?:", ")"))
-    val BEARER = Regex("""$BEFORE(?i:Bearer)\s+[A-Za-z0-9._~+/=\-]{8,}""")
+    val BEARER = Regex("""$BEFORE((?i:Bearer))\s+[A-Za-z0-9._~+/=\-]{8,}""")
     private val PIECES = Regex("""[A-Za-z0-9_\-.]+""")
     private const val SHORTEST_PIECE = 8
     private const val SHORTEST_RANDOM = 32

@@ -10,7 +10,7 @@ import com.shlok.ezer.core.export.ExportSelection
 import com.shlok.ezer.core.export.ExportSource
 import com.shlok.ezer.core.export.ExportTurnRecord
 import com.shlok.ezer.core.export.RedactionLevel
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 

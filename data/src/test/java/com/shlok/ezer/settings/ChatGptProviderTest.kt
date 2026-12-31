@@ -1,7 +1,7 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.model.chatgpt.ChatGptAuth
-import com.shlok.ezer.core.model.chatgpt.ChatGptSession
+import com.shlok.ezer.core.engine.model.ChatGptAuth
+import com.shlok.ezer.core.engine.model.ChatGptSession
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ListFailure
 import com.shlok.ezer.core.model.ListedModel

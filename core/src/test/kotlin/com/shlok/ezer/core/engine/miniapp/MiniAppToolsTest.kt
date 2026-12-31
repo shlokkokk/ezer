@@ -13,7 +13,7 @@ import com.shlok.ezer.core.miniapp.SaveOutcome
 import com.shlok.ezer.core.miniapp.SaveRequest
 import com.shlok.ezer.core.miniapp.TableDecl
 import com.shlok.ezer.core.miniapp.UiProbe
-import com.shlok.ezer.core.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunProvenance

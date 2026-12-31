@@ -67,7 +67,7 @@ private class UntriedKeys(private val nextKey: () -> String?) {
     /** Other requests take keys too, so the same one may come twice in a row although another is free. */
     fun next(): String? {
         repeat(used.size + MORE_LOOKS) {
-            val key = nextKey()?.takeIf { it.isNotEmpty() } ?: return null
+            val key = nextKey()?.takeIf { it.isNotBlank() } ?: return null
             if (used.add(key)) return key
         }
         return null

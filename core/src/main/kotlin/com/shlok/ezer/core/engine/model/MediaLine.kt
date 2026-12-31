@@ -79,8 +79,7 @@ internal class MediaLine(
     }
 
     private fun refusal(response: Response, secrets: List<String>): Refused {
-        val body = try { response.body!!.source().let { it.request(MAX_ERROR); it.buffer.readUtf8(minOf(it.buffer.size, MAX_ERROR)) } } catch (e: IOException) { "" }
-        val text = ErrorText.of(body, secrets)
+        val text = ErrorText.of(startOf(response), secrets)
         return Refused(response.code, text, errors.of(response.code, WaitTime.of(response.header("Retry-After"), text.words, outside.nowMs()), text))
     }
 
@@ -88,10 +87,15 @@ internal class MediaLine(
         /** Enough for any answer without files. */
         const val SMALL = 4L * 1024 * 1024
         private const val SHORT_SEC = 60
-        private const val MIN_SECRET = 8
+        const val MIN_SECRET = 8
         private const val MAX_ERROR = 64 * 1024L
         private val WAITS = listOf(1_000L, 4_000L)
         private val JSON = "application/json; charset=utf-8".toMediaType()
+
+        /** The beginning of a refusal, as far as it came. */
+        fun startOf(response: Response): String = try {
+            response.body!!.source().let { it.request(MAX_ERROR); it.buffer.readUtf8(minOf(it.buffer.size, MAX_ERROR)) }
+        } catch (e: IOException) { "" }
 
         fun body(json: JsonObject): RequestBody = json.toString().toByteArray().toRequestBody(JSON)
 

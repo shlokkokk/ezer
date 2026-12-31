@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.selfcheck
 
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 
 enum class SelfCheck(val key: String, val timeoutMs: Long) {
     

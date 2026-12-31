@@ -15,7 +15,7 @@ import com.shlok.ezer.core.miniapp.SaveRequest
 import com.shlok.ezer.core.miniapp.SqlTimeout
 import com.shlok.ezer.core.miniapp.fillTemplate
 import com.shlok.ezer.core.miniapp.templateParams
-import com.shlok.ezer.core.model.untilQuiet
+import com.shlok.ezer.core.engine.model.untilQuiet
 import java.time.ZoneId
 import java.util.Base64
 import java.util.concurrent.ConcurrentHashMap

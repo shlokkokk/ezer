@@ -1,11 +1,11 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.core.model.ModelSwitches
+import com.shlok.ezer.core.engine.model.ModelSwitches
 import android.content.Context
 import com.shlok.ezer.core.model.decision.DecisionModel
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.ModelRole
-import com.shlok.ezer.core.model.ModelSession
+import com.shlok.ezer.core.engine.model.ModelSession
 import com.shlok.ezer.settings.DecisionSettings
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.settings.ProviderStore

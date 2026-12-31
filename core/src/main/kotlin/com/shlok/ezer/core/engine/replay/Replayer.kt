@@ -6,7 +6,7 @@ import com.shlok.ezer.core.action.Origin
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.engine.run.ManualControl
 import com.shlok.ezer.core.engine.run.SKIPPED_FOR_NEW_MESSAGE
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.safety.gate.ScreenRecoveryRequired

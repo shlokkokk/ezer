@@ -4,7 +4,7 @@ import com.shlok.ezer.core.engine.net.KeyRedirects
 import com.shlok.ezer.core.engine.net.awaitBody
 import com.shlok.ezer.core.engine.net.jsonObjectOrNull
 import com.shlok.ezer.core.engine.net.newCallSentOnce
-import com.shlok.ezer.core.model.headerOrReject
+import com.shlok.ezer.core.engine.model.ServiceCalls
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import okhttp3.Headers
@@ -75,7 +75,7 @@ internal class JsonService(client: OkHttpClient, private val timeoutSec: Int) {
 internal fun Request.Builder.key(name: String, key: String, prefix: String = ""): Request.Builder {
     val text = key.trim()
     // A line break counts as unusable, which is just what a missing key is.
-    return headerOrReject(name, if (text.isEmpty()) "\n" else prefix + text)
+    return ServiceCalls.header(this, name, if (text.isEmpty()) "\n" else prefix + text)
 }
 
 internal fun Request.Builder.bearer(key: String): Request.Builder = key("Authorization", key, "Bearer ")

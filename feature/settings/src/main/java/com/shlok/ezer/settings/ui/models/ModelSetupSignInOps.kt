@@ -1,17 +1,17 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.core.model.chatgpt.ChatGptAuth
+import com.shlok.ezer.core.engine.model.ChatGptAuth
 import com.shlok.ezer.core.model.chatgpt.SignInException
 import com.shlok.ezer.core.model.chatgpt.SignInFailure
-import com.shlok.ezer.core.model.chatgpt.signInWithChatGpt
+import com.shlok.ezer.core.engine.model.signInWithChatGpt
 import com.shlok.ezer.core.model.ModelListResult
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.oauth.AccountSignInException
 import com.shlok.ezer.core.model.oauth.AccountSignInFailure
 import com.shlok.ezer.core.model.oauth.DeviceChallenge
-import com.shlok.ezer.core.model.oauth.OpenRouterAuth
-import com.shlok.ezer.core.model.oauth.XaiAuth
-import com.shlok.ezer.core.model.oauth.signInWithOpenRouter
+import com.shlok.ezer.core.engine.model.OpenRouterAuth
+import com.shlok.ezer.core.engine.model.XaiAuth
+import com.shlok.ezer.core.engine.model.signInWithOpenRouter
 import com.shlok.ezer.settings.AccountOutcome
 import com.shlok.ezer.settings.DevicePrompt
 import com.shlok.ezer.settings.ModelOptions

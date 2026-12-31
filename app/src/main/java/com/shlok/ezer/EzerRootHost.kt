@@ -6,7 +6,7 @@ import com.shlok.ezer.about.UpdateChecker
 import com.shlok.ezer.calls.CallRuntime
 import com.shlok.ezer.chat.ui.ChatViewModel
 import com.shlok.ezer.contracts.AppScopeOwner
-import com.shlok.ezer.core.model.usage.UsageLedger
+import com.shlok.ezer.core.engine.model.UsageLedger
 import com.shlok.ezer.frontdesk.DeskRegistry
 import com.shlok.ezer.record.RunRecordStore
 import com.shlok.ezer.self.SelfUi

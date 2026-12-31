@@ -16,7 +16,7 @@ import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelGroup
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.ModelRole
-import com.shlok.ezer.core.model.ModelSession
+import com.shlok.ezer.core.engine.model.ModelSession
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.model.Usage

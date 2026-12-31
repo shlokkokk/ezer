@@ -3,7 +3,7 @@ package com.shlok.ezer.core.engine.miniapp
 import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.miniapp.ActionResult
 import com.shlok.ezer.core.miniapp.RenderedRows
-import com.shlok.ezer.core.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.TokenEstimate
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive

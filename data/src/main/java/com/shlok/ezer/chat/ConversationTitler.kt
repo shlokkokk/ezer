@@ -5,7 +5,7 @@ import com.shlok.ezer.core.agent.SystemPrompt
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
-import com.shlok.ezer.core.model.ModelName
+import com.shlok.ezer.core.engine.model.ModelName
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.prompt.Prompts

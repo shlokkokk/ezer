@@ -24,7 +24,7 @@ class ModelSwitch(val failed: String, val next: String, val error: Throwable) {
 }
 
 /** The user did not want the backup. [reason] is why the first model failed. */
-class BackupStopped(val reason: Throwable, val failed: String) : Exception("The backup for $failed was stopped", reason)
+class BackupStopped(val reason: Throwable, val failed: String) : Exception("the user stopped the backup model", reason)
 
 /** All backups that work right now. [onChange] gets each new list in the right order. */
 class ModelSwitches(private val onChange: (List<ModelSwitch>) -> Unit = {}) {

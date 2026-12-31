@@ -5,7 +5,7 @@ import com.shlok.ezer.core.engine.tool.EngineTool
 import com.shlok.ezer.core.engine.tool.Leaves
 import com.shlok.ezer.core.engine.tool.ToolArgs
 import com.shlok.ezer.core.engine.tool.ToolSheet
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolExecution

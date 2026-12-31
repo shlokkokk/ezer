@@ -89,8 +89,11 @@ object Pcm16 {
         return Decoded(downmix(samples, wav.channels), wav.sampleRate)
     }
 
-    /** The samples behind a header of the usual size. */
-    fun rawSamples(wav: ByteArray): ShortArray = if (wav.size <= WAV_HEADER) ShortArray(0) else toSamples(wav.copyOfRange(WAV_HEADER, wav.size))
+    /** The samples of a file as they are. When its blocks cannot be followed, all behind a header of the usual size. */
+    fun rawSamples(wav: ByteArray): ShortArray {
+        val sound = WavParts.sound(wav) ?: (minOf(WAV_HEADER, wav.size) until wav.size)
+        return if (sound.isEmpty()) ShortArray(0) else toSamples(wav.copyOfRange(sound.first, sound.last + 1))
+    }
 }
 
 /** Where things are in a WAV file. [dataSize] is what is really there. */
@@ -121,7 +124,7 @@ internal class WavParts private constructor(val sampleRate: Int, val channels: I
                     }
                     "data" -> {
                         val (rate, channels) = format ?: return null
-                        val here = minOf(size, (bytes.size - body).toLong()).toInt()
+                        val here = present(size, bytes.size - body)
                         return WavParts(rate, channels, body, here - here % (channels * 2), size)
                     }
                 }
@@ -129,6 +132,23 @@ internal class WavParts private constructor(val sampleRate: Int, val channels: I
             }
             return null
         }
+
+        /** Where the sound is, whatever its format. */
+        fun sound(bytes: ByteArray): IntRange? {
+            if (!isWav(bytes)) return null
+            val numbers = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+            var at = 12
+            while (at + 8 <= bytes.size) {
+                val size = numbers.getInt(at + 4).toLong() and 0xFFFFFFFFL
+                val body = at + 8
+                if (word(bytes, at) == "data") return body until body + present(size, bytes.size - body)
+                at = (body + size + size % 2).takeIf { it <= bytes.size }?.toInt() ?: return null
+            }
+            return null
+        }
+
+        /** A service that does not know the length yet writes 0 or the largest number, and then the sound goes on to the end. */
+        private fun present(named: Long, left: Int): Int = if (named == 0L) left else minOf(named, left.toLong()).toInt()
 
         private fun word(bytes: ByteArray, at: Int) = String(bytes, at, 4, Charsets.ISO_8859_1)
         private const val PCM = 1

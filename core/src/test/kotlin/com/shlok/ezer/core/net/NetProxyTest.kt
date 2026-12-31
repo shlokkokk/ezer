@@ -4,7 +4,7 @@ import com.shlok.ezer.core.engine.net.NetProxy as AppNetProxy
 import com.shlok.ezer.core.agent.RetryPolicy
 import com.shlok.ezer.core.model.HttpSupport
 import com.shlok.ezer.core.model.ListFailure
-import com.shlok.ezer.core.model.ModelCatalog
+import com.shlok.ezer.core.engine.model.ModelCatalog
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.ModelListResult
 import kotlinx.coroutines.test.runTest

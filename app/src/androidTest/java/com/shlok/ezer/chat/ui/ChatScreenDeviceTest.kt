@@ -19,7 +19,7 @@ import com.shlok.ezer.core.model.Usage
 import com.shlok.ezer.core.model.usage.UsagePurpose
 import com.shlok.ezer.core.model.usage.UsageSink
 import com.shlok.ezer.core.model.usage.UsageSource
-import com.shlok.ezer.core.model.usage.metered
+import com.shlok.ezer.core.engine.model.metered
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.chat.ConversationStore
 import androidx.compose.ui.test.onAllNodesWithContentDescription

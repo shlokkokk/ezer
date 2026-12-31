@@ -30,7 +30,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.core.model.ApiKeyText
+import com.shlok.ezer.core.engine.model.KeyText
 import com.shlok.ezer.settings.ProviderConfig
 import com.shlok.ezer.settings.ProviderKeySites
 import com.shlok.ezer.settings.ProviderPresets
@@ -98,7 +98,7 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
     val c = EzerTheme.colors
     val reveal = rememberReveal(saved = remember { f.apiKey.isNotEmpty() })
     val showKey = reveal.shown
-    val parsedKeys = remember(f.apiKey) { com.shlok.ezer.core.model.KeyPoolManager.shared.parseKeys(f.apiKey) }
+    val parsedKeys = remember(f.apiKey) { com.shlok.ezer.core.engine.model.KeyPool.shared.parseKeys(f.apiKey) }
     val poolActive = parsedKeys.size > 1
     Column(
         Modifier
@@ -135,7 +135,7 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
             androidx.compose.foundation.text.BasicTextField(
                 value = f.apiKey,
                 onValueChange = { raw ->
-                    val accepted = com.shlok.ezer.core.model.ApiKeyText.accept(raw)
+                    val accepted = com.shlok.ezer.core.engine.model.KeyText.accept(raw)
                     setApiKey(accepted.text)
                 },
                 modifier = Modifier.fillMaxWidth().testTag("setup-api-key").nameWhenEmpty(f.apiKey, if (f.keyRequired) ModelSetupCopy.KEY_POOL_HINT else ModelSetupCopy.KEY_OPTIONAL),
@@ -159,12 +159,12 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
                 Modifier.padding(top = 6.dp).testTag("setup-key-notice"),
                 style = EzerType.Caption, color = c.ok,
             )
-            f.keyNotice == com.shlok.ezer.core.model.ApiKeyText.Notice.IllegalCharacters -> Text(
+            f.keyNotice == com.shlok.ezer.core.engine.model.KeyText.Notice.IllegalCharacters -> Text(
                 ModelSetupCopy.KEY_ILLEGAL,
                 Modifier.padding(top = 6.dp).testTag("setup-key-notice-illegal"),
                 style = EzerType.Caption, color = c.bad,
             )
-            f.keyNotice == com.shlok.ezer.core.model.ApiKeyText.Notice.InvisibleRemoved -> Text(
+            f.keyNotice == com.shlok.ezer.core.engine.model.KeyText.Notice.InvisibleRemoved -> Text(
                 ModelSetupCopy.KEY_INVISIBLE_REMOVED,
                 Modifier.padding(top = 6.dp).testTag("setup-key-notice"),
                 style = EzerType.Caption, color = c.ink2,
@@ -184,13 +184,13 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
 }
 
 @Composable
-internal fun ApiKeyNoticeNote(notice: ApiKeyText.Notice, tag: String = "setup-key-notice") {
+internal fun ApiKeyNoticeNote(notice: KeyText.Notice, tag: String = "setup-key-notice") {
     val c = EzerTheme.colors
     when (notice) {
-        ApiKeyText.Notice.None -> Unit
-        ApiKeyText.Notice.InvisibleRemoved ->
+        KeyText.Notice.None -> Unit
+        KeyText.Notice.InvisibleRemoved ->
             FooterNote(ModelSetupCopy.KEY_INVISIBLE_REMOVED, Modifier.testTag(tag), color = c.ink2)
-        ApiKeyText.Notice.IllegalCharacters ->
+        KeyText.Notice.IllegalCharacters ->
             FooterNote(ModelSetupCopy.KEY_ILLEGAL, Modifier.testTag("$tag-illegal"), color = c.bad)
     }
 }

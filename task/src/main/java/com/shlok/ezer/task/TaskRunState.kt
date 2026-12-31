@@ -56,7 +56,7 @@ internal class TaskRunState(
     
     internal val activityLog = ArrayList<RunEvent.Activity>()
     internal val _steers = Mirrored<List<SteerNote>>(emptyList(), service.taskState._steers)
-    internal val _switches = Mirrored<List<com.shlok.ezer.core.model.ModelSwitch>>(emptyList(), service.taskState._switches)
+    internal val _switches = Mirrored<List<com.shlok.ezer.core.engine.model.ModelSwitch>>(emptyList(), service.taskState._switches)
     internal val _displayId = Mirrored(-1, env.agentDisplayId)
     
     internal val _pipInput = Mirrored<PipInput?>(null, service.taskState._pipInput)
@@ -93,7 +93,7 @@ internal class TaskRunState(
     val steers: StateFlow<List<SteerNote>> = _steers.flow
 
     /** Jobs of this task that run on a backup model right now. */
-    val switches: StateFlow<List<com.shlok.ezer.core.model.ModelSwitch>> = _switches.flow
+    val switches: StateFlow<List<com.shlok.ezer.core.engine.model.ModelSwitch>> = _switches.flow
 
     
     private val mirrored = listOf(_runId, _sharedFiles, _audios, _photos, _videos, _miniapps, _tagged, _state, _takeoverStage, _frames, _displayId, _pipInput, _pipSoundOn, _appShown, _webOpen, _activities, _steers, _switches)

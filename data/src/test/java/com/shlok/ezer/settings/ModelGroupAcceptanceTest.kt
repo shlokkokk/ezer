@@ -10,7 +10,7 @@ import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.ModelGroup
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.ModelRole
-import com.shlok.ezer.core.model.ModelSession
+import com.shlok.ezer.core.engine.model.ModelSession
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.ToolSpec
@@ -89,7 +89,12 @@ class ModelGroupAcceptanceTest {
         override val capabilities: Capabilities,
         private val reply: () -> ModelReply,
     ) : ChatModel {
-        override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply = reply()
+        override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply {
+            // Only a request that went out is counted.
+            kotlinx.coroutines.currentCoroutineContext()[com.shlok.ezer.core.engine.model.RequestWatch]
+                ?.sending(1, com.shlok.ezer.core.model.ModelProtocol.ChatCompletions, "a.test", kotlinx.serialization.json.JsonObject(emptyMap()))
+            return reply()
+        }
     }
 }
 

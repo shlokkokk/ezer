@@ -13,7 +13,7 @@ import com.shlok.ezer.voice.LiveVoiceEvent
 import com.shlok.ezer.voice.LiveVoiceException
 import com.shlok.ezer.voice.LiveVoiceProtocol
 import com.shlok.ezer.core.model.ModelError
-import com.shlok.ezer.core.model.ModelHttp
+import com.shlok.ezer.core.engine.model.ServiceCalls
 import com.shlok.ezer.core.model.StreamingTtsModel
 import com.shlok.ezer.core.model.TtsAudioPart
 import com.shlok.ezer.core.model.TtsCapabilities
@@ -642,12 +642,12 @@ class VoiceAdapterRegistryTest {
     }
 
     @Test fun `HTTP 401 maps to authentication failure`() {
-        val error = VoiceModelError.from(ModelHttp.openAiError(401, null, "bad key", "model"))
+        val error = VoiceModelError.from(ServiceCalls.errorOf(401, null, "bad key", "model"))
         assertEquals(VoiceErrorCategory.AUTH_FAILED, error.category)
     }
 
     @Test fun `HTTP 429 maps to rate limiting with protocol detail`() {
-        val source = ModelHttp.openAiError(429, "2", "slow down", "model")
+        val source = ServiceCalls.errorOf(429, "2", "slow down", "model")
         val error = VoiceModelError.from(source)
         assertEquals(VoiceErrorCategory.RATE_LIMITED, error.category)
         assertSame(source, error.cause)

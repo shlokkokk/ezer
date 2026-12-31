@@ -65,8 +65,11 @@ class AdbConnectionTest {
         assertEquals(Reason.NOT_LOCAL, reason { AdbClientConnection.open("8.8.8.8", 5555, TestTls.client) })
         assertEquals(Reason.NOT_LOCAL, reason { AdbClientConnection.open("example.com", 5555, TestTls.client) })
         assertEquals(Reason.NOT_LOCAL, reason { AdbClientConnection.open("127.0.0.1", 0, TestTls.client) })
-        val closed = FakeServer { }.apply { close() }.port
-        assertEquals(Reason.CONNECT_FAILED, reason { AdbClientConnection.open("127.0.0.1", closed, TestTls.client) })
+        // The port is taken but nobody listens. A freed one could go to another test in the meantime.
+        java.net.Socket().use { silent ->
+            silent.bind(java.net.InetSocketAddress("127.0.0.1", 0))
+            assertEquals(Reason.CONNECT_FAILED, reason { AdbClientConnection.open("127.0.0.1", silent.localPort, TestTls.client) })
+        }
     }
 
     @Test

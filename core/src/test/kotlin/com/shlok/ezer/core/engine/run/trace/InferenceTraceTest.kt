@@ -1,5 +1,9 @@
-package com.shlok.ezer.core.run.trace
+package com.shlok.ezer.core.engine.run.trace
 
+import com.shlok.ezer.core.engine.model.AnthropicModel
+import com.shlok.ezer.core.engine.model.GeminiModel
+import com.shlok.ezer.core.engine.model.OpenAiCompatModel
+import com.shlok.ezer.core.engine.model.ResponsesModel
 import com.shlok.ezer.core.model.*
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.tool.Verb
@@ -73,12 +77,12 @@ data: {"choices":[],"us\u0061ge":{"prompt_tokens":100,"completion_tokens":3,"pro
 
     @Test fun protocolSpecificPrivateFieldsNeverEnterBodyFiles() {
         val cases = mapOf(
-            InferenceProtocol.Chat to """{"messages":[{"role":"assistant","reasoning_content":"PRIVATE_THOUGHT","tool_calls":[{"id":"c","type":"function","function":{"name":"cmd","arguments":"{}"}}]},{"role":"tool","tool_call_id":"c","content":[{"type":"text","text":"{\"output\":\"PRIVATE_RESULT\"}","cache_control":{"type":"ephemeral"}}]}]}""",
-            InferenceProtocol.Anthropic to """{"messages":[{"content":[{"type":"thinking","thinking":"PRIVATE_THOUGHT","signature":"PRIVATE_SIG"},{"type":"tool_use","id":"c","name":"cmd","input":{}},{"type":"tool_result","tool_use_id":"c","content":"{\"output\":\"PRIVATE_RESULT\"}"}]}]}""",
-            InferenceProtocol.Gemini to """{"contents":[{"parts":[{"thoughtSignature":"PRIVATE_SIG","functionCall":{"name":"cmd","args":{}}},{"functionResponse":{"name":"cmd","response":{"content":"{\"output\":\"PRIVATE_RESULT\"}"}}}]}]}""",
+            ModelProtocol.ChatCompletions to """{"messages":[{"role":"assistant","reasoning_content":"PRIVATE_THOUGHT","tool_calls":[{"id":"c","type":"function","function":{"name":"cmd","arguments":"{}"}}]},{"role":"tool","tool_call_id":"c","content":[{"type":"text","text":"{\"output\":\"PRIVATE_RESULT\"}","cache_control":{"type":"ephemeral"}}]}]}""",
+            ModelProtocol.Messages to """{"messages":[{"content":[{"type":"thinking","thinking":"PRIVATE_THOUGHT","signature":"PRIVATE_SIG"},{"type":"tool_use","id":"c","name":"cmd","input":{}},{"type":"tool_result","tool_use_id":"c","content":"{\"output\":\"PRIVATE_RESULT\"}"}]}]}""",
+            ModelProtocol.GenerateContent to """{"contents":[{"parts":[{"thoughtSignature":"PRIVATE_SIG","functionCall":{"name":"cmd","args":{}}},{"functionResponse":{"name":"cmd","response":{"content":"{\"output\":\"PRIVATE_RESULT\"}"}}}]}]}""",
         )
         for ((protocol, json) in cases) {
-            val display = TracePayload.blocks(Json.parseToJsonElement(json).jsonObject, emptyList(), { Verb.PhoneCommand }, protocol)
+            val display = TraceText { Verb.PhoneCommand }.blocks(Json.parseToJsonElement(json).jsonObject, emptyList(), protocol)
                 .joinToString { it.text }
             assertFalse(protocol.name, "PRIVATE_" in display)
         }
@@ -95,7 +99,7 @@ data: {"choices":[],"us\u0061ge":{"prompt_tokens":100,"completion_tokens":3,"pro
                 .setBody("data: {\"choices\":[],\"usage\":{\"prompt_tokens\":12,\"prompt_tokens_details\":{\"cached_tokens\":0}}}\n\n"))
             try {
                 trace.modelCall(7, model, { null }, null, history) {
-                    ModelHttp.send(http, Request.Builder().url(server.url("/auth-refresh")).build())
+                    http.newCall(Request.Builder().url(server.url("/auth-refresh")).build()).execute().close()
                     model.completeStreaming("system", history, emptyList()) {}
                 }
                 fail("incomplete stream")

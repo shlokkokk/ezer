@@ -2,7 +2,7 @@ package com.shlok.ezer.core.engine.memory.oldtests
 
 import com.shlok.ezer.core.engine.memory.*
 
-import com.shlok.ezer.core.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.TokenEstimate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

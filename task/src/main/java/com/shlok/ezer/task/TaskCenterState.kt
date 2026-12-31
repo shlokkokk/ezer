@@ -8,7 +8,7 @@ import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.engine.remote.RemoteSteer
 import com.shlok.ezer.takeover.Takeover
-import com.shlok.ezer.core.model.ModelSwitch
+import com.shlok.ezer.core.engine.model.ModelSwitch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow

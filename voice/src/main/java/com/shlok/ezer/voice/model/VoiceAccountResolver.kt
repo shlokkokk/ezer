@@ -1,6 +1,6 @@
 package com.shlok.ezer.voice.model
 
-import com.shlok.ezer.core.model.KeyPoolManager
+import com.shlok.ezer.core.engine.model.KeyPool
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.activeApiKey
@@ -8,9 +8,9 @@ import com.shlok.ezer.settings.clientHeaders
 import com.shlok.ezer.settings.hasKey
 import com.shlok.ezer.settings.providerKey
 import com.shlok.ezer.settings.providerKeys
-import com.shlok.ezer.core.model.keyRejectionOf
+import com.shlok.ezer.core.engine.model.keyRejectionOf
 import com.shlok.ezer.core.model.KeyLedger
-import com.shlok.ezer.core.model.withKeyRotation
+import com.shlok.ezer.core.engine.model.withKeyRotation
 import kotlinx.coroutines.CancellationException
 import java.security.MessageDigest
 import kotlinx.serialization.encodeToString
@@ -32,13 +32,13 @@ class ProviderStoreVoiceAccountSource(private val store: ProviderStore) : VoiceP
     override fun provider(id: String): Provider? = store.provider(id)
 
     override fun activeApiKey(id: String): String? =
-        store.activeApiKey(id) ?: store.providerKey(id)?.let { KeyPoolManager.shared.parseKeys(it).firstOrNull() }
+        store.activeApiKey(id) ?: store.providerKey(id)?.let { KeyPool.shared.parseKeys(it).firstOrNull() }
 
     override fun hasKey(id: String): Boolean = store.hasKey(id)
     override fun keyRevision(id: String): Long = store.providerKeyRevisions.value[id] ?: 0L
     override fun headers(provider: Provider): Map<String, String> = store.clientHeaders(provider)
     override fun keyCount(id: String): Int = store.providerKeys(id).size
-    override fun keyLedger(id: String): KeyLedger = KeyPoolManager.shared.ledger(id)
+    override fun keyLedger(id: String): KeyLedger = KeyPool.shared.ledger(id)
 }
 
 sealed interface ResolvedAccount {

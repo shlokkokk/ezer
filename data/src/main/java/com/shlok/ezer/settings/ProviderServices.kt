@@ -1,44 +1,44 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.model.ApiKeyText
-import com.shlok.ezer.core.model.KeyPoolManager
+import com.shlok.ezer.core.engine.model.KeyText
+import com.shlok.ezer.core.engine.model.KeyPool
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.ChatModel
-import com.shlok.ezer.core.model.GeminiTtsModel
-import com.shlok.ezer.core.model.OpenAiSpeechModel
+import com.shlok.ezer.core.engine.model.GeminiTtsModel
+import com.shlok.ezer.core.engine.model.OpenAiSpeechModel
 import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.TtsModel
-import com.shlok.ezer.core.model.GeminiImageModel
+import com.shlok.ezer.core.engine.model.GeminiImageModel
 import com.shlok.ezer.core.model.ImageCapabilities
 import com.shlok.ezer.core.model.ImageModel
-import com.shlok.ezer.core.model.ImageModelWithBackups
-import com.shlok.ezer.core.model.ModelSwitches
-import com.shlok.ezer.core.model.VideoModelWithBackups
-import com.shlok.ezer.core.model.OpenAiImagesModel
+import com.shlok.ezer.core.engine.model.ImageModelWithBackups
+import com.shlok.ezer.core.engine.model.ModelSwitches
+import com.shlok.ezer.core.engine.model.VideoModelWithBackups
+import com.shlok.ezer.core.engine.model.OpenAiImagesModel
 import com.shlok.ezer.core.model.VideoEndpoint
 import com.shlok.ezer.core.model.VideoModel
 import com.shlok.ezer.core.model.ListFailure
 import com.shlok.ezer.core.model.ListedModel
 import com.shlok.ezer.core.model.Message
-import com.shlok.ezer.core.model.ModelCatalog
+import com.shlok.ezer.core.engine.model.ModelCatalog
 import com.shlok.ezer.core.model.ModelEndpoint
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.ModelListResult
 import com.shlok.ezer.core.model.ModelRole
-import com.shlok.ezer.core.model.ModelSession
+import com.shlok.ezer.core.engine.model.ModelSession
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.engine.search.GoogleGroundingSearch
 import com.shlok.ezer.core.search.WebSearch
-import com.shlok.ezer.core.model.usage.ProactiveBudget
+import com.shlok.ezer.core.engine.model.ProactiveBudget
 import com.shlok.ezer.core.engine.proactive.ProactiveCall
 import com.shlok.ezer.core.engine.proactive.TargetedModel
 import com.shlok.ezer.core.engine.proactive.TriageTarget
-import com.shlok.ezer.core.model.usage.Tariffs
+import com.shlok.ezer.core.engine.model.Tariffs
 import com.shlok.ezer.core.model.usage.UsagePurpose
 import com.shlok.ezer.core.model.usage.UsageSource
-import com.shlok.ezer.core.model.usage.metered
+import com.shlok.ezer.core.engine.model.metered
 import kotlinx.coroutines.CancellationException
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.util.concurrent.TimeUnit
@@ -143,7 +143,7 @@ internal fun ProviderStore.resolveGrounding(): GroundingTarget? {
             val validUrl = cleanBase.isNotEmpty() &&
                 cleanModel.isNotEmpty() &&
                 (cleanBase.trimEnd('/') + "/v1beta/models/$cleanModel:generateContent").toHttpUrlOrNull() != null
-            if (key.isBlank() || !ApiKeyText.isHeaderLegal(key) || !validUrl) {
+            if (key.isBlank() || !KeyText.isHeaderLegal(key) || !validUrl) {
                 GroundingTarget.Unsupported(providerName)
             } else {
                 GroundingTarget.Gemini(providerName, cleanBase, key, cfg.model, p?.sessionHeader, cfg.providerId)
@@ -210,7 +210,7 @@ fun ProviderStore.imageModel(choice: ImageChoice, capabilities: ImageCapabilitie
         return when (service.protocol) {
             ImageProtocol.OpenAiImages -> OpenAiImagesModel(service.baseUrl, key, choice.model, capabilities, client, header)
             ImageProtocol.GeminiImage -> GeminiImageModel(service.baseUrl, key.orEmpty(), choice.model, capabilities, client, header)
-            else -> com.shlok.ezer.core.model.VendorImageModel(service.protocol.dialect!!, service.baseUrl, key, choice.model, capabilities, client, header)
+            else -> com.shlok.ezer.core.engine.model.VendorImageModel(service.protocol.dialect!!, service.baseUrl, key, choice.model, capabilities, client, header)
         }
     }
     val p = provider(choice.providerId)?.takeIf { it.canGenerateImages() } ?: return null
@@ -222,7 +222,7 @@ fun ProviderStore.imageModel(choice: ImageChoice, capabilities: ImageCapabilitie
             keySupplier = pool?.nextKey, keyLedger = pool?.keyLedger)
         ImageProtocol.GeminiImage -> GeminiImageModel(p.baseUrl, key.orEmpty(), choice.model, capabilities, client, header,
             keySupplier = pool?.nextKey, keyLedger = pool?.keyLedger)
-        else -> com.shlok.ezer.core.model.VendorImageModel(p.imageProtocol().dialect!!, p.baseUrl, key, choice.model, capabilities, client, header,
+        else -> com.shlok.ezer.core.engine.model.VendorImageModel(p.imageProtocol().dialect!!, p.baseUrl, key, choice.model, capabilities, client, header,
             keySupplier = pool?.nextKey, keyLedger = pool?.keyLedger)
     }
 }
@@ -248,7 +248,7 @@ fun ProviderStore.videoModel(choice: VideoChoice?, settings: VideoSettings? = nu
     val p = target.provider
     val pool = p?.let { keyRotation(it.id) }
     val raw = if (p == null) settings?.serviceKey(target.id) else pool?.nextKey?.invoke() ?: providerKeys(p.id).firstOrNull()
-    val key = raw?.trim()?.takeIf { it.isNotEmpty() && ApiKeyText.isHeaderLegal(it) } ?: return null
+    val key = raw?.trim()?.takeIf { it.isNotEmpty() && KeyText.isHeaderLegal(it) } ?: return null
     val client = modelHttp.newBuilder().readTimeout(60, TimeUnit.SECONDS).build()
     val header = headers(p?.sessionHeader, ModelSession.fresh())
     return target.backend.create(VideoEndpoint(target.baseUrl.trim(), key, ready.model, client, header, pool?.nextKey, pool?.keyLedger))
@@ -259,7 +259,7 @@ suspend fun ProviderStore.probe(
     model: String, endpoint: ModelEndpoint?, caps: Capabilities,
     providerId: String = "",
 ): ProbeResult {
-    val probeKey = apiKey?.let { KeyPoolManager.shared.parseKeys(it).firstOrNull() ?: it }
+    val probeKey = apiKey?.let { KeyPool.shared.parseKeys(it).firstOrNull() ?: it }
     val cfg = ProviderConfig(PROBE_ID, kind, baseUrl, model, caps.copy(toolCalls = true), providerId = providerId)
     val m = modelFactory(cfg, probeKey, endpoint, ClientSetup(headers(sessionHeader, ModelSession.fresh()), PROBE_MAX_TOKENS))
     return try {
@@ -278,11 +278,11 @@ fun ProviderStore.listedOf(cfg: ProviderConfig): ListedModel? =
     provider(cfg.providerId)?.models?.firstOrNull { it.id == cfg.model }
 
 suspend fun ProviderStore.listModels(kind: ProviderConfig.Kind, baseUrl: String, apiKey: String?, sessionHeader: String? = null): ModelListResult {
-    val probeKey = apiKey?.let { KeyPoolManager.shared.parseKeys(it).firstOrNull() ?: it }
+    val probeKey = apiKey?.let { KeyPool.shared.parseKeys(it).firstOrNull() ?: it }
     val listed = modelLister(kind, baseUrl, probeKey, headers(sessionHeader, ModelSession.fresh()))
     val noList = (listed as? ModelListResult.Failed)?.reason == ListFailure.NotSupported || (listed as? ModelListResult.Ok)?.models?.isEmpty() == true
     if (!noList) return listed
-    return com.shlok.ezer.core.model.ModelFacts.listed(baseUrl)?.let { ModelListResult.Ok(it, fromCatalog = true) } ?: listed
+    return com.shlok.ezer.core.engine.model.ModelFacts.listed(baseUrl)?.let { ModelListResult.Ok(it, fromCatalog = true) } ?: listed
 }
 
 suspend fun ProviderStore.listModels(p: Provider): ModelListResult {

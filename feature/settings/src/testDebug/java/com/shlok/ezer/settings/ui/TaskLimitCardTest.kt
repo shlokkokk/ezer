@@ -12,7 +12,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.github.takahirom.roborazzi.captureRoboImage
-import com.shlok.ezer.core.model.usage.TaskLimit
+import com.shlok.ezer.core.engine.model.TaskLimit
 import com.shlok.ezer.ui.gallery.GalleryFrame
 import com.shlok.ezer.ui.gallery.GalleryLook
 import com.shlok.ezer.ui.gallery.assertForEveryone

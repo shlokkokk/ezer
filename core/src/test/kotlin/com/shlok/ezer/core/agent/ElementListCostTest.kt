@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.screen.uistate.ScreenJson
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement

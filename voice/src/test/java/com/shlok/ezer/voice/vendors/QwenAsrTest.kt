@@ -1,6 +1,6 @@
 package com.shlok.ezer.voice.vendors
 
-import com.shlok.ezer.core.model.Pcm16
+import com.shlok.ezer.core.engine.model.Pcm16
 import com.shlok.ezer.voice.vendors.VendorHttp.path
 import com.shlok.ezer.voice.vendors.VendorHttp.string
 import kotlinx.coroutines.runBlocking

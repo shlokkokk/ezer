@@ -1,13 +1,13 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.GroupStrategy
 import com.shlok.ezer.core.model.MemberKey
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelError
-import com.shlok.ezer.core.model.ModelErrors
+import com.shlok.ezer.core.engine.model.ModelErrors
 import com.shlok.ezer.core.model.ModelGroup
 import com.shlok.ezer.core.model.ModelNeed
 import com.shlok.ezer.core.model.ModelReply

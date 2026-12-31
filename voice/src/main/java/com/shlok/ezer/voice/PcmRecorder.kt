@@ -1,6 +1,6 @@
 package com.shlok.ezer.voice
 
-import com.shlok.ezer.core.model.Pcm16
+import com.shlok.ezer.core.engine.model.Pcm16
 import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord

@@ -2,7 +2,7 @@ package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.net.ProxyFailure
 import com.shlok.ezer.core.model.ModelError
-import com.shlok.ezer.core.model.ModelErrors
+import com.shlok.ezer.core.engine.model.ModelErrors
 import kotlin.random.Random
 
 class RetryPolicy(

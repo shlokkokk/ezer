@@ -6,7 +6,7 @@ import com.shlok.ezer.core.model.TtsError
 import com.shlok.ezer.core.model.TtsModel
 import com.shlok.ezer.core.model.TtsRequest
 import com.shlok.ezer.core.model.TtsResponse
-import com.shlok.ezer.core.model.Pcm16
+import com.shlok.ezer.core.engine.model.Pcm16
 import com.shlok.ezer.voice.vendors.VendorHttp.long
 import com.shlok.ezer.voice.vendors.VendorHttp.path
 import com.shlok.ezer.voice.vendors.VendorHttp.string

@@ -13,7 +13,7 @@ import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
-import com.shlok.ezer.core.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.run.RunId

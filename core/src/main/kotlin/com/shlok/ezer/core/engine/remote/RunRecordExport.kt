@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.remote
 
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSummary
 import kotlinx.serialization.json.Json

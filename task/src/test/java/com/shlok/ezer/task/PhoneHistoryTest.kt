@@ -8,11 +8,11 @@ import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.model.BearerToken
 import com.shlok.ezer.core.model.Capabilities
-import com.shlok.ezer.core.model.ResponsesModel
+import com.shlok.ezer.core.engine.model.ResponsesModel
 import com.shlok.ezer.cap.phone.a11y.LazyPhoneScreen
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.engine.remote.RemoteTask
-import com.shlok.ezer.core.run.trace.TraceStore
+import com.shlok.ezer.core.engine.run.trace.TraceStore
 import com.shlok.ezer.record.RunRecordStore
 import kotlinx.serialization.json.*
 import kotlinx.coroutines.runBlocking

@@ -11,7 +11,7 @@ import com.shlok.ezer.core.screen.vision.VisionService
 import com.shlok.ezer.core.screen.visual.Shots
 import com.shlok.ezer.core.capability.CapabilityKey
 import com.shlok.ezer.core.engine.knowledge.BundledScripts
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.trigger.Scheduled
 import com.shlok.ezer.core.trigger.TriggerDefinition
 import com.shlok.ezer.core.trigger.ScheduleAdmin

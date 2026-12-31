@@ -73,7 +73,7 @@ class LocalMiniAppPortTest {
                 var left = aiThinkMs
                 while (left > 0) {
                     kotlinx.coroutines.delay(minOf(aiProgressEveryMs, left)); left -= aiProgressEveryMs
-                    kotlinx.coroutines.currentCoroutineContext()[com.shlok.ezer.core.model.ModelProgress]?.tick()
+                    kotlinx.coroutines.currentCoroutineContext()[com.shlok.ezer.core.engine.model.RequestWatch]?.moved()
                 }
             } else if (aiThinkMs > 0) kotlinx.coroutines.delay(aiThinkMs)
             aiGate?.await()

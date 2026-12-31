@@ -1,6 +1,6 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.core.model.ApiKeyText
+import com.shlok.ezer.core.engine.model.KeyText
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.ListFailure
@@ -582,13 +582,7 @@ class ModelSetupViewModelTest {
         assertNull(form.urlProblem)
         assertTrue(form.canTest)
 
-        listing[actualUrl] = ModelListResult.Failed(ListFailure.NotSupported)
-        vm.testAndSave(); runCurrent()
-
-        form = vm.state.value.form
-        assertTrue(form.noList)
-        assertFalse("Requires model name to probe", form.canTest)
-
+        vm.setManual(true)
         vm.setModel("@cf/openai/gpt-oss-20b")
         assertTrue(vm.state.value.form.canTest)
 
@@ -604,7 +598,23 @@ class ModelSetupViewModelTest {
     }
 
     
-    @Test fun officialHostSuggestsThePreset() = runTest {
+    @Test fun anAccountAddressGetsTheKnownModelsWhenTheServiceHasNoList() = runTest {
+        val store = store()
+        val vm = vm(store)
+        val url = "https://api.cloudflare.com/client/v4/accounts/my_acc_123/ai/v1"
+        vm.selectPreset("Cloudflare Workers AI")
+        vm.setAccountId("my_acc_123")
+        vm.setApiKey("cf_token_xyz")
+        listing[url] = ModelListResult.Failed(ListFailure.NotSupported)
+        vm.testAndSave(); runCurrent()
+
+        assertFalse(vm.state.value.showForm)
+        val saved = store.providers.value.single()
+        assertEquals(url, saved.baseUrl)
+        assertTrue("${saved.models}", saved.models.orEmpty().any { it.id == "@cf/openai/gpt-oss-20b" })
+    }
+
+        @Test fun officialHostSuggestsThePreset() = runTest {
         val vm = vm()
         vm.selectPreset(ProviderPresets.custom.label)
         vm.setBaseUrl("https://models.example.com/v1")
@@ -1155,7 +1165,7 @@ class ModelSetupViewModelTest {
         vm.setApiKey("sk-ab\ncd")
         val form = vm.state.value.form
         assertEquals("sk-ab\ncd", form.apiKey)
-        assertEquals(ApiKeyText.Notice.IllegalCharacters, form.keyNotice)
+        assertEquals(KeyText.Notice.IllegalCharacters, form.keyNotice)
         assertFalse(form.canTest)
         assertFalse(form.canSaveUntested)
         vm.testAndSave(); runCurrent()
@@ -1173,7 +1183,7 @@ class ModelSetupViewModelTest {
         val vm = vm(store)
         vm.setApiKey("sk-ab\r\ncd")
         assertEquals("sk-ab\r\ncd", vm.state.value.form.apiKey)
-        assertEquals(ApiKeyText.Notice.IllegalCharacters, vm.state.value.form.keyNotice)
+        assertEquals(KeyText.Notice.IllegalCharacters, vm.state.value.form.keyNotice)
         assertFalse(vm.state.value.form.canTest)
         assertFalse(vm.state.value.form.canSaveUntested)
         vm.testAndSave(); runCurrent()
@@ -1182,7 +1192,7 @@ class ModelSetupViewModelTest {
         assertTrue(store.providers.value.isEmpty())
         vm.setApiKey("sk-\rcd")
         assertEquals("sk-\rcd", vm.state.value.form.apiKey)
-        assertEquals(ApiKeyText.Notice.IllegalCharacters, vm.state.value.form.keyNotice)
+        assertEquals(KeyText.Notice.IllegalCharacters, vm.state.value.form.keyNotice)
         assertFalse(vm.state.value.form.canSaveUntested)
     }
 
@@ -1194,7 +1204,7 @@ class ModelSetupViewModelTest {
         vm.setApiKey("\u5bc6\u94a5\uff1ask-abc123")
         val form = vm.state.value.form
         assertEquals("\u5bc6\u94a5\uff1ask-abc123", form.apiKey)
-        assertEquals(ApiKeyText.Notice.IllegalCharacters, form.keyNotice)
+        assertEquals(KeyText.Notice.IllegalCharacters, form.keyNotice)
         assertFalse(form.canTest)
         assertFalse(form.canSaveUntested)
         vm.testAndSave(); runCurrent()
@@ -1204,7 +1214,7 @@ class ModelSetupViewModelTest {
         assertTrue(store.providers.value.isEmpty())
         assertTrue(vm.state.value.showForm)
         vm.setApiKey("sk-abc123")
-        assertEquals(ApiKeyText.Notice.None, vm.state.value.form.keyNotice)
+        assertEquals(KeyText.Notice.None, vm.state.value.form.keyNotice)
         assertTrue(vm.state.value.form.canTest)
     }
 
@@ -1213,10 +1223,10 @@ class ModelSetupViewModelTest {
         val store = store()
         val vm = vm(store)
         vm.setApiKey("secret key: sk-\nabc")
-        assertEquals(ApiKeyText.Notice.IllegalCharacters, vm.state.value.form.keyNotice)
+        assertEquals(KeyText.Notice.IllegalCharacters, vm.state.value.form.keyNotice)
         vm.setApiKey("")
         assertEquals("", vm.state.value.form.apiKey)
-        assertEquals(ApiKeyText.Notice.None, vm.state.value.form.keyNotice)
+        assertEquals(KeyText.Notice.None, vm.state.value.form.keyNotice)
         assertFalse(vm.state.value.form.canTest)
         assertFalse(vm.state.value.form.canSaveUntested)
         vm.testAndSave(); runCurrent()
@@ -1226,11 +1236,11 @@ class ModelSetupViewModelTest {
 
         vm.setApiKey("sk-\u200Babc")
         assertEquals("sk-abc", vm.state.value.form.apiKey)
-        assertEquals(ApiKeyText.Notice.InvisibleRemoved, vm.state.value.form.keyNotice)
+        assertEquals(KeyText.Notice.InvisibleRemoved, vm.state.value.form.keyNotice)
         assertTrue(vm.state.value.form.canTest)
         vm.setApiKey("")
         assertEquals("", vm.state.value.form.apiKey)
-        assertEquals(ApiKeyText.Notice.None, vm.state.value.form.keyNotice)
+        assertEquals(KeyText.Notice.None, vm.state.value.form.keyNotice)
         assertFalse(vm.state.value.form.canTest)
         assertFalse(vm.state.value.form.canSaveUntested)
     }
@@ -1242,7 +1252,7 @@ class ModelSetupViewModelTest {
         val vm = vm(store)
         vm.setApiKey("sk-\u200Babc")
         assertEquals("sk-abc", vm.state.value.form.apiKey)
-        assertEquals(ApiKeyText.Notice.InvisibleRemoved, vm.state.value.form.keyNotice)
+        assertEquals(KeyText.Notice.InvisibleRemoved, vm.state.value.form.keyNotice)
         assertTrue(vm.state.value.form.canTest)
         vm.testAndSave(); runCurrent()
         assertEquals("sk-abc", listCalls.single().third)
@@ -1255,7 +1265,7 @@ class ModelSetupViewModelTest {
         val store = store()
         val vm = vm(store)
         vm.setApiKey("sk-1 2")
-        assertEquals(ApiKeyText.Notice.None, vm.state.value.form.keyNotice)
+        assertEquals(KeyText.Notice.None, vm.state.value.form.keyNotice)
         assertTrue(vm.state.value.form.canTest)
         vm.testAndSave(); runCurrent()
         assertEquals("sk-1 2", listCalls.single().third)

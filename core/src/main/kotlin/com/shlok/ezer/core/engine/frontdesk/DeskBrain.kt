@@ -9,7 +9,7 @@ import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StreamingChatModel
 import com.shlok.ezer.core.model.ToolSpec
-import com.shlok.ezer.core.model.usage.ConversationMeter
+import com.shlok.ezer.core.engine.model.ConversationMeter
 import com.shlok.ezer.core.prompt.Prompts
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext

@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.model.ChatModel

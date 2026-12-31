@@ -7,7 +7,7 @@ import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.GroupMember
-import com.shlok.ezer.core.model.KeyPoolManager
+import com.shlok.ezer.core.engine.model.KeyPool
 import com.shlok.ezer.core.model.ListedModel
 import com.shlok.ezer.core.model.MemberKey
 import com.shlok.ezer.core.model.Message
@@ -17,7 +17,7 @@ import com.shlok.ezer.core.model.ModelGroup
 import com.shlok.ezer.core.model.ModelProtocol
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.ModelRole
-import com.shlok.ezer.core.model.ModelSession
+import com.shlok.ezer.core.engine.model.ModelSession
 import com.shlok.ezer.core.model.OpenAiServiceTier
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
@@ -27,9 +27,9 @@ import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.Usage
 import com.shlok.ezer.core.engine.search.GoogleGroundingSearch
 import com.shlok.ezer.core.search.WebSearchResult
-import com.shlok.ezer.core.model.usage.ProactiveBudget
+import com.shlok.ezer.core.engine.model.ProactiveBudget
 import com.shlok.ezer.core.model.usage.UsageKey
-import com.shlok.ezer.core.model.usage.UsageLedger
+import com.shlok.ezer.core.engine.model.UsageLedger
 import com.shlok.ezer.core.model.usage.UsagePurpose
 import com.shlok.ezer.core.model.usage.UsageSource
 import kotlinx.coroutines.test.runTest
@@ -588,11 +588,11 @@ class ProviderStoreTest {
                 val second = server.takeRequest().getHeader("Authorization")
                 assertNotEquals(first, second)
                 assertEquals(setOf("Bearer sk-bad", "Bearer sk-good"), setOf(first, second))
-                assertEquals(2, KeyPoolManager.shared.keyCount(pid))
-                assertEquals(1, (1..4).mapNotNull { KeyPoolManager.shared.getActiveKey(pid) }.toSet().size)
-                assertEquals(second?.removePrefix("Bearer "), KeyPoolManager.shared.getActiveKey(pid))
+                assertEquals(2, KeyPool.shared.keyCount(pid))
+                assertEquals(1, (1..4).mapNotNull { KeyPool.shared.getActiveKey(pid) }.toSet().size)
+                assertEquals(second?.removePrefix("Bearer "), KeyPool.shared.getActiveKey(pid))
             } finally {
-                KeyPoolManager.shared.reset(pid)
+                KeyPool.shared.reset(pid)
             }
         } finally {
             server.shutdown()
@@ -637,7 +637,7 @@ class ProviderStoreTest {
                 m.complete("s", ask, emptyList())
                 assertEquals(setOf(rejectedKey, spare), sentKeys(2).toSet())
             } finally {
-                KeyPoolManager.shared.reset(pid)
+                KeyPool.shared.reset(pid)
             }
         } finally {
             server.shutdown()
@@ -657,10 +657,10 @@ class ProviderStoreTest {
             assertEquals(emptySet<String>(), s.rejectedProviderKeys.value[p.id].orEmpty())
             s.addProviderKey(p.id, "k1")
             assertEquals(emptySet<String>(), s.rejectedProviderKeys.value[p.id].orEmpty())
-            assertEquals(setOf("k1", "k2"), (1..4).mapNotNull { KeyPoolManager.shared.getActiveKey(p.id) }.toSet())
+            assertEquals(setOf("k1", "k2"), (1..4).mapNotNull { KeyPool.shared.getActiveKey(p.id) }.toSet())
             assertEquals(setOf("k1", "k2"), (1..4).map { pool.nextKey() }.toSet())
         } finally {
-            KeyPoolManager.shared.reset(p.id)
+            KeyPool.shared.reset(p.id)
         }
     }
 

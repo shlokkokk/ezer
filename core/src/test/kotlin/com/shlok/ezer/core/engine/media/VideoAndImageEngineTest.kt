@@ -12,7 +12,7 @@ import com.shlok.ezer.core.media.VideoGenerationRequest
 import com.shlok.ezer.core.media.VideoInfo
 import com.shlok.ezer.core.media.VideoPort
 import com.shlok.ezer.core.media.VideoTake
-import com.shlok.ezer.core.model.BackupStopped
+import com.shlok.ezer.core.engine.model.BackupStopped
 import com.shlok.ezer.core.model.GeneratedImage
 import com.shlok.ezer.core.model.ImageAspect
 import com.shlok.ezer.core.model.ImageCapabilities

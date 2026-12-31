@@ -6,7 +6,7 @@ import com.shlok.ezer.core.engine.miniapp.only
 
 import com.shlok.ezer.core.agent.ContextBuilder
 import com.shlok.ezer.core.agent.ContextKind
-import com.shlok.ezer.core.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.prompt.Feedback
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

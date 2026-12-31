@@ -73,7 +73,7 @@ import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.tool.PACKAGE_NAME_RE
 import com.shlok.ezer.takeover.Takeover

@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.general
 
 import com.shlok.ezer.core.agent.NoticeTurn
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.engine.proactive.DigestLevel
 import com.shlok.ezer.core.engine.proactive.DigestNote

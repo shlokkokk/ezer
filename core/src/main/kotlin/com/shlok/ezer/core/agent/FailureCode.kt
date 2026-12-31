@@ -195,7 +195,7 @@ private fun safeServerDetail(raw: String?): String? {
         trimmed.startsWith("<body", ignoreCase = true)
     ) return null
     val normalized = trimmed.replace(Regex("""\s+"""), " ")
-    val masked = com.shlok.ezer.core.run.record.Redactor.text(normalized).trim()
+    val masked = com.shlok.ezer.core.engine.run.record.Redactor.text(normalized).trim()
     return masked.takeIf { it.isNotEmpty() }?.let(::quoted)
 }
 

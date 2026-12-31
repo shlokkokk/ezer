@@ -3,7 +3,7 @@ package com.shlok.ezer.contracts
 import android.content.Context
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.model.ChatModel
-import com.shlok.ezer.core.model.usage.ConversationMeter
+import com.shlok.ezer.core.engine.model.ConversationMeter
 import com.shlok.ezer.core.screen.user.UserScreenSource
 import com.shlok.ezer.core.workspace.GatedFile
 

@@ -1,11 +1,12 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.model.OpenAiVideos
+import com.shlok.ezer.core.engine.model.VideoBackends
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VideoSelectionTest {
+    private val OpenAiVideos = VideoBackends.of("openai-videos")!!
     private val openai = Provider("openai", "OpenAI", ProviderConfig.Kind.OpenAiResponses, "https://api.openai.com/v1")
     private val deepseek = Provider("ds", "DeepSeek", ProviderConfig.Kind.OpenAiCompat, "https://api.deepseek.com")
     private val relay = Provider("relay", "Relay", ProviderConfig.Kind.OpenAiCompat, "https://relay.example.com/api/v3")

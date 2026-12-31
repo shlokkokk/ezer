@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.screen.observation
 
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 
 object Untrusted {
     const val OPEN = "<untrusted>"

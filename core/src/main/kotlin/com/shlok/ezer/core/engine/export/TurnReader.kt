@@ -21,7 +21,7 @@ import com.shlok.ezer.core.export.QuoteSource
 import com.shlok.ezer.core.export.QuotedText
 import com.shlok.ezer.core.export.ToolStep
 import com.shlok.ezer.core.agent.QuoteMessage
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 

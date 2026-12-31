@@ -2,7 +2,7 @@ package com.shlok.ezer.core.engine.proactive.oldtests
 
 import com.shlok.ezer.core.engine.proactive.*
 
-import com.shlok.ezer.core.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.screen.observation.Untrusted
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -154,6 +154,6 @@ class ObservedContextTest {
         val text = ObservedContext.render(many, emptyList(), emptyList(), emptyList(), lastWeek = ObservedContext.Earlier(mon, mon + 6, listOf("Last week's thing")))!!
         assertTrue("Last week" in text && "Last week's thing" in text)
         assertTrue("This is today's thing 1" in text)
-        assertTrue(com.shlok.ezer.core.model.TokenEstimate.of(text) <= ObservedContext.MAX_TOKENS)
+        assertTrue(com.shlok.ezer.core.engine.model.TokenEstimate.of(text) <= ObservedContext.MAX_TOKENS)
     }
 }

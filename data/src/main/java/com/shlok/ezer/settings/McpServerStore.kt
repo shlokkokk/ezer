@@ -20,8 +20,8 @@ import com.shlok.ezer.core.engine.mcpclient.McpConnection
 import com.shlok.ezer.core.engine.mcpclient.McpTrust
 import com.shlok.ezer.core.engine.net.LocalHosts
 import com.shlok.ezer.core.engine.net.NetProxy
-import com.shlok.ezer.core.model.oauth.LoopbackCallback
-import com.shlok.ezer.core.model.oauth.finishRefresh
+import com.shlok.ezer.core.engine.model.LoopbackCallback
+import com.shlok.ezer.core.engine.model.finishRefresh
 import com.shlok.ezer.core.engine.run.ResourceScope
 import com.shlok.ezer.core.engine.workspace.DamagedFiles
 import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles

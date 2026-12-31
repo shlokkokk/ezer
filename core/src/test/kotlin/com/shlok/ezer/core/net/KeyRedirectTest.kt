@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.net
 
-import com.shlok.ezer.core.model.ModelCatalog
+import com.shlok.ezer.core.engine.model.ModelCatalog
 import com.shlok.ezer.core.search.GoogleGroundingSearch
 import com.shlok.ezer.core.search.YouSearch
 import kotlinx.coroutines.runBlocking

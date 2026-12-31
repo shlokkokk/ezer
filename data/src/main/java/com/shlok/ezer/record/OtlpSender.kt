@@ -1,6 +1,6 @@
 package com.shlok.ezer.record
 
-import com.shlok.ezer.core.run.trace.TraceArchive
+import com.shlok.ezer.core.engine.run.trace.TraceArchive
 import com.shlok.ezer.core.engine.net.LocalHosts
 import io.opentelemetry.proto.collector.trace.v1.ExportTraceServiceResponse
 import kotlinx.coroutines.Dispatchers

@@ -7,7 +7,7 @@ import com.shlok.ezer.core.media.TranscribeError
 import com.shlok.ezer.core.media.TranscribePort
 import com.shlok.ezer.core.media.Transcript
 import com.shlok.ezer.core.capability.CapabilityStatus
-import com.shlok.ezer.core.model.BackupStopped
+import com.shlok.ezer.core.engine.model.BackupStopped
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.SavedAudio
 import com.shlok.ezer.core.model.StoredAudio

@@ -1,7 +1,7 @@
 package com.shlok.ezer.record
 
 import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.run.trace.TraceStore
+import com.shlok.ezer.core.engine.run.trace.TraceStore
 import io.opentelemetry.proto.collector.trace.v1.ExportTracePartialSuccess
 import io.opentelemetry.proto.collector.trace.v1.ExportTraceServiceResponse
 import kotlinx.coroutines.runBlocking

@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.engine.knowledge.KNOWLEDGE_KINDS
 import com.shlok.ezer.core.engine.knowledge.KnowledgeIndex
 import com.shlok.ezer.core.engine.knowledge.PERSONAL_KIND

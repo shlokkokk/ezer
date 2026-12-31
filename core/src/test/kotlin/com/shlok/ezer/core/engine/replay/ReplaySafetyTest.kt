@@ -5,7 +5,7 @@ import com.shlok.ezer.core.action.ActionRecorder
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.learn.replay.Anchors as EventAnchors
 import com.shlok.ezer.core.learn.replay.Selector as EventSelector
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.safety.guard.OperationGuards

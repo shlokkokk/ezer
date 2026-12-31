@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.proactive
 
 import com.shlok.ezer.core.model.ChatModel
-import com.shlok.ezer.core.model.ModelJson.field
+import com.shlok.ezer.core.engine.model.ModelJson.field
 import java.util.Locale
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement

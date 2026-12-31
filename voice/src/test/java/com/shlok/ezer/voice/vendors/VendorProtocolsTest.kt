@@ -3,7 +3,7 @@ package com.shlok.ezer.voice.vendors
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.TtsRequest
-import com.shlok.ezer.core.model.Pcm16
+import com.shlok.ezer.core.engine.model.Pcm16
 import com.shlok.ezer.voice.model.VoiceErrorCategory
 import com.shlok.ezer.voice.model.VoiceFailover
 import com.shlok.ezer.voice.model.VoiceModelError

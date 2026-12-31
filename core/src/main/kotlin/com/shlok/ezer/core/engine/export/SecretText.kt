@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.export
 
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 
 /**
  * Keys, tokens and passwords. The shared rules of the run record come first, the rules here add what a file for other people needs.

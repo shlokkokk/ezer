@@ -2,7 +2,7 @@ package com.shlok.ezer.core.engine.tool
 
 import com.shlok.ezer.core.action.ActionRisk
 import com.shlok.ezer.core.action.Risk as StepRisk
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.screen.observation.ObsKind

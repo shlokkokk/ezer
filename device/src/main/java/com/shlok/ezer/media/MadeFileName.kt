@@ -1,7 +1,7 @@
 package com.shlok.ezer.media
 
 import com.shlok.ezer.contracts.AttachmentRules
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 
 /** What a made picture, sound or video is called. */
 internal object MadeFileName {

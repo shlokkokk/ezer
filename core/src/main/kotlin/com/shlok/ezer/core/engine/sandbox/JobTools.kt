@@ -3,7 +3,7 @@ package com.shlok.ezer.core.engine.sandbox
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.ok
 import com.shlok.ezer.core.tool.okObj
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put

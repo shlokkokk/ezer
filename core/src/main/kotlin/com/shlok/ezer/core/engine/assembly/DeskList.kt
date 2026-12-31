@@ -2,7 +2,7 @@ package com.shlok.ezer.core.engine.assembly
 
 import com.shlok.ezer.core.engine.tool.Door
 import com.shlok.ezer.core.engine.tool.EngineTool
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 
 /**
  * What a task can do, for the one who only talks to the user and hands work on. One line per tool, and a few words for those a task sees first.

@@ -19,8 +19,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import com.shlok.ezer.core.run.trace.TraceArchive
-import com.shlok.ezer.core.run.trace.TraceRow
+import com.shlok.ezer.core.engine.run.trace.TraceArchive
+import com.shlok.ezer.core.engine.run.trace.TraceRow
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.EzerSwitch

@@ -144,7 +144,7 @@ class GoogleGroundingSearchTest {
             val keys = (listOf("k1") + after).iterator()
             repeat(4) { answer("""{"error":{"message":"retry in 12.5s"}}""", 429) }
             val before = server.requestCount
-            val failure = search(key = "fixed", keys = { keys.next() }, ledger = Book()) as WebSearchResult.Failure
+            val failure = search(key = "fixed", keys = { if (keys.hasNext()) keys.next() else after.last() }, ledger = Book()) as WebSearchResult.Failure
             assertEquals("rate_limited", failure.code)
             assertEquals(13L, failure.retryAfterSeconds)
             assertEquals("$after", if ("k2" in after) 2 else 1, server.requestCount - before)

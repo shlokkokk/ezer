@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.screen.observation.Untrusted
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role

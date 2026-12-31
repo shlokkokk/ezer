@@ -1,6 +1,6 @@
 package com.shlok.ezer.voicecall
 
-import com.shlok.ezer.core.model.Pcm16
+import com.shlok.ezer.core.engine.model.Pcm16
 import android.media.MediaRecorder
 import com.shlok.ezer.voice.CallInputPacer
 import com.shlok.ezer.voice.CallPlaybackQueue

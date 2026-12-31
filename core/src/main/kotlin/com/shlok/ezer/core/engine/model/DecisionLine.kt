@@ -57,7 +57,7 @@ internal class DecisionLine(
                 }
                     .also { if (!key.isNullOrEmpty()) keys.ledger?.accepted(key) }
             }
-            usage = root?.obj("usage")?.let { usageOf(it.count("input_tokens"), it.count("output_tokens"), null, null) }
+            usage = root?.obj("usage")?.let { usageOf(it.count("total_input_tokens") ?: it.count("input_tokens"), it.count("total_output_tokens") ?: it.count("output_tokens"), null, null) }
             return questions.answers(root, strict)
         } catch (e: ModelError.IllegalHeader) {
             sent--

@@ -4,7 +4,7 @@ import com.shlok.ezer.voice.LiveVoiceEvent
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.engine.frontdesk.DeskBrain
 import com.shlok.ezer.core.engine.frontdesk.ReplyContext
-import com.shlok.ezer.core.model.Pcm16
+import com.shlok.ezer.core.engine.model.Pcm16
 import com.shlok.ezer.voice.SpeechEvent
 import com.shlok.ezer.voice.SpeechSession
 import kotlinx.coroutines.ExperimentalCoroutinesApi

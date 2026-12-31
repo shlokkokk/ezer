@@ -1,8 +1,8 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.core.model.ApiKeyText
+import com.shlok.ezer.core.engine.model.KeyText
 import com.shlok.ezer.core.model.Capabilities
-import com.shlok.ezer.core.model.KeyPoolManager
+import com.shlok.ezer.core.engine.model.KeyPool
 import com.shlok.ezer.core.model.ListFailure
 import com.shlok.ezer.core.model.ModelEndpoint
 import com.shlok.ezer.core.model.ModelError
@@ -68,7 +68,7 @@ fun ModelSetupViewModel.setAccountId(input: String) {
 }
 
 fun ModelSetupViewModel.setApiKey(key: String) {
-    val accepted = ApiKeyText.accept(key)
+    val accepted = KeyText.accept(key)
     edit { it.copy(apiKey = accepted.text, keyNotice = accepted.notice) }
 }
 
@@ -206,16 +206,16 @@ fun ModelSetupViewModel.saveWithoutTest() {
 }
 
 internal fun ModelSetupViewModel.headerKey(raw: String): String? {
-    val accepted = ApiKeyText.accept(raw)
-    if (accepted.notice == ApiKeyText.Notice.IllegalCharacters) return null
+    val accepted = KeyText.accept(raw)
+    if (accepted.notice == KeyText.Notice.IllegalCharacters) return null
     val key = accepted.text.trim()
     if (key.isEmpty()) return ""
-    val parsed = KeyPoolManager.shared.parseKeys(key)
-    return if (parsed.isNotEmpty() && parsed.all { ApiKeyText.isHeaderLegal(it) }) key else null
+    val parsed = KeyPool.shared.parseKeys(key)
+    return if (parsed.isNotEmpty() && parsed.all { KeyText.isHeaderLegal(it) }) key else null
 }
 
 internal fun ModelSetupViewModel.rejectKey() {
-    _state.update { it.copy(form = it.form.copy(keyNotice = ApiKeyText.Notice.IllegalCharacters, test = ListState.Idle)) }
+    _state.update { it.copy(form = it.form.copy(keyNotice = KeyText.Notice.IllegalCharacters, test = ListState.Idle)) }
 }
 
 internal suspend fun ModelSetupViewModel.listSafely(block: suspend () -> ModelListResult): ModelListResult = try {

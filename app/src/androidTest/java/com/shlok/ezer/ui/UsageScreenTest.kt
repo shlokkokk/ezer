@@ -18,9 +18,9 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.shlok.ezer.core.model.usage.UsageCounts
 import com.shlok.ezer.core.model.usage.UsageKey
-import com.shlok.ezer.core.model.usage.UsageLedger
+import com.shlok.ezer.core.engine.model.UsageLedger
 import com.shlok.ezer.core.model.usage.UsagePurpose
-import com.shlok.ezer.core.model.usage.UsageQuery
+import com.shlok.ezer.core.engine.model.UsageQuery
 import com.shlok.ezer.core.model.usage.UsageRange
 import com.shlok.ezer.core.model.usage.UsageReport
 import com.shlok.ezer.core.model.usage.UsageRow

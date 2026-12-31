@@ -2,7 +2,7 @@ package com.shlok.ezer.core.engine.export
 
 import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.core.export.RedactionLevel
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 
 /** Masks secrets, and personal data on request. Always runs on the full text, before anything is cut. */
 object ExportRedactor {

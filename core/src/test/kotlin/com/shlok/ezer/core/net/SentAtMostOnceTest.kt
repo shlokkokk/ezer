@@ -4,14 +4,14 @@ import com.shlok.ezer.core.cap.discord.DiscordApi
 import com.shlok.ezer.core.cap.mcp.HttpMcpEndpoint
 import com.shlok.ezer.core.cap.slack.SlackApi
 import com.shlok.ezer.core.cap.telegram.TelegramApi
-import com.shlok.ezer.core.model.GeminiImageModel
+import com.shlok.ezer.core.engine.model.GeminiImageModel
 import com.shlok.ezer.core.model.ImageCapabilities
 import com.shlok.ezer.core.model.ImageDialect
 import com.shlok.ezer.core.model.ImageModel
 import com.shlok.ezer.core.model.ImageRequest
 import com.shlok.ezer.core.model.ModelError
-import com.shlok.ezer.core.model.OpenAiImagesModel
-import com.shlok.ezer.core.model.VendorImageModel
+import com.shlok.ezer.core.engine.model.OpenAiImagesModel
+import com.shlok.ezer.core.engine.model.VendorImageModel
 import com.shlok.ezer.core.run.SendOutcome
 import com.shlok.ezer.core.run.sendOutcomeOf
 import kotlinx.coroutines.runBlocking

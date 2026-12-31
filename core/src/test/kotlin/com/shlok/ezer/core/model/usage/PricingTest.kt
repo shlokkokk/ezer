@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.model.usage
 
 import com.shlok.ezer.core.model.Usage
-import com.shlok.ezer.core.run.record.ConversationTokens
+import com.shlok.ezer.core.engine.run.record.ConversationTokens
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunMetrics
 import okhttp3.OkHttpClient

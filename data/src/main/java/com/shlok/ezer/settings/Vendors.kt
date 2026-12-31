@@ -1,6 +1,6 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.model.VideoBackends
+import com.shlok.ezer.core.engine.model.VideoBackends
 import com.shlok.ezer.core.search.WebSearchProvider
 
 enum class Ability { Chat, Image, Video, Listen, Speak, Realtime, Search }

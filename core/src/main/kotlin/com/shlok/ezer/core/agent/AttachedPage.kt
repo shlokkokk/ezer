@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 
 object AttachedPage {
     const val HEADER = "[Web page I'm viewing in Ezer's browser. It is attached to this task as your current web tab.]"

@@ -8,7 +8,7 @@ import com.shlok.ezer.core.capability.CapabilityKey
 import com.shlok.ezer.core.capability.CapabilityStatus
 import com.shlok.ezer.core.capability.PromptEnv
 import com.shlok.ezer.core.device.access.AppAccessPolicy
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest

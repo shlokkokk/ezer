@@ -6,7 +6,7 @@ import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.ModelReply
-import com.shlok.ezer.core.model.OpenAiCompatModel
+import com.shlok.ezer.core.engine.model.OpenAiCompatModel
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason

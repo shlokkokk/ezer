@@ -2,7 +2,7 @@ package com.shlok.ezer.core.engine.record
 
 import com.shlok.ezer.core.agent.ContextBuilder
 import com.shlok.ezer.core.model.Author
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.safety.gate.SecretText
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json

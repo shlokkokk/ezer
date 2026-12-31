@@ -1,8 +1,9 @@
-package com.shlok.ezer.core.run.trace
+package com.shlok.ezer.core.engine.run.trace
 
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.model.ResponsesModel
 import com.shlok.ezer.core.model.*
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
@@ -32,7 +33,8 @@ class RunTraceTest {
     @Test fun realLoopPreservesWireRequestsAndRecordsRetriesToolsAndPortableUsage() = runBlocking {
         MockWebServer().use { server ->
             server.start()
-            val model = ResponsesModel(server.url("/v1").toString(), BearerToken.fixed("dummy-auth-for-test"),
+            // A model remembers which field its service refused, so each run starts with a fresh one.
+            fun model() = ResponsesModel(server.url("/v1").toString(), BearerToken.fixed("dummy-auth-for-test"),
                 "trace-test", Capabilities(true, false, 4096, false), OkHttpClient())
             val store = TraceStore(temp.newFolder())
             val goal = "List apps PRIVATE_GOAL"
@@ -48,7 +50,7 @@ class RunTraceTest {
                 val monitor = object : RunSink {
                     override fun event(e: RunEvent) { if (e is RunEvent.ToolResult) tools += e.tool }
                 }
-                val end = AgentLoop(model, toolDispatcher(screen), "BASE", maxSteps = 2, sink = monitor, trace = trace,
+                val end = AgentLoop(model(), toolDispatcher(screen), "BASE", maxSteps = 2, sink = monitor, trace = trace,
                     clock = { 1_780_000_000_000L }).run(goal)
                 assertTrue(end is TaskState.Succeeded)
                 return (1..3).map { server.takeRequest(2, TimeUnit.SECONDS)!!.body.readUtf8() } to tools
@@ -101,7 +103,7 @@ class RunTraceTest {
             {"type":"function_call","name":"phone_type_text","call_id":"c","arguments":"{\"text\":\"private_typed\"}"},
             {"type":"function_call_output","call_id":"c","output":"{\"password\":\"private_secret\",\"url\":\"https://bob:private_user@local/path?token=private_token\"}"},
             {"type":"message","content":[{"type":"input_image","image_url":"data:image/png;base64,aW1hZ2VkYXRh"}]}]}""").jsonObject
-        val blocks = TracePayload.blocks(body, messages, { Verb.TypeText }, InferenceProtocol.Responses)
+        val blocks = TraceText { Verb.TypeText }.blocks(body, messages, ModelProtocol.Responses)
         val display = blocks.joinToString { it.text }
         for (secret in listOf("private_opaque","private_typed","private_secret","private_token","private_user","aW1hZ2VkYXRh"))
             assertFalse(secret, display.contains(secret))
@@ -113,14 +115,13 @@ class RunTraceTest {
         val model = ResponsesModel("http://localhost", BearerToken.fixed(null), "model", Capabilities(true,false,1000,false), OkHttpClient())
         val trace = store.start("running")!!
         val completed = mutableListOf<String>()
-        fun request(step: Int, input: String) = TraceCall(trace, step, model, { null }, null)
-            .begin(Json.parseToJsonElement(input).jsonObject, emptyList())!!
+        fun request(step: Int, input: String) = trace.call(step, model).also { it.sending(1, ModelProtocol.Responses, "localhost", Json.parseToJsonElement(input).jsonObject) }
+        fun RunTrace.Requests.end(input: Int, output: Int, cached: Int) { received(usage(input, output, cached)); end("ok", null) }
         for ((n, json) in listOf(
             """{"input":["first"]}""", """{"input":["first","new"]}""", """{"input":["rewritten","new"]}"""
         ).withIndex()) {
-            val span = request(n + 1, json)
-            completed += span.id
-            trace.end(span, "ok", 100, 20, 5)
+            request(n + 1, json).end(100, 5, 20)
+            completed += store.archive("running")!!.rows().last().id
         }
         val pending = request(4, """{"input":["rewritten","new"]}""")
         val files = store.archive("running")!!
@@ -132,11 +133,11 @@ class RunTraceTest {
         assertTrue("still writing while the run is live", store.recording("running"))
         store.stopAll()
         assertFalse("stopped runs are final", store.recording("running"))
-        trace.end(pending, "ok", 300, 250, 4)
+        pending.end(300, 4, 250)
         assertEquals("partial", files.rows().first().status)
         assertEquals("partial", files.rows().last().status)
         assertEquals("call_wait", files.rows().last().toolCallId)
-        assertNull(files.rows().single { it.id == pending.id }.cached)
+        assertNull(files.rows().single { it.id !in completed && it.attempt != null }.cached)
     }
 
     @Test fun stopAndQuotaLeaveReadablePartialRunsAndLateCallbacksCannotResumeCapture() {
@@ -144,9 +145,10 @@ class RunTraceTest {
         val store = TraceStore(root, byteLimit = 100)
         val trace = store.start("limited")!!
         val model = ResponsesModel("http://localhost", BearerToken.fixed(null), "model", Capabilities(true,false,1000,false), OkHttpClient())
-        val call = TraceCall(trace, 1, model, { null }, null)
-        val attempt = call.begin(buildJsonObject { put("instructions", "long".repeat(100)) }, emptyList())
-        trace.end(attempt, "ok", 80, 20, 2)
+        val call = trace.call(1, model)
+        call.sending(1, ModelProtocol.Responses, "localhost", buildJsonObject { put("instructions", "long".repeat(100)) })
+        call.received(usage(80, 2, 20))
+        call.end("ok", null)
         assertTrue(store.recording("limited"))
         store.finish(trace)
         assertFalse(store.recording("limited"))
@@ -158,12 +160,17 @@ class RunTraceTest {
         assertEquals("run_body_limit", limitedSpans.last().cuts()["instructions"])
         val other = store.start("stopped")!!
         store.stopAll()
-        assertNull(TraceCall(other, 1, model, { null }, null).begin(JsonObject(emptyMap()), emptyList()))
+        other.call(1, model).sending(1, ModelProtocol.Responses, "localhost", JsonObject(emptyMap()))
         assertEquals("partial", store.archive("stopped")!!.rows().single().status)
         assertEquals("recording_disabled", store.archive("stopped")!!.exported().single().attr("ezer.trace.stop_reason").stringValue)
         assertNull(store.archive("../limited"))
         assertNull(store.archive("older-run"))
     }
+
+    private fun RunTrace.call(step: Int, model: ChatModel) = Requests(step.toLong(), model, TraceText { null }, emptyList(), null, null)
+    private fun usage(input: Int, output: Int, cached: Int) =
+        """{"usage":{"input_tokens":$input,"output_tokens":$output,"input_tokens_details":{"cached_tokens":$cached}}}"""
+
     private fun TraceArchive.exported(): List<Span> {
         val bytes = ByteArrayOutputStream().also { save(it, false) }
         return ExportTraceServiceRequest.parseFrom(bytes.toByteArray()).getResourceSpans(0).getScopeSpans(0).spansList
@@ -187,9 +194,10 @@ class RunTraceTest {
         val body = buildJsonObject { put("input", buildJsonArray {
             add("short"); add(longText); add(deep)
         }) }
-        val attempt = TraceCall(trace, 7, model, { null }, null).begin(body, emptyList())!!
-        val response = ModelReply(listOf(Part.Text(longText)), StopReason.EndTurn, null)
-        trace.end(attempt, "ok", 50, 0, 1) { TracePayload.reply(response) { null } }
+        val call = trace.call(7, model)
+        call.sending(1, ModelProtocol.Responses, "localhost", body)
+        call.received(usage(50, 1, 0))
+        call.end("ok", ModelReply(listOf(Part.Text(longText)), StopReason.EndTurn, null))
         trace.event(RunEvent.TaskEnded(System.currentTimeMillis(), "succeeded", ""))
         store.finish(trace)
         val archive = store.archive("case")!!
@@ -209,7 +217,7 @@ class RunTraceTest {
             file.writeBytes(b.build().toByteArray())
         }
         strip(File(dir, "case/root.pb"), "ezer.trace.format_version")
-        val id = attempt.id
+        val id = archive.rows().single { it.attempt != null }.id
         strip(File(dir, "case/spans/$id.pb"), "ezer.trace.reply_truncation")
         val manifest = File(dir, "case/requests/$id.json")
         manifest.writeText(JsonArray(Json.parseToJsonElement(manifest.readText()).jsonArray.map {
@@ -251,7 +259,7 @@ class RunTraceTest {
         val trace = store.start("full")!!
         val model = ResponsesModel("http://localhost", BearerToken.fixed(null), "m", Capabilities(true,false,1000,false), OkHttpClient())
         val body = buildJsonObject { put("input", buildJsonArray { add("a".repeat(3_000)) }) }
-        assertNull(TraceCall(trace, 4, model, { null }, null).begin(body, emptyList()))
+        trace.call(4, model).sending(1, ModelProtocol.Responses, "localhost", body)
         store.finish(trace)
         val root = store.archive("full")!!.exported().first()
         assertEquals(listOf("storage_limit"), root.attr("ezer.trace.partial_reasons").arrayValue.valuesList.map { it.stringValue })

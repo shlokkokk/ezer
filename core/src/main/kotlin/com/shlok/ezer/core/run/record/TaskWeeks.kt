@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.run.record
 
+import com.shlok.ezer.core.engine.run.record.RunMetricsStore
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate

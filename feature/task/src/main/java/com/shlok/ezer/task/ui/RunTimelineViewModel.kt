@@ -3,7 +3,7 @@ package com.shlok.ezer.task.ui
 import com.shlok.ezer.core.safety.guard.GuardCode
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunMetrics
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.record.RunRecordStore
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -283,7 +283,7 @@ class RunTimelineViewModel(
             val code = (parsed?.get("error") as? JsonPrimitive)?.contentOrNull
                 ?: ERROR.find(json)?.groupValues?.get(1)
             val message = (parsed?.get("message") as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
-            val reason = ERROR_LABELS[code] ?: message?.let { com.shlok.ezer.core.run.record.Redactor.text(it).takeWhole(240) }
+            val reason = ERROR_LABELS[code] ?: message?.let { com.shlok.ezer.core.engine.run.record.Redactor.text(it).takeWhole(240) }
                 ?: code?.takeIf { it.isNotBlank() }?.take(100)
             return reason?.let { S.task.resultErrorDetail(reason = it) }
         }

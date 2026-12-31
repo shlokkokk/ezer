@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.remote
 
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.workspace.AtomicFiles
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString

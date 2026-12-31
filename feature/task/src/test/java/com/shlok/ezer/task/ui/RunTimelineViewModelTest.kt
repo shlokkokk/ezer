@@ -5,7 +5,7 @@ import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.safety.guard.GuardVerdict
 import com.shlok.ezer.core.safety.guard.Severity
 import com.shlok.ezer.core.safety.verify.AnswerSource
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.learn.replay.Anchors
 import com.shlok.ezer.core.learn.replay.Selector

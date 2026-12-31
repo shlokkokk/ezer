@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.model.Message
-import com.shlok.ezer.core.model.OutputLimit
+import com.shlok.ezer.core.engine.model.OutputLimit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

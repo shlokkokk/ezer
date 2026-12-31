@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.channels
 
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.engine.run.ChannelMarkup
 import com.shlok.ezer.core.engine.run.ChannelText
 import java.io.IOException

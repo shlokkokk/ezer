@@ -3,8 +3,8 @@ package com.shlok.ezer.settings
 import com.shlok.ezer.core.model.decision.DecisionConfig
 import com.shlok.ezer.core.model.decision.DecisionError
 import com.shlok.ezer.core.model.decision.DecisionProtocol
-import com.shlok.ezer.core.model.decision.GoogleDecisionModel
-import com.shlok.ezer.core.model.decision.SystemOneDecisionModel
+import com.shlok.ezer.core.engine.model.GoogleDecisionModel
+import com.shlok.ezer.core.engine.model.SystemOneDecisionModel
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.Usage
 import com.shlok.ezer.core.model.usage.UsagePurpose

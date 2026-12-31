@@ -1,8 +1,8 @@
 package com.shlok.ezer.record
 
 import android.content.Context
-import com.shlok.ezer.core.run.trace.RunTrace
-import com.shlok.ezer.core.run.trace.TraceStore
+import com.shlok.ezer.core.engine.run.trace.RunTrace
+import com.shlok.ezer.core.engine.run.trace.TraceStore
 import com.shlok.ezer.platform.AppInfo
 import java.io.File
 

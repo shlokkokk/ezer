@@ -8,7 +8,7 @@ import com.shlok.ezer.core.safety.gate.TargetAppRestoreFailed
 import com.shlok.ezer.core.general.RequestConfirmation
 import com.shlok.ezer.core.engine.memory.UserUtterances
 import com.shlok.ezer.core.prompt.Feedback
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.tool.HandBack
 import com.shlok.ezer.core.tool.HandBackOutcome

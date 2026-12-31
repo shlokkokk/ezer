@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shlok.ezer.core.model.bench.BenchScore
 import com.shlok.ezer.core.model.bench.BenchTopic
-import com.shlok.ezer.core.model.bench.ModelBench
+import com.shlok.ezer.core.engine.model.ModelBench
 import com.shlok.ezer.i18n.TokenFormat
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.settings.ModelScores

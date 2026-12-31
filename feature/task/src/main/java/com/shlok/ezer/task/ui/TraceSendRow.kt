@@ -19,7 +19,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.findViewTreeViewModelStoreOwner
 import androidx.lifecycle.viewModelScope
-import com.shlok.ezer.core.run.trace.TraceArchive
+import com.shlok.ezer.core.engine.run.trace.TraceArchive
 import com.shlok.ezer.record.OtlpReceipt
 import com.shlok.ezer.record.OtlpSender
 import com.shlok.ezer.ui.components.ListRow

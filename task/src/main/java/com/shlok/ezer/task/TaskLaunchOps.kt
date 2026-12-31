@@ -11,7 +11,7 @@ import android.widget.Toast
 import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.contracts.TaskMemoryAccess
-import com.shlok.ezer.core.model.ModelSession
+import com.shlok.ezer.core.engine.model.ModelSession
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.RunOutcome
 import com.shlok.ezer.core.agent.TaskState

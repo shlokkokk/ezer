@@ -8,7 +8,7 @@ import com.shlok.ezer.core.engine.frontdesk.DeskPrompt
 import com.shlok.ezer.core.engine.frontdesk.DeskToolSet
 import com.shlok.ezer.core.engine.frontdesk.DeskTools
 import com.shlok.ezer.core.engine.frontdesk.LlmBrain
-import com.shlok.ezer.core.model.ModelSession
+import com.shlok.ezer.core.engine.model.ModelSession
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.settings.ModelChoice

@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.screen.user
 
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.screen.observation.Untrusted
 import com.shlok.ezer.core.prompt.Feedback
 import java.time.Instant

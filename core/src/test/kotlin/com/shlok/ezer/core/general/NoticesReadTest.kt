@@ -12,7 +12,7 @@ import com.shlok.ezer.core.engine.proactive.DigestsView
 import com.shlok.ezer.core.engine.proactive.NoticeEntry
 import com.shlok.ezer.core.engine.proactive.NoticeSource
 import com.shlok.ezer.core.engine.proactive.NoticeView
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunProvenance
@@ -284,8 +284,8 @@ class NoticesReadTest {
                     buildJsonObject { put("role", "tool"); put("tool_call_id", r.callId); put("content", r.content) },
                 )))
             }
-            val shown = com.shlok.ezer.core.run.trace.TracePayload.blocks(body, emptyList(), { name -> if (name == NOTICES_READ) Verb.NoticesRead else null },
-                com.shlok.ezer.core.model.InferenceProtocol.Chat).joinToString { it.text }
+            val shown = com.shlok.ezer.core.engine.run.trace.TraceText { name -> if (name == NOTICES_READ) Verb.NoticesRead else null }
+                .blocks(body, emptyList(), com.shlok.ezer.core.model.ModelProtocol.ChatCompletions).joinToString { it.text }
             assertTrue(shown, NOTICES_READ in shown)
             for (word in listOf(canary, "Parents group", "Ms. Wang", "Alex Chen", "Parcel shipped")) assertFalse(word, shown.contains(word, ignoreCase = true))
         }

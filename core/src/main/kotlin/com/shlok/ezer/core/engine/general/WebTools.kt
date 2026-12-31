@@ -3,8 +3,8 @@ package com.shlok.ezer.core.engine.general
 import com.shlok.ezer.core.engine.tool.Leaves
 import com.shlok.ezer.core.engine.tool.RunningCall
 import com.shlok.ezer.core.engine.tool.ToolArgs
-import com.shlok.ezer.core.model.takeWhole
-import com.shlok.ezer.core.model.wholeEnd
+import com.shlok.ezer.core.engine.model.takeWhole
+import com.shlok.ezer.core.engine.model.wholeEnd
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.observation.Place

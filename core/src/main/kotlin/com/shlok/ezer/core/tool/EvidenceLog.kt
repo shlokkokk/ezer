@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.tool
 
-import com.shlok.ezer.core.model.takeLastWhole
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeLastWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.screen.observation.ObsForm
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation

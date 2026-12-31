@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.memory
 
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 import java.text.Normalizer
 import java.time.DateTimeException
 import java.time.LocalDate

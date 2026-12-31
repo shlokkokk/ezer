@@ -3,6 +3,8 @@ package com.shlok.ezer.core.engine.model
 import com.shlok.ezer.core.agent.ContextBuilder
 import com.shlok.ezer.core.agent.ContextKind
 import com.shlok.ezer.core.agent.Trust
+import com.shlok.ezer.core.engine.frontdesk.DeskBackground
+import com.shlok.ezer.core.engine.frontdesk.LlmBrain
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part
@@ -44,6 +46,12 @@ internal fun compositionOf(model: String, step: Int, window: Int, prompt: String
             part is Part.Thinking -> dialogue += tokens
             part !is Part.Text || message.role == Role.Tool -> toolsAndMedia += tokens
             message.role == Role.System -> instructions += tokens
+            kind == null && part is Part.Text && message.role == Role.User && message.author == Author.Ezer -> DeskShare.of(part.text).let {
+                dialogue += it.dialogue
+                references += it.references
+                toolsAndMedia += it.tools
+                runtime += it.runtime
+            }
             // What the app itself puts between the words of the user says where it comes from.
             else -> when (if (message.role == Role.User && message.author == Author.Ezer) kind?.trust else null) {
                 null, Trust.Record -> dialogue += tokens
@@ -54,4 +62,23 @@ internal fun compositionOf(model: String, step: Int, window: Int, prompt: String
         }
     }
     return RequestComposition(model, step, window, instructions, dialogue, references, toolsAndMedia, runtime)
+}
+
+/** The notes that the front desk writes to its model have no mark of their own. They are known by how they start. */
+private class DeskShare(val dialogue: Int = 0, val references: Int = 0, val tools: Int = 0, val runtime: Int = 0) {
+    companion object {
+        fun of(text: String): DeskShare {
+            val all = TokenEstimate.of(text)
+            return when {
+                text.startsWith(LlmBrain.BACKGROUND_PREFIX) -> {
+                    // The tasks stand first. What the app remembers and the mini apps are there to be looked up.
+                    val known = listOf(DeskBackground.MEMORY_HEADING, DeskBackground.miniAppsHeading()).map(text::indexOf).filter { it >= 0 }.minOrNull()
+                    if (known == null) DeskShare(runtime = all) else DeskShare(runtime = TokenEstimate.of(text.take(known)), references = TokenEstimate.of(text.drop(known)))
+                }
+                text.startsWith(LlmBrain.UPDATE_PREFIX) -> DeskShare(runtime = all)
+                LlmBrain.isLateResultNote(text) -> DeskShare(tools = all)
+                else -> DeskShare(dialogue = all)
+            }
+        }
+    }
 }

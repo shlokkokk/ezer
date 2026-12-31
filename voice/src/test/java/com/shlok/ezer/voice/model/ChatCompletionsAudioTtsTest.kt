@@ -5,7 +5,7 @@ import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.TtsRequest
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderConfig
-import com.shlok.ezer.core.model.Pcm16
+import com.shlok.ezer.core.engine.model.Pcm16
 import com.shlok.ezer.voice.model.adapters.VendorTtsAdapter
 import com.shlok.ezer.voice.vendors.VendorHttp
 import kotlinx.coroutines.runBlocking

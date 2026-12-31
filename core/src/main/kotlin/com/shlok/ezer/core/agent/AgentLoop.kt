@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.tool.fail
-import com.shlok.ezer.core.run.trace.RunTrace
+import com.shlok.ezer.core.engine.run.trace.RunTrace
 import com.shlok.ezer.core.safety.guard.OperationGuards
 import com.shlok.ezer.core.safety.guard.GuardVerdict
 import com.shlok.ezer.core.screen.observation.Place
@@ -36,9 +36,9 @@ import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.ToolSpec
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.engine.proactive.ObservedContext
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.engine.run.RunEventBus

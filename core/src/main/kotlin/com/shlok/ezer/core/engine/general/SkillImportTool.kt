@@ -15,7 +15,7 @@ import com.shlok.ezer.core.engine.skills.SkillFetch
 import com.shlok.ezer.core.engine.skills.SkillImporter
 import com.shlok.ezer.core.engine.skills.SkillOrigin
 import com.shlok.ezer.core.engine.skills.SkillStatus
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.Verb

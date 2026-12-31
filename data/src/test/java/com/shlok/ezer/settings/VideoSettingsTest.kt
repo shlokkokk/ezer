@@ -1,6 +1,6 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.model.OpenAiVideos
+import com.shlok.ezer.core.engine.model.VideoBackends
 import com.shlok.ezer.platform.MemoryPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -11,6 +11,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 class VideoSettingsTest {
+    private val OpenAiVideos = VideoBackends.of("openai-videos")!!
     @get:Rule val tmp = TemporaryFolder()
 
     private val reverse = object : KeyCipher {

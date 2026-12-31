@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.model.LeakedToolMarkup
+import com.shlok.ezer.core.engine.model.WrittenText
 import com.shlok.ezer.core.model.MarkdownCode
 
 internal object LeakedToolCall {
@@ -26,7 +26,7 @@ internal object LeakedToolCall {
 
     /** A complete call of a tool that does not exist. The model has to hear that, and the user must not get the raw call as an answer. */
     fun unknown(answer: String): String? =
-        LeakedToolMarkup.scan(answer).calls.firstOrNull()?.name
+        WrittenText.callsIn(answer).firstOrNull()
             ?: DEFAULT_API_TAG.find(MarkdownCode.without(answer))?.groupValues?.get(1)
 
     /** [draft] up to where a call written as text begins, for what is shown while the model still writes. */

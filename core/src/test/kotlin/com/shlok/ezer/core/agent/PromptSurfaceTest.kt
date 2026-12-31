@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.cap.root.RootPort
 import com.shlok.ezer.core.cap.root.RootRun
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog

@@ -21,9 +21,9 @@ import com.shlok.ezer.core.engine.memory.UserUtterances
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.engine.run.ResourceScope
-import com.shlok.ezer.core.run.trace.RunTrace
-import com.shlok.ezer.core.model.usage.RunUsageTally
-import com.shlok.ezer.core.model.usage.RunCost
+import com.shlok.ezer.core.engine.run.trace.RunTrace
+import com.shlok.ezer.core.engine.model.RunUsageTally
+import com.shlok.ezer.core.engine.model.RunCost
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.screen.user.UserScreenSource

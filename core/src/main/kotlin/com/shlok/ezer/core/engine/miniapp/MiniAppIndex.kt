@@ -3,7 +3,7 @@ package com.shlok.ezer.core.engine.miniapp
 import com.shlok.ezer.core.engine.screen.Untrusted
 import com.shlok.ezer.core.miniapp.AppOrigin
 import com.shlok.ezer.core.miniapp.IndexApp
-import com.shlok.ezer.core.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.prompt.Feedback
 import java.util.concurrent.ConcurrentHashMap
 

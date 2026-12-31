@@ -64,7 +64,7 @@ internal fun ProviderRow(p: Provider, line: String, first: Boolean, warning: Str
             BrandTile(com.shlok.ezer.settings.Vendors.of(p)?.id ?: LOCAL_LOGO.takeIf { com.shlok.ezer.settings.ProviderPresets.forBaseUrl(p.baseUrl)?.label == "Ollama" }, shownName)
             Column(Modifier.weight(1f)) {
                 Text(shownName, style = EzerType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                val poolCount = com.shlok.ezer.core.model.KeyPoolManager.shared.keyCount(p.id)
+                val poolCount = com.shlok.ezer.core.engine.model.KeyPool.shared.keyCount(p.id)
                 Text(KeyPoolCopy.providerLine(line, poolCount), Modifier.padding(top = 2.dp), style = EzerType.Caption, color = if (poolCount > 1) c.ok else c.ink3)
                 warning?.let { Text(it, Modifier.padding(top = 2.dp).testTag("provider-warning-${p.name}"), style = EzerType.Caption, color = c.warn) }
             }

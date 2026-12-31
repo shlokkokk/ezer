@@ -2,7 +2,7 @@ package com.shlok.ezer.core.translate
 
 import com.shlok.ezer.core.RepoSources
 import com.shlok.ezer.core.model.Capabilities
-import com.shlok.ezer.core.model.OpenAiCompatModel
+import com.shlok.ezer.core.engine.model.OpenAiCompatModel
 import java.io.File
 import java.util.concurrent.TimeUnit
 import kotlin.system.exitProcess

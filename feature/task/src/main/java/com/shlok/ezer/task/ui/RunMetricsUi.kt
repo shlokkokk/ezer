@@ -26,7 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.core.run.record.RunMetrics
-import com.shlok.ezer.core.run.record.RunMetricsStore
+import com.shlok.ezer.core.engine.run.record.RunMetricsStore
 import com.shlok.ezer.core.run.record.RunStats
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize

@@ -4,7 +4,7 @@ import com.shlok.ezer.core.model.GroupMember
 import com.shlok.ezer.core.model.GroupLimits
 import com.shlok.ezer.core.model.GroupStrategy
 import com.shlok.ezer.core.model.ModelGroup
-import com.shlok.ezer.core.model.KeyPoolManager
+import com.shlok.ezer.core.engine.model.KeyPool
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ListedModel
 import com.shlok.ezer.core.model.ModelEndpoint
@@ -61,7 +61,7 @@ internal fun ProviderStore.load() = com.shlok.ezer.diag.traceSection("Ezer:Provi
     if (keyFile.isFile) runCatching {
         keys = json.parseToJsonElement(keyFile.readText()).jsonObject.mapValues { it.value.jsonPrimitive.content }
         keys.forEach { (pid, _) ->
-            providerKey(pid)?.let { rawKey -> KeyPoolManager.shared.register(pid, rawKey) }
+            providerKey(pid)?.let { rawKey -> KeyPool.shared.register(pid, rawKey) }
         }
     }
     migrate(dropKeys = complete)

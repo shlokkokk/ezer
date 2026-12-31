@@ -3,7 +3,7 @@ package com.shlok.ezer.core.engine.record
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
-import com.shlok.ezer.core.model.ModelProgress
+import com.shlok.ezer.core.engine.model.RequestWatch
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.StreamingChatModel
 import com.shlok.ezer.core.model.ToolSpec
@@ -129,7 +129,7 @@ class RunReplay(
                     Recording.PIECE -> {
                         reached(answer.index)
                         text = line.str("text") ?: (text + line.str("add").orEmpty())
-                        currentCoroutineContext()[ModelProgress]?.tick()
+                        currentCoroutineContext()[RequestWatch]?.moved()
                         onText(text)
                     }
                     Recording.REPLY -> { reached(answer.index); return MessageJson.reply(line) }

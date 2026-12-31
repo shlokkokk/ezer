@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.prompt
 
-import com.shlok.ezer.core.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.TokenEstimate
 import java.text.Normalizer
 import java.util.Locale
 

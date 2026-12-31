@@ -35,7 +35,7 @@ import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.core.run.ChildAgentRunner
-import com.shlok.ezer.core.model.ModelSession
+import com.shlok.ezer.core.engine.model.ModelSession
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.engine.run.ResourceScope
@@ -44,8 +44,8 @@ import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.engine.run.ManualControl
 import com.shlok.ezer.core.engine.run.RunInbox
 import com.shlok.ezer.core.run.RunProvenance
-import com.shlok.ezer.core.model.usage.PriceBook
-import com.shlok.ezer.core.model.usage.RunUsageTally
+import com.shlok.ezer.core.engine.model.PriceBook
+import com.shlok.ezer.core.engine.model.RunUsageTally
 import com.shlok.ezer.contracts.TaskMemoryAccess
 import com.shlok.ezer.record.RunHandle
 import com.shlok.ezer.knowledge.FileRouteStore

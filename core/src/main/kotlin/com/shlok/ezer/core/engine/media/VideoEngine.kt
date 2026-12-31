@@ -9,7 +9,7 @@ import com.shlok.ezer.core.capability.PromptEnv
 import com.shlok.ezer.core.media.VideoGenerationPort
 import com.shlok.ezer.core.media.VideoGenerationRequest
 import com.shlok.ezer.core.media.VideoPort
-import com.shlok.ezer.core.model.BackupStopped
+import com.shlok.ezer.core.engine.model.BackupStopped
 import com.shlok.ezer.core.model.VideoJobStage
 import com.shlok.ezer.core.model.VideoModelError
 import com.shlok.ezer.core.prompt.Prompts

@@ -2,7 +2,7 @@ package com.shlok.ezer.settings
 
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ListedModel
-import com.shlok.ezer.core.model.ModelFacts
+import com.shlok.ezer.core.engine.model.ModelFacts
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 data class ModelOption(

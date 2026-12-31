@@ -17,7 +17,7 @@ object Redactor {
     /** Keys of services and login tokens. */
     val KEYS: List<Regex> = listOf(SecretKeys.SERVICE, SecretKeys.BEARER)
 
-    fun text(s: String): String = SecretKeys.BEARER.replace(SecretKeys.SERVICE.replace(s, MASK), "Bearer $MASK")
+    fun text(s: String): String = SecretKeys.BEARER.replace(SecretKeys.SERVICE.replace(s, MASK), "$1 $MASK")
 
     /** For what was read from a screen or a page: login codes too. */
     fun evidence(s: String): String = SpokenCodes.hide(text(s), MASK)

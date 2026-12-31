@@ -8,7 +8,7 @@ import com.shlok.ezer.contracts.MainModelRef
 import com.shlok.ezer.contracts.SharedAttachment
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.model.ChatModel
-import com.shlok.ezer.core.model.usage.ConversationMeter
+import com.shlok.ezer.core.engine.model.ConversationMeter
 import com.shlok.ezer.core.screen.user.UserScreenSource
 import com.shlok.ezer.core.workspace.GatedFile
 import com.shlok.ezer.settings.ModelChoice

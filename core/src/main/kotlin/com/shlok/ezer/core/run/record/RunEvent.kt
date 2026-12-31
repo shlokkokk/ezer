@@ -1,8 +1,9 @@
 package com.shlok.ezer.core.run.record
 
+import com.shlok.ezer.core.engine.run.record.FormerEvents
 import com.shlok.ezer.core.learn.replay.Anchors
 import com.shlok.ezer.core.learn.replay.Selector
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.model.usage.TaskCost
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -273,7 +274,7 @@ sealed interface RunEvent {
         fun encode(e: RunEvent): String = json.encodeToString(serializer(), e)
 
         
-        fun decode(line: String): RunEvent = json.decodeFromJsonElement(serializer(), LegacyEvents.upgrade(json.parseToJsonElement(line)))
+        fun decode(line: String): RunEvent = json.decodeFromJsonElement(serializer(), FormerEvents.upgrade(json.parseToJsonElement(line)))
 
         
         fun placeLabel(p: Place?): String? = p?.let { if (it.kind == com.shlok.ezer.core.screen.observation.PlaceKind.Site) "Site ${it.name}" else it.name }

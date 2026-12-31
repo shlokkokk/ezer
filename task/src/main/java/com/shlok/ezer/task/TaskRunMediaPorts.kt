@@ -10,7 +10,7 @@ import com.shlok.ezer.settings.videoModelWithBackups
 /** Image, video, speech and transcription ports of one run. Each is built when a tool first asks for it. */
 internal class TaskRunMediaPorts(private val run: TaskRun) {
     /** Tells the screen when a job of this task moved on to a backup model. */
-    val switches = com.shlok.ezer.core.model.ModelSwitches { now ->
+    val switches = com.shlok.ezer.core.engine.model.ModelSwitches { now ->
         run.runState._switches.value = now
         now.lastOrNull()?.let { run.statusNote(S.taskEngine.modelSwitched(failed = it.failed, next = it.next)) }
     }

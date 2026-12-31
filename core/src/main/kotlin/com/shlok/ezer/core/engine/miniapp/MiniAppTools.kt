@@ -7,8 +7,8 @@ import com.shlok.ezer.core.miniapp.IndexApp
 import com.shlok.ezer.core.miniapp.MiniAppJson
 import com.shlok.ezer.core.miniapp.SaveOutcome
 import com.shlok.ezer.core.miniapp.SaveRequest
-import com.shlok.ezer.core.model.TokenEstimate
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.screen.observation.Untrusted

@@ -25,7 +25,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.core.engine.net.LocalHosts
-import com.shlok.ezer.core.model.ApiKeyText
+import com.shlok.ezer.core.engine.model.KeyText
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.OpenAiServiceTier
 import com.shlok.ezer.settings.BaseUrlUpdate
@@ -286,9 +286,9 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
     using?.let { model -> UseAsSheet(ui, p, model, actions, onDismiss = { using = null }) }
     if (changingKey) {
         var key by remember { mutableStateOf("") }
-        var notice by remember { mutableStateOf(ApiKeyText.Notice.None) }
-        val blocked = notice == ApiKeyText.Notice.IllegalCharacters
-        val parsedKeys = remember(key) { com.shlok.ezer.core.model.KeyPoolManager.shared.parseKeys(key) }
+        var notice by remember { mutableStateOf(KeyText.Notice.None) }
+        val blocked = notice == KeyText.Notice.IllegalCharacters
+        val parsedKeys = remember(key) { com.shlok.ezer.core.engine.model.KeyPool.shared.parseKeys(key) }
         EzerDialog(
             onDismissRequest = { changingKey = false },
             title = { Text(ModelsCopy.CHANGE_KEY) },
@@ -305,7 +305,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                                 BasicTextField(
                                     key,
                                     { raw ->
-                                        val accepted = ApiKeyText.accept(raw)
+                                        val accepted = KeyText.accept(raw)
                                         key = accepted.text
                                         notice = accepted.notice
                                     },
@@ -318,7 +318,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                                 FieldClearButton(
                                     S.settings.modelKeyClear,
                                     {
-                                        val cleared = ApiKeyText.accept("")
+                                        val cleared = KeyText.accept("")
                                         key = cleared.text
                                         notice = cleared.notice
                                     },
@@ -342,8 +342,8 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
             confirmButton = {
                 TextButton(
                     onClick = {
-                        val parsed = com.shlok.ezer.core.model.KeyPoolManager.shared.parseKeys(key.trim())
-                        if (blocked || parsed.isEmpty() || !parsed.all { ApiKeyText.isHeaderLegal(it) }) return@TextButton
+                        val parsed = com.shlok.ezer.core.engine.model.KeyPool.shared.parseKeys(key.trim())
+                        if (blocked || parsed.isEmpty() || !parsed.all { KeyText.isHeaderLegal(it) }) return@TextButton
                         changingKey = false
                         actions.changeKey(key)
                     },
@@ -356,9 +356,9 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
     if (addingKey) {
         var newKeyText by remember { mutableStateOf("") }
         var showAddKey by remember { mutableStateOf(false) }
-        var notice by remember { mutableStateOf(ApiKeyText.Notice.None) }
-        val blocked = notice == ApiKeyText.Notice.IllegalCharacters
-        val parsedAdding = remember(newKeyText) { com.shlok.ezer.core.model.KeyPoolManager.shared.parseKeys(newKeyText) }
+        var notice by remember { mutableStateOf(KeyText.Notice.None) }
+        val blocked = notice == KeyText.Notice.IllegalCharacters
+        val parsedAdding = remember(newKeyText) { com.shlok.ezer.core.engine.model.KeyPool.shared.parseKeys(newKeyText) }
         EzerDialog(
             onDismissRequest = { addingKey = false },
             title = {
@@ -391,7 +391,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                             BasicTextField(
                                 newKeyText,
                                 { raw ->
-                                    val accepted = ApiKeyText.accept(raw)
+                                    val accepted = KeyText.accept(raw)
                                     newKeyText = accepted.text
                                     notice = accepted.notice
                                 },
@@ -426,8 +426,8 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
             confirmButton = {
                 TextButton(
                     onClick = {
-                        val parsed = com.shlok.ezer.core.model.KeyPoolManager.shared.parseKeys(newKeyText.trim())
-                        if (blocked || parsed.isEmpty() || !parsed.all { ApiKeyText.isHeaderLegal(it) }) return@TextButton
+                        val parsed = com.shlok.ezer.core.engine.model.KeyPool.shared.parseKeys(newKeyText.trim())
+                        if (blocked || parsed.isEmpty() || !parsed.all { KeyText.isHeaderLegal(it) }) return@TextButton
                         addingKey = false
                         actions.addKey(newKeyText.trim())
                     },

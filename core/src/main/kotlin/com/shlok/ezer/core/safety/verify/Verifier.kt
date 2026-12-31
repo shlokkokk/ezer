@@ -5,8 +5,8 @@ import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
-import com.shlok.ezer.core.model.ModelJson
-import com.shlok.ezer.core.model.ModelJson.field
+import com.shlok.ezer.core.engine.model.ModelJson
+import com.shlok.ezer.core.engine.model.ModelJson.field
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.prompt.Prompts

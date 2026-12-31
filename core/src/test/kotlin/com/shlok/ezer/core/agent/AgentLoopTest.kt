@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.safety.guard.DIAGNOSTIC_VERBS
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Capabilities
@@ -21,7 +21,7 @@ import com.shlok.ezer.core.engine.run.RunInbox
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.model.usage.UsagePurpose
 import com.shlok.ezer.core.model.usage.UsageSource
-import com.shlok.ezer.core.model.usage.metered
+import com.shlok.ezer.core.engine.model.metered
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot

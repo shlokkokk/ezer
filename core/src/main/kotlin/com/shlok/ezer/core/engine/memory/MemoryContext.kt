@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.memory
 
-import com.shlok.ezer.core.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.TokenEstimate
 
 data class MemoryBlock(val message: String?, val usedIds: List<String>)
 

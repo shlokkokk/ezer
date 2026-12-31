@@ -1,7 +1,7 @@
 package com.shlok.ezer.calls
 import com.shlok.ezer.voice.*
 
-import com.shlok.ezer.core.model.Pcm16
+import com.shlok.ezer.core.engine.model.Pcm16
 import java.util.Base64
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.*

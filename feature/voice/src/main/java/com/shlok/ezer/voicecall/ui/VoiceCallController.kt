@@ -446,7 +446,7 @@ class VoiceCallDeps(
     
     val frames: (String) -> StateFlow<Bitmap?>? = { null },
     
-    val meter: (String) -> com.shlok.ezer.core.model.usage.ConversationMeter? = { null },
+    val meter: (String) -> com.shlok.ezer.core.engine.model.ConversationMeter? = { null },
 )
 
 @Composable

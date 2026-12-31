@@ -1,8 +1,8 @@
 package com.shlok.ezer.settings.ui.models
 
 import com.shlok.ezer.ui.components.rememberLeave
-import com.shlok.ezer.core.model.chatgpt.ChatGptAuth
-import com.shlok.ezer.core.model.oauth.OpenRouterAuth
+import com.shlok.ezer.core.engine.model.ChatGptAuth
+import com.shlok.ezer.core.engine.model.OpenRouterAuth
 import com.shlok.ezer.voice.SystemSpeech
 import com.shlok.ezer.settings.ChatGptSignIns
 import androidx.activity.compose.BackHandler

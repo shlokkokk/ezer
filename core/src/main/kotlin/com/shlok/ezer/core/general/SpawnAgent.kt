@@ -8,7 +8,7 @@ import com.shlok.ezer.core.screen.observation.Trust
 import com.shlok.ezer.core.screen.observation.Untrusted
 import com.shlok.ezer.core.miniapp.MINIAPP
 import com.shlok.ezer.core.prompt.Prompts
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.run.Attendance
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunOrigin

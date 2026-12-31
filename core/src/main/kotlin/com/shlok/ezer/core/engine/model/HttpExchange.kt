@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.engine.model
 
+import kotlinx.coroutines.CancellationException
 import com.shlok.ezer.core.engine.net.NetProxy
 import com.shlok.ezer.core.engine.net.awaitBody
 import com.shlok.ezer.core.engine.net.jsonObjectOrNull
@@ -23,6 +24,8 @@ internal suspend fun <T> OkHttpClient.exchange(request: Request, timeoutSec: Int
     return try {
         call.awaitBody(timeoutSec) { response -> runCatching { try { read(response) } catch (e: IOException) { throw lost(e) } } }
     } catch (e: IOException) {
+        // OkHttp wraps what an interceptor throws. A stop has to stay a stop.
+        generateSequence<Throwable>(e) { it.cause }.take(3).flatMap { it.suppressed.asSequence() }.filterIsInstance<CancellationException>().firstOrNull()?.let { throw it }
         throw lost(e)
     }.getOrThrow()
 }

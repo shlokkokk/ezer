@@ -1,6 +1,6 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.model.VideoBackends
+import com.shlok.ezer.core.engine.model.VideoBackends
 import com.shlok.ezer.voice.model.VoiceVendors
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

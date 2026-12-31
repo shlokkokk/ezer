@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.device
 
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.selfcheck.CheckResult
 import com.shlok.ezer.core.selfcheck.CheckStatus
 import com.shlok.ezer.core.selfcheck.DeviceFacts

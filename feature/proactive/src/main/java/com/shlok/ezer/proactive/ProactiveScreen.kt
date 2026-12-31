@@ -29,7 +29,7 @@ import com.shlok.ezer.core.engine.proactive.NoticeFilter
 import com.shlok.ezer.core.engine.proactive.TriageConsent
 import com.shlok.ezer.core.engine.proactive.TriageGate
 import com.shlok.ezer.core.engine.proactive.TriageTarget
-import com.shlok.ezer.core.model.usage.ProactiveBudget
+import com.shlok.ezer.core.engine.model.ProactiveBudget
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
