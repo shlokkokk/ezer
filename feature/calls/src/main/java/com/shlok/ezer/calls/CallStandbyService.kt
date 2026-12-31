@@ -150,7 +150,7 @@ class CallStandbyService : Service() {
         internal const val NOTIFICATION_ID = 90_118
         private const val STANDBY_SETTINGS_REQUEST_CODE = 90_120
 
-        /** Opens the phone page; when standby is blocked, the existing standby checklist (FlashPhone v1.1.15). */
+        /** Opens the phone page; when standby is blocked, the existing standby checklist. */
         internal fun notificationContentIntent(context: Context, opensStandbySettings: Boolean): PendingIntent {
             val intent = AppLaunch.mainPage(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .putExtra(if (opensStandbySettings) AppIntentExtras.EXTRA_OPEN_CALL_STANDBY else AppIntentExtras.EXTRA_OPEN_CALLS, true)

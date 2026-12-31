@@ -13,7 +13,7 @@ import android.os.PowerManager
 
 /**
  * Periodic backup for incoming standby when Android drops the sticky foreground-service restart
- * (ported from FlashPhone v1.1.14). It only re-requests the standby the owner already granted, under
+ * by itself. It only re-requests the standby the owner already granted, under
  * the same rule as the visible-resume path; it never asks for a permission and never replays
  * outgoing work. Turning standby, auto-answer or calls off, or a full exit, cancels it; a force stop
  * cancels it at the system level. The 15-minute interval is a request; Android may defer it.

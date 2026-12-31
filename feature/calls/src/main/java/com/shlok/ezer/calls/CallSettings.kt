@@ -164,6 +164,10 @@ class CallSettings(
         internal fun hasStoredStandbyAuthorization(prefs: SharedPreferences): Boolean =
             prefs.getBoolean(BACKGROUND_AUTHORIZED, false)
 
+        /** AI calls are turned on, read without building the call runtime. */
+        fun turnedOn(context: Context): Boolean =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("enabled", false)
+
         fun create(context: Context): CallSettings =
             CallSettings(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE))
     }

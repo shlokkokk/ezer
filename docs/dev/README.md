@@ -23,6 +23,7 @@ For people who want to read or change the code, or add knowledge. For building a
 
 | Doc | What it covers |
 | --- | --- |
+| [release.md](release.md) | Version numbers, the signing key, making a release on GitHub or on a computer, and what the app does with it |
 | [phone-data.md](phone-data.md) | Reading and writing phone data directly: SMS, calls, contacts, calendar, health, settings, toggles, app management, notifications, system audio |
 | [main-screen.md](main-screen.md) | Taking over an app on the user's screen and handing it back when done |
 | [app-access.md](app-access.md) | App access rules, user-initiated sharing and the limits of the standard phone tools |

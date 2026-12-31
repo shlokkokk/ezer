@@ -1,16 +1,16 @@
 # Disclaimer, data and privacy
 
-## Beta notes
+## What to know first
 
-- This is an early public beta. Features and UI are still changing quickly, and upgrades may include breaking changes.
-- So far it has mainly been tested on one Android 14 phone. Other Android versions and other phones may hit problems we have not seen yet; [reports are welcome](../.github/CONTRIBUTING.md#reporting-issues).
+- Save a backup in Settings before a big update. An update keeps your data, but a backup also helps when a phone is lost.
+- So far it has been tried by hand mainly on one phone with Android 17, and by automated tests for older versions. Other phones may hit problems we have not seen yet; [reports are welcome](../.github/CONTRIBUTING.md#reporting-issues).
 - Ezer operates third-party apps and websites on your behalf. Please read the disclaimer below first.
 
 ## Disclaimer
 
 - Operating third-party apps and websites through automation may violate their terms of service and carries a risk of restricted features or account bans. Use your own judgment, at your own risk.
 - You are responsible for actions you approve. For anything important, check the results (for which steps Ezer asks you about first, see [What Ezer asks first](modes.md)).
-- This is beta software, provided "as is", without warranty of any kind (see [LICENSE](../LICENSE)).
+- The software is provided "as is", without warranty of any kind (see [LICENSE](../LICENSE)).
 
 ## Data and privacy
 

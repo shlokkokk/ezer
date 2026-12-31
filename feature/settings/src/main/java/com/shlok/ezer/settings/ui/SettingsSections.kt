@@ -87,6 +87,8 @@ internal fun VoiceCallsSettings(
     values: VoiceChoices = rememberVoiceChoices(),
     scrollState: ScrollState = rememberScrollState(),
     handsFree: (@Composable () -> Unit)? = null,
+    callsOn: Boolean? = null,
+    callStepsLeft: Int = 0,
 ) = PageScaffold(S.settings.sectionVoice, onBack, scrollState = scrollState) {
     fun model(route: SettingsModelRoute): () -> Unit = { onOpen(SettingsRoute.ModelRoute(route)) }
     if (handsFree != null) {
@@ -95,18 +97,28 @@ internal fun VoiceCallsSettings(
         GroupLabel(S.settings.voiceTalking)
     }
     GroupCard {
-        ListRow(EzerIcons.Mic, S.voiceEngine.hubStt, first = true, onClick = model(SettingsModelRoute.Speech)) { RowValue(values.input); RowChevron() }
-        ListRow(EzerIcons.Sound, S.voiceEngine.hubTts, onClick = model(SettingsModelRoute.Voice)) { RowValue(values.aloud); RowChevron() }
+        ListRow(EzerIcons.Mic, S.voiceEngine.hubStt, first = true, onClick = model(SettingsModelRoute.Speech)) { ChosenValue(values.input); RowChevron() }
+        ListRow(EzerIcons.Sound, S.voiceEngine.hubTts, onClick = model(SettingsModelRoute.Voice)) { ChosenValue(values.aloud); RowChevron() }
     }
     GroupCard {
-        ListRow(EzerIcons.Wave, S.voiceEngine.hubCallMode, first = true, onClick = model(SettingsModelRoute.CallMode)) { RowValue(values.calls); RowChevron() }
-        ListRow(EzerIcons.Handset, S.settings.phoneCalls, onClick = { onOpen(SettingsRoute.Calls) }) { RowChevron() }
+        ListRow(EzerIcons.Wave, S.voiceEngine.hubCallMode, first = true, onClick = model(SettingsModelRoute.CallMode)) { ChosenValue(values.calls); RowChevron() }
+        ListRow(EzerIcons.Handset, S.settings.phoneCalls, onClick = { onOpen(if (callStepsLeft > 0) SettingsRoute.CallsAt("Checklist") else SettingsRoute.Calls) }, modifier = Modifier.testTag("phone-calls-row")) {
+            when {
+                callStepsLeft > 0 -> RowValue(S.settings.callsStepsLeft(count = callStepsLeft), ValueTone.Warn)
+                callsOn != null -> RowValue(if (callsOn) S.design.stateOn else S.design.stateOff)
+            }
+            RowChevron()
+        }
     }
     GroupCard {
         ListRow(EzerIcons.Cloud, S.voiceEngine.hubServices, first = true, onClick = model(SettingsModelRoute.VoiceServices)) { RowChevron() }
         ListRow(EzerIcons.Download, S.voiceEngine.packsTitle, onClick = model(SettingsModelRoute.VoicePacks)) { RowChevron() }
     }
 }
+
+/** Orange when it is on but nothing is chosen for it, so it cannot work. */
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.ChosenValue(value: String) = RowValue(value, if (value == S.voiceEngine.hubNone) ValueTone.Warn else ValueTone.Plain)
 
 /** Everything that talks to Ezer from outside, or that Ezer talks to. */
 @Composable

@@ -27,15 +27,30 @@ class AutomaticUpdates(context: Context, private val updater: ApkUpdater) {
     private val _ready = MutableStateFlow<ReleaseInfo?>(null)
     val ready = _ready.asStateFlow()
     private var dismissedUrl: String? = null
+    private val question = DataQuestion(prefs)
+    private val _onData = MutableStateFlow<ReleaseInfo?>(null)
+
+    /** An update that waits for free Wi-Fi while the phone is on mobile data: the owner may take it now. */
+    val onData = _onData.asStateFlow()
 
     fun setEnabled(enabled: Boolean) {
         prefs.edit().putBoolean("enabled", enabled).apply()
         _enabled.value = enabled
-        if (!enabled) _ready.value = null
+        if (!enabled) {
+            _ready.value = null
+            _onData.value = null
+        }
+    }
+
+    /** The question is answered or has gone by. [no]: not for this version any more. Wi-Fi still brings the update. */
+    fun dataAnswered(release: ReleaseInfo, no: Boolean) {
+        question.asked(release)
+        if (no) question.saidNo(release)
+        _onData.value = null
     }
 
     
-    fun willFetch(release: ReleaseInfo): Boolean = enabled.value && release.apkUrl != dismissedUrl
+    fun willFetch(release: ReleaseInfo): Boolean = enabled.value && release.apkUrl != dismissedUrl && updater.refusal(release) == null
 
     fun dismiss(release: ReleaseInfo) {
         dismissedUrl = release.apkUrl
@@ -47,6 +62,7 @@ class AutomaticUpdates(context: Context, private val updater: ApkUpdater) {
             state.update?.takeIf { on && it.apkUrl != null } to wifi
         }.distinctUntilChanged().collectLatest { (release, wifi) ->
             if (_ready.value?.apkUrl != release?.apkUrl) _ready.value = null
+            _onData.value = null
             if (release == null || release.apkUrl == dismissedUrl) return@collectLatest
             try {
                 if (wifi != null) {
@@ -59,7 +75,10 @@ class AutomaticUpdates(context: Context, private val updater: ApkUpdater) {
                             break
                         }
                         DownloadPhase.Downloading, DownloadPhase.Paused -> delay(1000)
-                        DownloadPhase.Idle, DownloadPhase.Failed -> break
+                        DownloadPhase.Idle, DownloadPhase.Failed -> {
+                            if (wifi == null && network() != UpdateNetwork.Free && willFetch(release) && question.mayAsk(release)) _onData.value = release
+                            break
+                        }
                     }
                 }
             } catch (e: CancellationException) {
@@ -70,13 +89,35 @@ class AutomaticUpdates(context: Context, private val updater: ApkUpdater) {
         }
     }
 
+    fun network(): UpdateNetwork {
+        val active = connectivity.activeNetwork ?: return UpdateNetwork.Free
+        if (!connectivity.isActiveNetworkMetered) return UpdateNetwork.Free
+        val mobile = connectivity.getNetworkCapabilities(active)?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true
+        return if (mobile) UpdateNetwork.MobileData else UpdateNetwork.Limited
+    }
+
+    fun networks() = callbackFlow {
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
+                trySend(network())
+            }
+
+            override fun onLost(network: Network) {
+                trySend(network())
+            }
+        }
+        connectivity.registerDefaultNetworkCallback(callback)
+        trySend(network())
+        awaitClose { connectivity.unregisterNetworkCallback(callback) }
+    }.distinctUntilChanged()
+
     private fun wifiNetworks() = callbackFlow<Network?> {
         fun activeWifi(): Network? = connectivity.activeNetwork?.takeIf {
-            connectivity.getNetworkCapabilities(it)?.isPhysicalWifi() == true
+            connectivity.getNetworkCapabilities(it)?.isFreeWifi() == true
         }
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-                trySend(network.takeIf { capabilities.isPhysicalWifi() })
+                trySend(network.takeIf { capabilities.isFreeWifi() })
             }
 
             override fun onLost(network: Network) {
@@ -88,8 +129,9 @@ class AutomaticUpdates(context: Context, private val updater: ApkUpdater) {
         awaitClose { connectivity.unregisterNetworkCallback(callback) }
     }.distinctUntilChanged()
 
-    private fun NetworkCapabilities.isPhysicalWifi(): Boolean =
-        hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+    private fun NetworkCapabilities.isFreeWifi(): Boolean =
+        hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN) &&
+            hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) // A hotspot is somebody's mobile data.
 
     interface Owner {
         val automaticUpdates: AutomaticUpdates

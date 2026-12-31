@@ -217,7 +217,7 @@ private fun CallSettingsWorkspace(
 
     val canConfigure = idle && pendingLockedDial == null && !busy && !controlBusy && !settingsBusy
     val voiceSummary = callVoiceSummary(runtime)
-    val missing = callSetupMissing(config, state, device.readiness, runtime.activeVoiceProfile().credentialsConfigured)
+    val missing = callSetupMissing(config, state, device.readiness, runtime.voiceReady())
     val pages = callPages(settingsOpen, checklistOpen, audioOpen)
     NavSlide(pages, depth = { it.size }, states = rememberPageStates(), pageKey = { it.lastOrNull()?.name.orEmpty() }) { shown ->
     when (shown.lastOrNull()) {

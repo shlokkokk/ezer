@@ -14,6 +14,13 @@ class ApkIntegrityTest {
         ApkIntegrity.requireOfficialUrl("https://github.com/shlokkokk/Ezer/releases/download/v0.2.0/Ezer.apk")
     }
 
+    /** GitHub answers with the name the repository was created with, whatever case it was asked in. */
+    @Test fun theCaseOfTheRepositoryNameDoesNotMatter() {
+        for (name in listOf("ezer", "Ezer", "EZER")) ApkIntegrity.requireOfficialUrl("https://github.com/shlokkokk/$name/releases/download/v1.0.0/Ezer-v1.0.0-arm64.apk")
+        rejects { ApkIntegrity.requireOfficialUrl("https://github.com/shlokkokk/ezer2/releases/download/v1.0.0/Ezer.apk") }
+        rejects { ApkIntegrity.requireOfficialUrl("https://github.com/other/ezer/releases/download/v1.0.0/Ezer.apk") }
+    }
+
     @Test fun rejectsUntrustedDownloads() {
         for (url in listOf(
             "http://github.com/shlokkokk/Ezer/releases/download/v0.2.0/Ezer.apk",

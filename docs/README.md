@@ -18,7 +18,7 @@ All of Ezer's documentation lives here. If you're new, reading the "Getting star
 | [FAQ](faq.md) | Questions about installing, phone control, models, computers, language and privacy |
 | [For AI assistants: writing a persona](persona-writing.md) | Persona-writing rules for an AI assistant: what a persona can change, picking options, writing instructions, how to deliver |
 | [Privacy](privacy.md) | What leaves the phone, to whom and when, what is kept, and how to delete it |
-| [Disclaimer, data and privacy](disclaimer.md) | Beta notes, risks of use, where your data is stored and where it goes |
+| [Disclaimer, data and privacy](disclaimer.md) | What to know first, risks of use, where your data is stored and where it goes |
 | [Granted phone folders](granted-folders.md) | Granting phone folders so Ezer can find, import, read and write files in them |
 | [Backup & data](backup-export-import.md) | Exporting everything to a ZIP and importing it on a new install: what is and isn't included, size and version limits |
 
