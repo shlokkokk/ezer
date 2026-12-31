@@ -44,7 +44,7 @@ import com.shlok.ezer.about.StarPromptState
 import com.shlok.ezer.about.ui.AboutScreen
 import com.shlok.ezer.about.ui.LicensesScreen
 import com.shlok.ezer.about.ui.StarPromptDialog
-import com.shlok.ezer.about.ui.UpdateReadyCapsule
+import com.shlok.ezer.about.ui.UpdateCapsule
 import com.shlok.ezer.about.ui.UpdateSheet
 import com.shlok.ezer.backup.BackupRestoreGate
 import com.shlok.ezer.backup.ui.BackupRestoredDialog
@@ -216,7 +216,6 @@ internal fun EzerRoot(
     val voiceCall = rememberVoiceCallController(voiceCallDeps)
     val updateState by app.updates.state.collectAsStateWithLifecycle()
     val autoUpdate by app.automaticUpdates.enabled.collectAsStateWithLifecycle()
-    val readyUpdate by app.automaticUpdates.ready.collectAsStateWithLifecycle()
     LaunchedEffect(requestedConversation) {
         if (requestedConversation != null) {
             app.chat.openRequestedOrTell(context, requestedConversation)
@@ -401,7 +400,6 @@ internal fun EzerRoot(
                 onStopOrDispose { app.chat.pageShown(false) }
             }
             Box(Modifier.fillMaxSize()) {
-                    val readyRelease = readyUpdate?.takeIf { autoUpdate && it.apkUrl == updateState.update?.apkUrl }
                     Box(Modifier.fillMaxSize()) {
                         ChatScreen(
                             vm = app.chat,
@@ -446,18 +444,8 @@ internal fun EzerRoot(
                             },
                         )
                     }
-                    readyRelease?.let { release ->
-                        UpdateReadyCapsule(
-                            release,
-                            onInstall = {
-                                installUpdate = release
-                                app.automaticUpdates.dismiss(release)
-                            },
-                            onTimeout = { app.automaticUpdates.dismiss(release) },
-                            onDisable = { app.automaticUpdates.setEnabled(false) },
-                            modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 54.dp),
-                        )
-                    }
+                    UpdateCapsule(app.automaticUpdates, updateState.update, onOpen = { installUpdate = it },
+                        modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 54.dp))
                     installUpdate?.let { release ->
                         UpdateSheet(release, BuildConfig.VERSION_NAME, BuildConfig.BETA,
                             onOpenUrl = { openInBrowser(context, it) }, onDismiss = { installUpdate = null })

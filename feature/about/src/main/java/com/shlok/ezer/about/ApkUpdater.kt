@@ -65,9 +65,9 @@ class ApkUpdater(
         return ApkDownloadState(DownloadPhase.Failed)
     }
 
+    /** [overData]: the owner agreed to spend mobile data. Without it the download waits when the phone leaves free Wi-Fi. */
     @Synchronized
-    
-    fun download(release: ReleaseInfo, wifi: Network? = null) {
+    fun download(release: ReleaseInfo, wifi: Network? = null, overData: Boolean = false) {
         val official = requireNotNull(release.apkUrl)
         ApkIntegrity.requireOfficialUrl(official)
         if (wifi == null) refused.forget() else if (refusal(release) != null) return
@@ -89,6 +89,7 @@ class ApkUpdater(
         }
         val request = DownloadManager.Request(Uri.parse(official))
             .setTitle("Ezer ${release.version}")
+            .setAllowedOverMetered(overData)
             .setMimeType("application/vnd.android.package-archive")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
             .setDestinationUri(Uri.fromFile(target))

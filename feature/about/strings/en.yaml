@@ -156,7 +156,7 @@ diagnostics_loading:
 auto_update:
   text: "Auto-update"
 auto_update_detail:
-  text: "Downloads in the background on Wi-Fi; asks before installing"
+  text: "Downloads by itself on Wi-Fi, asks on mobile data and before installing"
 auto_update_disable:
   text: "Turn off auto-update"
 auto_update_ready:
@@ -276,6 +276,22 @@ licenses_note_lobe_icons:
 update_download_size:
   text: "Download update · {size}"
   args: { size: text }
+update_over_data:
+  text: "Download over mobile data"
+update_over_data_size:
+  text: "Download over mobile data · {size}"
+  args: { size: text }
+update_over_limited:
+  text: "Download over limited Wi-Fi"
+update_over_limited_size:
+  text: "Download over limited Wi-Fi · {size}"
+  args: { size: text }
+update_or_wait:
+  text: "Or wait: on Wi-Fi without a data limit it downloads by itself"
+update_waits_for_wifi:
+  text: "The download is waiting for Wi-Fi without a data limit."
+update_not_over_data:
+  text: "Wait for Wi-Fi"
 update_wifi_hint:
   text: "Downloads automatically on Wi-Fi"
 licenses_note_tailscale:
