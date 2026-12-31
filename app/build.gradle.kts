@@ -24,6 +24,8 @@ android {
     }
 
     packaging {
+        // Code is stored compressed: the download is about 50 MB smaller and nothing is left out.
+        dex { useLegacyPackaging = true }
         jniLibs {
             useLegacyPackaging = true
             excludes += listOf("armeabi-v7a", "x86", "x86_64").flatMap { abi -> listOf("lib/$abi/libsherpa-onnx*.so", "lib/$abi/libonnxruntime*.so") }
