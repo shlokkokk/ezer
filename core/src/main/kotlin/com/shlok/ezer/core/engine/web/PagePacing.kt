@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.web
 
 import com.shlok.ezer.core.engine.net.UrlHost
-import com.shlok.ezer.core.screen.uistate.PlacePace
+import com.shlok.ezer.core.engine.screen.PlacePace
 import kotlin.random.Random
 
 /** How long Ezer stays on a page before it goes on, and how many pages of one site a task may open. Without a [random] it never waits. */

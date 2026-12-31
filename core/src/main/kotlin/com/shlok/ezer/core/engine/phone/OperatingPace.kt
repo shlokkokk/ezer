@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.phone
 
 import com.shlok.ezer.core.action.OutwardPacing
-import com.shlok.ezer.core.screen.uistate.PlacePace
+import com.shlok.ezer.core.engine.screen.PlacePace
 import kotlin.random.Random
 
 /** How quickly Ezer moves in one app, as a task sees it. */

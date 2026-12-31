@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.engine.phone
 
 import com.shlok.ezer.core.engine.run.waitOrSteer
+import com.shlok.ezer.core.engine.screen.IdleScroll
 import com.shlok.ezer.core.screen.uistate.DwellInterrupted
-import com.shlok.ezer.core.screen.uistate.IdleScroll
 import com.shlok.ezer.core.screen.uistate.PageLimitReached
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import kotlinx.coroutines.CancellationException

@@ -1,14 +1,14 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.core.agent.AttachedPage
+import com.shlok.ezer.ui.components.Page
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.ui.components.Page
-import com.shlok.ezer.chat.ExchangeStatus
-import com.shlok.ezer.chat.Exchange
 
 class ChatBranchTest {
     private fun exchange(status: ExchangeStatus) = Exchange("ask", emptyList(), status, live = false)
@@ -105,7 +105,7 @@ class ChatBranchTest {
             "earlier answer",
         )
         val inner = com.shlok.ezer.core.agent.AttachmentLines.compose(
-            com.shlok.ezer.core.screen.user.UserScreenMessage.compose("s1", "old question"),
+            com.shlok.ezer.core.engine.screen.user.UserScreenMessage.compose("s1", "old question"),
             listOf("/workspace/inbox/a.pdf" to "2 KB"),
         )
         val raw = AttachedPage.compose(page, com.shlok.ezer.core.agent.QuoteMessage.compose(quote, inner))

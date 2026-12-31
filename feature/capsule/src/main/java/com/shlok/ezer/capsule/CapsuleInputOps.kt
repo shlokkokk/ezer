@@ -2,28 +2,28 @@ package com.shlok.ezer.capsule
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import com.shlok.ezer.chat.ConversationStore
-import com.shlok.ezer.chat.UserScreenSend
-import java.util.UUID
-import kotlinx.coroutines.withContext
 import com.shlok.ezer.cap.phone.a11y.MainScreenCapture
-import com.shlok.ezer.cap.phone.a11y.awaitOverlaysGone
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
-import com.shlok.ezer.platform.AppLabels
-import com.shlok.ezer.core.screen.user.CapturedScreen
-import com.shlok.ezer.core.screen.user.UserScreenMessage
-import com.shlok.ezer.task.TaskService
+import com.shlok.ezer.cap.phone.a11y.awaitOverlaysGone
+import com.shlok.ezer.capsule.CapsuleController.Companion.IME_GONE_MS
+import com.shlok.ezer.capsule.CapsuleController.Companion.IME_POLL_MS
+import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.FollowUpMode
+import com.shlok.ezer.chat.UserScreenSend
+import com.shlok.ezer.core.engine.screen.user.CapturedScreen
+import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
 import com.shlok.ezer.i18n.ScreenCopy
+import com.shlok.ezer.platform.AppLabels
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
+import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.ui.components.screenThumbnail
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import com.shlok.ezer.capsule.CapsuleController.Companion.IME_GONE_MS
-import com.shlok.ezer.capsule.CapsuleController.Companion.IME_POLL_MS
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.taskEngine
 
 internal fun CapsuleController.openInput() {
     if (inputUi.open) return

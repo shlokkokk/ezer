@@ -1,8 +1,8 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.cap.phone.shell.AppsAfterTask
-import com.shlok.ezer.core.screen.uistate.AfterTaskMarks
+import com.shlok.ezer.core.engine.screen.access.AfterTaskMarks
+import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.shell.IEzerShell
 
 object AppsAfterTaskEnd {

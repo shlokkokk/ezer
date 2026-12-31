@@ -1,13 +1,13 @@
 package com.shlok.ezer.core.cap.phone
 
-import com.shlok.ezer.core.screen.uistate.PlacePace
+import com.shlok.ezer.core.assembly.pagePacing
+import com.shlok.ezer.core.engine.screen.PlacePace
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.assembly.pagePacing
-import kotlin.random.Random
 
 class AppPacingTest {
     private val std = AppPacing.Limits()

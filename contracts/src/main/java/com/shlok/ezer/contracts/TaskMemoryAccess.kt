@@ -6,10 +6,10 @@ import com.shlok.ezer.core.engine.memory.MemoryNote
 import com.shlok.ezer.core.engine.memory.MemoryStore
 import com.shlok.ezer.core.engine.memory.ProfileStore
 import com.shlok.ezer.core.engine.memory.TaskMemoryStore
+import com.shlok.ezer.core.engine.screen.map.ScreenMapStore
 import com.shlok.ezer.core.engine.skills.PersonalSkills
 import com.shlok.ezer.core.engine.skills.SkillFetch
 import com.shlok.ezer.core.engine.skills.SkillNote
-import com.shlok.ezer.core.screen.map.ScreenMapStore
 import kotlinx.coroutines.CoroutineScope
 
 data class TaskRunNotes(

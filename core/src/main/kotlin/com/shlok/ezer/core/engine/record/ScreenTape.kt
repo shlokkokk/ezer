@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.engine.record
 
 import com.shlok.ezer.core.device.access.AppAccessPolicy
+import com.shlok.ezer.core.engine.screen.ScreenCheck
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.AppCopy
 import com.shlok.ezer.core.screen.uistate.AppWait
-import com.shlok.ezer.core.screen.uistate.ScreenCheck
 import com.shlok.ezer.core.screen.uistate.ScreenEvent
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot

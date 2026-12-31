@@ -1,33 +1,33 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.safety.guard.GuardCode
+import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.cap.sandbox.FakeSandbox
 import com.shlok.ezer.core.engine.memory.MemoryItem
 import com.shlok.ezer.core.engine.memory.MemoryPersistence
 import com.shlok.ezer.core.engine.memory.MemoryStore
 import com.shlok.ezer.core.engine.memory.UserUtterances
+import com.shlok.ezer.core.engine.screen.ScreenCheck
+import com.shlok.ezer.core.engine.screen.ScreenDiagnosis
+import com.shlok.ezer.core.engine.screen.ScreenState
+import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
-import com.shlok.ezer.core.cap.sandbox.FakeSandbox
-import com.shlok.ezer.core.sandbox.SandboxStatus
-import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.screen.uistate.ScreenCheck
-import com.shlok.ezer.core.screen.uistate.ScreenDiagnosis
-import com.shlok.ezer.core.screen.uistate.ScreenPort
-import com.shlok.ezer.core.screen.uistate.ScreenState
-import com.shlok.ezer.core.screen.uistate.Verification
-import com.shlok.ezer.core.testing.PromptSurface
 import com.shlok.ezer.core.prompt.Feedback
-import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.tool.ToolDispatcher
-import com.shlok.ezer.core.tool.execute
-import com.shlok.ezer.core.engine.web.FakeWebPort
-import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.JsonObject
+import com.shlok.ezer.core.safety.guard.GuardCode
 import com.shlok.ezer.core.safety.guard.GuardVerdict
 import com.shlok.ezer.core.safety.guard.Severity
+import com.shlok.ezer.core.sandbox.SandboxStatus
+import com.shlok.ezer.core.screen.uistate.ActionResult
+import com.shlok.ezer.core.screen.uistate.ScreenPort
+import com.shlok.ezer.core.screen.uistate.Verification
+import com.shlok.ezer.core.testing.PromptSurface
+import com.shlok.ezer.core.tool.FakeScreen
+import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.Verb
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.tool.execute
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonObject
 
 internal object PromptSurfaceFeedback {
     private fun call(name: String, args: String = "{}") = Part.ToolCall("c1", name, args)

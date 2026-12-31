@@ -1,15 +1,16 @@
 package com.shlok.ezer.core.engine.phone
 
-import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.engine.safety.verify.EvidenceLedger
-import com.shlok.ezer.core.screen.observation.ObsKind
-import com.shlok.ezer.core.screen.observation.Observation
-import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.screen.uistate.ScreenDiagnosis
-import com.shlok.ezer.core.screen.uistate.ScreenPort
+import com.shlok.ezer.core.engine.screen.ScreenDiagnosis
 import com.shlok.ezer.core.engine.screen.session.action
 import com.shlok.ezer.core.engine.screen.session.screen
 import com.shlok.ezer.core.engine.screen.session.session
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
+import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.screen.observation.ObsKind
+import com.shlok.ezer.core.screen.observation.Observation
+import com.shlok.ezer.core.screen.uistate.ActionResult
+import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.tool.ArgError
 import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.EvidenceLog
@@ -20,7 +21,6 @@ import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.Verb
 import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.tool.str
-import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject

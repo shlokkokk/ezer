@@ -1,18 +1,18 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
 import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
 import com.shlok.ezer.core.engine.knowledge.Surface
+import com.shlok.ezer.core.engine.screen.map.ScreenGraph
+import com.shlok.ezer.core.engine.screen.map.ScreenMapStore
+import com.shlok.ezer.core.engine.screen.map.ScreenNode
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.screen.map.ScreenGraph
-import com.shlok.ezer.core.screen.map.ScreenMapStore
-import com.shlok.ezer.core.screen.map.ScreenNode
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.assembly.toolDispatcher
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

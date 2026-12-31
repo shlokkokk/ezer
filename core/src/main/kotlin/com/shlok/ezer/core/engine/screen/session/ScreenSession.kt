@@ -22,6 +22,8 @@ import com.shlok.ezer.core.engine.screen.VisibleText
 import com.shlok.ezer.core.engine.screen.sight.LocateRegistry
 import com.shlok.ezer.core.engine.screen.sight.Locator
 import com.shlok.ezer.core.engine.screen.sight.VisionService
+import com.shlok.ezer.core.engine.screen.visual.Recall
+import com.shlok.ezer.core.engine.screen.visual.Shots
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.screen.observation.Look
 import com.shlok.ezer.core.screen.observation.Observation
@@ -32,8 +34,6 @@ import com.shlok.ezer.core.screen.uistate.Surface
 import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.screen.uistate.Verification
 import com.shlok.ezer.core.screen.uistate.VisibleTextLine
-import com.shlok.ezer.core.screen.visual.Recall
-import com.shlok.ezer.core.screen.visual.Shots
 import com.shlok.ezer.core.tool.StepTimer
 import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.ToolExecution

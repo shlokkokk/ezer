@@ -1,62 +1,62 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.core.engine.run.ManualControl
-import android.os.SystemClock
-import com.shlok.ezer.core.engine.device.PhoneAccessEngine
-import com.shlok.ezer.core.cap.phone.AppPacePlan
-import com.shlok.ezer.core.engine.device.AccessibilityRepairEngine
-import com.shlok.ezer.core.device.shell.HelperRestart
-import com.shlok.ezer.i18n.TaskStatusCopy
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.DeadObjectException
 import android.os.IBinder
-import android.util.DisplayMetrics
 import android.os.RemoteException
+import android.os.SystemClock
+import android.util.DisplayMetrics
 import android.util.Log
 import com.shlok.ezer.cap.phone.a11y.AndroidScreen
 import com.shlok.ezer.cap.phone.a11y.AppCopyReader
 import com.shlok.ezer.cap.phone.a11y.CalendarBulkWriter
 import com.shlok.ezer.cap.phone.a11y.LazyPhoneScreen
-import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.cap.phone.a11y.PhoneUnavailable
+import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.cap.phone.a11y.launchableApps
-import com.shlok.ezer.platform.AppLabels
+import com.shlok.ezer.cap.phone.display.AgentDisplay
+import com.shlok.ezer.cap.phone.display.LazyAgentDisplay
 import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.core.agent.GateReason
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.cap.phone.AppPacePlan
 import com.shlok.ezer.core.device.access.AppAccessDenied
+import com.shlok.ezer.core.device.shell.HelperRestart
+import com.shlok.ezer.core.engine.device.AccessibilityRepairEngine
+import com.shlok.ezer.core.engine.device.PhoneAccessEngine
+import com.shlok.ezer.core.engine.run.ManualControl
+import com.shlok.ezer.core.engine.web.WEB
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.safety.gate.TargetAppRestoreFailed
 import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.cap.phone.display.AgentDisplay
-import com.shlok.ezer.cap.phone.display.LazyAgentDisplay
+import com.shlok.ezer.i18n.TaskStatusCopy
+import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.settings.Prerequisites
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
+import com.shlok.ezer.task.TaskRun.Companion.A11Y_WAIT_MS
+import com.shlok.ezer.task.TaskRun.Companion.DISPLAY_RETRY_MS
+import com.shlok.ezer.task.TaskRun.Companion.NO_PHONE_HELPER
+import com.shlok.ezer.task.TaskRun.Companion.NO_PHONE_HELPER_SHIZUKU
+import com.shlok.ezer.task.TaskRun.Companion.NO_PHONE_HELPER_USB
+import com.shlok.ezer.task.TaskRun.Companion.SHELL_WAIT_MS
+import com.shlok.ezer.task.TaskRun.Companion.TAG
+import com.shlok.ezer.task.TaskRun.Companion.WAITING_DISPLAY
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import com.shlok.ezer.core.engine.web.WEB
-import com.shlok.ezer.task.TaskRun.Companion.SHELL_WAIT_MS
-import com.shlok.ezer.task.TaskRun.Companion.DISPLAY_RETRY_MS
-import com.shlok.ezer.task.TaskRun.Companion.WAITING_DISPLAY
-import com.shlok.ezer.task.TaskRun.Companion.A11Y_WAIT_MS
-import com.shlok.ezer.task.TaskRun.Companion.NO_PHONE_HELPER
-import com.shlok.ezer.task.TaskRun.Companion.NO_PHONE_HELPER_USB
-import com.shlok.ezer.task.TaskRun.Companion.NO_PHONE_HELPER_SHIZUKU
-import com.shlok.ezer.task.TaskRun.Companion.TAG
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.taskEngine
 
 internal suspend fun TaskRun.assemblePhone(a: RunAssembly): RunPhone {
     var watcher by a::watcher
@@ -84,7 +84,7 @@ internal suspend fun TaskRun.assemblePhone(a: RunAssembly): RunPhone {
         },
         deviceKey = com.shlok.ezer.cap.phone.DeviceKeys(service)::press,
     ) { connectPhone(a, appAccess, metrics, pace, shellUp, states) }
-    val accessedPhone = com.shlok.ezer.core.screen.uistate.AppAccessScreenPort(
+    val accessedPhone = com.shlok.ezer.core.engine.screen.access.AppAccessScreenPort(
         phoneScreen, appAccess,
         packages = { phone?.screen?.accessPackages().orEmpty() },
         protectedUi = { appAccess.sensitiveUi }, ownPackage = service.packageName,

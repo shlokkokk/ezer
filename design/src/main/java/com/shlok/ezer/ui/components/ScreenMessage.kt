@@ -1,6 +1,5 @@
 package com.shlok.ezer.ui.components
 
-import com.shlok.ezer.core.engine.miniapp.PageValues
 import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -31,13 +30,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.core.screen.user.UserScreen
-import com.shlok.ezer.core.screen.user.UserScreenMessage
+import com.shlok.ezer.core.engine.miniapp.PageValues
+import com.shlok.ezer.core.engine.screen.user.UserScreen
+import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
 import com.shlok.ezer.i18n.ScreenCopy
 import com.shlok.ezer.ui.theme.EzerIcons
+import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.ui.theme.EzerShapes
 
 class ShownScreen(val screen: UserScreen, val thumb: ImageBitmap?)
 

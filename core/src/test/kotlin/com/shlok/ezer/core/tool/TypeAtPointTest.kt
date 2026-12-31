@@ -2,12 +2,12 @@ package com.shlok.ezer.core.tool
 
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.engine.safety.gate.IrreversibleDetector
+import com.shlok.ezer.core.engine.screen.UnseenField
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.safety.gate.GateTarget
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenPort
-import com.shlok.ezer.core.screen.uistate.UnseenField
 import com.shlok.ezer.core.screen.uistate.Verification
 import com.shlok.ezer.core.screen.vision.JvmTestImageOps
 import com.shlok.ezer.core.screen.vision.LocScreen

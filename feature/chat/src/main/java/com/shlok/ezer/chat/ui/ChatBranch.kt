@@ -1,11 +1,11 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.core.agent.QuoteMessage
-import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.core.engine.miniapp.PageValues
-import com.shlok.ezer.core.screen.user.UserScreenMessage
-import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ExchangeStatus
+import com.shlok.ezer.core.agent.AttachedPage
+import com.shlok.ezer.core.agent.QuoteMessage
+import com.shlok.ezer.core.engine.miniapp.PageValues
+import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
 
 internal fun canBranchAt(exchanges: List<Exchange>, turn: Int, blocked: Boolean): Boolean =
     !blocked && turn in exchanges.indices && exchanges[turn].status.branchable

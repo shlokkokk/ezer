@@ -5,18 +5,19 @@ import com.shlok.ezer.core.action.ActionRecorder
 import com.shlok.ezer.core.action.Origin
 import com.shlok.ezer.core.action.execution
 import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.screen.uistate.IdleScroll
 import com.shlok.ezer.core.engine.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.screen.IdleScroll
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.run.record.RunSink
-import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.tool.ToolDispatcher
-import com.shlok.ezer.core.tool.ToolExecution
-import com.shlok.ezer.core.tool.execute
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
+import com.shlok.ezer.core.tool.FakeScreen
+import com.shlok.ezer.core.tool.ToolDispatcher
+import com.shlok.ezer.core.tool.ToolExecution
+import com.shlok.ezer.core.tool.execute
+import kotlin.random.Random
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
@@ -25,7 +26,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.random.Random
 
 class AppDwellTest {
     

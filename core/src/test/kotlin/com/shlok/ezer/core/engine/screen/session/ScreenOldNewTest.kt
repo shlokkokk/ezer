@@ -14,9 +14,9 @@ import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.OpenedElsewhere
 import com.shlok.ezer.core.screen.uistate.PageDialog
-import com.shlok.ezer.core.screen.uistate.ScreenCheck
+import com.shlok.ezer.core.engine.screen.ScreenCheck
 import com.shlok.ezer.core.screen.uistate.ScreenDiagnosis
-import com.shlok.ezer.core.screen.uistate.ScreenState
+import com.shlok.ezer.core.engine.screen.ScreenState
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.Surface

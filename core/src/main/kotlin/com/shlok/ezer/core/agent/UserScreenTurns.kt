@@ -1,12 +1,12 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.engine.screen.user.UserScreen
+import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
+import com.shlok.ezer.core.engine.screen.user.UserScreenPrompt
+import com.shlok.ezer.core.engine.screen.user.UserScreenSource
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.screen.user.UserScreen
-import com.shlok.ezer.core.screen.user.UserScreenMessage
-import com.shlok.ezer.core.screen.user.UserScreenPrompt
-import com.shlok.ezer.core.screen.user.UserScreenSource
-import kotlinx.coroutines.CancellationException
 import java.time.ZoneId
+import kotlinx.coroutines.CancellationException
 
 internal class UserScreenTurns(
     private val source: UserScreenSource?,

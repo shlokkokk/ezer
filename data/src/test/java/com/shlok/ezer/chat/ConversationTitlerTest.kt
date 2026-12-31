@@ -94,7 +94,7 @@ class ConversationTitlerTest {
 
     @Test fun screenOnlyMessageIsNotTitled() = runBlocking {
         val m = Titler("Screen")
-        val line = com.shlok.ezer.core.screen.user.UserScreenMessage.line("abc")
+        val line = com.shlok.ezer.core.engine.screen.user.UserScreenMessage.line("abc")
         assertNull(ConversationTitler.generate(listOf(m), line))
         assertTrue(m.requests.isEmpty())
         ConversationTitler.generate(listOf(m), line + "\nwhat is this")

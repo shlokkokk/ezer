@@ -1,22 +1,22 @@
 package com.shlok.ezer.core.tool
 
-import com.shlok.ezer.core.safety.gate.ConfirmationRequest
+import com.shlok.ezer.core.capability.CapabilityKey
+import com.shlok.ezer.core.engine.knowledge.BundledScripts
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import com.shlok.ezer.core.engine.memory.Change
 import com.shlok.ezer.core.engine.memory.MemoryStore
 import com.shlok.ezer.core.engine.memory.ProfileStore
 import com.shlok.ezer.core.engine.memory.UserUtterances
-import com.shlok.ezer.core.screen.vision.ImageOps
-import com.shlok.ezer.core.screen.vision.VisionService
-import com.shlok.ezer.core.screen.visual.Shots
-import com.shlok.ezer.core.capability.CapabilityKey
-import com.shlok.ezer.core.engine.knowledge.BundledScripts
 import com.shlok.ezer.core.engine.model.takeWhole
-import com.shlok.ezer.core.trigger.Scheduled
-import com.shlok.ezer.core.trigger.TriggerDefinition
-import com.shlok.ezer.core.trigger.ScheduleAdmin
+import com.shlok.ezer.core.engine.screen.visual.Shots
 import com.shlok.ezer.core.run.ChildRunHost
 import com.shlok.ezer.core.run.RunSpec
+import com.shlok.ezer.core.safety.gate.ConfirmationRequest
+import com.shlok.ezer.core.screen.vision.ImageOps
+import com.shlok.ezer.core.screen.vision.VisionService
+import com.shlok.ezer.core.trigger.ScheduleAdmin
+import com.shlok.ezer.core.trigger.Scheduled
+import com.shlok.ezer.core.trigger.TriggerDefinition
 
 internal class ToolConfig(
     val visionEnabled: Boolean,
@@ -37,7 +37,7 @@ internal class ToolConfig(
     val runSpec: RunSpec? = null,
     val childHost: ChildRunHost? = null,
     
-    val userScreens: com.shlok.ezer.core.screen.user.UserScreenSource? = null,
+    val userScreens: com.shlok.ezer.core.engine.screen.user.UserScreenSource? = null,
     
     val personalSkills: com.shlok.ezer.core.engine.skills.PersonalSkills? = null,
     

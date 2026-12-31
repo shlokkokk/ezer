@@ -1,11 +1,11 @@
 package com.shlok.ezer.core.engine.web
 
+import com.shlok.ezer.core.engine.screen.PlacePace
 import com.shlok.ezer.core.engine.web.cdp.InputPacing
 import com.shlok.ezer.core.engine.web.cdp.SelectMatch
 import com.shlok.ezer.core.engine.web.cdp.SelectOption
 import com.shlok.ezer.core.engine.web.cdp.TypingRuns
 import com.shlok.ezer.core.screen.uistate.PageDialog
-import com.shlok.ezer.core.screen.uistate.PlacePace
 import com.shlok.ezer.core.screen.uistate.UiElement
 import kotlin.math.abs
 import kotlin.random.Random

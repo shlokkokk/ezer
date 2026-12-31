@@ -1,11 +1,11 @@
 package com.shlok.ezer.core.cap.phone
 
-import com.shlok.ezer.core.screen.uistate.Pace
+import com.shlok.ezer.core.engine.screen.Pace
 import com.shlok.ezer.core.screen.uistate.TextField
-import kotlinx.coroutines.delay
 import kotlin.math.ceil
 import kotlin.math.roundToLong
 import kotlin.random.Random
+import kotlinx.coroutines.delay
 
 class TypingPacing(private val random: Random?, val limits: Limits = Limits()) {
     

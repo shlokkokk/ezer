@@ -1,9 +1,14 @@
 package com.shlok.ezer.core.screen.uistate.tools
 
-import com.shlok.ezer.core.screen.uistate.ScreenFamily
-import com.shlok.ezer.core.screen.uistate.Located
-import com.shlok.ezer.core.screen.uistate.ScreenDiagnosis
+import com.shlok.ezer.core.engine.screen.ScreenDiagnosis
 import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.screen.uistate.Located
+import com.shlok.ezer.core.screen.uistate.ScreenFamily
+import com.shlok.ezer.core.screen.uistate.described
+import com.shlok.ezer.core.screen.uistate.locatedInfo
+import com.shlok.ezer.core.screen.uistate.locator
+import com.shlok.ezer.core.screen.vision.LocateResult
+import com.shlok.ezer.core.screen.vision.ScreenUnavailable
 import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.HINT_PROTECTED
 import com.shlok.ezer.core.tool.Risk
@@ -15,16 +20,11 @@ import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.tool.failCode
 import com.shlok.ezer.core.tool.ok
 import com.shlok.ezer.core.tool.str
-import com.shlok.ezer.core.screen.vision.LocateResult
-import com.shlok.ezer.core.screen.vision.ScreenUnavailable
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import com.shlok.ezer.core.screen.uistate.described
-import com.shlok.ezer.core.screen.uistate.locatedInfo
-import com.shlok.ezer.core.screen.uistate.locator
 
 internal class Describe(f: ScreenFamily) : ScreenTool(f, "describe") {
     override val verb = Verb.Describe

@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.engine.miniapp.PageValues
-import com.shlok.ezer.core.screen.user.UserScreenMessage
+import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
 import com.shlok.ezer.core.tool.ToolDispatcher
 
 object UserWords {

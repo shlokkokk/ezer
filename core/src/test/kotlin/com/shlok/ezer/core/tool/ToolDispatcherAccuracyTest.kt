@@ -1,11 +1,12 @@
 package com.shlok.ezer.core.tool
 
+import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.screen.ScreenCheck
+import com.shlok.ezer.core.engine.screen.ScreenState
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.screen.uistate.ScreenCheck
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
-import com.shlok.ezer.core.screen.uistate.ScreenState
 import com.shlok.ezer.core.screen.uistate.Verification
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
@@ -17,7 +18,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 class ToolDispatcherAccuracyTest {
     private fun call(name: String, args: String = "{}") = Part.ToolCall("c1", name, args)

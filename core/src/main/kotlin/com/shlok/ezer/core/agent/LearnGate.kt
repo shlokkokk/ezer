@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.screen.user.UserScreenMessage
+import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
 
 object LearnGate {
     fun done(end: TaskState, outcome: RunOutcome): Boolean =

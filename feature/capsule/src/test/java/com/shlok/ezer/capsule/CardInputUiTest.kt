@@ -1,7 +1,7 @@
 package com.shlok.ezer.capsule
 
-import com.shlok.ezer.core.screen.user.CapturedScreen
-import com.shlok.ezer.core.screen.user.UserScreen
+import com.shlok.ezer.core.engine.screen.user.CapturedScreen
+import com.shlok.ezer.core.engine.screen.user.UserScreen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

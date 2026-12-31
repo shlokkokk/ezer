@@ -1,12 +1,14 @@
 package com.shlok.ezer.core.screen.uistate.tools
 
-import com.shlok.ezer.core.screen.uistate.ScreenFamily
+import com.shlok.ezer.core.engine.screen.ScreenDiagnosis
+import com.shlok.ezer.core.engine.screen.ScreenState
 import com.shlok.ezer.core.prompt.Feedback
-import com.shlok.ezer.core.screen.uistate.ScreenDiagnosis
-import com.shlok.ezer.core.screen.uistate.ScreenState
+import com.shlok.ezer.core.screen.uistate.ScreenFamily
+import com.shlok.ezer.core.screen.uistate.screen
+import com.shlok.ezer.core.screen.uistate.session
 import com.shlok.ezer.core.tool.Args
-import com.shlok.ezer.core.tool.HINT_PROTECTED
 import com.shlok.ezer.core.tool.HINT_DISPLAY_CAPTURE
+import com.shlok.ezer.core.tool.HINT_PROTECTED
 import com.shlok.ezer.core.tool.HINT_UNSUPPORTED_BROWSER
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext
@@ -15,8 +17,6 @@ import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.Verb
 import com.shlok.ezer.core.tool.ok
 import kotlinx.serialization.json.put
-import com.shlok.ezer.core.screen.uistate.screen
-import com.shlok.ezer.core.screen.uistate.session
 
 internal class Diagnose(f: ScreenFamily) : ScreenTool(f, "diagnose") {
     override val verb = Verb.Diagnose

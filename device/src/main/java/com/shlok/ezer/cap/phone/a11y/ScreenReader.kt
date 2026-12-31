@@ -3,8 +3,8 @@ package com.shlok.ezer.cap.phone.a11y
 import android.graphics.Rect
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
-import com.shlok.ezer.core.cap.phone.WheelMath
 import com.shlok.ezer.core.engine.model.takeWhole
+import com.shlok.ezer.core.engine.phone.WheelMath
 import com.shlok.ezer.core.screen.uistate.ElementLocator
 import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.screen.uistate.UiStates

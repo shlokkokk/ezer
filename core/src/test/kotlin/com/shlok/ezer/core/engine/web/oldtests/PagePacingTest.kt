@@ -1,20 +1,19 @@
 package com.shlok.ezer.core.engine.web.oldtests
 
+import com.shlok.ezer.core.engine.screen.IdleScroll
+import com.shlok.ezer.core.engine.screen.PlacePace
 import com.shlok.ezer.core.engine.web.*
 import com.shlok.ezer.core.engine.web.cdp.*
-
+import com.shlok.ezer.core.screen.uistate.PageLimitReached
+import com.shlok.ezer.core.screen.uistate.dwellStopped
+import kotlin.random.Random
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.random.Random
-import com.shlok.ezer.core.screen.uistate.IdleScroll
-import com.shlok.ezer.core.screen.uistate.PageLimitReached
-import com.shlok.ezer.core.screen.uistate.PlacePace
-import com.shlok.ezer.core.screen.uistate.dwellStopped
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 
 class PagePacingTest {
     private val limits = PagePacing.Limits()

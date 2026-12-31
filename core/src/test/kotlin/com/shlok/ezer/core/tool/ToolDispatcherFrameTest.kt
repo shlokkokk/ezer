@@ -1,13 +1,15 @@
 package com.shlok.ezer.core.tool
 
+import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.screen.ScreenDiagnosis
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.screen.uistate.ScreenDiagnosis
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.screen.vision.JvmTestImageOps
 import com.shlok.ezer.core.screen.vision.ModelImage
+import java.util.Base64
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
@@ -17,8 +19,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.Base64
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 private class FrameScreen(var names: List<String> = listOf("Search")) : ScreenPort by FakeScreen() {
     var shots = 0

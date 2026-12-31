@@ -1,6 +1,5 @@
 package com.shlok.ezer.cap.phone.shell
 
-import com.shlok.ezer.diag.EzerLog
 import android.annotation.SuppressLint
 import android.app.AppOpsManager
 import android.content.ClipData
@@ -8,10 +7,10 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.LocalSocket
-import android.net.LocalSocketAddress
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
+import android.net.LocalSocket
+import android.net.LocalSocketAddress
 import android.os.Binder
 import android.os.Build
 import android.os.Bundle
@@ -28,15 +27,16 @@ import android.view.Surface
 import com.shlok.ezer.core.engine.device.DevtoolsSocketHelper
 import com.shlok.ezer.core.engine.device.HandoffProtocol
 import com.shlok.ezer.core.engine.device.KeyInjectionDiag
-import com.shlok.ezer.core.screen.uistate.AppCopies
+import com.shlok.ezer.core.engine.screen.AppCopies
 import com.shlok.ezer.device.MainScreen
+import com.shlok.ezer.diag.EzerLog
+import com.shlok.ezer.shell.IEzerShell
 import java.io.File
 import java.lang.reflect.Method
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import kotlin.system.exitProcess
-import com.shlok.ezer.shell.IEzerShell
 
 class ShellService(
     

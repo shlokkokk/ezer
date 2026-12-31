@@ -1,20 +1,20 @@
 package com.shlok.ezer.cap.phone.a11y
 
-import com.shlok.ezer.diag.EzerLog
 import android.graphics.Bitmap
 import android.view.Display
 import android.view.accessibility.AccessibilityWindowInfo
+import com.shlok.ezer.core.engine.screen.user.CapturedScreen
+import com.shlok.ezer.core.engine.screen.user.UserScreen
+import com.shlok.ezer.core.engine.screen.user.UserScreenText
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.normalize
-import com.shlok.ezer.core.screen.user.CapturedScreen
-import com.shlok.ezer.core.screen.user.UserScreen
-import com.shlok.ezer.core.screen.user.UserScreenText
+import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.media.BitmapImageOps
+import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import java.io.ByteArrayOutputStream
 
 object MainScreenCapture {
     private const val TAG = "EzerScreenCapture"
@@ -77,7 +77,7 @@ object MainScreenCapture {
                     val ocr = if (snap != null && UserScreenText.needsOcr(snap)) recognize(bmp) else null
                     val (lines, fromOcr) = snap?.let {
                         UserScreenText.lines(it, ocr, top = normalize(topInset, bmp.height), bottom = normalize(bmp.height - bottomInset, bmp.height))
-                    } ?: (emptyList<com.shlok.ezer.core.screen.user.ScreenLine>() to false)
+                    } ?: (emptyList<com.shlok.ezer.core.engine.screen.user.ScreenLine>() to false)
                     Result.Captured(CapturedScreen(jpeg, UserScreen("", now, pkg, label, lines = lines, fromOcr = fromOcr)))
                 } finally {
                     bmp.recycle()

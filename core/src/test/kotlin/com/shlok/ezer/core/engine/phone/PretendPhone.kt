@@ -5,11 +5,11 @@ import com.shlok.ezer.core.assembly.RunAssembler
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.device.access.AppAccessPolicy
 import com.shlok.ezer.core.device.access.AppAccessState
+import com.shlok.ezer.core.engine.screen.access.AfterTaskMarks
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.screen.uistate.APP_IN_USE_BY_OTHER_TASK
 import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.screen.uistate.AfterTaskMarks
 import com.shlok.ezer.core.screen.uistate.AppCopy
 import com.shlok.ezer.core.screen.uistate.AppWait
 import com.shlok.ezer.core.screen.uistate.OpenedElsewhere

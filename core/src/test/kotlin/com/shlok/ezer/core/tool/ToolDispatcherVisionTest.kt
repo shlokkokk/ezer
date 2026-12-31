@@ -1,5 +1,8 @@
 package com.shlok.ezer.core.tool
 
+import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.screen.ScreenDiagnosis
+import com.shlok.ezer.core.engine.screen.session.interfaces
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.screen.vision.FRAME_A
 import com.shlok.ezer.core.screen.vision.FRAME_B
@@ -18,9 +21,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.engine.screen.session.interfaces
-import com.shlok.ezer.core.screen.uistate.ScreenDiagnosis
 
 class ToolDispatcherVisionTest {
     private var seq = 0

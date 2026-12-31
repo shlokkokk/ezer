@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.engine.web
 
 import com.shlok.ezer.core.engine.model.takeWhole
-import com.shlok.ezer.core.screen.uistate.ScreenCheck
-import com.shlok.ezer.core.screen.uistate.ScreenDiagnosis
-import com.shlok.ezer.core.screen.uistate.ScreenFacts
-import com.shlok.ezer.core.screen.uistate.ScreenState
+import com.shlok.ezer.core.engine.screen.ScreenCheck
+import com.shlok.ezer.core.engine.screen.ScreenDiagnosis
+import com.shlok.ezer.core.engine.screen.ScreenFacts
+import com.shlok.ezer.core.engine.screen.ScreenState
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive

@@ -1,9 +1,9 @@
 package com.shlok.ezer.i18n
 
-import com.shlok.ezer.core.screen.user.UserScreen
-import java.time.ZoneId
+import com.shlok.ezer.core.engine.screen.user.UserScreen
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.platform
+import java.time.ZoneId
 
 object ScreenCopy {
     val TAG: String get() = S.platform.screenTag

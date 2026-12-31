@@ -1,15 +1,15 @@
 package com.shlok.ezer.chat
 
 import android.content.Context
-import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.contracts.ConversationBrief
 import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.contracts.MainModelRef
 import com.shlok.ezer.contracts.SharedAttachment
+import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.engine.model.ConversationMeter
-import com.shlok.ezer.core.screen.user.UserScreenSource
+import com.shlok.ezer.core.engine.screen.user.UserScreenSource
+import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.workspace.GatedFile
 import com.shlok.ezer.settings.ModelChoice
 

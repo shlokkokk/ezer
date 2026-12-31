@@ -1,28 +1,34 @@
 package com.shlok.ezer.core.tool
 
-import com.shlok.ezer.core.engine.knowledge.Link
-import com.shlok.ezer.core.engine.miniapp.PageValues
-import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
-import com.shlok.ezer.core.screen.observation.CORE_SOURCE
-import com.shlok.ezer.core.screen.observation.ObsKind
-import com.shlok.ezer.core.screen.observation.Observation
+import com.shlok.ezer.core.capability.Capability
+import com.shlok.ezer.core.capability.Paced
+import com.shlok.ezer.core.capability.PromptEnv
+import com.shlok.ezer.core.capability.PromptSections
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
+import com.shlok.ezer.core.engine.knowledge.Link
 import com.shlok.ezer.core.engine.memory.Change
-import com.shlok.ezer.core.engine.memory.UserUtterances
-import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.engine.memory.MemoryContext
 import com.shlok.ezer.core.engine.memory.MemoryStatus
+import com.shlok.ezer.core.engine.memory.UserUtterances
+import com.shlok.ezer.core.engine.miniapp.PageValues
+import com.shlok.ezer.core.engine.run.SKIPPED_FOR_NEW_MESSAGE
+import com.shlok.ezer.core.engine.run.waitOrSteer
+import com.shlok.ezer.core.engine.safety.verify.Evidence
+import com.shlok.ezer.core.engine.screen.visual.Shots
+import com.shlok.ezer.core.model.Part
+import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.person.Given
 import com.shlok.ezer.core.person.OutsideGuard
 import com.shlok.ezer.core.person.Person
 import com.shlok.ezer.core.person.PersonGuard
 import com.shlok.ezer.core.prompt.Feedback
-import com.shlok.ezer.core.safety.gate.SecretText
 import com.shlok.ezer.core.safety.gate.GateTarget
-import com.shlok.ezer.core.engine.run.SKIPPED_FOR_NEW_MESSAGE
-import com.shlok.ezer.core.engine.run.waitOrSteer
-import com.shlok.ezer.core.engine.safety.verify.Evidence
+import com.shlok.ezer.core.safety.gate.SecretText
+import com.shlok.ezer.core.safety.guard.OffScreenGuard
+import com.shlok.ezer.core.screen.observation.CORE_SOURCE
+import com.shlok.ezer.core.screen.observation.ObsKind
+import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.vision.ImageOps
 import com.shlok.ezer.core.screen.vision.ModelImage
 import com.shlok.ezer.core.screen.vision.VisionService
@@ -33,12 +39,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import com.shlok.ezer.core.screen.visual.Shots
-import com.shlok.ezer.core.capability.Capability
-import com.shlok.ezer.core.capability.Paced
-import com.shlok.ezer.core.capability.PromptEnv
-import com.shlok.ezer.core.capability.PromptSections
-import com.shlok.ezer.core.safety.guard.OffScreenGuard
 
 class ToolDispatcher internal constructor(
     private val capabilities: List<Capability>,
@@ -406,7 +406,7 @@ class ToolDispatcher internal constructor(
 
     
     
-    fun noteUserScreen(screen: com.shlok.ezer.core.screen.user.UserScreen) {
+    fun noteUserScreen(screen: com.shlok.ezer.core.engine.screen.user.UserScreen) {
         if (screen.blocked || screen.lines.isEmpty()) return
         screen.lines.forEach { outside?.read(it.text) }
         evidenceLog.observe(Observation(ObsKind.Read, screen.lines.joinToString("\n") { it.text }, source = CORE_SOURCE,

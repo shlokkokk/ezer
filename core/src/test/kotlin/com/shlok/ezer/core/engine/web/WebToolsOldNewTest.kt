@@ -13,9 +13,9 @@ import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.screen.uistate.IdleScroll
+import com.shlok.ezer.core.engine.screen.IdleScroll
 import com.shlok.ezer.core.screen.uistate.PageDialog
-import com.shlok.ezer.core.screen.uistate.PlacePace
+import com.shlok.ezer.core.engine.screen.PlacePace
 import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.engine.screen.tools.ScreenTool
 import com.shlok.ezer.core.tool.AgentTool

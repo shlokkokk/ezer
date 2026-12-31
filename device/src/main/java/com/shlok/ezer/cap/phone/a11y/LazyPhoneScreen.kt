@@ -1,19 +1,19 @@
 package com.shlok.ezer.cap.phone.a11y
 
-import com.shlok.ezer.core.screen.uistate.PressKeys
-import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.device.access.AppAccessPolicy
-import com.shlok.ezer.core.screen.uistate.AfterTaskMarks
+import com.shlok.ezer.core.engine.screen.ScreenCheck
+import com.shlok.ezer.core.engine.screen.access.AfterTaskMarks
+import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.AppCopy
 import com.shlok.ezer.core.screen.uistate.AppWait
-import com.shlok.ezer.core.screen.uistate.ScreenCheck
+import com.shlok.ezer.core.screen.uistate.PressKeys
+import com.shlok.ezer.core.screen.uistate.ScreenEvent
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
-import com.shlok.ezer.core.screen.uistate.ScreenEvent
-import com.shlok.ezer.core.screen.uistate.VisibleTextLine
-import com.shlok.ezer.core.screen.uistate.SystemCommandResult
 import com.shlok.ezer.core.screen.uistate.SystemAction
 import com.shlok.ezer.core.screen.uistate.SystemActionResult
+import com.shlok.ezer.core.screen.uistate.SystemCommandResult
+import com.shlok.ezer.core.screen.uistate.VisibleTextLine
 import com.shlok.ezer.core.screen.uistate.WheelOutcome
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex

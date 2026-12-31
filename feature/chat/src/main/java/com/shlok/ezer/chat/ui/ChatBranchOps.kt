@@ -1,20 +1,21 @@
 package com.shlok.ezer.chat.ui
+
 import com.shlok.ezer.chat.BranchOrigin
+import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.RetryAttachmentResult
 import com.shlok.ezer.chat.RetryAttachmentStatus
 import com.shlok.ezer.contracts.AttachmentFailure
 import com.shlok.ezer.contracts.AttachmentFailureReason
-import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.agent.AttachmentLines
 import com.shlok.ezer.core.agent.QuoteMessage
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.core.screen.user.UserScreenMessage
+import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.design
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 internal class ChatBranchOps(private val vm: ChatViewModel, private val session: ChatSession) {
     private val _ui = session._ui

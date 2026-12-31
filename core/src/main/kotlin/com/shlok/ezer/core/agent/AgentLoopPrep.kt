@@ -1,34 +1,34 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.screen.observation.Place
-import com.shlok.ezer.core.screen.observation.PlaceKind
-import com.shlok.ezer.core.prompt.Feedback
-import com.shlok.ezer.core.run.RunOrigin
-import com.shlok.ezer.core.model.Author
+import com.shlok.ezer.core.agent.AgentLoop.Companion.APP_CANDIDATES_STATE
+import com.shlok.ezer.core.agent.AgentLoop.Companion.STEER_MARKER
+import com.shlok.ezer.core.agent.AgentLoop.LoopHistory
+import com.shlok.ezer.core.agent.AgentLoop.LoopOpening
 import com.shlok.ezer.core.engine.knowledge.AppCandidates
 import com.shlok.ezer.core.engine.knowledge.ChannelAdvisor
 import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
+import com.shlok.ezer.core.engine.knowledge.toolsNote
 import com.shlok.ezer.core.engine.memory.MemoryContext
 import com.shlok.ezer.core.engine.memory.ProfileContext
 import com.shlok.ezer.core.engine.miniapp.PageValues
-import com.shlok.ezer.core.engine.knowledge.toolsNote
+import com.shlok.ezer.core.engine.proactive.ObservedContext
+import com.shlok.ezer.core.engine.run.RunInbox
+import com.shlok.ezer.core.engine.run.record.Redactor
+import com.shlok.ezer.core.engine.screen.map.ScreenMapRender
+import com.shlok.ezer.core.engine.screen.session.interfaces
+import com.shlok.ezer.core.general.HISTORY_READ
+import com.shlok.ezer.core.general.VIEW_USER_SCREEN
+import com.shlok.ezer.core.learn.replay.RouteAnchors
+import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
-import com.shlok.ezer.core.engine.proactive.ObservedContext
-import com.shlok.ezer.core.engine.run.record.Redactor
+import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.engine.run.RunInbox
-import com.shlok.ezer.core.learn.replay.RouteAnchors
-import com.shlok.ezer.core.screen.map.ScreenMapRender
-import com.shlok.ezer.core.engine.screen.session.interfaces
+import com.shlok.ezer.core.screen.observation.Place
+import com.shlok.ezer.core.screen.observation.PlaceKind
 import kotlinx.coroutines.CancellationException
-import com.shlok.ezer.core.general.HISTORY_READ
-import com.shlok.ezer.core.general.VIEW_USER_SCREEN
-import com.shlok.ezer.core.agent.AgentLoop.LoopHistory
-import com.shlok.ezer.core.agent.AgentLoop.LoopOpening
-import com.shlok.ezer.core.agent.AgentLoop.Companion.APP_CANDIDATES_STATE
-import com.shlok.ezer.core.agent.AgentLoop.Companion.STEER_MARKER
 
 internal suspend fun AgentLoop.prepareOpening(raw: String, rawPrior: List<Turn>): LoopOpening {
     val shots = UserScreenTurns(userScreens, zone, tools.seesImages, canAskVision = !tools.seesImages && tools.vision != null && tools.definitions().any { it.name == VIEW_USER_SCREEN },

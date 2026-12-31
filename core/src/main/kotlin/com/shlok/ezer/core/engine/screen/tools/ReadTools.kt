@@ -1,6 +1,9 @@
 package com.shlok.ezer.core.engine.screen.tools
 
 import com.shlok.ezer.core.device.access.AppAccessDenied
+import com.shlok.ezer.core.engine.screen.ScreenCheck
+import com.shlok.ezer.core.engine.screen.ScreenDiagnosis
+import com.shlok.ezer.core.engine.screen.ScreenState
 import com.shlok.ezer.core.engine.screen.session.Located
 import com.shlok.ezer.core.engine.screen.session.locator
 import com.shlok.ezer.core.engine.screen.session.screen
@@ -8,11 +11,8 @@ import com.shlok.ezer.core.engine.screen.session.session
 import com.shlok.ezer.core.engine.screen.sight.LocateResult
 import com.shlok.ezer.core.engine.screen.sight.ScreenUnavailable
 import com.shlok.ezer.core.prompt.Feedback
-import com.shlok.ezer.core.screen.uistate.ScreenCheck
-import com.shlok.ezer.core.screen.uistate.ScreenDiagnosis
 import com.shlok.ezer.core.screen.uistate.ScreenFamily
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
-import com.shlok.ezer.core.screen.uistate.ScreenState
 import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext

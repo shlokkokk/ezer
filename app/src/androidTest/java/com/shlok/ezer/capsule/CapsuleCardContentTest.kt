@@ -1,29 +1,23 @@
 package com.shlok.ezer.capsule
 
-import com.shlok.ezer.EnglishUi
+import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.click
-import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.test.swipeUp
-import androidx.compose.ui.test.swipeDown
-import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsEqualTo
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.unit.dp
-import org.junit.Assert.assertTrue
-import androidx.compose.ui.test.performTouchInput
-import android.graphics.Bitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -32,16 +26,22 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.shlok.ezer.task.ConfirmationCopy
+import com.shlok.ezer.EnglishUi
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.task.ConfirmationCopy
 import com.shlok.ezer.ui.theme.EzerTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -95,9 +95,9 @@ class CapsuleCardContentTest {
     private val at = java.time.LocalDateTime.of(2026, 10, 28, 19, 42).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
     private val shots = com.shlok.ezer.ui.components.ScreenShots { _, id ->
         when (id) {
-            "s1" -> com.shlok.ezer.ui.components.ShownScreen(com.shlok.ezer.core.screen.user.UserScreen("s1", at, "com.android.settings", "Settings"),
+            "s1" -> com.shlok.ezer.ui.components.ShownScreen(com.shlok.ezer.core.engine.screen.user.UserScreen("s1", at, "com.android.settings", "Settings"),
                 Bitmap.createBitmap(90, 200, Bitmap.Config.ARGB_8888).asImageBitmap())
-            "s2" -> com.shlok.ezer.ui.components.ShownScreen(com.shlok.ezer.core.screen.user.UserScreen("s2", at, "com.example.bank", "Bank", blocked = true), null)
+            "s2" -> com.shlok.ezer.ui.components.ShownScreen(com.shlok.ezer.core.engine.screen.user.UserScreen("s2", at, "com.example.bank", "Bank", blocked = true), null)
             else -> null
         }
     }
@@ -204,8 +204,8 @@ class CapsuleCardContentTest {
     }
 
     @Test fun attachmentChipShowsScreenAndCanBeSentOrRemoved() {
-        val screen = com.shlok.ezer.core.screen.user.UserScreen("", at, "com.android.settings", "Settings")
-        val pending = PendingScreen(com.shlok.ezer.core.screen.user.CapturedScreen(byteArrayOf(1), screen),
+        val screen = com.shlok.ezer.core.engine.screen.user.UserScreen("", at, "com.android.settings", "Settings")
+        val pending = PendingScreen(com.shlok.ezer.core.engine.screen.user.CapturedScreen(byteArrayOf(1), screen),
             Bitmap.createBitmap(90, 200, Bitmap.Config.ARGB_8888).asImageBitmap())
         show(CardView.Chat("c1", title = "t"), thread = idleThread(), input = CardInputUi(screen = pending))
         compose.onNodeWithTag("capsule-attachment").assertIsDisplayed()
@@ -217,9 +217,9 @@ class CapsuleCardContentTest {
     }
 
     @Test fun blockedChipSaysNotCaptured() {
-        val screen = com.shlok.ezer.core.screen.user.UserScreen("", at, "com.example.bank", "Bank", blocked = true)
+        val screen = com.shlok.ezer.core.engine.screen.user.UserScreen("", at, "com.example.bank", "Bank", blocked = true)
         show(CardView.Chat("c1", title = "t"), thread = idleThread(),
-            input = CardInputUi(screen = PendingScreen(com.shlok.ezer.core.screen.user.CapturedScreen(null, screen), null)))
+            input = CardInputUi(screen = PendingScreen(com.shlok.ezer.core.engine.screen.user.CapturedScreen(null, screen), null)))
         compose.onNodeWithText(com.shlok.ezer.i18n.ScreenCopy.BLOCKED, useUnmergedTree = true).assertIsDisplayed()
     }
 

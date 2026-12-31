@@ -1,9 +1,10 @@
 package com.shlok.ezer.core.cap.phone
 
+import com.shlok.ezer.core.engine.phone.WheelDrags
+import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.math.roundToInt
 
 class WheelDragsTest {
     

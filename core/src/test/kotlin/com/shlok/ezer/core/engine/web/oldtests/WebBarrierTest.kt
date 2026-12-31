@@ -1,14 +1,14 @@
 package com.shlok.ezer.core.engine.web.oldtests
 
+import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.screen.ScreenDiagnosis
+import com.shlok.ezer.core.engine.screen.ScreenFacts
+import com.shlok.ezer.core.engine.screen.ScreenState
 import com.shlok.ezer.core.engine.web.*
 import com.shlok.ezer.core.engine.web.cdp.*
-
-import com.shlok.ezer.core.tool.execute
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.screen.uistate.ScreenDiagnosis
-import com.shlok.ezer.core.screen.uistate.ScreenFacts
-import com.shlok.ezer.core.screen.uistate.ScreenState
 import com.shlok.ezer.core.tool.FakeScreen
+import com.shlok.ezer.core.tool.execute
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
@@ -16,7 +16,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 class WebBarrierTest {
     private fun facts(

@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.screen.uistate
 
+import com.shlok.ezer.core.engine.screen.access.AfterTaskMarks
 import com.shlok.ezer.core.device.access.AppAccessDenied
 import com.shlok.ezer.core.device.access.AppAccessPolicy
 import com.shlok.ezer.core.device.access.AppAccessState

@@ -133,7 +133,7 @@ class SplashAdTest {
 
     @Test fun backgroundWatchEndsQuietlyWhenABlockedAppComesToTheFront() = runTest {
         var probes = 0
-        val port = com.shlok.ezer.core.screen.uistate.AppAccessScreenPort(
+        val port = com.shlok.ezer.core.engine.screen.access.AppAccessScreenPort(
             SplashScreen(mutableListOf(frame(content = 40))),
             com.shlok.ezer.core.device.access.AppAccessPolicy {
                 com.shlok.ezer.core.device.access.AppAccessState(blocked = setOf("com.landing"))

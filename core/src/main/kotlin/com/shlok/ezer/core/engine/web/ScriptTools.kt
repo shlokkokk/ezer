@@ -105,7 +105,7 @@ internal object PageScriptTool : WebTool(
         } catch (e: ScriptAbort) {
             ScriptRun.Failed(e.error, e.message.orEmpty())
         } catch (_: DevtoolsUnavailable) {
-            ScriptRun.Failed(DEVTOOLS_UNAVAILABLE, "this tab has no DevTools connection")
+            ScriptRun.Failed(DEVTOOLS_UNAVAILABLE, "Page scripts need the page's DevTools connection, which is not available here.")
         }
         val content = calls.content(run)
         val result = content.text("result")?.takeIf { it != "null" } ?: return ToolExecution(content)

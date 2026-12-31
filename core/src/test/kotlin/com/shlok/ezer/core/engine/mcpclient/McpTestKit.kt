@@ -1,12 +1,14 @@
 package com.shlok.ezer.core.engine.mcpclient
 
-import com.shlok.ezer.core.screen.visual.Shots
+import com.shlok.ezer.core.engine.screen.visual.Shots
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.EvidenceLog
 import com.shlok.ezer.core.tool.ToolConfig
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.ToolIndex
+import java.io.Closeable
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -16,8 +18,6 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
 import okhttp3.mockwebserver.SocketPolicy
-import java.io.Closeable
-import java.util.concurrent.CopyOnWriteArrayList
 
 internal fun json(text: String): JsonObject = Json.parseToJsonElement(text).jsonObject
 internal val NO_ARGS = JsonObject(emptyMap())

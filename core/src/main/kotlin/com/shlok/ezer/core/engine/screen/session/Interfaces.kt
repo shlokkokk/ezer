@@ -5,6 +5,7 @@ import com.shlok.ezer.core.engine.screen.EffectTuning
 import com.shlok.ezer.core.engine.screen.UntilWait
 import com.shlok.ezer.core.engine.screen.sight.LocateResult
 import com.shlok.ezer.core.engine.screen.sight.VisionService
+import com.shlok.ezer.core.engine.screen.visual.Shots
 import com.shlok.ezer.core.learn.replay.Anchors
 import com.shlok.ezer.core.learn.replay.Selector
 import com.shlok.ezer.core.net.UrlHost
@@ -15,7 +16,6 @@ import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.Surface
 import com.shlok.ezer.core.screen.uistate.SurfaceFocus
 import com.shlok.ezer.core.screen.uistate.UiElement
-import com.shlok.ezer.core.screen.visual.Shots
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.FAILURE_MESSAGES
 import com.shlok.ezer.core.tool.LOCATED_REF

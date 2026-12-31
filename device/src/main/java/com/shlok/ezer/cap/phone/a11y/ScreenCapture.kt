@@ -3,11 +3,11 @@ package com.shlok.ezer.cap.phone.a11y
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
+import com.shlok.ezer.core.engine.screen.ScreenCheck
+import com.shlok.ezer.core.engine.screen.ScreenDiagnosis
+import com.shlok.ezer.core.engine.screen.ScreenFacts
 import com.shlok.ezer.core.screen.uistate.OpenedElsewhere
-import com.shlok.ezer.core.screen.uistate.ScreenCheck
-import com.shlok.ezer.core.screen.uistate.ScreenDiagnosis
 import com.shlok.ezer.core.screen.uistate.ScreenEvent
-import com.shlok.ezer.core.screen.uistate.ScreenFacts
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.VisibleTextLine
 import com.shlok.ezer.core.screen.visual.FrameGrid

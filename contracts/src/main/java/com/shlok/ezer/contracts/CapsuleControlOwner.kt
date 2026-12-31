@@ -1,7 +1,7 @@
 package com.shlok.ezer.contracts
 
 import android.content.Context
-import com.shlok.ezer.core.screen.user.CapturedScreen
+import com.shlok.ezer.core.engine.screen.user.CapturedScreen
 
 /** Narrow control over the floating capsule overlay without depending on `capsule`. */
 interface CapsuleControlOwner {

@@ -4,6 +4,7 @@ import com.shlok.ezer.core.engine.tool.Leaves
 import com.shlok.ezer.core.engine.tool.RunningCall
 import com.shlok.ezer.core.engine.tool.ToolArgs
 import com.shlok.ezer.core.engine.model.takeWhole
+import com.shlok.ezer.core.engine.safety.verify.EvidenceLedger
 import com.shlok.ezer.core.engine.model.wholeEnd
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
@@ -91,7 +92,7 @@ internal class WebFetchTool(private val service: WebFetch) : GeneralTool("web_fe
             }
             if (page.cut) { put("pageCut", true); put("pageCutHint", CUT) }
             if (from == 0 && page.links.isNotEmpty()) put("links", Untrusted.wrap(page.links.take(LINKS).joinToString("\n")))
-        }.observing(Observation(ObsKind.Read, listOf(page.title, part.takeWhole(NOTED)).filter { it.isNotBlank() }.joinToString("\n"), name, Place.page(page.finalUrl),
+        }.observing(Observation(ObsKind.Read, listOf(page.title, part).filter { it.isNotBlank() }.joinToString("\n").takeWhole(EvidenceLedger.READ_CHARS), name, Place.page(page.finalUrl),
             page.title.takeIf { it.isNotBlank() }, trust = Trust.Untrusted))
     }
 
@@ -100,8 +101,6 @@ internal class WebFetchTool(private val service: WebFetch) : GeneralTool("web_fe
         const val USUAL = 12_000
         const val LINKS = 30
 
-        /** Enough to find it again later. The whole text is with the answer. */
-        const val NOTED = 4000
         const val BROWSER = "Read this page with the built-in browser instead: web_read_page with this url, or web_navigate when it needs interaction."
         const val CUT = "The page is larger than the direct fetch limit, so this text is only its beginning; read the rest with the built-in browser (web_read_page)."
     }

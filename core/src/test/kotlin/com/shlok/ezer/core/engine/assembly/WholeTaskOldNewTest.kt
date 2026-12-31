@@ -25,7 +25,7 @@ import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.run.record.RunRecords
-import com.shlok.ezer.core.screen.user.UserScreenSource
+import com.shlok.ezer.core.engine.screen.user.UserScreenSource
 import com.shlok.ezer.core.search.WebFetch
 import com.shlok.ezer.core.search.WebSearch
 import com.shlok.ezer.core.self.SelfConfig

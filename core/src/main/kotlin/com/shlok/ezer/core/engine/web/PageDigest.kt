@@ -1,16 +1,16 @@
 package com.shlok.ezer.core.engine.web
 
 import com.shlok.ezer.core.engine.model.takeWhole
-import com.shlok.ezer.core.screen.uistate.ScreenCheck
-import com.shlok.ezer.core.screen.uistate.ScreenFacts
+import com.shlok.ezer.core.engine.screen.ScreenCheck
+import com.shlok.ezer.core.engine.screen.ScreenFacts
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
-import kotlin.math.ceil
-import kotlin.math.roundToInt
 
 /** Turns what the page script found into text for the model. Menus, footers and lists of other stories become one line each. */
 object PageDigest {

@@ -1,14 +1,14 @@
 package com.shlok.ezer.knowledge
 
-import com.shlok.ezer.core.screen.map.ScreenGraph
-import com.shlok.ezer.core.screen.map.ScreenNode
+import com.shlok.ezer.core.engine.screen.map.ScreenGraph
+import com.shlok.ezer.core.engine.screen.map.ScreenNode
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
 
 class FileScreenMapStoreTest {
     @get:Rule val tmp = TemporaryFolder()

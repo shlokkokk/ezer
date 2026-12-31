@@ -1,9 +1,9 @@
 package com.shlok.ezer.core.engine.web
 
-import com.shlok.ezer.core.screen.uistate.ScreenFacts
+import com.shlok.ezer.core.engine.screen.ScreenFacts
 import com.shlok.ezer.core.screen.uistate.WebInfo
 import com.shlok.ezer.core.screen.uistate.PageDialog
-import com.shlok.ezer.core.screen.uistate.PlacePace
+import com.shlok.ezer.core.engine.screen.PlacePace
 import java.net.InetAddress
 import kotlin.random.Random
 import kotlinx.coroutines.test.currentTime

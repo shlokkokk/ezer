@@ -1,12 +1,15 @@
 package com.shlok.ezer.core.general
 
+import com.shlok.ezer.core.engine.screen.user.UserScreen
+import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
+import com.shlok.ezer.core.engine.screen.user.UserScreenPrompt
+import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.observation.Place
 import com.shlok.ezer.core.screen.observation.Trust
 import com.shlok.ezer.core.screen.observation.Untrusted
-import com.shlok.ezer.core.prompt.Feedback
-import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.Concurrency
@@ -18,12 +21,9 @@ import com.shlok.ezer.core.tool.Verb
 import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.tool.okObj
 import com.shlok.ezer.core.tool.str
-import com.shlok.ezer.core.screen.user.UserScreen
-import com.shlok.ezer.core.screen.user.UserScreenMessage
-import com.shlok.ezer.core.screen.user.UserScreenPrompt
+import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.put
-import java.time.ZoneId
 
 const val VIEW_USER_SCREEN = "view_user_screen"
 

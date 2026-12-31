@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -58,9 +58,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.shlok.ezer.platform.findActivity
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.core.agent.AttachmentLines
+import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
 import com.shlok.ezer.core.export.ExportBlockId
 import com.shlok.ezer.core.export.ExportContent
 import com.shlok.ezer.core.export.ExportIds
@@ -69,17 +69,19 @@ import com.shlok.ezer.core.export.ExportPhase
 import com.shlok.ezer.core.export.ExportProgress
 import com.shlok.ezer.core.export.ExportSelection
 import com.shlok.ezer.core.export.RedactionLevel
-import com.shlok.ezer.core.screen.user.UserScreenMessage
-import com.shlok.ezer.ui.components.DrawnCheck
+import com.shlok.ezer.platform.findActivity
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.tools
 import com.shlok.ezer.ui.components.ActivitySizedDialog
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.CapabilityTag
-import com.shlok.ezer.ui.components.Hairline
+import com.shlok.ezer.ui.components.DrawnCheck
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.EzerDialog
-import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.EzerSwitch
+import com.shlok.ezer.ui.components.Hairline
+import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.NoticeBanner
 import com.shlok.ezer.ui.components.SegmentedControl
 import com.shlok.ezer.ui.components.TileTone
@@ -89,16 +91,14 @@ import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.tools
 
 private val EXPORT_FORMATS = listOf("markdown", "json", "html", "pdf")
 private val MonoPreviewStyle = EzerType.Hint.copy(fontFamily = FontFamily.Monospace)

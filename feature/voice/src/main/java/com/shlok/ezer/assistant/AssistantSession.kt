@@ -1,6 +1,5 @@
 package com.shlok.ezer.assistant
 
-import com.shlok.ezer.diag.EzerLog
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -21,9 +20,13 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.shlok.ezer.assistant.ui.AssistantPanel
 import com.shlok.ezer.cap.phone.a11y.OverlayOwners
 import com.shlok.ezer.cap.phone.a11y.applyShareChoice
-import com.shlok.ezer.ui.components.screenThumbnail
-import com.shlok.ezer.core.screen.user.CapturedScreen
+import com.shlok.ezer.core.engine.screen.user.CapturedScreen
+import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.i18n.AppLanguage
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.voice
+import com.shlok.ezer.ui.components.screenThumbnail
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.voice.HoldTalk
 import com.shlok.ezer.voice.HoldToTalk
@@ -40,9 +43,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.voice
-import com.shlok.ezer.strings.design
 
 internal class AssistantUi {
     

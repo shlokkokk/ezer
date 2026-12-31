@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.engine.phone
 
 import com.shlok.ezer.core.action.OutwardPacing
+import com.shlok.ezer.core.engine.screen.IdleScroll
+import com.shlok.ezer.core.engine.screen.PlacePace
 import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.screen.uistate.IdleScroll
 import com.shlok.ezer.core.screen.uistate.PageLimitReached
-import com.shlok.ezer.core.screen.uistate.PlacePace
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.TextField
 import com.shlok.ezer.core.tool.FakeScreen

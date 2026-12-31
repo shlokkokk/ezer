@@ -1,15 +1,18 @@
 package com.shlok.ezer.core.screen.uistate
 
-import com.shlok.ezer.core.net.UrlHost
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.screen.visual.Shots
 import com.shlok.ezer.core.learn.replay.Anchors
 import com.shlok.ezer.core.learn.replay.Selector
+import com.shlok.ezer.core.net.UrlHost
+import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.screen.vision.LocateResult
+import com.shlok.ezer.core.screen.vision.Locator
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.LOCATED_REF
 import com.shlok.ezer.core.tool.SurfaceLayer
+import com.shlok.ezer.core.tool.ToolConfig
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.ToolDispatcher
-import com.shlok.ezer.core.tool.ToolConfig
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.ToolIndex
 import com.shlok.ezer.core.tool.Until
@@ -19,9 +22,6 @@ import com.shlok.ezer.core.tool.argStr
 import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.tool.failCode
 import com.shlok.ezer.core.tool.writesScreen
-import com.shlok.ezer.core.screen.visual.Shots
-import com.shlok.ezer.core.screen.vision.LocateResult
-import com.shlok.ezer.core.screen.vision.Locator
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject

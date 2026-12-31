@@ -1,13 +1,13 @@
 package com.shlok.ezer.core.engine.record
 
+import com.shlok.ezer.core.engine.screen.ScreenCheck
+import com.shlok.ezer.core.engine.screen.ScreenState
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ChoiceOption
 import com.shlok.ezer.core.screen.uistate.LaunchChoice
 import com.shlok.ezer.core.screen.uistate.OpenedElsewhere
 import com.shlok.ezer.core.screen.uistate.PageDialog
-import com.shlok.ezer.core.screen.uistate.ScreenCheck
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
-import com.shlok.ezer.core.screen.uistate.ScreenState
 import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.screen.uistate.UiTreeNode
 import com.shlok.ezer.core.screen.uistate.UiWindowTree
