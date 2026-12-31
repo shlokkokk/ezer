@@ -224,7 +224,7 @@ class RemoteOAuth(
 
     private fun redirect(auth: AuthRequest, base: String, result: Pair<String, String>): HttpResponse {
         val params = listOfNotNull(result, auth.state?.let { "state" to it }, "iss" to base)
-            .joinToString("&") { (k, v) -> "$k=${URLEncoder.encode(v, Charsets.UTF_8)}" }
+            .joinToString("&") { (k, v) -> "$k=${URLEncoder.encode(v, "UTF-8")}" }
         val sep = if ('?' in auth.redirect) '&' else '?'
         return HttpResponse(302, ByteArray(0), mapOf("Location" to "${auth.redirect}$sep$params"))
     }
@@ -351,8 +351,8 @@ class RemoteOAuth(
         private fun form(s: String): Map<String, String> = s.split('&').filter { it.isNotEmpty() }.mapNotNull { part ->
             val i = part.indexOf('=')
             runCatching {
-                val k = URLDecoder.decode(if (i < 0) part else part.substring(0, i), Charsets.UTF_8)
-                val v = if (i < 0) "" else URLDecoder.decode(part.substring(i + 1), Charsets.UTF_8)
+                val k = URLDecoder.decode(if (i < 0) part else part.substring(0, i), "UTF-8")
+                val v = if (i < 0) "" else URLDecoder.decode(part.substring(i + 1), "UTF-8")
                 k to v
             }.getOrNull()
         }.toMap()

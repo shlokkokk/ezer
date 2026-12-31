@@ -11,6 +11,7 @@ import com.shlok.ezer.core.miniapp.SqlOpener
 import com.shlok.ezer.core.miniapp.parseManifest
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.InputStream
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.zip.ZipEntry
@@ -78,7 +79,7 @@ object MiniAppPackage {
                 val issue = if (entry.isDirectory) folderIssue(name.removeSuffix("/")) else if (name == MANIFEST || name == META || name == DATA) null else issue(name)
                 if (issue != null) fail("bad entry \"$name\": $issue")
                 // What the zip says about its sizes may be a lie, so only what really comes out counts.
-                val content = zip.readNBytes(left.toInt() + 1)
+                val content = zip.readUpTo(left.toInt() + 1)
                 if (entry.isDirectory) { if (content.isNotEmpty()) fail("directory entry \"$name\" has data"); continue }
                 if (content.size > left) fail("package unpacks to more than 5 MB", PackageProblem.TooLarge)
                 left -= content.size
@@ -86,6 +87,18 @@ object MiniAppPackage {
             }
         }
         return files
+    }
+
+    /** `InputStream.readNBytes` is missing before Android 13. */
+    private fun InputStream.readUpTo(max: Int): ByteArray {
+        val out = ByteArrayOutputStream()
+        val part = ByteArray(8 * 1024)
+        while (out.size() < max) {
+            val n = read(part, 0, minOf(part.size, max - out.size()))
+            if (n < 0) break
+            out.write(part, 0, n)
+        }
+        return out.toByteArray()
     }
 
     private fun content(files: MutableMap<String, ByteArray>): PackageContent {

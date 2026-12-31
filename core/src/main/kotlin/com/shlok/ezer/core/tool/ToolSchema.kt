@@ -399,7 +399,7 @@ internal object ToolSchema {
             bytes.write(chunk, 0, chunk.size)
             i = end
         }
-        return bytes.toString(Charsets.UTF_8)
+        return bytes.toByteArray().decodeToString()
     }
 
     private fun collapseType(typeEl: JsonElement?): String? = when (typeEl) {

@@ -15,6 +15,7 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.NoSuchFileException
 import java.nio.file.OpenOption
 import java.nio.file.Path
+import java.nio.file.Paths
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.nio.file.StandardOpenOption.APPEND
@@ -92,7 +93,7 @@ object JvmFdSys : FdSys {
     }
 
     override fun symlink(dir: OpenFd, name: String, target: String) {
-        mapped { Files.createSymbolicLink(dir / name, Path.of(target)) }
+        mapped { Files.createSymbolicLink(dir / name, Paths.get(target)) }
     }
 
     override fun chmod(fd: OpenFd, mode: Int) = setMode(fd.path, mode)

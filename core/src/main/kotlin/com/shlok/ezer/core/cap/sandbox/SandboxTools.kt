@@ -526,7 +526,7 @@ internal class SandboxTools(
         val out = CharBuffer.allocate(bytes.size)
         if (dec.decode(input, out, eof).isError) return null
         if (eof && (dec.flush(out).isError || input.hasRemaining())) return null
-        out.flip()
+        (out as java.nio.Buffer).flip()
         val s = out.toString()
         if ('\u0000' in s) return null
         return s to (input.position() - from)

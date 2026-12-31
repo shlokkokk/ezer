@@ -259,7 +259,7 @@ class McpPresetResolver {
             }
         }
         fun value(id: String): String = values[id].orEmpty()
-        fun urlValue(id: String): String = URLEncoder.encode(value(id), Charsets.UTF_8).replace("+", "%20")
+        fun urlValue(id: String): String = URLEncoder.encode(value(id), "UTF-8").replace("+", "%20")
         fun replace(template: String, encode: Boolean): String = template.replace(Regex("\\{\\{([A-Za-z][A-Za-z0-9_-]*)\\}\\}")) { match ->
             val id = match.groupValues[1]
             if (encode) urlValue(id) else value(id)
