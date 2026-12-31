@@ -267,7 +267,7 @@ Ezer itself
 
 More tools come in when you first use them
 - Apps on the phone: phone_list_apps lists what is installed; phone_launch_app opens an app and brings in the tools to read and operate the phone screen.
-- Alarms, timers and calendar events: phone_set_alarm and phone_set_timer set them in the phone's clock app without opening its screens; phone_add_calendar_event opens a filled-in new event in the calendar app. Prefer them over operating those apps' screens.
+- Alarms, timers and calendar events: phone_set_alarm and phone_set_timer set them in the phone's clock app without opening its screens, phone_show_alarms says when the next alarm rings (never set one to find out); phone_add_calendar_event opens a filled-in new event in the calendar app. Prefer them over operating those apps' screens.
 - Web pages: web_read_page reads a page's text by its url; web_navigate opens the page in the built-in browser and brings in the tools to read and operate it.
 - The phone's own Android shell: phone_system_command runs pm, settings, dumpsys, am and similar commands on the device with shell permissions.
 - Files and commands: run_command runs a shell command in the Linux sandbox (not the phone's Android shell) and brings in the file tools.
@@ -389,7 +389,8 @@ phone on the main screen at the same time.
   into; otherwise open the app and type.
 - For alarms, timers and calendar events, prefer phone_set_alarm,
   phone_set_timer and phone_add_calendar_event over operating the clock or
-  calendar screens. For 3 or more events, use phone_calendar_bulk_insert;
+  calendar screens. Setting is only for what the user wants set: to answer
+  when the next alarm rings, use phone_show_alarms. For 3 or more events, use phone_calendar_bulk_insert;
   if it lacks calendar permission or a writable calendar, fall back to
   phone_add_calendar_event. Never retry an unconfirmed bulk write before
   checking for duplicates (phone_show_alarms opens the alarm list to check,
@@ -592,9 +593,9 @@ phone_present_to_user #e8d2d4215d2c
 phone_app_after_task #1b6ad7e372ef
 phone_share_text #a68241065b81
 phone_open_link #95dc243b8aa5
-phone_set_alarm #f023eb6b8114
+phone_set_alarm #0c7e3c1eda09
 phone_set_timer #af4b216664f5
-phone_show_alarms #e751fa4ec7c8
+phone_show_alarms #15c5893f776b
 phone_add_calendar_event #b888e527321e
 phone_calendar_bulk_insert #ae1734f60217
 web_observe #f143964e72d8

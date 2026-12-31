@@ -33,7 +33,7 @@ class ToolGroupsTest {
     
     private val chatOnly = listOf(
         "wait", "ask_user", "request_confirmation", "ask_for_list", "end_not_done",
-        "phone_system_command", "phone_list_apps", "phone_launch_app", "phone_take_user_app", "phone_set_alarm", "phone_set_timer", "phone_add_calendar_event",
+        "phone_system_command", "phone_list_apps", "phone_launch_app", "phone_take_user_app", "phone_set_alarm", "phone_set_timer", "phone_show_alarms", "phone_add_calendar_event",
         "phone_calendar_bulk_insert", "web_navigate", "web_read_page", "run_command",
     )
 
@@ -43,7 +43,7 @@ class ToolGroupsTest {
         assertEquals(emptySet<String>(), d.expanded)
         val now = d.offeredNow().associateBy { it.name }
         val full = d.definitions().associateBy { it.name }
-        for (e in listOf("phone_launch_app", "phone_list_apps", "phone_set_alarm", "phone_set_timer", "phone_add_calendar_event", "phone_calendar_bulk_insert", "web_navigate", "web_read_page", "run_command")) {
+        for (e in listOf("phone_launch_app", "phone_list_apps", "phone_set_alarm", "phone_set_timer", "phone_show_alarms", "phone_add_calendar_event", "phone_calendar_bulk_insert", "web_navigate", "web_read_page", "run_command")) {
             assertEquals(Prompts.entry(e), now.getValue(e).description)
             assertEquals(full.getValue(e).parametersJsonSchema, now.getValue(e).parametersJsonSchema)
             assertTrue(e, now.getValue(e).description.length < full.getValue(e).description.length)

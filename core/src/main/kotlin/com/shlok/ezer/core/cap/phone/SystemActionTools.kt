@@ -132,6 +132,7 @@ internal object SetTimer : PhoneTool {
 internal object ShowAlarms : PhoneTool {
     override val verb = Verb.ShowAlarms
     override val label = "Show alarms"
+    override val entry = Entry.Opens
     override val risk = Risk.Write
     override val showsScreenAfter = true
     override val logged = true
@@ -141,7 +142,10 @@ internal object ShowAlarms : PhoneTool {
         ctx.refusedPay = null
         val res = ctx.phone.screen.systemAction(SystemAction.ShowAlarms)
         if (res.result is ActionResult.Ok) ctx.appOpened = true
-        return systemResult(ctx, res) { hint(this, Feedback["alarms.opened"], res, silent = false) }
+        return systemResult(ctx, res) {
+            hint(this, Feedback["alarms.opened"], res, silent = false)
+            if (res.alarmReadable) put("nextAlarm", res.nextAlarmAfter?.let(::local) ?: "none")
+        }
     }
 
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? = (r.content["handledBy"] as? JsonPrimitive)?.contentOrNull

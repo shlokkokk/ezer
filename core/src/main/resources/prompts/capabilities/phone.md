@@ -47,7 +47,8 @@ phone on the main screen at the same time.
   into; otherwise open the app and type.
 - For alarms, timers and calendar events, prefer phone_set_alarm,
   phone_set_timer and phone_add_calendar_event over operating the clock or
-  calendar screens. For 3 or more events, use phone_calendar_bulk_insert;
+  calendar screens. Setting is only for what the user wants set: to answer
+  when the next alarm rings, use phone_show_alarms. For 3 or more events, use phone_calendar_bulk_insert;
   if it lacks calendar permission or a writable calendar, fall back to
   phone_add_calendar_event. Never retry an unconfirmed bulk write before
   checking for duplicates (phone_show_alarms opens the alarm list to check,

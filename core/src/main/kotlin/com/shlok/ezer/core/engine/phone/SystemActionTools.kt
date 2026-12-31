@@ -124,10 +124,17 @@ internal object SetTimer : PhoneTool(
 }
 
 internal object ShowAlarms : PhoneTool("phone_show_alarms", Verb.ShowAlarms, Risk.Write, "Show alarms") {
+    /** Offered from the start, beside the tool that sets one: otherwise that is the only thing with alarms a task can see. */
+    override val entry get() = Entry.Opens
     override val showsScreenAfter get() = true
     override val logged get() = true
-    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution =
-        ctx.told(ctx.screen.systemAction(SystemAction.ShowAlarms), silent = false, hint = Feedback["alarms.opened"], requested = null)
+    /** Says when the next alarm rings, so that nobody has to set one to find out. */
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val res = ctx.screen.systemAction(SystemAction.ShowAlarms)
+        return ctx.told(res, silent = false, hint = Feedback["alarms.opened"], requested = null) {
+            if (res.alarmReadable) put("nextAlarm", res.nextAlarmAfter?.let(CalendarTime::local) ?: "none")
+        }
+    }
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? = r.content.text("handledBy")
 }
 

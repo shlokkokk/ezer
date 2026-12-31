@@ -133,6 +133,19 @@ class SystemActionToolsTest {
         assertEquals(SystemAction.ShowAlarms, screen.asked.last())
     }
 
+    /** A task once set an alarm only to learn from the answer when the next one rings. */
+    @Test fun showAlarmsSaysWhenTheNextOneRings() = runTest {
+        val next = at(6, 40, plusDays = 1)
+        val screen = SystemScreen { SystemActionResult(ActionResult.Ok(), "clock", nextAlarmBefore = next, nextAlarmAfter = next, alarmReadable = true) }
+        val d = toolDispatcher(screen)
+        assertTrue(d.execute(call("phone_show_alarms", "{}")).content.s("nextAlarm").endsWith("06:40"))
+        screen.answer = { SystemActionResult(ActionResult.Ok(), "clock", alarmReadable = true) }
+        assertEquals("none", d.execute(call("phone_show_alarms", "{}")).content.s("nextAlarm"))
+        screen.answer = { SystemActionResult(ActionResult.Ok(), "clock") }
+        assertNull("not readable is not none", d.execute(call("phone_show_alarms", "{}")).content["nextAlarm"])
+        assertTrue("nothing was set", screen.asked.all { it == SystemAction.ShowAlarms })
+    }
+
     @Test fun bulkCalendarValidatesEverythingBeforeWriting() = runTest {
         val screen = SystemScreen { error("single-event UI must not open") }
         screen.bulkAnswer = { error("no write may start") }
