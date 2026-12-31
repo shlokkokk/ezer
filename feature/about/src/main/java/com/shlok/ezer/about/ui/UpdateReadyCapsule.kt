@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,12 +38,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.shlok.ezer.about.AutomaticUpdates
 import com.shlok.ezer.about.ReleaseInfo
+import com.shlok.ezer.about.UpdateNetwork
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -52,14 +57,45 @@ import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.about
 import com.shlok.ezer.strings.design
 
+/** The capsule at the top: an update that is ready, or one that could come over mobile data. */
 @Composable
-fun BoxScope.UpdateReadyCapsule(
+fun BoxScope.UpdateCapsule(updates: AutomaticUpdates, latest: ReleaseInfo?, onOpen: (ReleaseInfo) -> Unit, modifier: Modifier = Modifier) {
+    val on by updates.enabled.collectAsStateWithLifecycle()
+    val ready by updates.ready.collectAsStateWithLifecycle()
+    val onData by updates.onData.collectAsStateWithLifecycle()
+    fun ReleaseInfo?.current() = this?.takeIf { on && it.apkUrl == latest?.apkUrl }
+    ready.current()?.let { release ->
+        val seen = { updates.dismiss(release) }
+        UpdateReadyCapsule(release, onInstall = { onOpen(release); seen() }, onTimeout = seen, onDisable = { updates.setEnabled(false) }, modifier)
+        return
+    }
+    onData.current()?.let { release ->
+        val network = remember(release) { updates.network() }
+        if (network == UpdateNetwork.Free) return
+        UpdateReadyCapsule(
+            release,
+            onInstall = { onOpen(release); updates.dataAnswered(release, no = false) },
+            onTimeout = { updates.dataAnswered(release, no = false) },
+            onDisable = {},
+            modifier, network,
+            onNo = { updates.dataAnswered(release, no = true) },
+        )
+    }
+}
+
+@Composable
+internal fun BoxScope.UpdateReadyCapsule(
     release: ReleaseInfo,
     onInstall: () -> Unit,
     onTimeout: () -> Unit,
     onDisable: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Set when it is not downloaded yet, because only [UpdateNetwork.MobileData] or a limited Wi-Fi is there. */
+    network: UpdateNetwork = UpdateNetwork.Free,
+    onNo: () -> Unit = {},
 ) {
+    val asks = network != UpdateNetwork.Free
+    val context = LocalContext.current
     val reduceMotion = EzerTheme.reduceMotion
     val reveal = remember(release.apkUrl) { Animatable(if (reduceMotion) 1f else 0f) }
     val interaction = remember { MutableInteractionSource() }
@@ -79,7 +115,7 @@ fun BoxScope.UpdateReadyCapsule(
         if (reduceMotion) reveal.snapTo(1f)
         else reveal.animateTo(1f, tween(280, easing = FastOutSlowInEasing))
         if (!held) {
-            delay(5000)
+            delay(if (asks) 8000 else 5000)
             if (reduceMotion) reveal.snapTo(0f)
             else reveal.animateTo(0f, tween(230, easing = FastOutLinearInEasing))
             dismiss()
@@ -105,13 +141,15 @@ fun BoxScope.UpdateReadyCapsule(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                DrawnCheck(c.ok, Modifier.size(24.dp))
+                if (asks) Icon(EzerIcons.Download, null, Modifier.size(24.dp), tint = c.ink)
+                else DrawnCheck(c.ok, Modifier.size(24.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(S.about.autoUpdateReady(version = release.version), color = c.ink, style = EzerType.BodyStrong, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(S.about.updateInstall, color = c.ink3, style = EzerType.Caption, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(if (asks) S.about.updateTitle(version = release.version) else S.about.autoUpdateReady(version = release.version), color = c.ink, style = EzerType.BodyStrong, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(if (asks) overDataText(network, sizeText(context, release.apkSize)) else S.about.updateInstall, color = c.ink3, style = EzerType.Caption, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            BarIconButton(EzerIcons.Close, S.about.autoUpdateDisable, { confirmDisable = true })
+            if (asks) BarIconButton(EzerIcons.Close, S.about.updateNotOverData, onNo)
+            else BarIconButton(EzerIcons.Close, S.about.autoUpdateDisable, { confirmDisable = true })
         }
     }
 
