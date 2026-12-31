@@ -23,6 +23,7 @@ import android.os.Looper
 import android.os.PowerManager
 import com.shlok.ezer.assist.EzerVoiceInteractionService
 import com.shlok.ezer.assistant.AssistantRole
+import com.shlok.ezer.assistant.AssistantSession
 import com.shlok.ezer.assistant.LockedWords
 import com.shlok.ezer.core.voice.VoicePrint
 import com.shlok.ezer.core.voice.WakePhrase
@@ -65,6 +66,7 @@ class WakeService : Service() {
     private var quietUntil = 0L
     private var failures = 0
     private var watching = false
+    private var silenced = false
 
     private val recordings = object : AudioManager.AudioRecordingCallback() {
         override fun onRecordingConfigChanged(configs: List<AudioRecordingConfiguration>) {
@@ -98,6 +100,8 @@ class WakeService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        // Asked again, perhaps from the open app, and then the system gives sound again.
+        silenced = false
         watch()
         check()
         // Started again by the assistant service, which may use the microphone. A restart by the system may not.
@@ -118,7 +122,7 @@ class WakeService : Service() {
         audio.registerAudioRecordingCallback(recordings, main)
         getSystemService(PowerManager::class.java).addThermalStatusListener(mainExecutor, thermal)
         scope.launch { prefs.changes().collect { check() } }
-        scope.launch { visible(this@WakeService).collect { check() } }
+        scope.launch { visible(this@WakeService).collect { open -> if (open && silenced) sync(this@WakeService) else check() } }
         (applicationContext as? VoicePlayer.Owner)?.voicePlayer?.let { player -> scope.launch { player.state.collect { check() } } }
     }
 
@@ -130,7 +134,7 @@ class WakeService : Service() {
             prefs.choice(),
             micAllowed = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED,
             isAssistant = AssistantRole.held(this),
-            phraseUsable = WakePhrase.usable(prefs.phrase()) && WakeEar.supported(),
+            phraseUsable = WakePhrase.usable(prefs.phrase()) && (WakeEar.supported() || prefs.voice() != null),
             appOpen = visible(this).value,
             charging = plugged,
             locked = getSystemService(KeyguardManager::class.java).isKeyguardLocked,
@@ -140,6 +144,7 @@ class WakeService : Service() {
             micInUse = othersRecord,
             inCall = mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION || mode == AudioManager.MODE_RINGTONE,
             ezerSpeaks = speaks is VoicePlayback.Playing || speaks is VoicePlayback.Loading,
+            silenced = silenced,
         )
     }
 
@@ -186,6 +191,18 @@ class WakeService : Service() {
     }
 
     private val again = Runnable { check() }
+    private val soundAgain = Runnable { silenced = false; check() }
+
+    /** The panel comes up, or it is tried once more: right after the screen turned on the system may still be busy. */
+    private fun open(last: Boolean = false) {
+        val asked = android.os.SystemClock.elapsedRealtime()
+        val taken = EzerVoiceInteractionService.wake()
+        main.postDelayed({
+            val shown = AssistantSession.shownAt >= asked
+            EzerLog.i(TAG, "after the phrase: asked $taken, shown $shown")
+            if (!shown && !last) open(last = true)
+        }, OPENS_MS)
+    }
 
     private fun ended(which: WakeEar, end: WakeEar.End) {
         if (ear !== which) return
@@ -196,9 +213,15 @@ class WakeService : Service() {
                 failures = 0
                 pause(AFTER_HEARD_MS)
                 lightUp()
-                EzerVoiceInteractionService.wake()
+                open()
             }
             WakeEar.End.Stopped -> Unit
+            WakeEar.End.Silenced -> {
+                EzerLog.w(TAG, "the system hands over silence")
+                silenced = true
+                main.removeCallbacks(soundAgain)
+                main.postDelayed(soundAgain, SILENCED_MS)
+            }
             // Another app may hold the microphone without the system telling. Try again, less and less often.
             WakeEar.End.NoMic -> pause((RETRY_MS shl failures++.coerceAtMost(5)))
             WakeEar.End.NoModel -> { _state.value = WakeState.NoPhrase; stopSelf(); return }
@@ -235,7 +258,7 @@ class WakeService : Service() {
 
     override fun onDestroy() {
         quiet()
-        main.removeCallbacks(again)
+        main.removeCallbacksAndMessages(null)
         if (watching) {
             watching = false
             runCatching { unregisterReceiver(events) }
@@ -258,6 +281,8 @@ class WakeService : Service() {
         private const val AFTER_HEARD_MS = 3_000L
         private const val RETRY_MS = 2_000L
         private const val LIGHT_MS = 20_000L
+        private const val SILENCED_MS = 60_000L
+        private const val OPENS_MS = 1_500L
 
         private val _state = MutableStateFlow(WakeState.Off)
         val state: StateFlow<WakeState> = _state.asStateFlow()

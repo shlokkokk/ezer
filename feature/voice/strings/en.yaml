@@ -51,7 +51,7 @@ wake_when_charging:
 wake_when_always:
   text: "Always"
 wake_when_always_sub:
-  text: "Also when {assistant} is closed. Uses a little more battery."
+  text: "Also when {assistant} is closed or the phone saves power. Uses more battery."
 wake_privacy:
   text: "The phone listens by itself. No sound is saved, and nothing is sent before it hears the phrase. What it learns about your voice are numbers, never a recording, and they are part of your backups. Android shows the microphone dot. It pauses during calls and while {assistant} speaks, and while the phone is locked unless you allow that."
 wake_say:
@@ -83,6 +83,8 @@ wake_mic_used:
   text: "Paused, something else uses the microphone"
 wake_speaks:
   text: "Paused while {assistant} is speaking"
+wake_silenced:
+  text: "The phone gives no sound. Open {assistant} once, and check that the microphone is on."
 wake_teach:
   text: "Teach it your voice"
 wake_teach_sub:

@@ -1,6 +1,7 @@
 package com.shlok.ezer.core.voice
 
 import kotlin.math.PI
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 import org.junit.Assert.assertArrayEquals
@@ -78,7 +79,20 @@ class VoicePrintTest {
         val back = checkNotNull(VoicePrint.read(print.save()))
         assertEquals(print, back)
         assertTrue(hears(back, room(1.0) + say(name, 122.0) + room(1.0)))
-        for (broken in listOf("", "1", "2 0.3 AAAA", "1 0.3", "1 x AAAA", "1 0.3 AAAA", "1 0.3 !!", print.save().dropLast(9))) assertNull(broken.take(20), VoicePrint.read(broken))
+        for (broken in listOf("", "2", "1 0.3 AAAA", "2 0.3", "2 x AAAA", "2 0.3 AAAA", "2 0.3 !!", "2 NaN ${print.save().substringAfterLast(' ')}", print.save().dropLast(9), "2 0.3 " + "A".repeat(128))) assertNull(broken.take(20), VoicePrint.read(broken))
+    }
+
+    /** The numbers come from the original network, run on the same sound. */
+    @Test fun theNetworkSaysWhatTheOriginalSays() {
+        val sound = ShortArray(24_000) { t ->
+            val hum = 4_000 * sin(2 * PI * (200 + t * 0.01) * t / 16_000) * sq(sin(PI * t / 6_000))
+            (hum + 1_500 * sin(2 * PI * 1_700 * t / 16_000) * sq(sin(PI * t / 9_000))).roundToInt().toShort()
+        }
+        val rows = VoiceShape().pass(sound)
+        assertEquals(9, rows.size)
+        val some = intArrayOf(0, 1, 2, 30, 60, 95)
+        assertArrayEquals(floatArrayOf(-0.1176f, 0.0563f, -0.0476f, 0.2101f, 0.0744f, -0.1457f), some.map { rows.first()[it] }.toFloatArray(), 0.004f)
+        assertArrayEquals(floatArrayOf(-0.0430f, -0.0886f, 0.0810f, 0.0103f, -0.0529f, -0.1823f), some.map { rows.last()[it] }.toFloatArray(), 0.004f)
     }
 
     @Test fun howTheSoundIsCutDoesNotMatter() {
