@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings
 
+import com.shlok.ezer.core.voice.VoicePrint
 import com.shlok.ezer.core.voice.WakeWhen
 import com.shlok.ezer.platform.MemoryPrefs
 import com.shlok.ezer.strings.APP_NAME
@@ -55,13 +56,27 @@ class WakePrefsTest {
     }
 
     @Test fun whatWasLearnedBelongsToOnePhrase() {
-        prefs.teach("▁HE Y ▁AS ▁HER")
-        prefs.teach("▁HE Y ▁AS ▁HER")
-        assertEquals(listOf("▁HE Y ▁AS ▁HER"), prefs.taught())
-        assertTrue("▁HE Y ▁AS ▁HER" in prefs.lines().lines())
+        val voice = checkNotNull(VoicePrint.read("1 0.3 " + java.util.Base64.getEncoder().encodeToString(ByteArray(48) { it.toByte() })))
+        store.edit().putString("wake_taught", "Hey Ezer\n▁HE Y ▁AS ▁HER").commit()
+        assertNull("letters of an older version are no voice", prefs.voice())
+        prefs.setVoice(voice)
+        assertEquals(voice, WakePrefs(store).voice())
+        assertEquals(voice, prefs.saved().voice)
+        assertFalse(store.contains("wake_taught"))
         prefs.setPhrase("Okay Jarvis")
-        assertEquals(emptyList<String>(), prefs.taught())
-        repeat(9) { prefs.teach("▁HE Y ▁E Z ER${"S".repeat(it)}") }
-        assertEquals(5, prefs.taught().size)
+        assertNull(prefs.voice())
+        prefs.setPhrase(null)
+        assertEquals("back to the first words", voice, prefs.voice())
+        store.edit().putString("wake_voice", "Hey Ezer\nbroken").commit()
+        assertNull(prefs.voice())
+    }
+
+    @Test fun theHintAboutAShortPhraseStaysAwayForThatPhraseOnly() {
+        prefs.setPhrase("Jarvis")
+        assertFalse(prefs.shortIsFine())
+        prefs.setShortIsFine()
+        assertTrue(prefs.saved().shortIsFine)
+        prefs.setPhrase("Nova")
+        assertFalse(prefs.shortIsFine())
     }
 }

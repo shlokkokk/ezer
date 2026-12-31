@@ -2,6 +2,7 @@ package com.shlok.ezer.settings
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.shlok.ezer.core.voice.VoicePrint
 import com.shlok.ezer.core.voice.WakePhrase
 import com.shlok.ezer.core.voice.WakeWhen
 import com.shlok.ezer.strings.APP_NAME
@@ -18,16 +19,21 @@ class WakePrefs(private val prefs: SharedPreferences) {
     /** A name the model cannot hear, in another script for example, falls back to the name of the app. */
     fun phrase(): String = ownPhrase() ?: phraseFor(Strings.assistant)
 
-    /** Everything to listen for: the words as they are written, and the ways this user said them. */
-    fun lines(): String = listOfNotNull(WakePhrase.lines(phrase())).plus(taught()).joinToString("\n")
+    /** The ways the phrase is written that the model listens for. */
+    fun lines(): String = WakePhrase.lines(phrase()).orEmpty()
 
     /** How this user says the phrase of right now. Another phrase starts without. */
-    fun taught(): List<String> {
-        val saved = runCatching { prefs.getString(TAUGHT, null) }.getOrNull()?.lines().orEmpty()
-        return if (saved.firstOrNull() == phrase()) saved.drop(1).filter { it.isNotBlank() } else emptyList()
+    fun voice(): VoicePrint? {
+        val saved = runCatching { prefs.getString(VOICE, null) }.getOrNull() ?: return null
+        return if (saved.substringBefore('\n') == phrase()) VoicePrint.read(saved.substringAfter('\n')) else null
     }
 
-    fun teach(line: String) = prefs.edit().putString(TAUGHT, (listOf(phrase()) + (listOf(line) + taught()).distinct().take(WAYS)).joinToString("\n")).apply()
+    fun setVoice(voice: VoicePrint) = prefs.edit().putString(VOICE, "${phrase()}\n${voice.save()}").remove(TAUGHT).apply()
+
+    /** The user has seen that this short phrase is heard by mistake more often, and keeps it. */
+    fun shortIsFine(): Boolean = runCatching { prefs.getString(SHORT, null) }.getOrNull() == phrase()
+
+    fun setShortIsFine() = prefs.edit().putString(SHORT, phrase()).apply()
 
     fun setChoice(choice: WakeWhen) = prefs.edit().putString(WHEN, choice.name).apply()
 
@@ -49,19 +55,21 @@ class WakePrefs(private val prefs: SharedPreferences) {
 
     fun setMayUnlock(key: String?) = prefs.edit().run { if (key == null) remove(UNLOCK) else putString(UNLOCK, key) }.apply()
 
-    data class Saved(val choice: WakeWhen, val phrase: String, val lines: String, val whileLocked: Boolean, val unlock: String?)
+    data class Saved(val choice: WakeWhen, val phrase: String, val lines: String, val voice: VoicePrint?, val shortIsFine: Boolean, val whileLocked: Boolean, val unlock: String?)
 
-    fun saved() = Saved(choice(), phrase(), lines(), whileLocked(), runCatching { prefs.getString(UNLOCK, null) }.getOrNull())
+    fun saved() = Saved(choice(), phrase(), lines(), voice(), shortIsFine(), whileLocked(), runCatching { prefs.getString(UNLOCK, null) }.getOrNull())
 
-    fun changes(): Flow<Saved> = prefs.changesFlow(setOf(WHEN, PHRASE, TAUGHT, LOCKED, UNLOCK), ::saved)
+    fun changes(): Flow<Saved> = prefs.changesFlow(setOf(WHEN, PHRASE, VOICE, SHORT, LOCKED, UNLOCK), ::saved)
 
     companion object {
         private const val WHEN = "wake_when"
         private const val PHRASE = "wake_phrase"
+        /** Letters that an older version saved. [VOICE] took its place. */
         private const val TAUGHT = "wake_taught"
+        private const val VOICE = "wake_voice"
+        private const val SHORT = "wake_short_ok"
         private const val LOCKED = "wake_locked"
         private const val UNLOCK = "wake_unlock"
-        private const val WAYS = 5
 
         fun get(context: Context) = WakePrefs(FeatureFlags.sharedPrefs(context))
 

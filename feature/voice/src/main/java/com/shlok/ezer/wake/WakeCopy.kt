@@ -29,8 +29,9 @@ internal object WakeCopy {
         WakeWhen.Always -> S.voice.wakeWhenAlways
     }
 
-    fun quality(quality: WakePhrase.Quality): String = when (quality) {
-        WakePhrase.Quality.Good -> S.voice.wakeGood
+    /** Null when there is nothing to say. */
+    fun quality(quality: WakePhrase.Quality): String? = when (quality) {
+        WakePhrase.Quality.Good -> null
         WakePhrase.Quality.Short -> S.voice.wakeShort
         WakePhrase.Quality.Empty -> S.voice.wakeEmpty
         WakePhrase.Quality.Long -> S.voice.wakeLong
