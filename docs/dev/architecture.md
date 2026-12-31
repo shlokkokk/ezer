@@ -133,6 +133,35 @@ Repository root:
 | `workspace/` | Sandbox workspace paths and file reading and writing |
 | `eval/` | Evaluation checks and scoring |
 
+### The engine packages
+
+The parts that decide and act were written again in `core/engine/<part>/`, one package per part. These packages are what runs. The chapters below describe behaviour, which is the same in both; when a chapter names a class by its older path (`core/agent/`, `core/tool/`, `core/safety/` and so on), look in the engine package first.
+
+| Engine package | What it does | Starts at |
+|---|---|---|
+| `agent/` | Main loop, model calls and their backups, stop rules, context and compaction (§3, §7) | `AgentLoop`, `ModelCaller` |
+| `run/` | A run's messages, subtasks, resources, redaction, traces, results for chat apps (§2, §13) | `RunHandle`, `RunInbox`, `Redactor` |
+| `action/` | The single execution entry, the decision to ask, the pace of sends (§4) | `ActionExecutor`, `ConfirmDecision` |
+| `tool/`, `general/`, `assembly/` | Reading a tool call, the general tools, which tools a task gets (§4, §8) | `ToolRunner`, `TaskTools` |
+| `safety/` | What cannot be taken back, proof for an answer, repeated steps (§4) | `gate/`, `guard/`, `verify/` |
+| `screen/` | Screen reading, places, vision, screens the user sends (§5) | `ScreenSession`, `Locator` |
+| `phone/`, `web/`, `sandbox/`, `media/`, `calls/`, `phonedata/`, `root/`, `miniapp/`, `mcpclient/`, `channels/` | The capabilities (§6) | the class that ends in `Capability` or `Engine` |
+| `device/` | Pairing, the phone helper, app access (§17) | `PhoneAccessEngine`, `AppAccessGuard` |
+| `model/`, `net/`, `search/` | Every AI service, sign-in, usage, network, web search (§12) | `ModelCatalog`, `SearchServices` |
+| `memory/`, `knowledge/`, `skills/`, `teach/`, `replay/` | What Ezer remembers and learns (§9, §11, §12) | `MemoryStore`, `Knowledge`, `PersonalSkills` |
+| `trigger/`, `proactive/`, `frontdesk/` | Schedules, notifications, the front desk (§10, §18, §21) | `PlanRunner`, `NoticeTriage`, `FrontDesk` |
+| `remote/`, `mcp/`, `export/`, `workspace/`, `self/`, `selfcheck/`, `prompt/` | Computer access, chat export, files, what Ezer knows about itself, prompts | `RemoteHost`, `McpServer`, `ExportPackage` |
+
+Three rules keep the two sides apart:
+
+- **Saved data has one shape.** Types whose names are written to disk (run events, memory items, plans, conversations) stay in their first package. Both sides read and write them.
+- **A comparison test for each part** (`*OldNewTest` in `core/src/test/.../engine/<part>/`) runs the older and the newer code on the same made-up input. Where they differ on purpose, the test says why.
+- **The older classes stay until the new ones have been tested on a phone.** After that they are deleted together with the comparison tests. New work goes into `core/engine/` only.
+
+`record/` (keeping a whole run so that a test can play it again) is written but not connected to the app.
+
+`:app` has a robot that opens every page of the real app with a made-up AI service and takes a picture of each: `./gradlew :app:testDebugUnitTest --tests '*WalkTest*' -Pwalk=full`. The pictures and the notes land in `app/build/walk/`. Add `dark`, `large` or `rtl` after a comma for another look. It takes minutes, so it does not run by itself.
+
 Packages of the Android modules. The files of `:feature:chat` are under `feature/chat/src/main/java/com/shlok/ezer/`, and so on. Pages of a feature are in its own `ui/` subpackage (such as `chat/ui/`, `settings/ui/models/`):
 
 | Module | Package | Contents |
