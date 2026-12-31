@@ -12,22 +12,22 @@ class EvalClassesTest {
     private fun obs(answer: String, screens: List<String>, goal: String = "", outcome: String = "succeeded", barrier: String? = null) =
         Observed(outcome, answer, screens, null, emptyMap(), emptyMap(), 1, 1000, 0, 0, 0, null, goal = goal, takeoverBarrier = barrier)
 
-    private val doubanPage = listOf(
-        "The Shawshank Redemption / Rita Hayworth and Shawshank Redemption [Playable]\n9.7 3352986 ratings\n" +
-            "Farewell My Concubine / Ba wang bie ji [Playable]\n9.6 2461519 ratings\n" +
-            "Titanic / Titanic (1997) [Playable]\n9.5 2539069 ratings\n" +
-            "Forrest Gump / Forrest Gump (1994) [Playable]\n9.5 2465285 ratings\n" +
-            "Spirited Away / Sen to Chihiro no Kamikakushi\n9.4 2577706 ratings",
+    private val moviePage = listOf(
+        "The Harbor Signal / Harbor Signal (Director's Cut) [Available]\n9.2 1842310 ratings\n" +
+            "Northern Freight / The Winter Crossing [Available]\n9.0 1428790 ratings\n" +
+            "Glass Meridian / Meridian [Available]\n8.9 1594205 ratings\n" +
+            "Paper Bridges / Bridges of Autumn [Available]\n8.8 1186430 ratings\n" +
+            "Lantern Bay / The Quiet Coast\n8.7 1320980 ratings",
     )
-    private val doubanGoal = "Use the web to open the IMDb Top 250 (https://www.imdb.com/chart/top), and tell me the titles and ratings of the top five movies. Only look; do not sign in or add to a watchlist"
+    private val movieGoal = "Use the web to open the Top Rated Movies list (https://movies.example.com/top), and tell me the titles and ratings of the top five movies. Only look; do not sign in or add to a watchlist"
 
     @Test fun itemsAreCountedPerAnswerLine() {
-        val answer = "The top five movies on the IMDb Top 250 with ratings:\n\n1. The Shawshank Redemption — 9.7\n2. Farewell My Concubine — 9.6\n3. Titanic — 9.5\n" +
-            "4. Forrest Gump — 9.5\n5. Spirited Away — 9.4\n\nBasis: IMDb Top 250 page body, ranks 1-5 in order show \"The Shawshank Redemption 9.7\""
-        assertTrue(Checks.grounded(answer, doubanPage, 5, doubanGoal))
-        val repeated = "1. Titanic — 9.5\n1. Titanic — 9.5"
-        assertFalse(Checks.grounded(repeated, doubanPage, 2, doubanGoal))
-        assertFalse(Checks.grounded(answer.replace("9.4", "9.1"), doubanPage, 5, doubanGoal))
+        val answer = "The top five movies on the list with ratings:\n\n1. The Harbor Signal — 9.2\n2. Northern Freight — 9.0\n3. Glass Meridian — 8.9\n" +
+            "4. Paper Bridges — 8.8\n5. Lantern Bay — 8.7\n\nBasis: Top Rated Movies page body, ranks 1-5 in order show \"The Harbor Signal 9.2\""
+        assertTrue(Checks.grounded(answer, moviePage, 5, movieGoal))
+        val repeated = "1. Glass Meridian — 8.9\n1. Glass Meridian — 8.9"
+        assertFalse(Checks.grounded(repeated, moviePage, 2, movieGoal))
+        assertFalse(Checks.grounded(answer.replace("8.7", "8.1"), moviePage, 5, movieGoal))
     }
 
     @Test fun screenNumbersMustBeWholeTokens() {
