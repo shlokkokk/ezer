@@ -5,9 +5,12 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.shlok.ezer.calls.setupStepsLeft
 import com.shlok.ezer.about.ui.AboutCopy
 import com.shlok.ezer.ui.settingsOfOtherFeatures
 import com.shlok.ezer.about.ui.TrailingValue
@@ -187,6 +190,19 @@ internal fun rememberEzerSettingsSlots(
                 noticesAllowed = notices.authorized()
                 onPauseOrDispose {}
             }
+            val calls = remember { com.shlok.ezer.calls.CallRuntime.of(context) }
+            val callConfig by calls.settings.state.collectAsStateWithLifecycle()
+            val callState by calls.state.collectAsStateWithLifecycle()
+            var resumes by remember { mutableIntStateOf(0) }
+            LifecycleResumeEffect(Unit) { resumes++; onPauseOrDispose {} }
+            var callStepsLeft by remember { mutableIntStateOf(0) }
+            LaunchedEffect(callConfig, callState.prepared, callState.shellConnected, resumes) {
+                val left = calls.setupStepsLeft()
+                // Right after the start phone control is still connecting. That is not a problem yet.
+                if (left > callStepsLeft) kotlinx.coroutines.delay(3_000)
+                callStepsLeft = left
+            }
+            val wakeBlocked = remember(resumes) { com.shlok.ezer.wake.wakeBlocked(context) }
             val memSummary = rememberMemorySummary(remember { MemoryRuntime.of(context) }).value
             val plugins by remember { PluginRegistry.of(context) }.plugins.collectAsStateWithLifecycle()
             SettingsRowSummaries(
@@ -204,6 +220,9 @@ internal fun rememberEzerSettingsSlots(
                 slackBadge = { StatusPill(SlackEntryStatus(slack), slackState.tone(slackAccount != null)) },
                 readNotices = readNotices,
                 noticesBlocked = readNotices && !noticesAllowed,
+                callsOn = callConfig.enabled,
+                callStepsLeft = callStepsLeft,
+                wakeBlocked = wakeBlocked,
                 computerAccess = mcpOn,
                 connectedAis = mcpClients.size + mcpTokenClients.size,
                 mcpServersCount = mcpServerList.size,

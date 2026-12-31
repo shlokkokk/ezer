@@ -41,4 +41,23 @@ class CallSetupChecklistTest {
         assertEquals(listOf(CallSetupStep.Audio),
             callSetupMissing(ok.copy(audioCheckFailed = true), state, device, voiceReady = true).filter { it == CallSetupStep.Audio })
     }
+
+    @Test fun aSetupThatAndroidDroppedIsAStepAgainAlsoWithEveryPermission() {
+        val device = CallDeviceReadiness(emptyList(), CallNotificationBlock.None, CallBatteryPolicy.Unrestricted)
+        val on = CallConfig(enabled = true)
+        assertEquals(emptyList<CallSetupStep>(), callSetupMissing(on, CallRuntimeState(prepared = true, shellConnected = true), device, voiceReady = true))
+        assertEquals(listOf(CallSetupStep.Phone), callSetupMissing(on, CallRuntimeState(prepared = false, shellConnected = true), device, voiceReady = true))
+        assertEquals(listOf(CallSetupStep.Voice, CallSetupStep.Phone, CallSetupStep.Helper), callSetupMissing(on, CallRuntimeState(),
+            device.copy(missingPhonePermissions = listOf("android.permission.CALL_PHONE")), voiceReady = false))
+    }
+
+    @Test fun aSetupThatFailsOnceIsTriedAgainAndStopsWhenItWorks() = kotlinx.coroutines.runBlocking {
+        var tries = 0
+        com.shlok.ezer.calls.repeatUntil(listOf(0L, 1L, 1L, 1L), wanted = { true }, done = { tries == 2 }) { tries++ }
+        assertEquals(2, tries)
+        com.shlok.ezer.calls.repeatUntil(listOf(0L, 1L), wanted = { true }, done = { false }) { tries++ }
+        assertEquals("it gives up in the end", 4, tries)
+        com.shlok.ezer.calls.repeatUntil(listOf(0L, 1L), wanted = { false }, done = { false }) { tries++ }
+        assertEquals("calls were turned off", 4, tries)
+    }
 }

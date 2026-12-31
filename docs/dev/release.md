@@ -27,8 +27,8 @@ GitHub never shows a stored secret again. The key is only in the job that signs;
 
 1. Merge the version pull request.
 2. **Actions › Release › Run workflow** on `main`, then approve the signing.
-3. The workflow builds both APKs, collects the sources the licences ask for, signs, checks package, version, certificate and hashes, and makes a **draft**. Nobody sees a draft.
-4. Open the draft, install its arm64 APK on a phone and try it. Then press **Publish**. From that moment installed apps find the update.
+3. The workflow builds one APK for all phones, collects the sources the licences ask for, signs, checks package, version, certificate and hashes, and makes a **draft**. Nobody sees a draft.
+4. Open the draft, install its APK on a phone and try it. Then press **Publish**. From that moment installed apps find the update.
 
 ## Release from a computer
 

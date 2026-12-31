@@ -165,7 +165,7 @@ internal fun rememberCallDeviceControls(
     )
 }
 
-private fun readCallDeviceReadiness(context: Context): CallDeviceReadiness {
+internal fun readCallDeviceReadiness(context: Context): CallDeviceReadiness {
     val missing = phonePermissions.filter { context.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
     val notificationBlock = runCatching {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return@runCatching CallNotificationBlock.Unknown
