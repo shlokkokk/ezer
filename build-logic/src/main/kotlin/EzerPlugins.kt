@@ -85,7 +85,7 @@ class AndroidApplicationPlugin : Plugin<Project> {
         pluginManager.apply("com.android.application")
         extensions.configure<ApplicationExtension> {
             android(this)
-            defaultConfig.targetSdk = 35
+            defaultConfig.targetSdk = 36
         }
         unitTests()
         typedStrings()
