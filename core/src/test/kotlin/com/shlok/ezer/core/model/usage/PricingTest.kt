@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.model.usage
 
+import com.shlok.ezer.core.engine.run.record.RunMeter
 import com.shlok.ezer.core.model.Usage
 import com.shlok.ezer.core.engine.run.record.ConversationTokens
 import com.shlok.ezer.core.run.record.RunEvent
@@ -64,7 +65,7 @@ class PricingTest {
         val event = tally.event(10, cost)
         val decoded = RunEvent.decode(RunEvent.encode(event)) as RunEvent.ModelCalls
         assertEquals(cost, decoded.cost)
-        val metrics = checkNotNull(RunMetrics.of(listOf(
+        val metrics = checkNotNull(RunMeter.of(listOf(
             RunEvent.TaskStarted(0, "Check the weather", "deepseek-flash"),
             RunEvent.ModelReply(5, 1, "", null, null, 10, 5, 0, 4),
             decoded,

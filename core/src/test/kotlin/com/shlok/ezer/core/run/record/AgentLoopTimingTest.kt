@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.run.record
 
+import com.shlok.ezer.core.engine.run.record.RunMeter
 import com.shlok.ezer.core.agent.FakeModel
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.engine.agent.AgentLoop
@@ -106,7 +107,7 @@ class AgentLoopTimingTest {
         val first = events.filterIsInstance<RunEvent.ModelReply>().first()
         assertEquals(1000L, first.repliedAtMs)
         assertTrue(first.atMs >= 1300)
-        assertEquals(1000L, RunMetrics.of(events)!!.firstFeedbackMs)
+        assertEquals(1000L, RunMeter.of(events)!!.firstFeedbackMs)
     }
 
     @Test fun failedEndCarriesItsKind() {

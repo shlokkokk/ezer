@@ -28,6 +28,7 @@ import com.shlok.ezer.core.eval.TaskScore
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunMetrics
+import com.shlok.ezer.core.engine.run.record.RunMeter
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.memory.MemoryRuntime
 import com.shlok.ezer.miniapp.MiniAppFeeds
@@ -451,7 +452,7 @@ class EvalRunTest {
             askedUser = events.count { it is RunEvent.ModelReply && it.acted && it.tool == "ask_user" },
             takeoverBarrier = RunFacts.takeoverBarrier(events, recordedTools()),
             judged = events.filterIsInstance<RunEvent.OutcomeJudged>().lastOrNull()?.outcome,
-            metrics = RunMetrics.of(events, runId),
+            metrics = RunMeter.of(events, runId),
             failReason = when {
                 timedOut -> null
                 end is TaskState.Failed -> Scoring.failReason(end)

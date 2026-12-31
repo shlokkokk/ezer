@@ -3,6 +3,7 @@ package com.shlok.ezer.task.ui
 import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunMetrics
+import com.shlok.ezer.core.engine.run.record.RunMeter
 import com.shlok.ezer.core.safety.guard.GuardCode
 import com.shlok.ezer.i18n.TaskStatusCopy
 import com.shlok.ezer.i18n.TaskUiCopy
@@ -114,7 +115,7 @@ class RunTimelineViewModel(
         val ended = events.filterIsInstance<RunEvent.TaskEnded>().lastOrNull()
         val startMs = summary?.startedAtMs ?: events.first().atMs
         val endMs = summary?.endedAtMs ?: ended?.atMs
-        val metrics = RunMetrics.of(events, runId)
+        val metrics = RunMeter.of(events, runId)
         val criteriaEvents = events.filterIsInstance<RunEvent.Criteria>()
         val goals = criteriaEvents.lastOrNull { it.confirmedIds != null }
         val header = TimelineHeader(

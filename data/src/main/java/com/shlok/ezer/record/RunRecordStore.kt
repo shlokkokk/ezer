@@ -8,6 +8,7 @@ import android.util.Log
 import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunMetrics
+import com.shlok.ezer.core.engine.run.record.RunMeter
 import com.shlok.ezer.core.engine.run.record.RunMetricsStore
 import com.shlok.ezer.core.run.record.RunRecords
 import com.shlok.ezer.core.run.record.RunSink
@@ -259,7 +260,7 @@ class RunHandle internal constructor(
     private val frames = ArrayDeque<Pair<Int, ByteArray>>()
     private var closing = false
     private var sinceSummary = 0
-    private val metrics = RunMetrics.Builder(runId)
+    private val metrics = RunMeter(runId)
     private val writer = Thread(::drain, "ezer-run-$runId").apply { isDaemon = true }
 
     init {
@@ -309,7 +310,7 @@ class RunHandle internal constructor(
                 }
             }
             if (done) {
-                metrics.build()?.let { m -> safely("metrics") { finished(m) } }
+                metrics.metrics()?.let { m -> safely("metrics") { finished(m) } }
                 safely("drained") { drained() }
                 return
             }
