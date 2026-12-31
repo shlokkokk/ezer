@@ -45,7 +45,7 @@ internal fun runRecovery(app: EzerApp): RunRecovery {
 internal fun projectDeleter(app: EzerApp): ProjectDeleter {
     return ProjectDeleter(
         app.projects, app.conversations, app.taskState.activeConversations,
-        cancelTasks = { id -> app.taskState.runs.value.filter { it.conversationId == id }.forEach { TaskService.cancel(app, it.key) } },
+        cancelTasks = { id -> app.followUpQueue.dropConversation(id); app.taskState.runs.value.filter { it.conversationId == id }.forEach { TaskService.cancel(app, it.key) } },
         schedulesOf = { id -> TriggerRuntime.list(app).filter { it.threadId == id }.map { it.id } },
         deleteProjectWorkspace = { pid -> SandboxDirs(app).deleteWorkspace(WorkspaceKey.Project(pid)) },
         forgetRemoteTasks = { id ->
@@ -57,6 +57,7 @@ internal fun projectDeleter(app: EzerApp): ProjectDeleter {
             ids.forEach(imports::removeConversation)
             app.projectEnv.delete(pid)
         },
+        deleteChat = { id -> app.conversationDeleter.delete(id) },
     )
 }
 
@@ -66,7 +67,7 @@ internal fun conversationDeleter(app: EzerApp): ConversationDeleter {
         forgetRemoteTasks = { id ->
             if (com.shlok.ezer.core.engine.remote.RemoteTaskService.isConversation(id)) app.remoteTasks.forget(id)
         },
-        cancelTasks = { id -> app.taskState.runs.value.filter { it.conversationId == id }.forEach { TaskService.cancel(app, it.key) } },
+        cancelTasks = { id -> app.followUpQueue.dropConversation(id); app.taskState.runs.value.filter { it.conversationId == id }.forEach { TaskService.cancel(app, it.key) } },
         schedulesOf = { id -> TriggerRuntime.list(app).filter { it.threadId == id }.map { it.id } },
         deleteWorkspace = { id ->
             SandboxDirs(app).deleteWorkspace(WorkspaceKey.Conversation(id))
@@ -77,6 +78,7 @@ internal fun conversationDeleter(app: EzerApp): ConversationDeleter {
             ids.forEach(app.detailedTraces.store::delete)
         },
         onDeleted = { id ->
+            app.followUpQueue.dropConversation(id)
             com.shlok.ezer.task.DeviceImportStore.get(app).removeConversation(id)
             com.shlok.ezer.chat.KeptFiles.deleteFor(app, id)
         },

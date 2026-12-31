@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat
 
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
 import com.shlok.ezer.core.agent.Turn
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,20 +53,86 @@ class ConversationDeleterTest {
     }
 
     
-    @Test fun impactCountsDeskChildrenThatAreKept() = runTest {
+    @Test fun theChatsInWhichTheWorkWasDoneGoWithTheChat() = runTest {
         val store = store()
-        store.append("c1", Turn("book a ticket tomorrow morning", "booked", "succeeded"))
-        store.append("c2", Turn("check train times", "found the info", "succeeded"))
-        store.setDeskParent("c1", "a")
-        store.setDeskParent("c2", "a")
-        store.setProject("a", "proj-shared")
-        store.setProject("c1", "proj-shared")
+        for (id in listOf("c1", "c2")) { store.append(id, Turn("work", "done", "succeeded")); store.setDeskParent(id, "a") }
+        store.append("d1", Turn("deeper", "done", "succeeded"))
+        store.setDeskParent("d1", "c1")
+        store.append("e1", Turn("work for b", "done", "succeeded"))
+        store.setDeskParent("e1", "b")
+        schedules["t4"] = "c1"
         val d = deleter(store)
-        assertEquals(DeleteImpact(runningTask = false, schedules = 2, keptChildren = 2), d.impact("a"))
-        assertEquals(0, d.impact("b").keptChildren)
+        assertEquals(DeleteImpact(runningTask = false, schedules = 3, taskChats = 3), d.impact("a"))
         d.delete("a")
-        assertEquals(setOf("b", "c1", "c2"), store.list().map { it.id }.toSet())
-        assertEquals("proj-shared", store.projectId("c1"))
+        assertEquals("the chat itself goes last", "workspace:a", calls.last())
+        assertEquals(setOf("workspace:a", "workspace:c1", "workspace:c2", "workspace:d1"), calls.toSet())
+        assertEquals(listOf("b"), store.list().map { it.id })
+        assertEquals("the work of another chat stays", 1, store.turns("e1").size)
+        assertEquals("schedules stay", 4, schedules.size)
+    }
+
+    /** A task that has just started has nothing saved yet. It is stopped too, and cannot come back as a chat of its own. */
+    @Test fun aTaskStillRunningIsStoppedWithItsChat() = runTest {
+        val store = store()
+        store.setDeskParent("c1", "a")
+        active.value = listOf("c1")
+        val d = deleter(store)
+        assertEquals(DeleteImpact(runningTask = true, schedules = 2, taskChats = 1), d.impact("a"))
+        val epoch = store.epoch("c1")
+        val job = launch { d.delete("a") }
+        runCurrent()
+        assertEquals(listOf("cancel:c1"), calls)
+        assertEquals("nothing goes before it stopped", 1, store.turns("a").size)
+        active.value = emptyList()
+        job.join()
+        assertTrue(store.epoch("c1") != epoch)
+        assertEquals(listOf("b"), store.list().map { it.id })
+    }
+
+    /** A copy of a chat shows the same task cards. What is behind them goes with the last chat that shows it. */
+    @Test fun whatACopyStillShowsMovesToTheCopy() = runTest {
+        val store = ConversationStore(tmp.newFolder())
+        store.append("a", Turn("first", "done", DeskTurn.STATUS, deskTasks = listOf("task-one")))
+        store.append("a", Turn("second", "done", DeskTurn.STATUS, deskTasks = listOf("task-two")))
+        for (id in listOf("task-one", "task-two")) { store.append(id, Turn("work", "done", "succeeded")); store.setDeskParent(id, "a") }
+        store.branch("a", "copy", 0, "copy", BranchOrigin("a", 0, true, at = 1L))
+        val d = deleter(store)
+        assertEquals(1, d.impact("a").taskChats)
+        d.delete("a")
+        assertEquals("copy", store.deskParent("task-one"))
+        assertEquals(1, store.turns("task-one").size)
+        assertTrue(store.turns("task-two").isEmpty())
+        assertEquals("the moved one is not in the list", listOf("copy"), store.list().map { it.id })
+        d.delete("copy")
+        assertTrue(store.turns("task-one").isEmpty())
+        assertTrue(store.list().isEmpty())
+    }
+
+    @Test fun deletingTheCopyLeavesTheWorkWithTheFirstChat() = runTest {
+        val store = ConversationStore(tmp.newFolder())
+        store.append("a", Turn("first", "done", DeskTurn.STATUS, deskTasks = listOf("task-one")))
+        store.append("task-one", Turn("work", "done", "succeeded"))
+        store.setDeskParent("task-one", "a")
+        store.branch("a", "copy", 0, "copy", BranchOrigin("a", 0, true, at = 1L))
+        val d = deleter(store)
+        assertEquals(0, d.impact("copy").taskChats)
+        d.delete("copy")
+        assertEquals("a", store.deskParent("task-one"))
+        assertEquals(1, store.turns("task-one").size)
+    }
+
+    @Test fun whenATaskChatCannotBeDeletedTheChatStays() = runTest {
+        val dir = tmp.newFolder()
+        val store = ConversationStore(dir)
+        store.append("a", Turn("check", "sunny", "succeeded"))
+        store.append("c1", Turn("work", "done", "succeeded"))
+        store.setDeskParent("c1", "a")
+        // A folder where a file belongs makes deleting it fail.
+        val main = dir.listFiles()!!.single { it.name.startsWith("c1") && it.name.endsWith(".jsonl") || it.name == "c1.json" }
+        java.io.File(dir, main.name + ".stuck").mkdirs()
+        assertTrue(runCatching { deleter(store).delete("a") }.isFailure)
+        assertEquals(listOf("a"), store.list().map { it.id })
+        assertEquals("a", store.deskParent("c1"))
     }
 
     

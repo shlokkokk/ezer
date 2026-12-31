@@ -1416,10 +1416,9 @@ class DeskChatOpsTest {
         deleteWorkspace = {}, io = EmptyCoroutineContext,
     )
 
-    private suspend fun deleteParent(store: ConversationStore) {
-        val deleter = deleter(store)
-        assertEquals(1, deleter.impact("parent").keptChildren)
-        deleter.delete("parent")
+    /** Earlier versions deleted only the chat itself. What they left behind can still be read. */
+    private fun deleteParent(store: ConversationStore) {
+        store.delete("parent")
         assertEquals("parent", store.deskParent("child"))
     }
 

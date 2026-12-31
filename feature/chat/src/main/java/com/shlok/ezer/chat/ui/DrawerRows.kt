@@ -233,7 +233,7 @@ internal fun DeleteConversationDialog(title: String, impact: DeleteImpact, onCon
         S.chat.drawerDeleteBody(title = title),
         if (impact.runningTask) S.chat.drawerDeleteRunning else null,
         if (impact.schedules > 0) S.chat.drawerDeleteSchedules(schedules = impact.schedules) else null,
-        if (impact.keptChildren > 0) S.chat.drawerDeleteChildren(count = impact.keptChildren) else null,
+        if (impact.taskChats > 0) S.chat.drawerDeleteTaskChats(count = impact.taskChats) else null,
     ).joinToString("\n")
     EzerDialog(
         onDismissRequest = onDismiss,
@@ -252,13 +252,13 @@ internal fun DeleteConversationDialog(title: String, impact: DeleteImpact, onCon
 internal fun DeleteManyConversationsDialog(
     count: Int, runningTasks: Int, schedules: Int,
     onConfirm: () -> Unit, onDismiss: () -> Unit,
-    keptChildren: Int = 0,
+    taskChats: Int = 0,
 ) {
     val body = listOfNotNull(
         S.chat.drawerDeleteManyBody(count = count),
         if (runningTasks > 0) S.chat.drawerDeleteManyRunning(count = runningTasks) else null,
         if (schedules > 0) S.chat.drawerDeleteManySchedules(schedules = schedules) else null,
-        if (keptChildren > 0) S.chat.drawerDeleteManyChildren(count = keptChildren) else null,
+        if (taskChats > 0) S.chat.drawerDeleteTaskChats(count = taskChats) else null,
     ).joinToString("\n")
     EzerDialog(
         onDismissRequest = onDismiss,

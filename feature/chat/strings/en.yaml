@@ -200,8 +200,8 @@ drawer_delete_running:
   text: "Its running task will be stopped."
 drawer_delete_schedules:
   text: "{schedules, plural, one {# scheduled task in this chat will be kept.} other {# scheduled tasks in this chat will be kept.}}"
-drawer_delete_children:
-  text: "{count, plural, one {The work was done in # separate chat. That one stays, and moves to your chat list.} other {The work was done in # separate chats. Those stay, and move to your chat list.}}"
+drawer_delete_task_chats:
+  text: "{count, plural, one {# task done here is deleted too, with its steps and files.} other {# tasks done here are deleted too, with their steps and files.}}"
 drawer_select:
   text: "Select"
 drawer_select_all:
@@ -218,7 +218,7 @@ drawer_delete_many_running:
 drawer_delete_many_schedules:
   text: "{schedules, plural, one {# scheduled task in them will be kept.} other {# scheduled tasks in them will be kept.}}"
 drawer_delete_many_children:
-  text: "{count, plural, one {Some of the work was done in # separate chat. That one stays, and moves to your chat list.} other {Some of the work was done in # separate chats. Those stay, and move to your chat list.}}"
+  text: "{count, plural, one {# task done for these chats belongs to another project and stays there.} other {# tasks done for these chats belong to another project and stay there.}}"
 drawer_delete_progress:
   text: "{total, plural, one {Deleting # chat…} other {Deleting # chats…}}"
 drawer_delete_done:

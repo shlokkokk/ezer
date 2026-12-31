@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat
 
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
 import com.shlok.ezer.core.agent.Turn
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,8 +55,8 @@ class ProjectDeleterTest {
         deleter.delete(p1.id)
 
         val reloaded = ConversationStore(dir)
-        assertEquals(setOf("legacy", "other"), reloaded.list(includeArchived = true).map { it.id }.toSet())
-        assertEquals(ProjectDeleteImpact(conversations = 3, runningTasks = 0, schedules = 1, keptChildren = 2), impact)
+        assertEquals(setOf("other"), reloaded.list(includeArchived = true).map { it.id }.toSet())
+        assertEquals(ProjectDeleteImpact(conversations = 3, runningTasks = 0, schedules = 1, keptChildren = 1), impact)
         assertEquals(setOf("parent", "member", "archived"), cleaned.toSet())
         assertTrue(reloaded.turns("member").isEmpty())
         assertTrue(reloaded.turns("archived").isEmpty())
@@ -64,6 +65,27 @@ class ProjectDeleterTest {
         assertNull(projects.get(p1.id))
         assertEquals(p2.id, reloaded.projectId("other"))
         assertEquals(p2, projects.get(p2.id))
+    }
+
+    @Test fun aTaskThatACopyOutsideTheProjectShowsMovesToTheCopy() = runTest {
+        val projects = ProjectStore(tmp.newFolder("projects"))
+        val chats = ConversationStore(tmp.newFolder("chats"))
+        val p = projects.create("research").getOrThrow()
+        chats.append("a", Turn("first", "done", DeskTurn.STATUS, deskTasks = listOf("task-one")))
+        chats.setProject("a", p.id)
+        chats.append("task-one", Turn("work", "done", "succeeded"))
+        chats.setDeskParent("task-one", "a")
+        chats.setProject("task-one", p.id)
+        chats.branch("a", "copy", 0, "copy", BranchOrigin("a", 0, true, at = 1L))
+        chats.setProject("copy", null)
+        val deleter = ProjectDeleter(projects, chats, MutableStateFlow(emptyList()), cancelTasks = {}, schedulesOf = { emptyList() },
+            deleteProjectWorkspace = {}, io = EmptyCoroutineContext)
+        assertEquals(1, deleter.impact(p.id).conversations)
+        deleter.delete(p.id)
+        assertEquals("copy", chats.deskParent("task-one"))
+        assertNull(chats.projectId("task-one"))
+        assertEquals(1, chats.turns("task-one").size)
+        assertEquals(listOf("copy"), chats.list().map { it.id })
     }
 
     @Test fun impactAndDeleteStopActiveMembersDeleteHistoryAndRemoveProjectWorkspace() = runTest {
