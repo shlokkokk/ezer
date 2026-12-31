@@ -382,6 +382,12 @@ SOFTWARE.
 - Files: `voice/src/main/assets/wake/` (encoder, decoder and joiner in int8, and `tokens.txt`, unmodified), from `sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01`. Hears the wake-up phrase on the phone
 - License: Apache-2.0
 
+## Speech embedding (Google)
+
+- Project: https://www.kaggle.com/models/google/speech-embedding ("Training Keyword Spotters with Limited and Synthesized Speech Data", https://arxiv.org/abs/2002.01322), in the form published by https://github.com/dscripka/openWakeWord (release v0.5.1, `embedding_model.onnx`)
+- File: `core/src/main/resources/wake/voice.bin`. Changed: only the weights, written as 16-bit numbers in the order `VoiceShape` reads them, with the mel filters in front and the average of speech behind. Hears the wake-up phrase in the voice of the user, on the phone
+- License: Apache-2.0;Copyright Google LLC
+
 ## ONNX Runtime
 
 - Project: https://github.com/microsoft/onnxruntime

@@ -42,6 +42,20 @@ class WakeRulesTest {
         assertEquals(setOf(WakeState.Off, WakeState.NoMic, WakeState.NotAssistant, WakeState.NoPhrase), WakeState.entries.filter(WakeRules::gone).toSet())
     }
 
+    @Test fun quietSpeechIsMadeLouderAndLoudSpeechIsLeftAlone() {
+        fun peak(level: Int) = Loudness().let { l -> repeat(5) { l.pass(listOf(voice(level))) }; l.pass(listOf(voice(level))).single().max() }
+        assertEquals(20_000 / 32_768f, peak(20_000), 0.001f)
+        assertEquals("quiet", 3_535 / 32_768f, peak(300), 0.002f)
+        assertTrue("nearly nothing stays nearly nothing", peak(2) < 0.002f)
+        assertEquals(emptyList<FloatArray>(), Loudness().pass(emptyList()))
+    }
+
+    @Test fun aMicrophoneWithoutSoundIsSaidLast() {
+        val s = WakeSituation(WakeWhen.Always, micAllowed = true, isAssistant = true, phraseUsable = true, silenced = true)
+        assertEquals(WakeState.Silenced, WakeRules.state(s))
+        assertEquals(WakeState.MicInUse, WakeRules.state(s.copy(inCall = true)))
+    }
+
     private fun noise(level: Int) = ShortArray(1600) { (Random(it).nextInt(-level, level + 1)).toShort() }
     private fun voice(level: Int) = ShortArray(1600) { (sin(2 * PI * 200 * it / 16000) * level).toInt().toShort() }
 

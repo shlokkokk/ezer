@@ -24,14 +24,31 @@ class SoundGate(private val before: Int = 5, private val after: Int = 12) {
         return (kept.toList() + listOf(chunk)).also { kept.clear() }
     }
 
-    private fun level(chunk: ShortArray): Double =
-        if (chunk.isEmpty()) 0.0 else kotlin.math.sqrt(chunk.sumOf { it.toDouble() * it } / chunk.size)
-
     private companion object {
         const val START_FLOOR = 100.0
-        const val QUIETEST = 45.0
-        const val ABOVE = 1.8
+        const val QUIETEST = 30.0
+        const val ABOVE = 1.5
         const val RISE = 0.01
         const val FALL = 0.2
     }
 }
+
+/** Brings speech from far away or from a quiet microphone to the loudness the keyword model knows. */
+class Loudness {
+    private var top = 0.0
+
+    fun pass(chunks: List<ShortArray>): List<FloatArray> {
+        for (chunk in chunks) top = maxOf(level(chunk), top * FADES)
+        val gain = (FULL / maxOf(top, 1.0)).coerceIn(1.0, MOST)
+        return chunks.map { c -> FloatArray(c.size) { (c[it] * gain / 32_768).coerceIn(-1.0, 1.0).toFloat() } }
+    }
+
+    private companion object {
+        const val FADES = 0.985
+        const val FULL = 2_500.0
+        const val MOST = 24.0
+    }
+}
+
+private fun level(chunk: ShortArray): Double =
+    if (chunk.isEmpty()) 0.0 else kotlin.math.sqrt(chunk.sumOf { it.toDouble() * it } / chunk.size)

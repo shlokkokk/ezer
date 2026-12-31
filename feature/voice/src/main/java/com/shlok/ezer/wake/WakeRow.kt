@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -84,7 +85,7 @@ fun WakeRow() {
     }
     // Back from the system settings, where the assistant is chosen.
     var held by remember { mutableStateOf(AssistantRole.held(context)) }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { held = AssistantRole.held(context) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { held = AssistantRole.held(context); WakeService.sync(context) }
     GroupCard {
         ListRow(EzerIcons.Wave, S.voice.wakeTitle, S.voice.wakeSub, first = true, onClick = { open = true }, modifier = Modifier.testTag("wake-phrase")) {
             if (now.choice != WakeWhen.Off && !(held && micAllowed(context))) RowValue(S.voice.wakeBlocked, ValueTone.Warn)
@@ -95,6 +96,12 @@ fun WakeRow() {
     if (open) EzerSheet(onDismissRequest = { open = false }) {
         val problem = if (!held) WakeState.NotAssistant else if (now.choice != WakeWhen.Off && !micAllowed(context)) WakeState.NoMic else null
         val lesson = rememberLesson(now.phrase, prefs::setVoice)
+        // Turning it on leads straight to the voice: with it the phrase is heard far better.
+        var before by remember { mutableStateOf(now.choice) }
+        LaunchedEffect(now.choice) {
+            if (before == WakeWhen.Off && now.choice != WakeWhen.Off && now.voice == null && held && micAllowed(context)) lesson.start()
+            before = now.choice
+        }
         val askToTeach = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) lesson.toggle() }
         WakeContent(
             choice = now.choice, phrase = now.phrase, own = prefs.ownPhrase() != null, state = problem ?: state,
@@ -196,8 +203,10 @@ private class Lesson(private val onVoice: (VoicePrint) -> Unit) {
     val step: LessonStep? @Composable get() = running?.step?.collectAsStateWithLifecycle()?.value ?: over
     val level: Float get() = running?.level ?: 0f
 
-    fun toggle() {
-        if (running != null) return stop()
+    fun toggle() = if (running != null) stop() else start()
+
+    fun start() {
+        if (running != null) return
         val mine = WakeLessons()
         over = null
         running = mine

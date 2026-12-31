@@ -56,7 +56,7 @@ class WakePrefsTest {
     }
 
     @Test fun whatWasLearnedBelongsToOnePhrase() {
-        val voice = checkNotNull(VoicePrint.read("1 0.3 " + java.util.Base64.getEncoder().encodeToString(ByteArray(48) { it.toByte() })))
+        val voice = checkNotNull(VoicePrint.read("2 0.4 " + java.util.Base64.getEncoder().encodeToString(ByteArray(192) { it.toByte() })))
         store.edit().putString("wake_taught", "Hey Ezer\n▁HE Y ▁AS ▁HER").commit()
         assertNull("letters of an older version are no voice", prefs.voice())
         prefs.setVoice(voice)

@@ -83,6 +83,8 @@ wake_mic_used:
   text: "Paused, something else uses the microphone"
 wake_speaks:
   text: "Paused while {assistant} is speaking"
+wake_silenced:
+  text: "The phone gives no sound. Open {assistant} once, and check that the microphone is on."
 wake_teach:
   text: "Teach it your voice"
 wake_teach_sub:

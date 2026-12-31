@@ -77,6 +77,7 @@ object Licenses {
         Entry(S.about.licensesNameMcpLogosExtra, "MIT", S.about.licensesNoteLobe(version = "1.106.0", copyright = "Copyright (c) 2023 LobeHub. https://github.com/lobehub/lobe-icons")),
         Entry("sherpa-onnx", "Apache-2.0", S.about.licensesNoteSherpa(version = "2.0.3", link = "https://github.com/k2-fsa/sherpa-onnx")),
         Entry("sherpa-onnx keyword model (GigaSpeech, 3.3M)", "Apache-2.0", "Hears the wake-up phrase on the phone. https://github.com/k2-fsa/sherpa-onnx/releases/tag/kws-models"),
+        Entry("Speech embedding (Google)", "Apache-2.0", "Hears the wake-up phrase in your voice, on the phone. https://github.com/dscripka/openWakeWord/releases/tag/v0.5.1"),
         Entry("Tesseract4Android", "Apache-2.0", "4.9.0 (Tesseract OCR, Leptonica, libpng, libjpeg); reads Arabic-script Uyghur on screen. https://github.com/adaptech-cz/Tesseract4Android"),
         Entry("ML Kit text recognition", "ML Kit Terms of Service", S.about.licensesNoteVersion(version = "16.0.1", link = "https://developers.google.com/ml-kit/terms")),
         Entry("tessdata_fast (uig)", "Apache-2.0", "Uyghur recognition data for Tesseract. https://github.com/tesseract-ocr/tessdata_fast"),

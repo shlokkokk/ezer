@@ -3,8 +3,11 @@ package com.shlok.ezer.assistant
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.service.voice.VoiceInteractionSession
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.WindowManager
 import android.widget.Toast
@@ -151,7 +154,10 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
 
     override fun onShow(args: Bundle?, showFlags: Int) {
         super.onShow(args, showFlags)
+        shownAt = SystemClock.elapsedRealtime()
         if (woken) {
+            // Felt before it is seen: the phone may be in a hand or on a table.
+            window?.window?.decorView?.performHapticFeedback(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS)
             begin(byTouch = false)
             // Hands-free: no second tap is needed after the last word.
             tapMode = false
@@ -327,6 +333,10 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
     }
 
     companion object {
+        /** When the panel last came up, on the clock of [SystemClock.elapsedRealtime]. */
+        @Volatile var shownAt = 0L
+            private set
+
         /** In the arguments of the session: the phrase was heard, so it listens at once. */
         const val EXTRA_LISTEN = "com.shlok.ezer.assist.LISTEN"
 

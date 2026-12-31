@@ -21,10 +21,12 @@ data class WakeSituation(
     val inCall: Boolean = false,
     /** Ezer reads something aloud, which could be its own name. */
     val ezerSpeaks: Boolean = false,
+    /** The microphone is on, but the system hands over nothing at all. */
+    val silenced: Boolean = false,
 )
 
 /** Listening, or the one reason that matters most to the user. */
-enum class WakeState { Listening, Off, NoMic, NotAssistant, NoPhrase, Locked, WaitsForApp, WaitsForCharger, BatterySaver, Hot, MicInUse, EzerSpeaks }
+enum class WakeState { Listening, Off, NoMic, NotAssistant, NoPhrase, Locked, WaitsForApp, WaitsForCharger, BatterySaver, Hot, MicInUse, EzerSpeaks, Silenced }
 
 object WakeRules {
     fun state(s: WakeSituation): WakeState = when {
@@ -40,6 +42,7 @@ object WakeRules {
         s.hot -> WakeState.Hot
         // Always means always. A hot phone still rests, because that is about the phone and not about the battery.
         s.batterySaver && !s.charging && s.choice != WakeWhen.Always -> WakeState.BatterySaver
+        s.silenced -> WakeState.Silenced
         else -> WakeState.Listening
     }
 

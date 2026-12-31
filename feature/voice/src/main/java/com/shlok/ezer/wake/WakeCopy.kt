@@ -20,6 +20,7 @@ internal object WakeCopy {
         WakeState.Hot -> S.voice.wakeHot
         WakeState.MicInUse -> S.voice.wakeMicUsed
         WakeState.EzerSpeaks -> S.voice.wakeSpeaks
+        WakeState.Silenced -> S.voice.wakeSilenced
     }
 
     fun choice(choice: WakeWhen): String = when (choice) {
