@@ -1,9 +1,13 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.engine.agent.progress.CompletionPlan
+import com.shlok.ezer.core.engine.agent.progress.CompletionPlanBlock
+import com.shlok.ezer.core.engine.agent.progress.NewDataTracker
+import com.shlok.ezer.core.engine.agent.progress.TaskProgressTracker
+import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.observation.Place
-import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.Verb
 import kotlinx.serialization.json.buildJsonObject
@@ -145,6 +149,20 @@ class TaskProgressTest {
         assertEquals(1, tracker.stale)
         assertFalse(tracker.after(Verb.RunCommand, exec("Same output")))
         assertEquals(1, tracker.stale)
+    }
+
+    @Test
+    fun stripsLeakedMetricBlockFromVisibleReply() {
+        val raw = "<metric>{\"items saved\":1}</metric>\n\nI scheduled a conditional task."
+        assertEquals("I scheduled a conditional task.", CompletionPlanBlock.visible(raw).trim())
+        val extracted = CompletionPlanBlock.extract(raw)
+        assertEquals("I scheduled a conditional task.", extracted.text)
+    }
+
+    @Test
+    fun aMetricBlockThatIsNotClosedIsHiddenToo() {
+        assertEquals("Done.", CompletionPlanBlock.visible("Done.<metric>{\"items saved\":1"))
+        assertEquals("Done. Bye.", CompletionPlanBlock.visible("Done.<metric>{\"items saved\":1} Bye."))
     }
 
     private fun exec(text: String) = ToolExecution(

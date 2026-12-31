@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.model.decision
 
-import com.shlok.ezer.core.net.LocalHosts
+import com.shlok.ezer.core.engine.net.LocalHosts
 import kotlinx.serialization.Serializable
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull

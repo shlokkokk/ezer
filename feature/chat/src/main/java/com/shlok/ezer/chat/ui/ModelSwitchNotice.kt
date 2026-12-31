@@ -6,7 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.shlok.ezer.core.model.ModelSwitch
+import com.shlok.ezer.core.engine.model.ModelSwitch
 import com.shlok.ezer.ui.components.BackupNotice
 import kotlinx.coroutines.flow.StateFlow
 

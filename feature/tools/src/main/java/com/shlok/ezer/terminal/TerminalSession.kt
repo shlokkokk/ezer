@@ -1,6 +1,6 @@
 package com.shlok.ezer.terminal
 
-import com.shlok.ezer.core.cap.sandbox.SandboxShell
+import com.shlok.ezer.core.sandbox.SandboxShell
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow

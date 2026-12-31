@@ -70,7 +70,7 @@ internal class AppLaunchPortImpl(private val app: EzerApp) : com.shlok.ezer.cont
 }
 
 internal class AppMcpResultStoreFactory(private val app: EzerApp) : com.shlok.ezer.contracts.McpResultStoreFactory {
-    override fun open(workspaceKeyWire: String): com.shlok.ezer.core.cap.mcp.McpResultStore =
+    override fun open(workspaceKeyWire: String): com.shlok.ezer.core.engine.mcpclient.McpResultStore =
         com.shlok.ezer.mcp.ConversationMcpResultStore(
             com.shlok.ezer.cap.sandbox.SandboxDirs(app),
             com.shlok.ezer.contracts.WorkspaceKey.parse(workspaceKeyWire),
@@ -112,7 +112,7 @@ internal class AppTaskVoiceAccess : com.shlok.ezer.contracts.TaskVoiceAccess {
         context: android.content.Context,
         conversationId: String,
         readAudio: suspend (String) -> ByteArray,
-    ): com.shlok.ezer.core.cap.transcribe.TranscribePort? {
+    ): com.shlok.ezer.core.media.TranscribePort? {
         val voiceModels = com.shlok.ezer.voice.model.VoiceModelEnvironment.get(context)
         val choice = com.shlok.ezer.voice.SpeechSettings.of(context).choice.value as? com.shlok.ezer.voice.SpeechChoice.Provider
             ?: return null
@@ -124,8 +124,8 @@ internal class AppTaskVoiceAccess : com.shlok.ezer.contracts.TaskVoiceAccess {
         context: android.content.Context,
         conversationId: String,
         readAudio: suspend (String) -> ByteArray,
-        switches: com.shlok.ezer.core.model.ModelSwitches?,
-    ): com.shlok.ezer.core.cap.transcribe.TranscribePort {
+        switches: com.shlok.ezer.core.engine.model.ModelSwitches?,
+    ): com.shlok.ezer.core.media.TranscribePort {
         val voiceModels = com.shlok.ezer.voice.model.VoiceModelEnvironment.get(context)
         return com.shlok.ezer.voice.AndroidTranscribePort(context, conversationId, null, voiceModels.stt, switches, readAudio)
     }

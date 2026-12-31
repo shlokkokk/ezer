@@ -17,7 +17,7 @@ speech_funasr_enter_address:
 speech_funasr_invalid:
   text: "Enter an address like 192.168.1.10:10095 or ws://host:port."
 speech_funasr_privacy:
-  text: "Saving connects once to check the server, without sending audio. While you hold to talk, audio goes to this server. Plain ws:// is not encrypted, so use it only on a network you trust."
+  text: "While you hold to talk, your voice goes to this server. Plain ws:// is not encrypted, so use it only on a network you trust."
 speech_bailian_provider:
   text: "Alibaba Cloud Bailian"
 speech_bailian_setup_hint:
@@ -132,14 +132,14 @@ mic_unavailable:
 mic_blocked_title:
   text: "The microphone still isn’t available"
 mic_blocked_body:
-  text: "Recording is already allowed, but Ezer still can’t record. Check that the microphone access switch in Quick Settings is on (Android 12 and later), and that Ezer’s microphone isn’t turned off in the system’s permission manager. Another app may also be using the microphone."
+  text: "Ezer may record, but the microphone is blocked. Turn on microphone access in Quick Settings, and close other apps that may be using it."
 provider_failed:
   text: "Couldn’t turn it into text: {reason}"
   args: { reason: text }
 unavailable_title:
   text: "Voice input isn’t ready"
 unavailable_no_engine:
-  text: "This phone has no built-in speech recognition, and no speech-to-text model has been picked. Pick a provider’s speech model in Settings › Voice and calls › Voice input and it will work."
+  text: "This phone has no speech recognition of its own. Pick a speech model in Settings › Voice and calls › Voice input."
 unavailable_system_gone:
   text: "Speech to text is set to the phone’s built-in recognition, but this phone doesn’t have it now. Pick another one in Settings › Voice and calls › Voice input."
 unavailable_system_silent:
@@ -149,7 +149,7 @@ unavailable_system_failed:
 service_permission_title:
   text: "The phone’s speech recognition can’t record yet"
 service_permission_body:
-  text: "“{app}” is the app that does speech recognition on this phone, and it hasn’t been allowed to record audio, so it can’t hear you. Ezer’s own microphone permission is fine. Open its permission page and turn on the microphone, then come back and hold to talk again. You can also choose another recognition method in Settings › Voice and calls › Voice input."
+  text: "“{app}” turns speech into text on this phone, but it may not use the microphone. Allow it on its permission page, then hold to talk again. Or pick another way in Settings › Voice and calls › Voice input."
   args: { app: text }
 service_settings_failed:
   text: "Couldn’t open the settings page for “{app}”. Find it in the system’s app list and turn on the microphone."
@@ -159,7 +159,7 @@ unavailable_provider_gone:
 unavailable_off:
   text: "Speech to text is turned off. Pick one in Settings › Voice and calls › Voice input."
 unavailable_pack_missing:
-  text: "Voice pack needs downloading. The offline voice pack you picked isn’t on this phone; download it in Settings › Voice and calls › Voice input and it works right away, no need to pick it again."
+  text: "The voice pack you picked isn’t on this phone. Download it in Settings › Voice and calls › Voice input."
 unavailable_on_device_unsupported:
   text: "This device doesn’t support offline recognition. Pick another recognition method in Settings › Voice and calls › Voice input."
 go_pick:
@@ -167,7 +167,7 @@ go_pick:
 permission_title:
   text: "Ezer needs the microphone"
 permission_body:
-  text: "To hear you while you hold to talk, Ezer needs to record audio. It was denied before, so the phone won’t ask again. Turn on the microphone on Ezer’s permission page in system settings."
+  text: "Ezer needs the microphone to hear you. It was denied before, so the phone won’t ask again. Turn it on in Ezer’s permission page."
 permission_open:
   text: "Open settings"
 hub_call_mode:
@@ -228,7 +228,7 @@ region_intl:
 catalog_title:
   text: "Speech models"
 catalog_sub:
-  text: "Manage speech-to-text, text-to-speech and live call models in one place. Capabilities and protocols are declared here; voice input, read-aloud and call settings only choose and use preferences."
+  text: "Speech to text, text to speech and live call models in one place."
 catalog_add:
   text: "Add model"
 catalog_empty:
@@ -402,17 +402,36 @@ voice_id:
 list_refresh:
   text: "Refresh"
 packs_title:
-  text: "Offline voice packs"
+  text: "Offline listening"
 packs_lead:
-  text: "Download one to turn speech into text without internet."
+  text: "A voice pack lets {assistant} understand your speech without internet. It does not change how {assistant} speaks. One is enough."
+packs_none:
+  text: "No voice pack runs on this phone. {assistant} listens with the phone’s own speech recognition or an online service instead."
+packs_here:
+  text: "On this phone"
+packs_best:
+  text: "Best for your language"
+packs_others:
+  text: "Other packs"
+pack_good_sensevoice:
+  text: "Fast and accurate"
+pack_good_dolphin_base:
+  text: "Smallest download"
+pack_good_dolphin_small:
+  text: "Many languages, more accurate"
+pack_good_whisper_base:
+  text: "Most languages"
+pack_good_whisper_small:
+  text: "Most languages, more accurate, slower"
+pack_state_here:
+  text: "Downloaded"
+pack_state_update:
+  text: "New version available"
 pack_recommended:
   text: "Recommended"
 pack_languages_count:
   text: "{count} languages"
   args: { count: number }
-pack_meta:
-  text: "{languages} · {size}"
-  args: { languages: text, size: text }
 pack_status_downloading:
   text: "Downloading"
 pack_status_downloading_percent:
@@ -462,12 +481,6 @@ on_device_failed:
   text: "Offline recognition failed. Try again."
 go_voice_packs:
   text: "Download an offline voice pack"
-pack_row_installed:
-  text: "{languages} · Downloaded"
-  args: { languages: text }
-pack_row_update:
-  text: "{languages} · New version"
-  args: { languages: text }
 pack_cancel_percent:
   text: "{percent}% · Cancel"
   args: { percent: number }

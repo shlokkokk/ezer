@@ -16,7 +16,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.core.learn.skills.SkillDrafter
+import com.shlok.ezer.core.engine.skills.SkillDrafter
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType

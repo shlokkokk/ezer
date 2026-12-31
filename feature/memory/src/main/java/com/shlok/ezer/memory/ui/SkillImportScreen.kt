@@ -1,5 +1,6 @@
 package com.shlok.ezer.memory.ui
 
+import com.shlok.ezer.ui.components.fieldName
 import android.content.Context
 import com.shlok.ezer.ui.components.LoadingNote
 import android.content.Intent
@@ -25,8 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.core.learn.skills.ImportCandidate
-import com.shlok.ezer.core.learn.skills.SkillOrigin
+import com.shlok.ezer.core.engine.skills.ImportCandidate
+import com.shlok.ezer.core.engine.skills.SkillOrigin
 import com.shlok.ezer.memory.ui.MemoryViewModel
 import com.shlok.ezer.memory.SkillImportFlow
 import com.shlok.ezer.ui.components.ButtonKind
@@ -162,7 +163,7 @@ internal fun SkillImportScreen(
                         Column {
                             Text(S.memory.skillImportHint, Modifier.padding(horizontal = 4.dp, vertical = 8.dp), style = EzerType.Hint, color = EzerTheme.colors.ink3)
                             EzerTextField(input, { input = it; error = null },
-                                Modifier.fillMaxWidth().heightIn(min = 160.dp).keepsKeyboard().testTag("skill-import"))
+                                Modifier.fillMaxWidth().heightIn(min = 160.dp).keepsKeyboard().fieldName(S.memory.skillImportHint).testTag("skill-import"))
                         }
                     }
                     RowActions(Modifier.padding(top = 12.dp)) {

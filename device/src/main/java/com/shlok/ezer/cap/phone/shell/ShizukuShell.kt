@@ -11,7 +11,7 @@ import android.os.Parcel
 import android.os.ParcelFileDescriptor
 import android.os.Process
 import android.view.Surface
-import com.shlok.ezer.core.device.shell.HelperHandoff
+import com.shlok.ezer.core.engine.device.HandoffProtocol
 import com.shlok.ezer.shell.IEzerShell
 import kotlin.system.exitProcess
 
@@ -229,7 +229,7 @@ abstract class ShizukuShell : IEzerShell.Stub {
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
         if (code == DESTROY_AIDL_TRANSACTION || code == DESTROY_RAW_TRANSACTION) {
             val caller = Binder.getCallingUid()
-            if (caller != allowedUid && caller != Process.myUid() && caller != HelperHandoff.SHELL_UID && caller != 0) {
+            if (caller != allowedUid && caller != Process.myUid() && caller != HandoffProtocol.SHELL_UID && caller != 0) {
                 throw SecurityException("caller $caller is not allowed")
             }
             runCatching { delegate.releaseAll() }
@@ -254,7 +254,7 @@ abstract class ShizukuShell : IEzerShell.Stub {
             val fromContext = runCatching {
                 context?.takeIf { it.packageName == applicationId }?.applicationInfo?.uid
             }.getOrNull()
-            if (fromContext != null && fromContext > 0 && fromContext != HelperHandoff.SHELL_UID && fromContext != Process.SYSTEM_UID) {
+            if (fromContext != null && fromContext > 0 && fromContext != HandoffProtocol.SHELL_UID && fromContext != Process.SYSTEM_UID) {
                 return fromContext
             }
             val pm = runCatching { context?.packageManager }.getOrNull() ?: ShellContext.create().packageManager

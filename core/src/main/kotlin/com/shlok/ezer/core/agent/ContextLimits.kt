@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.model.OutputLimit
+import com.shlok.ezer.core.engine.model.OutputLimit
 
 class ContextLimits private constructor(
     val window: Int, val usable: Int, val trigger: Int, val margin: Int, val target: Int,

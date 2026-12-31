@@ -1,18 +1,20 @@
 package com.shlok.ezer.chat
 
 import com.shlok.ezer.contracts.SharedFile
-import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.FailureCode
-import com.shlok.ezer.core.agent.FailureTexts
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.agent.UserWords
-import com.shlok.ezer.core.frontdesk.DeskBrain
-import com.shlok.ezer.core.frontdesk.DeskToolExecutor
-import com.shlok.ezer.core.frontdesk.DeskTools
-import com.shlok.ezer.core.frontdesk.DeskWords
-import com.shlok.ezer.core.frontdesk.ReplyContext
+import com.shlok.ezer.core.engine.agent.end.FailureTexts
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
+import com.shlok.ezer.core.engine.agent.talk.UserWords
+import com.shlok.ezer.core.engine.frontdesk.DeskBrain
+import com.shlok.ezer.core.engine.frontdesk.DeskToolExecutor
+import com.shlok.ezer.core.engine.frontdesk.DeskTools
+import com.shlok.ezer.core.engine.frontdesk.DeskWords
+import com.shlok.ezer.core.engine.frontdesk.ReplyContext
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.diag.EzerLog
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
@@ -23,8 +25,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import java.util.concurrent.CopyOnWriteArrayList
-import kotlin.coroutines.CoroutineContext
 
 class DeskTurns(
     private val store: ConversationStore,

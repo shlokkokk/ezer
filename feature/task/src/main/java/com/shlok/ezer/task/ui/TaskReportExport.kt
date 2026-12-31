@@ -1,6 +1,6 @@
 package com.shlok.ezer.task.ui
 
-import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.core.engine.miniapp.PageValues
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.font.FontStyle

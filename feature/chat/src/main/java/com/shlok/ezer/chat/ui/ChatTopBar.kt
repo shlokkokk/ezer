@@ -42,6 +42,7 @@ internal fun ChatTopBar(
     liftProgress: () -> Float,
     showMenuButton: Boolean,
     othersRunning: Boolean,
+    othersWaiting: Boolean = false,
     title: String?,
     currentProject: Project?,
     canExport: Boolean,
@@ -64,7 +65,7 @@ internal fun ChatTopBar(
             .padding(start = if (showMenuButton) margin - BarIconAir else margin, end = margin - BarIconAir),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (showMenuButton) TopBarIcon(EzerIcons.Menu, S.chat.menu, "chat-menu", badge = othersRunning, onClick = onOpenDrawer)
+        if (showMenuButton) TopBarIcon(EzerIcons.Menu, S.chat.menu, "chat-menu", badge = othersRunning, waiting = othersWaiting, onClick = onOpenDrawer)
         Column(
             Modifier.weight(1f).heightIn(min = EzerSize.Touch).clip(EzerShapes.Chip)
                 .clickable(role = Role.Button, onClickLabel = S.chat.usageTitle, onClick = onShowUsage)

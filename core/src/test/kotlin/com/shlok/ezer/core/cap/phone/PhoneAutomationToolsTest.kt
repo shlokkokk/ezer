@@ -1,20 +1,21 @@
-package com.shlok.ezer.core.cap.phone
+package com.shlok.ezer.core.engine.phone
 
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.phone.ScreenSearch as PhoneAutomationEngine
+import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.screen.uistate.ActionResult
+import com.shlok.ezer.core.screen.uistate.ScreenEvent
+import com.shlok.ezer.core.screen.uistate.ScreenPort
+import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
+import com.shlok.ezer.core.screen.uistate.SystemCommandResult
+import com.shlok.ezer.core.screen.uistate.UiTreeNode
+import com.shlok.ezer.core.screen.uistate.UiWindowTree
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.SubActions
 import com.shlok.ezer.core.tool.ToolExecution
-import com.shlok.ezer.core.run.record.Redactor
 import com.shlok.ezer.core.tool.Verb
-import com.shlok.ezer.core.screen.uistate.ScreenPort
-import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
-import com.shlok.ezer.core.screen.uistate.ScreenEvent
-import com.shlok.ezer.core.screen.uistate.SystemCommandResult
-import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.screen.uistate.UiTreeNode
-import com.shlok.ezer.core.screen.uistate.UiWindowTree
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray

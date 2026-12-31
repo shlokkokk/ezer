@@ -7,8 +7,8 @@ import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.ProjectStore
 import com.shlok.ezer.cap.sandbox.workspaceKeyOf
-import com.shlok.ezer.core.cap.sandbox.SandboxShell
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxShell
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.workspace.SandboxError
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart

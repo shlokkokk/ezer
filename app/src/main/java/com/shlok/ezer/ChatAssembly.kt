@@ -10,7 +10,7 @@ import com.shlok.ezer.chat.ui.AttachFiles
 import com.shlok.ezer.chat.ui.ChatCopy
 import com.shlok.ezer.chat.ui.ChatViewModel
 import com.shlok.ezer.chat.ui.TaskActions
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.AppLearningActions
 import com.shlok.ezer.platform.AppLabels
 import kotlinx.coroutines.CoroutineScope
@@ -66,9 +66,10 @@ internal fun chatViewModel(app: EzerApp): ChatViewModel = with(app) {
             shownTask = taskState.shownTask,
             activeConversations = taskState.activeConversations,
             runGoal = { taskState.run(it)?.shownGoal },
+            runChecks = { taskState.run(it)?.checksOnly == true },
             runState = { taskState.run(it)?.state },
             runStage = { taskState.run(it)?.takeoverStage },
-            runActivities = { taskState.run(it)?.activities },
+            runActivities = taskState::activitiesOf,
             runOrigin = { id ->
                 taskState.runs.value.firstOrNull { it.runId.value == id }?.provenance?.origin
                     ?.takeIf { it != com.shlok.ezer.core.run.RunOrigin.Ui }?.name?.lowercase()
@@ -101,7 +102,7 @@ internal fun chatViewModel(app: EzerApp): ChatViewModel = with(app) {
             deletionImpact = conversationDeleter::impact,
             removeConversation = { id -> followUpQueue.dropConversation(id); conversationDeleter.delete(id) },
             keptPage = pageKeeper.page,
-            closeKept = { pageKeeper.close(com.shlok.ezer.core.cap.web.KeptPageClose.User) },
+            closeKept = { pageKeeper.close(com.shlok.ezer.core.engine.web.KeptPageClose.User) },
             branchWorkspace = AndroidBranchWorkspace(app),
             branchTitle = { base -> ChatCopy.branchTitle(base, S.app.chatBranchTitleSuffix) },
             sharedDrafts = sharedDrafts,

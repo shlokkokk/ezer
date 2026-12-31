@@ -1,6 +1,6 @@
 package com.shlok.ezer.voice.cascade
 
-import com.shlok.ezer.core.model.Pcm16
+import com.shlok.ezer.core.engine.model.Pcm16
 import com.shlok.ezer.voice.StreamingRecorder
 import com.shlok.ezer.voice.Wav
 import kotlinx.coroutines.channels.Channel

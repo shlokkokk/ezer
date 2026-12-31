@@ -65,7 +65,7 @@ internal fun EmptyState(
     val keyboardStaying = WindowInsets.imeAnimationTarget.getBottom(LocalDensity.current) > 0
     val typing = fieldFocused && keyboardStaying
     EmptyPage(ChatCopy.greeting(hour), ideas, showIdeas = !typing, modifier, sides, reduceMotion) { idea ->
-        idea.promoId?.let { PromoSeen.mark(context, it) }
+        PromoSeen.mark(context, idea.promoId ?: PromoSeen.TRIED)
         onPick(idea.task)
     }
 }

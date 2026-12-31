@@ -2,7 +2,7 @@ package com.shlok.ezer.cap.phone.a11y
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport.TEST_PACKAGE
-import com.shlok.ezer.core.cap.phone.WheelMath
+import com.shlok.ezer.core.engine.phone.WheelMath
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
 import kotlinx.coroutines.runBlocking

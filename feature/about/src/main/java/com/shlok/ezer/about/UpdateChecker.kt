@@ -1,7 +1,7 @@
 package com.shlok.ezer.about
 
 import android.content.Context
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +22,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
-import com.shlok.ezer.core.net.NetProxy
+import com.shlok.ezer.core.engine.net.NetProxy
 import com.shlok.ezer.platform.EzerLinks
 import okhttp3.OkHttpClient
 import java.io.File

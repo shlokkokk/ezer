@@ -2,7 +2,7 @@ package com.shlok.ezer.cap.web
 
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import com.shlok.ezer.core.cap.web.PageDigest
+import com.shlok.ezer.core.engine.web.PageDigest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay

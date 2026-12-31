@@ -22,7 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.cap.sandbox.RootfsInstaller
 import com.shlok.ezer.cap.sandbox.RuntimePreparer
 import com.shlok.ezer.cap.sandbox.SandboxState

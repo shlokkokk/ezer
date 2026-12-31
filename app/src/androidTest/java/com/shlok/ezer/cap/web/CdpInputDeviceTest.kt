@@ -5,13 +5,13 @@ import android.view.WindowManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.webkit.WebViewAssetLoader
-import com.shlok.ezer.core.screen.uistate.CdpKeys
-import com.shlok.ezer.core.cap.web.cdp.CdpSession
+import com.shlok.ezer.core.engine.screen.CdpKeys
+import com.shlok.ezer.core.engine.web.cdp.CdpSession
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.Verification
-import com.shlok.ezer.core.cap.web.DEVTOOLS_UNAVAILABLE
-import com.shlok.ezer.core.cap.web.WebPoint
+import com.shlok.ezer.core.engine.web.DEVTOOLS_UNAVAILABLE
+import com.shlok.ezer.core.engine.web.WebPoint
 import com.shlok.ezer.cap.web.cdp.WebDevtools
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay

@@ -1,6 +1,5 @@
 package com.shlok.ezer.cap.phone.shell
 
-import com.shlok.ezer.diag.EzerLog
 import android.annotation.SuppressLint
 import android.app.ActivityOptions
 import android.app.PendingIntent
@@ -15,21 +14,22 @@ import android.os.Bundle
 import android.os.UserHandle
 import android.os.UserManager
 import android.view.Display
-import com.shlok.ezer.core.screen.uistate.AppCopies
-import com.shlok.ezer.cap.phone.shell.ShellService.Companion.TAG
 import com.shlok.ezer.cap.phone.shell.ShellService.Companion.PER_USER_RANGE
-import com.shlok.ezer.cap.phone.shell.ShellService.Companion.START_OK
-import com.shlok.ezer.cap.phone.shell.ShellService.Companion.START_IN_USE_ON_MAIN
-import com.shlok.ezer.cap.phone.shell.ShellService.Companion.START_NOT_FOUND
+import com.shlok.ezer.cap.phone.shell.ShellService.Companion.PROFILE_API_VISIBILITY_HIDDEN
 import com.shlok.ezer.cap.phone.shell.ShellService.Companion.START_ERROR
-import com.shlok.ezer.cap.phone.shell.ShellService.Companion.START_OK_COLD_IGNORED
 import com.shlok.ezer.cap.phone.shell.ShellService.Companion.START_INVALID_LINK
 import com.shlok.ezer.cap.phone.shell.ShellService.Companion.START_IN_USE_BY_OTHER
+import com.shlok.ezer.cap.phone.shell.ShellService.Companion.START_IN_USE_ON_MAIN
+import com.shlok.ezer.cap.phone.shell.ShellService.Companion.START_NOT_FOUND
+import com.shlok.ezer.cap.phone.shell.ShellService.Companion.START_OK
+import com.shlok.ezer.cap.phone.shell.ShellService.Companion.START_OK_COLD_IGNORED
 import com.shlok.ezer.cap.phone.shell.ShellService.Companion.START_UNRESOLVED
-import com.shlok.ezer.cap.phone.shell.ShellService.Companion.PROFILE_API_VISIBILITY_HIDDEN
+import com.shlok.ezer.cap.phone.shell.ShellService.Companion.TAG
 import com.shlok.ezer.cap.phone.shell.ShellService.Companion.TASK_INFO
 import com.shlok.ezer.cap.phone.shell.ShellService.Companion.USER_CURRENT
 import com.shlok.ezer.cap.phone.shell.ShellService.Companion.sameCopy
+import com.shlok.ezer.core.engine.screen.AppCopies
+import com.shlok.ezer.diag.EzerLog
 
 internal fun ShellService.launchOptions(displayId: Int): ActivityOptions {
     awake.beforeUse(displayId)

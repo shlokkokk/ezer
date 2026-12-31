@@ -3,15 +3,15 @@ package com.shlok.ezer.files.ui
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.FileLibrary
 import com.shlok.ezer.chat.LibraryFile
-import com.shlok.ezer.core.agent.AttachmentLines
+import com.shlok.ezer.chat.ui.draft
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import com.shlok.ezer.chat.ui.draft
 
 class FileLibraryLoadTest {
     @get:Rule val tmp = TemporaryFolder()

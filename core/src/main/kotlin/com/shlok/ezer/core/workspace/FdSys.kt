@@ -113,7 +113,7 @@ object NioFdSys : FdSys {
     override fun readlink(dir: OpenFd, name: String): String? =
         runCatching { Files.readSymbolicLink(fd(dir).path.resolve(name)).toString() }.getOrNull()
 
-    override fun list(dir: OpenFd): List<String> = Files.list(fd(dir).path).use { s -> s.map { it.fileName.toString() }.toList() }
+    override fun list(dir: OpenFd): List<String> = Files.newDirectoryStream(fd(dir).path).use { all -> all.map { it.fileName.toString() } }
 
     override fun remove(dir: OpenFd, name: String) {
         try { Files.delete(fd(dir).path.resolve(name)) } catch (e: NoSuchFileException) { throw FdSysException(FdSysException.Kind.NOT_FOUND, e) }

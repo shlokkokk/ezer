@@ -2,18 +2,19 @@ package com.shlok.ezer.settings
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.shlok.ezer.core.search.DeepSeekSearch
-import com.shlok.ezer.core.search.DirectFetch
-import com.shlok.ezer.core.search.ExaSearch
-import com.shlok.ezer.core.search.FallbackFetch
-import com.shlok.ezer.core.search.JinaSearch
-import com.shlok.ezer.core.search.OllamaFetch
-import com.shlok.ezer.core.search.OllamaSearch
-import com.shlok.ezer.core.search.SearxngSearch
+import com.shlok.ezer.core.engine.search.DeepSeekSearch
+import com.shlok.ezer.core.engine.search.DirectFetch
+import com.shlok.ezer.core.engine.search.ExaSearch
+import com.shlok.ezer.core.engine.search.FallbackFetch
+import com.shlok.ezer.core.engine.search.JinaSearch
+import com.shlok.ezer.core.engine.search.OllamaFetch
+import com.shlok.ezer.core.engine.search.OllamaSearch
+import com.shlok.ezer.core.engine.search.SearxngSearch
+import com.shlok.ezer.core.engine.search.YouSearch
 import com.shlok.ezer.core.search.WebFetch
 import com.shlok.ezer.core.search.WebSearch
 import com.shlok.ezer.core.search.WebSearchProvider
-import com.shlok.ezer.core.search.YouSearch
+import okhttp3.OkHttpClient
 import java.util.Base64
 
 data class WebSearchEntry(val endpoint: String = "", val apiKey: String = "")
@@ -42,6 +43,7 @@ class WebSearchSettings(
     private val cipher: KeyCipher = KeystoreKeyCipher("ezer-web-search-key"),
     private val groundingStatus: () -> GroundingStatus = { GroundingStatus() },
     private val googleSearch: () -> WebSearch? = { null },
+    private val http: () -> OkHttpClient = { ProviderStore.modelHttp },
 ) {
     fun get(): WebSearchConfig {
         val grounding = groundingStatus()
@@ -91,23 +93,25 @@ class WebSearchSettings(
         val config = get()
         if (!config.enabled || config.problem != null) return null
         val entry = config.current
+        val client = http()
         return when (config.provider) {
             WebSearchProvider.Google -> if (config.grounding.available) googleSearch() else null
-            WebSearchProvider.You -> YouSearch(entry.apiKey)
-            WebSearchProvider.Jina -> JinaSearch(entry.apiKey)
-            WebSearchProvider.Exa -> ExaSearch(entry.apiKey)
-            WebSearchProvider.DeepSeek -> DeepSeekSearch(entry.apiKey)
-            WebSearchProvider.SearXNG -> SearxngSearch(checkNotNull(WebSearch.parseEndpoint(entry.endpoint)))
-            WebSearchProvider.Ollama -> OllamaSearch(entry.apiKey)
+            WebSearchProvider.You -> YouSearch(entry.apiKey, client)
+            WebSearchProvider.Jina -> JinaSearch(entry.apiKey, client)
+            WebSearchProvider.Exa -> ExaSearch(entry.apiKey, client)
+            WebSearchProvider.DeepSeek -> DeepSeekSearch(entry.apiKey, client)
+            WebSearchProvider.SearXNG -> SearxngSearch(checkNotNull(WebSearch.parseEndpoint(entry.endpoint)), client)
+            WebSearchProvider.Ollama -> OllamaSearch(entry.apiKey, client)
         }
     }
 
     
     fun fetch(): WebFetch {
         val config = get()
-        val direct = DirectFetch()
+        val client = http()
+        val direct = DirectFetch(client)
         if (!config.enabled || config.problem != null || config.provider != WebSearchProvider.Ollama) return direct
-        return FallbackFetch(OllamaFetch(config.current.apiKey), direct)
+        return FallbackFetch(OllamaFetch(config.current.apiKey, client), direct)
     }
 
     

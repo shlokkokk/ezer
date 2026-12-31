@@ -1,5 +1,9 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.engine.agent.model.ModelRetry
+import com.shlok.ezer.core.engine.agent.model.RetryPolicy
+import com.shlok.ezer.core.engine.agent.model.RetryingChatModel
+import com.shlok.ezer.core.engine.net.RateLimits
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.Message
@@ -11,7 +15,6 @@ import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.StreamingChatModel
 import com.shlok.ezer.core.model.ToolSpec
 import kotlinx.coroutines.CancellationException
-import com.shlok.ezer.core.net.RateLimitGovernor
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -162,7 +165,7 @@ class RetryingChatModelTest {
     
     @Test
     fun transientErrorRetriesSameModelEvenWhenAlone() = runTest {
-        RateLimitGovernor.reset()
+        ModelRetry.limits = RateLimits()
         var n = 0
         val only = FakeChatModel("only", onComplete = {
             when (++n) {
@@ -194,7 +197,7 @@ class RetryingChatModelTest {
     
     @Test
     fun coolingModelIsSkippedWhileBackupRemains() = runTest {
-        RateLimitGovernor.reset { testScheduler.currentTime }
+        ModelRetry.limits = RateLimits { testScheduler.currentTime }
         try {
             val primary = FakeChatModel("primary", onComplete = { throw ModelError.RateLimited(30_000) })
             val backup = FakeChatModel("backup", onComplete = { textReply("from-backup") })
@@ -212,17 +215,17 @@ class RetryingChatModelTest {
             RetryingChatModel(listOf(alone), RetryPolicy(jitter = { 0.0 })).complete("sys", emptyList(), emptyList())
             assertTrue(testScheduler.currentTime - waitFrom >= 30_000)
         } finally {
-            RateLimitGovernor.reset()
+            ModelRetry.limits = RateLimits()
         }
     }
 
     
     @Test
     fun coolingModelIsKeptWhenLaterModelsCoolLonger() = runTest {
-        RateLimitGovernor.reset { testScheduler.currentTime }
+        ModelRetry.limits = RateLimits { testScheduler.currentTime }
         try {
-            RateLimitGovernor.reportRateLimited("primary", 20_000)
-            RateLimitGovernor.reportRateLimited("backup", 30_000)
+            ModelRetry.limits.reportRateLimited("primary", 20_000)
+            ModelRetry.limits.reportRateLimited("backup", 30_000)
             val primary = FakeChatModel("primary", onComplete = { textReply("from-primary") })
             val backup = FakeChatModel("backup", onComplete = { textReply("from-backup") })
             val reply = RetryingChatModel(listOf(primary, backup), RetryPolicy(jitter = { 0.0 })).complete("sys", emptyList(), emptyList())
@@ -230,16 +233,16 @@ class RetryingChatModelTest {
             assertEquals(20_000L, testScheduler.currentTime)
             assertEquals(0, backup.calls)
         } finally {
-            RateLimitGovernor.reset()
+            ModelRetry.limits = RateLimits()
         }
     }
 
     
     @Test
     fun skippedModelIsAskedAfterLaterModelsFail() = runTest {
-        RateLimitGovernor.reset { testScheduler.currentTime }
+        ModelRetry.limits = RateLimits { testScheduler.currentTime }
         try {
-            RateLimitGovernor.reportRateLimited("primary", 30_000)
+            ModelRetry.limits.reportRateLimited("primary", 30_000)
             val primary = FakeChatModel("primary", onComplete = { textReply("from-primary") })
             val backup = FakeChatModel("backup", onComplete = { throw ModelError.QuotaExceeded() })
             val reply = RetryingChatModel(listOf(primary, backup), RetryPolicy(jitter = { 0.0 })).complete("sys", emptyList(), emptyList())
@@ -247,7 +250,7 @@ class RetryingChatModelTest {
             assertEquals(1, backup.calls)
             assertEquals(30_000L, testScheduler.currentTime)
         } finally {
-            RateLimitGovernor.reset()
+            ModelRetry.limits = RateLimits()
         }
     }
 }

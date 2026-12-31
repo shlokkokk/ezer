@@ -4,7 +4,17 @@ object ExportNames {
     const val MAX_NAME = 120
     const val MAX_NAME_BYTES = 240
 
+    /** A name that every computer can unpack: Windows takes none of these signs, no dot or space at the end, and has names of its own. */
     fun safeFileName(name: String, fallback: String = "attachment"): String {
+        val cleaned = clean(name).replace(NOT_IN_NAMES, "_").trimEnd(' ', '.').ifEmpty { fallback }
+        return fit(if (WINDOWS_DEVICE.containsMatchIn(cleaned)) "_$cleaned" else cleaned)
+    }
+
+    /** Redacted again after cleaning: a key with an invisible sign inside is only a key once that sign is gone. */
+    fun redacted(name: String, level: RedactionLevel, fallback: String = "attachment"): String =
+        safeFileName(ExportRedactor.apply(clean(ExportRedactor.apply(name, level)), level), fallback)
+
+    private fun clean(name: String): String {
         val sb = StringBuilder()
         var i = 0
         while (i < name.length) {
@@ -14,17 +24,16 @@ object ExportNames {
             if (Character.isISOControl(cp) || Character.getType(cp) == Character.FORMAT.toInt()) continue
             sb.appendCodePoint(cp)
         }
-        val cleaned = sb.toString().trim().trimStart('.').ifEmpty { fallback }
-        return fit(cleaned)
+        return sb.toString().trim().trimStart('.')
     }
 
-    
-    /** A folder that every computer can unpack: Windows takes none of these signs, and no dot or space at the end. */
+    /** The same for a folder, with spaces in place of the signs. */
     fun folder(name: String, fallback: String): String =
-        safeFileName(name.replace(NOT_IN_FOLDERS, " ").replace(SPACES, " "), fallback).codePoints().limit(FOLDER_MAX)
+        safeFileName(name.replace(NOT_IN_NAMES, " ").replace(SPACES, " "), fallback).codePoints().limit(FOLDER_MAX)
             .collect(::StringBuilder, StringBuilder::appendCodePoint, StringBuilder::append).toString().trimEnd(' ', '.').ifEmpty { fallback }
 
-    private val NOT_IN_FOLDERS = Regex("[:*?\"<>|]")
+    private val NOT_IN_NAMES = Regex("[:*?\"<>|]+")
+    private val WINDOWS_DEVICE = Regex("^(?:con|prn|aux|nul|com[0-9\u00B9\u00B2\u00B3]|lpt[0-9\u00B9\u00B2\u00B3]|conin\\$|conout\\$) *(?:\\.|$)", RegexOption.IGNORE_CASE)
     private val SPACES = Regex("\\s+")
     private const val FOLDER_MAX = 60L
 
@@ -45,17 +54,22 @@ object ExportNames {
         val roomChars = (MAX_NAME - suffixChars - ext.codePointCount(0, ext.length)).coerceAtLeast(0)
         val roomBytes = (MAX_NAME_BYTES - suffixBytes - ext.toByteArray(Charsets.UTF_8).size).coerceAtLeast(0)
         val prefix = basePrefix(base, roomChars, roomBytes)
-        return prefix.trimEnd() + suffix + ext
+        return prefix.trimEnd(' ', '.') + suffix + ext
     }
 
-    
+    /** Two names that differ only in case would be one file on some computers, so [used] also holds each name in lower case. */
     fun unique(name: String, used: MutableSet<String>): String {
+        fun take(candidate: String): Boolean {
+            if (candidate in used || candidate.lowercase() in used) return false
+            used += listOf(candidate, candidate.lowercase())
+            return true
+        }
         val fitted = fit(name)
-        if (used.add(fitted)) return fitted
+        if (take(fitted)) return fitted
         var n = 2
         while (true) {
             val candidate = fit(fitted, " ($n)")
-            if (used.add(candidate)) return candidate
+            if (take(candidate)) return candidate
             n += 1
         }
     }

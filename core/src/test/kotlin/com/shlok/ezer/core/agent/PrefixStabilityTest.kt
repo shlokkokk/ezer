@@ -1,14 +1,23 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.model.TokenEstimate
-import com.shlok.ezer.core.model.Capabilities
-import com.shlok.ezer.core.model.OpenAiCompatModel
-import com.shlok.ezer.core.cap.sandbox.CommandResult
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.context.ContextCompressor
+import com.shlok.ezer.core.engine.agent.context.HistoryPruner
+import com.shlok.ezer.core.engine.agent.context.SystemPrompt
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.core.engine.agent.model.ModelRouter
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.model.OpenAiCompatModel
+import com.shlok.ezer.core.engine.model.TokenEstimate
+import com.shlok.ezer.core.model.Capabilities
+import com.shlok.ezer.core.sandbox.CommandResult
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.testing.Screen
 import com.shlok.ezer.core.testing.ScriptedScreen
 import com.shlok.ezer.core.testing.label
+import java.time.ZoneOffset
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -32,9 +41,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.ZoneOffset
-import java.util.concurrent.CopyOnWriteArrayList
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 class PrefixStabilityTest {
     private val servers = mutableListOf<MockWebServer>()
@@ -221,7 +227,7 @@ class PrefixStabilityTest {
         val bodies = run(Setup(contextTokens = 80_000)).single()
         val r = check(bodies, "compaction", appendOnly = false)
         assertTrue(bodies.any { ContextCompressor.HEADER in it.toString() })
-        assertEquals(listOf(10, 18, 27), r.changed)
+        assertEquals(listOf(9, 18, 27), r.changed)
         assertTrue("${r.share}", r.share > 0.85)
     }
 

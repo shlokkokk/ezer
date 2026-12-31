@@ -3,7 +3,7 @@ package com.shlok.ezer.task
 import com.shlok.ezer.core.run.Channel
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
-import com.shlok.ezer.core.run.Outbox
+import com.shlok.ezer.core.engine.run.Outbox
 import kotlinx.coroutines.CancellationException
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.taskEngine

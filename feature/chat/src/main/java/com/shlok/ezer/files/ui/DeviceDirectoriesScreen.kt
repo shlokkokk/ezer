@@ -30,7 +30,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.shlok.ezer.cap.phone.shell.HelperHub
 import com.shlok.ezer.cap.sandbox.GrantedFolderFiles
-import com.shlok.ezer.core.cap.sandbox.FolderFiles
+import com.shlok.ezer.core.sandbox.FolderFiles
 import com.shlok.ezer.settings.DeviceDirectoryStore
 import com.shlok.ezer.contracts.FolderWriteAccess as WriteAccess
 import com.shlok.ezer.ui.components.*

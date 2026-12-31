@@ -19,14 +19,15 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import com.shlok.ezer.core.run.trace.TraceArchive
-import com.shlok.ezer.core.run.trace.TraceRow
+import com.shlok.ezer.core.engine.run.trace.TraceArchive
+import com.shlok.ezer.core.engine.run.trace.TraceRow
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.EzerSwitch
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.RowValue
+import com.shlok.ezer.ui.components.Unfold
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.CancellationException
@@ -66,8 +67,8 @@ private fun TraceDetails(archive: TraceArchive, all: List<TraceRow>) {
     GroupCard {
         ListRow(EzerIcons.Code, S.task.traceTitle,
             if (root == null || root.status == "partial") S.task.tracePartial else S.task.traceRecorded,
-            first = true, onClick = { expanded = !expanded }) { RowChevron() }
-        if (expanded && root != null) {
+            first = true, onClick = { expanded = !expanded }) { RowChevron(expanded) }
+        Unfold(expanded && root != null) {
             val worst = all.maxByOrNull { it.uncached ?: -1 }
             for (row in all.drop(1)) key(row.id) { TraceEntryRow(archive, row, row == worst && row.uncached != null) }
             TraceExportControls(archive)
@@ -99,9 +100,9 @@ private fun TraceEntryRow(archive: TraceArchive, row: TraceRow, worst: Boolean) 
         if (attempt != null && !row.captured) appendLine().append(S.task.traceNoBody)
     }
     ListRow(null, title, detail, onClick = if (row.captured) ({ open = !open }) else null) {
-        if (row.captured) RowChevron()
+        if (row.captured) RowChevron(open)
     }
-    if (open) {
+    Unfold(open) {
         var page by rememberSaveable(row.id) { mutableIntStateOf(0) }
         val body by produceState<TraceArchive.Page?>(null, archive, row.id, page) {
             value = withContext(Dispatchers.IO) { runCatching { archive.bodyPage(row.id, page * 3000) }.getOrNull() }
@@ -170,6 +171,7 @@ fun TraceSettingsRows() {
     }
     ListRow(null, S.task.traceStorageLimit, S.task.traceStorageHint, onClick = { editingLimit = true }) {
         RowValue(S.task.traceStorageValue(size = traceLimitMiB))
+        RowChevron()
     }
     if (editingLimit) {
         var text by rememberSaveable { mutableStateOf(traceLimitMiB.toString()) }

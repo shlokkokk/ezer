@@ -1,22 +1,23 @@
 package com.shlok.ezer.core.tool
 
-import com.shlok.ezer.core.safety.gate.ConfirmationRequest
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
-import com.shlok.ezer.core.learn.memory.Change
-import com.shlok.ezer.core.learn.memory.MemoryStore
-import com.shlok.ezer.core.learn.memory.ProfileStore
-import com.shlok.ezer.core.learn.memory.UserUtterances
-import com.shlok.ezer.core.screen.vision.ImageOps
-import com.shlok.ezer.core.screen.vision.VisionService
-import com.shlok.ezer.core.screen.visual.Shots
+import com.shlok.ezer.core.engine.tool.EvidenceLog
 import com.shlok.ezer.core.capability.CapabilityKey
-import com.shlok.ezer.core.learn.knowledge.BundledScripts
-import com.shlok.ezer.core.model.takeWhole
-import com.shlok.ezer.core.trigger.Scheduled
-import com.shlok.ezer.core.trigger.TriggerDefinition
-import com.shlok.ezer.core.trigger.ScheduleAdmin
+import com.shlok.ezer.core.engine.knowledge.BundledScripts
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.memory.Change
+import com.shlok.ezer.core.engine.memory.MemoryStore
+import com.shlok.ezer.core.engine.memory.ProfileStore
+import com.shlok.ezer.core.engine.memory.UserUtterances
+import com.shlok.ezer.core.engine.model.takeWhole
+import com.shlok.ezer.core.engine.screen.visual.Shots
 import com.shlok.ezer.core.run.ChildRunHost
 import com.shlok.ezer.core.run.RunSpec
+import com.shlok.ezer.core.safety.gate.ConfirmationRequest
+import com.shlok.ezer.core.screen.vision.ImageOps
+import com.shlok.ezer.core.screen.vision.VisionService
+import com.shlok.ezer.core.trigger.ScheduleAdmin
+import com.shlok.ezer.core.trigger.Scheduled
+import com.shlok.ezer.core.trigger.TriggerDefinition
 
 internal class ToolConfig(
     val visionEnabled: Boolean,
@@ -37,9 +38,9 @@ internal class ToolConfig(
     val runSpec: RunSpec? = null,
     val childHost: ChildRunHost? = null,
     
-    val userScreens: com.shlok.ezer.core.screen.user.UserScreenSource? = null,
+    val userScreens: com.shlok.ezer.core.engine.screen.user.UserScreenSource? = null,
     
-    val personalSkills: com.shlok.ezer.core.learn.skills.PersonalSkills? = null,
+    val personalSkills: com.shlok.ezer.core.engine.skills.PersonalSkills? = null,
     
     val selfConfig: com.shlok.ezer.core.self.SelfConfig? = null,
     
@@ -53,11 +54,11 @@ internal class ToolConfig(
     /** Save a captured PNG in this task's workspace; screen tools do not depend on the sandbox capability. */
     val saveScreenshot: (suspend (String, ByteArray) -> String)? = null,
     
-    val taskMemory: com.shlok.ezer.core.learn.memory.TaskMemoryStore? = null,
+    val taskMemory: com.shlok.ezer.core.engine.memory.TaskMemoryStore? = null,
     
-    val notices: com.shlok.ezer.core.proactive.NoticeSource? = null,
+    val notices: com.shlok.ezer.core.engine.proactive.NoticeSource? = null,
     
-    val skillFetch: com.shlok.ezer.core.learn.skills.SkillFetch? = null,
+    val skillFetch: com.shlok.ezer.core.engine.skills.SkillFetch? = null,
     
     val webFetch: com.shlok.ezer.core.search.WebFetch? = null,
     val people: com.shlok.ezer.core.person.PeoplePort? = null,

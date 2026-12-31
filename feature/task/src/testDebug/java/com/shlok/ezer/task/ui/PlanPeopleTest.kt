@@ -42,10 +42,10 @@ class PlanPeopleTest {
     private var draft by mutableStateOf(PlanDraft("text nora good night", firstAt = "2026-12-24 23:00", zone = "UTC"))
     private var allowed = 0
 
-    private fun show(asksFirst: Boolean = false, contacts: List<Person> = listOf(nora, dash), mayRead: Boolean = true) = compose.setContent {
+    private fun show(asksFirst: Boolean = false, contacts: List<Person> = listOf(nora, dash), mayRead: Boolean = true, callsOn: Boolean = true) = compose.setContent {
         GalleryFrame(GalleryLook()) {
             Column(Modifier.testTag("page").width(360.dp).background(EzerTheme.colors.bg).padding(horizontal = EzerTheme.rowInset)) {
-                PlanPeople(draft, asksFirst, contacts, { draft = it }, onAllow = { allowed++; Unit }.takeIf { !mayRead })
+                PlanPeople(draft, asksFirst, contacts, { draft = it }, onAllow = { allowed++; Unit }.takeIf { !mayRead }, callsOn = callsOn)
             }
         }
     }
@@ -79,6 +79,7 @@ class PlanPeopleTest {
         compose.onNodeWithTag("plan-to-input").performTextInput("+91 97777 77777")
         compose.onNodeWithTag("plan-to-found-0").performClick()
         assertEquals(listOf(Person("+91 97777 77777", listOf("+91 97777 77777"))), draft.people)
+        compose.onNodeWithTag("plan-to-more").performClick()
         compose.onNodeWithTag("plan-to-allow").performClick()
         assertEquals(1, allowed)
     }
@@ -92,6 +93,50 @@ class PlanPeopleTest {
         compose.onNodeWithTag("plan-to-remove-0").performClick()
         assertEquals(false, draft.sendsAllowed)
         compose.onAllNodesWithTag("plan-to-always").assertCountEquals(0)
+    }
+
+    @Test fun aPlanThatCallsSaysWhenCallsAreOff() {
+        draft = draft.copy(people = listOf(dash))
+        show(callsOn = false)
+        compose.onAllNodesWithTag("plan-to-calls-off").assertCountEquals(0)
+        draft = draft.copy(content = "call nora and say hello")
+        compose.onAllNodesWithTag("plan-to-calls-off").assertCountEquals(1)
+        looks("plan-to-calls-off")
+        draft = draft.copy(content = "text nora", preauthorizedCallNumber = "+919123456789")
+        compose.onAllNodesWithTag("plan-to-calls-off").assertCountEquals(1)
+    }
+
+    @Test fun somebodyNewIsAskedAboutRightAwayWhenThePlanSendsWithoutAsking() {
+        draft = draft.copy(people = listOf(dash), sendsAllowed = true)
+        show(asksFirst = true)
+        compose.onNodeWithTag("plan-to-more").performClick()
+        compose.onNodeWithTag("plan-to-input").performTextInput("98765")
+        compose.onNodeWithTag("plan-to-found-0").performClick()
+        assertEquals("No yes yet, so nothing is allowed", false, draft.sendsAllowed)
+        assertEquals(2, draft.people.size)
+        compose.onNodeWithTag("confirm-no").performClick()
+        assertEquals(false, draft.sendsAllowed)
+        compose.onAllNodesWithTag("confirm-dialog").assertCountEquals(0)
+    }
+
+    @Test fun aYesForSomebodyNewKeepsThePlanSending() {
+        draft = draft.copy(people = listOf(dash), sendsAllowed = true)
+        show(asksFirst = true)
+        compose.onNodeWithTag("plan-to-more").performClick()
+        compose.onNodeWithTag("plan-to-input").performTextInput("+91 97777 77777")
+        compose.onNodeWithTag("plan-to-found-0").performClick()
+        compose.onNodeWithTag("plan-to-also-yes").performClick()
+        assertEquals(true, draft.sendsAllowed)
+        assertEquals(2, draft.people.size)
+    }
+
+    @Test fun nothingIsAskedInTheUsualMode() {
+        draft = draft.copy(people = listOf(dash))
+        show()
+        compose.onNodeWithTag("plan-to-more").performClick()
+        compose.onNodeWithTag("plan-to-input").performTextInput("+91 97777 77777")
+        compose.onNodeWithTag("plan-to-found-0").performClick()
+        compose.onAllNodesWithTag("confirm-dialog").assertCountEquals(0)
     }
 
     @Test fun nobodyFoundSaysWhatToDo() {

@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import com.shlok.ezer.core.safety.guard.GuardVerdict
 import com.shlok.ezer.core.screen.observation.Place
 import com.shlok.ezer.core.screen.observation.tag
@@ -10,7 +10,7 @@ import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.ToolSpec
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.Verb
@@ -70,7 +70,7 @@ internal suspend fun AgentLoop.batch(
 }
 
 internal fun AgentLoop.previewFor(step: Int): ((String) -> Unit)? = if (!streamReplies) null else { raw ->
-    val preview = tools.secrets.fill(CompletionPlanBlock.visible(raw))
+    val preview = tools.secrets.fill(LeakedToolCall.beforeCall(CompletionPlanBlock.visible(raw)))
     val current = _state.value as? TaskState.Running
     if (current?.step == step && interruptedStep != step) _state.value = current.copy(preview = preview.takeIf(String::isNotEmpty))
 }

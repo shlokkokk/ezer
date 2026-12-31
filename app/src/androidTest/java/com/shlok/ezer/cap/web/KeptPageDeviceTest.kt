@@ -5,7 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.webkit.WebViewAssetLoader
 import com.shlok.ezer.EnglishUi
-import com.shlok.ezer.core.cap.web.KeptPageClose
+import com.shlok.ezer.core.engine.web.KeptPageClose
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After

@@ -1,50 +1,50 @@
 package com.shlok.ezer.settings.ui
 
-import com.shlok.ezer.core.device.shell.HelperRestart
-import com.shlok.ezer.EnglishUi
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onLast
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.performTextInput
-import com.shlok.ezer.core.search.WebSearchProvider
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.shlok.ezer.EnglishUi
 import com.shlok.ezer.capsule.CapsuleMode
-import com.shlok.ezer.core.agent.SpeedFlags
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
-import com.shlok.ezer.core.device.shell.BuiltinShellStatus
-import com.shlok.ezer.core.device.shell.ShizukuPlatformState
+import com.shlok.ezer.capsule.ui.CapsuleScreen
 import com.shlok.ezer.contracts.AccessibilityState
+import com.shlok.ezer.core.engine.phone.OperatingPace
+import com.shlok.ezer.core.device.shell.BuiltinShellStatus
+import com.shlok.ezer.core.device.shell.HelperRestart
+import com.shlok.ezer.core.device.shell.ShizukuPlatformState
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.core.sandbox.SandboxStatus
+import com.shlok.ezer.core.search.WebSearchProvider
 import com.shlok.ezer.settings.Problem
 import com.shlok.ezer.settings.SystemStatus
 import com.shlok.ezer.settings.WebSearchConfig
 import com.shlok.ezer.task.ParallelCapability
+import com.shlok.ezer.ui.awaitOne
+import com.shlok.ezer.ui.clickInDialog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import androidx.compose.ui.Modifier
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
 import org.junit.runner.RunWith
-import com.shlok.ezer.core.cap.phone.OperatingPace
-import com.shlok.ezer.capsule.ui.CapsuleScreen
-import com.shlok.ezer.ui.awaitOne
-import com.shlok.ezer.ui.clickInDialog
 
 @RunWith(AndroidJUnit4::class)
 class SettingsScreenTest {
@@ -158,7 +158,7 @@ class SettingsScreenTest {
             SettingsPage.Assistant to listOf("Name and personality" to "personas", "Memory" to "memory", "Skills" to "skills", "Saved tasks" to "Recommendations", "Read notifications" to "Proactive"),
             SettingsPage.VoiceCalls to listOf(
                 "Voice input" to "Speech", "Read replies aloud" to "Voice", "Live calls" to "CallMode", "AI phone calls" to "Calls",
-                "Voice services" to "VoiceServices", "Offline voice packs" to "VoicePacks",
+                "Voice services" to "VoiceServices", "Offline listening" to "VoicePacks",
             ),
             SettingsPage.Connections to listOf("Messaging channels" to "MessagingChannels", "Use from other AIs" to "ComputerAccess", "MCP servers" to "McpServers"),
             SettingsPage.Safety to listOf("Permissions" to "Permissions", "App access" to "AppAccess", "People you picked" to "People"),
@@ -440,8 +440,7 @@ class SettingsScreenTest {
         for (gone in listOf("Accessibility service", "Phone data", "Advanced settings", "Stay online", "Disconnect and revoke access", "Ready")) {
             compose.onAllNodesWithText(gone).assertCountEquals(0)
         }
-        compose.onAllNodesWithTag("phone-wireless").assertCountEquals(0)
-        compose.onNodeWithTag("phone-connection").performScrollTo().performClick()
+        compose.onAllNodesWithTag("wireless-pair-again").assertCountEquals(0)
         compose.onNodeWithTag("phone-wireless").performScrollTo().performClick()
         compose.onNodeWithTag("wireless-pair-again").performScrollTo().performClick()
         compose.onNodeWithTag("phone-shizuku-status").performScrollTo().performClick()

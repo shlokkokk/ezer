@@ -3,12 +3,12 @@ package com.shlok.ezer.cap.phone.a11y
 import android.content.Intent
 import android.os.SystemClock
 import android.util.Log
-import com.shlok.ezer.diag.EzerLog
 import android.view.KeyEvent
+import com.shlok.ezer.cap.phone.shell.ShellService
+import com.shlok.ezer.core.engine.screen.LaunchChooser
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.AppWait
-import com.shlok.ezer.core.screen.uistate.LaunchChooser
-import com.shlok.ezer.cap.phone.shell.ShellService
+import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.media.ShareableFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay

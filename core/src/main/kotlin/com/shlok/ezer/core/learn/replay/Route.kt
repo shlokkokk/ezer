@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import com.shlok.ezer.core.tool.LegacyNames
+import com.shlok.ezer.core.engine.tool.FormerNames
 import com.shlok.ezer.core.tool.ToolIndex
 import com.shlok.ezer.core.tool.Verb
 
@@ -49,7 +49,7 @@ data class Route(
 const val MAX_ROUTE_STEPS = 60
 const val MAX_ROUTE_BYTES = 64 * 1024
 
-fun Route.withCurrentToolNames(legacy: LegacyNames, tools: ToolIndex): Route {
+fun Route.withCurrentToolNames(legacy: FormerNames, tools: ToolIndex): Route {
     if (steps.all { tools[it.tool] != null }) return this
     return copy(steps = steps.map { st ->
         if (tools[st.tool] != null) st else legacy.resolve(st.tool) { tools[it]?.routable == true }?.let { st.copy(tool = it) } ?: st

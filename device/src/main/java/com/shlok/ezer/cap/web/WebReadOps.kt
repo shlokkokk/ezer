@@ -1,15 +1,15 @@
 package com.shlok.ezer.cap.web
 
 import android.webkit.WebSettings
-import com.shlok.ezer.core.cap.web.PageText
-import com.shlok.ezer.core.cap.web.PageDigest
-import com.shlok.ezer.core.cap.web.PageRead
-import com.shlok.ezer.core.cap.web.WebBarrier
-import com.shlok.ezer.core.cap.web.WebDialogOpen
-import com.shlok.ezer.core.cap.web.WebTabCrashed
-import com.shlok.ezer.core.cap.web.WebUrlPolicy
-import com.shlok.ezer.core.cap.web.SettlePolicy
-import com.shlok.ezer.core.cap.web.segment
+import com.shlok.ezer.core.engine.web.PageText
+import com.shlok.ezer.core.engine.web.PageDigest
+import com.shlok.ezer.core.engine.web.PageRead
+import com.shlok.ezer.core.engine.web.WebBarrier
+import com.shlok.ezer.core.engine.web.WebDialogOpen
+import com.shlok.ezer.core.engine.web.WebTabCrashed
+import com.shlok.ezer.core.engine.web.WebUrlPolicy
+import com.shlok.ezer.core.engine.web.SettlePolicy
+import com.shlok.ezer.core.engine.web.segment
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.withPermit

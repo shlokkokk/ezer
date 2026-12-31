@@ -1,8 +1,5 @@
 package com.shlok.ezer.capsule
 
-import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.ui.components.BackupNotice
-import com.shlok.ezer.core.model.ModelSwitch
 import android.graphics.Bitmap
 import android.graphics.Rect
 import androidx.compose.animation.core.Animatable
@@ -24,9 +21,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
@@ -38,19 +36,21 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.core.screen.user.CapturedScreen
 import com.shlok.ezer.chat.FollowUpMode
-import androidx.compose.ui.graphics.ImageBitmap
-import com.shlok.ezer.ui.theme.EzerMotion
-import com.shlok.ezer.ui.theme.EzerTheme
-import com.shlok.ezer.voice.HoldToTalk
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.withTimeoutOrNull
+import com.shlok.ezer.core.engine.model.ModelSwitch
+import com.shlok.ezer.core.engine.screen.user.CapturedScreen
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.capsule
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.platform
 import com.shlok.ezer.strings.taskEngine
+import com.shlok.ezer.ui.components.BackupNotice
+import com.shlok.ezer.ui.theme.EzerMotion
+import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.voice.HoldToTalk
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 internal val CardShape = RoundedCornerShape(22.dp)
 internal val ScreenShape = RoundedCornerShape(14.dp)

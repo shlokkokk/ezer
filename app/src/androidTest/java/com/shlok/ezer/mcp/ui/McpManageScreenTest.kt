@@ -13,11 +13,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.shlok.ezer.core.cap.mcp.McpCatalog
-import com.shlok.ezer.core.cap.mcp.McpCopy
-import com.shlok.ezer.core.cap.mcp.McpOAuthTokens
-import com.shlok.ezer.core.cap.mcp.McpPreset
-import com.shlok.ezer.core.cap.mcp.McpPresetField
+import com.shlok.ezer.core.engine.mcpclient.McpCatalog
+import com.shlok.ezer.core.engine.mcpclient.McpCopy
+import com.shlok.ezer.core.engine.mcpclient.McpOAuthTokens
+import com.shlok.ezer.core.engine.mcpclient.McpPreset
+import com.shlok.ezer.core.engine.mcpclient.McpPresetField
 import com.shlok.ezer.settings.KeyCipher
 import com.shlok.ezer.settings.McpServerConfig
 import com.shlok.ezer.settings.McpServerStore

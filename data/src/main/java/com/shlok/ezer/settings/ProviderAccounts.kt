@@ -1,13 +1,13 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.model.chatgpt.ChatGptAuth
-import com.shlok.ezer.core.model.chatgpt.ChatGptSession
-import com.shlok.ezer.core.model.chatgpt.ChatGptTokens
-import com.shlok.ezer.core.model.oauth.AccountSession
-import com.shlok.ezer.core.model.oauth.AccountTokens
+import com.shlok.ezer.core.engine.model.ChatGptAuth
+import com.shlok.ezer.core.engine.model.ChatGptSession
+import com.shlok.ezer.core.engine.model.ChatGptTokens
+import com.shlok.ezer.core.engine.model.AccountSession
+import com.shlok.ezer.core.engine.model.AccountTokens
 import com.shlok.ezer.core.model.oauth.OauthTokenResult
-import com.shlok.ezer.core.model.oauth.OpenRouterAuth
-import com.shlok.ezer.core.model.oauth.XaiAuth
+import com.shlok.ezer.core.engine.model.OpenRouterAuth
+import com.shlok.ezer.core.engine.model.XaiAuth
 import com.shlok.ezer.core.model.ListedModel
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject

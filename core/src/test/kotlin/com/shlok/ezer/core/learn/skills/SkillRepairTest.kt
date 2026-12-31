@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.learn.skills
 
 import com.shlok.ezer.core.agent.FakeModel
-import com.shlok.ezer.core.assembly.knownTools
+import com.shlok.ezer.core.engine.assembly.knownTools
 import com.shlok.ezer.core.learn.knowledge.GuideCatalog
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part

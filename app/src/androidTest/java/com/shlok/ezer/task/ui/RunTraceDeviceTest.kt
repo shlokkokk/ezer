@@ -11,7 +11,7 @@ import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.model.BearerToken
 import com.shlok.ezer.core.model.Capabilities
-import com.shlok.ezer.core.model.ResponsesModel
+import com.shlok.ezer.core.engine.model.ResponsesModel
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.task.TaskEnvironment
 import com.shlok.ezer.task.testTasks

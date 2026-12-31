@@ -187,7 +187,7 @@ class OllamaAndDirectFetchTest {
         val failed = Fixed(WebFetchResult.Failure("rate_limited", "slow down"))
         assertEquals("direct", (FallbackFetch(failed, direct).fetch("https://example.com/") as WebFetchResult.Success).page.text)
         val service = Fixed(page)
-        FallbackFetch(service, direct).fetch("http://192.168.1.10/status")
+        for (host in listOf("192.168.1.10", "10.1", "0.0.0.0", "0x7f.0.0.1")) FallbackFetch(service, direct).fetch("http://$host/status")
         assertTrue(service.calls.isEmpty())
     }
 }

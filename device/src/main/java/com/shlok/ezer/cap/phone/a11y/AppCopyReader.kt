@@ -1,7 +1,7 @@
 package com.shlok.ezer.cap.phone.a11y
 
 import com.shlok.ezer.cap.phone.shell.ShellService
-import com.shlok.ezer.core.screen.uistate.AppCopies
+import com.shlok.ezer.core.engine.screen.AppCopies
 import com.shlok.ezer.core.screen.uistate.AppCopy
 import com.shlok.ezer.core.screen.uistate.AppProfiles
 import com.shlok.ezer.core.screen.uistate.UserProfile

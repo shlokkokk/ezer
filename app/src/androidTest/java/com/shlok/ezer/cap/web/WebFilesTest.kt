@@ -6,7 +6,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.webkit.WebViewAssetLoader
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport
 import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.cap.web.DownloadInfo
+import com.shlok.ezer.core.engine.web.DownloadInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -21,7 +21,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 import kotlin.coroutines.resume
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.TreeLock
 
 @RunWith(AndroidJUnit4::class)
 class WebFilesTest {
@@ -39,7 +39,7 @@ class WebFilesTest {
                 .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(instr.context)).build()
             stack = WebStack.create(
                 ctx, "run-files", bounds.width(), bounds.height(), ctx.resources.displayMetrics.densityDpi, listOf(loader),
-                workspace = WebStack.Workspace(ws, com.shlok.ezer.cap.sandbox.AndroidFdSys.gate, SandboxTree()),
+                workspace = WebStack.Workspace(ws, com.shlok.ezer.cap.sandbox.AndroidFdSys.gate, TreeLock()),
             )
         }
         runBlocking { stack.screen.navigate("https://appassets.androidplatform.net/assets/web-fixtures/files.html", newTab = false) }

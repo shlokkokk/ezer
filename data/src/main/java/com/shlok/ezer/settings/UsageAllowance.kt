@@ -11,7 +11,7 @@ import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.usage.AllowanceMoney
 import com.shlok.ezer.core.model.usage.AllowanceSource
 import com.shlok.ezer.core.model.usage.ProviderAllowance
-import com.shlok.ezer.core.model.usage.ProviderAllowanceClient
+import com.shlok.ezer.core.engine.model.ProviderAllowanceClient
 import com.shlok.ezer.core.model.usage.ResetPeriod
 import com.shlok.ezer.i18n.uiLocale
 import java.text.NumberFormat

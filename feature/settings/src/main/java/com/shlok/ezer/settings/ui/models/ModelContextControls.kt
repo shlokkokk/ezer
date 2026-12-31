@@ -94,13 +94,13 @@ internal fun ModelContextDialog(
                 Column(Modifier.fillMaxWidth().clip(EzerShapes.Button).background(c.fill)) {
                     InputRow(S.settings.modelContextWindow, window, { window = it; saveFailed = false },
                         modelWindow.toString(), first = true, keyboard = KeyboardType.Number,
-                        labelWidth = 150.dp, modifier = Modifier.testTag("$tagPrefix-window"))
+                        modifier = Modifier.testTag("$tagPrefix-window"))
                     InputRow(S.settings.modelContextTrigger, trigger, { trigger = it; saveFailed = false },
                         limits.trigger.toString(), keyboard = KeyboardType.Number,
-                        labelWidth = 150.dp, modifier = Modifier.testTag("$tagPrefix-trigger"))
+                        modifier = Modifier.testTag("$tagPrefix-trigger"))
                     InputRow(S.settings.modelContextReadTimeout, readTimeout, { readTimeout = it; saveFailed = false },
                         "120", keyboard = KeyboardType.Number,
-                        labelWidth = 150.dp, modifier = Modifier.testTag("context-read-timeout"))
+                        modifier = Modifier.testTag("context-read-timeout"))
                 }
                 val problem = when {
                     badWindow || badTrigger -> S.settings.modelContextInteger

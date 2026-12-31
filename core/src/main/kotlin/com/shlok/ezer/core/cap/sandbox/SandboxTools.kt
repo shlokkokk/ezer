@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.cap.sandbox
 
+import com.shlok.ezer.core.sandbox.*
 import com.shlok.ezer.core.tool.okObj
 import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.model.Part
@@ -31,18 +32,15 @@ import java.util.regex.PatternSyntaxException
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.io.path.name
 import kotlin.io.path.relativeTo
-import com.shlok.ezer.core.tool.ArgError
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.ArgError
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.ToolIndex
 import com.shlok.ezer.core.tool.OutputClip
-import com.shlok.ezer.core.workspace.GatedFile
-import com.shlok.ezer.core.workspace.SandboxError
-import com.shlok.ezer.core.learn.knowledge.ScriptManifest
-import com.shlok.ezer.core.learn.skills.ImportedSkillNote
-import com.shlok.ezer.core.learn.skills.SkillDeps
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
-import com.shlok.ezer.core.workspace.SandboxPaths
+import com.shlok.ezer.core.workspace.*
+import com.shlok.ezer.core.engine.knowledge.ScriptManifest
+import com.shlok.ezer.core.engine.skills.ImportedSkillNote
+import com.shlok.ezer.core.engine.skills.SkillDeps
 
 private const val MB = 1L shl 20
 private const val GB = 1L shl 30
@@ -421,7 +419,7 @@ internal class SandboxTools(
         val limit = a.int("limit", 1, MAX_READ_BYTES) ?: DEFAULT_READ
         val startLine = a.int("startLine", 1, Int.MAX_VALUE)
         val lineCount = a.int("lineCount", 1, MAX_LINES)
-        val g = try { sandbox.files.openRead(t.root, t.rel) } catch (e: SandboxError) { return refused(t.path, e) }
+        val g = try { WorkspaceFileGate(sandbox.files).openRead(t.root, t.rel) } catch (e: SandboxError) { return refused(t.path, e) }
         return g.use {
             if ((startLine != null || lineCount != null) && IMAGE_TYPES[g.name.substringAfterLast('.', "").lowercase()] == null)
                 readLines(t.path, g, startLine ?: 1, lineCount ?: DEFAULT_LINES, limit)
@@ -477,7 +475,7 @@ internal class SandboxTools(
     
     internal fun readImage(a: Args, ws: String): ToolExecution {
         val t = resolve(ws, a.str("path", max = 4096)!!, write = false) ?: return outside()
-        val g = try { sandbox.files.openRead(t.root, t.rel) } catch (e: SandboxError) { return refused(t.path, e) }
+        val g = try { WorkspaceFileGate(sandbox.files).openRead(t.root, t.rel) } catch (e: SandboxError) { return refused(t.path, e) }
         return g.use { readImageOpened(t.path, it) }
     }
 
@@ -528,7 +526,7 @@ internal class SandboxTools(
         val out = CharBuffer.allocate(bytes.size)
         if (dec.decode(input, out, eof).isError) return null
         if (eof && (dec.flush(out).isError || input.hasRemaining())) return null
-        out.flip()
+        (out as java.nio.Buffer).flip()
         val s = out.toString()
         if ('\u0000' in s) return null
         return s to (input.position() - from)
@@ -545,7 +543,7 @@ internal class SandboxTools(
         workspaceFull(ws)?.let { return it }
         a.str("expectedSha256", max = 64)?.let { expected -> changedSince(t, expected)?.let { return it } }
         val size = try {
-            if (append) sandbox.files.openWrite(t.root, t.rel, true).use { g -> g.write(content); g.currentSize() }
+            if (append) WorkspaceFileGate(sandbox.files).openWrite(t.root, t.rel, true).use { g -> g.write(content); g.currentSize() }
             else overwrite(t, content)
         } catch (e: SandboxError) {
             return if (e.code == WorkspaceFileGate.NOT_A_FILE) fail(e.code, "$path exists and is not a regular file (a directory, link or special file). ${e.message}")
@@ -553,7 +551,7 @@ internal class SandboxTools(
         }
         val hint = workspaceHint(ws)
         val sha = if (!append) FolderFiles.hash(content)
-        else if (size <= HASH_MAX) runCatching { sandbox.files.openRead(t.root, t.rel).use(::hashOf) }.getOrNull() else null
+        else if (size <= HASH_MAX) runCatching { WorkspaceFileGate(sandbox.files).openRead(t.root, t.rel).use(::hashOf) }.getOrNull() else null
         return ToolExecution(okObj {
             put("path", path); put("bytesWritten", content.size); put("size", size)
             sha?.let { put("sha256", it) }
@@ -564,12 +562,12 @@ internal class SandboxTools(
     
     private fun overwrite(t: Target, bytes: ByteArray): Long {
         val mode = try {
-            sandbox.files.openRead(t.root, t.rel).use { fileMode(t.host) ?: NEW_FILE_MODE }
+            WorkspaceFileGate(sandbox.files).openRead(t.root, t.rel).use { fileMode(t.host) ?: NEW_FILE_MODE }
         } catch (e: SandboxError) {
             if (e.code != WorkspaceFileGate.FILE_NOT_FOUND) throw e
             NEW_FILE_MODE
         }
-        sandbox.files.replace(t.root, t.rel, bytes, mode)
+        WorkspaceFileGate(sandbox.files).replace(t.root, t.rel, bytes, mode)
         return bytes.size.toLong()
     }
 
@@ -584,7 +582,7 @@ internal class SandboxTools(
 
     
     private fun changedSince(t: Target, expected: String): ToolExecution? {
-        val now = try { sandbox.files.openRead(t.root, t.rel).use(::hashOf) } catch (e: SandboxError) {
+        val now = try { WorkspaceFileGate(sandbox.files).openRead(t.root, t.rel).use(::hashOf) } catch (e: SandboxError) {
             if (e.code == WorkspaceFileGate.FILE_NOT_FOUND) return fail("file_changed", "${t.path} no longer exists. Nothing was written.")
             return refused(t.path, e)
         }
@@ -610,7 +608,7 @@ internal class SandboxTools(
         workspaceFull(ws)?.let { return it }
         var mode = NEW_FILE_MODE
         val before = try {
-            sandbox.files.openRead(t.root, t.rel).use { g ->
+            WorkspaceFileGate(sandbox.files).openRead(t.root, t.rel).use { g ->
                 if (g.size > HASH_MAX) return fail("file_too_large", "${t.path} is ${g.size / MB} MB; edit_file handles files up to 16 MB. Use run_command instead.")
                 mode = fileMode(t.host) ?: NEW_FILE_MODE
                 g.read(0, g.size.toInt())
@@ -621,7 +619,7 @@ internal class SandboxTools(
         val edited = replaceExact(t.path, text, old, new, count).let { (refusal, out) -> out ?: return refusal!! }
         val bytes = edited.toByteArray(Charsets.UTF_8)
         val size = try {
-            sandbox.files.replace(t.root, t.rel, bytes, mode)
+            WorkspaceFileGate(sandbox.files).replace(t.root, t.rel, bytes, mode)
             bytes.size.toLong()
         } catch (e: SandboxError) { return refused(t.path, e) }
         val hint = workspaceHint(ws)
@@ -707,7 +705,7 @@ internal class SandboxTools(
                 if (!Files.isRegularFile(p, LinkOption.NOFOLLOW_LINKS)) continue
                 if (glob != null && !glob.first.matches(if (glob.second) p.relativeTo(rootPath) else p.fileName)) continue
                 val rel = listOf(t.rel, rootPath.relativize(p).joinToString("/") { it.name }).filter { it.isNotEmpty() }.joinToString("/")
-                val g = try { sandbox.files.openRead(t.root, rel) } catch (e: SandboxError) { continue }
+                val g = try { WorkspaceFileGate(sandbox.files).openRead(t.root, rel) } catch (e: SandboxError) { continue }
                 val bytes = g.use {
                     val size = it.size
                     if (size > SEARCH_FILE_MAX) return@use null
@@ -752,7 +750,7 @@ internal class SandboxTools(
             if (!FolderFiles.owns(target)) return fail("invalid_folder_path", "folderPath must be under a granted /folders path.")
             return sandbox.tree.shared { withContext(Dispatchers.IO) {
                 val source = resolve(ws, a.str("path", max = 4096)!!, write = false) ?: return@withContext outside()
-                sandbox.files.openRead(source.root, source.rel).use { g ->
+                WorkspaceFileGate(sandbox.files).openRead(source.root, source.rel).use { g ->
                     if (g.size > FolderFiles.MAX_BYTES) return@withContext fail("file_too_large", "Granted-folder text files are limited to 1 MiB.")
                     val result = writeFolder(a, target, g.read(0, g.size.toInt()), false)
                     if (result.content["ok"] == JsonPrimitive(true))

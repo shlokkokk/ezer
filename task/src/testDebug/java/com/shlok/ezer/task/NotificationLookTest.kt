@@ -7,8 +7,8 @@ import android.content.Context
 import android.content.Intent
 import com.shlok.ezer.core.agent.ProgressCount
 import com.shlok.ezer.core.agent.RunProgress
-import com.shlok.ezer.core.agent.TaskStage
 import com.shlok.ezer.core.agent.count
+import com.shlok.ezer.core.engine.agent.progress.TaskStage
 import com.shlok.ezer.core.run.Delivery
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -32,6 +32,8 @@ class NotificationLookTest {
         val shown = builder().showCount(ProgressCount(3, 7), longText = false).build()
         assertEquals(3 to 7, shown.extras.getInt(Notification.EXTRA_PROGRESS) to shown.extras.getInt(Notification.EXTRA_PROGRESS_MAX))
         assertEquals(0, builder().showCount(null, longText = false).build().extras.getInt(Notification.EXTRA_PROGRESS_MAX))
+        // A task of one piece has nothing to count: the line would only be empty.
+        assertEquals(0, builder().showCount(ProgressCount(0, 1), longText = false).build().extras.getInt(Notification.EXTRA_PROGRESS_MAX))
         assertNull(RunProgress.Batch(4).count)
         assertNull(RunProgress.Replay(1, 0).count)
         assertEquals(ProgressCount(5, 5), RunProgress.Replay(9, 5).count)

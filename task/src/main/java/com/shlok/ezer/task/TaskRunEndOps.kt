@@ -1,40 +1,39 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.diag.EzerLog
-import android.app.Service.STOP_FOREGROUND_REMOVE
-
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.Service.STOP_FOREGROUND_REMOVE
 import android.content.Intent
 import android.util.Log
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.contracts.SharedAttachment
-import com.shlok.ezer.contracts.TaskMemoryAccess
 import com.shlok.ezer.contracts.SharedFile
-import com.shlok.ezer.core.agent.Conversation
+import com.shlok.ezer.contracts.TaskMemoryAccess
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.context.Conversation
+import com.shlok.ezer.core.engine.web.KeptPageClose
+import com.shlok.ezer.design.R as DesignR
+import com.shlok.ezer.diag.EzerLog
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
+import com.shlok.ezer.task.TaskService.Companion.ACTION_CLOSE_KEPT_PAGE
+import com.shlok.ezer.task.TaskService.Companion.CHANNEL_PROGRESS
+import com.shlok.ezer.task.TaskService.Companion.ID_KEPT
+import com.shlok.ezer.task.TaskService.Companion.ID_PROGRESS
+import com.shlok.ezer.task.TaskService.Companion.REQUEST_CLOSE_KEPT
+import com.shlok.ezer.task.TaskService.Companion.TAG
+import com.shlok.ezer.task.TaskService.Companion.answer
+import com.shlok.ezer.task.TaskService.Companion.cancel
+import com.shlok.ezer.task.TaskService.Companion.openApp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.flow.update
-import com.shlok.ezer.core.cap.web.KeptPageClose
-import com.shlok.ezer.task.TaskService.Companion.openApp
-import com.shlok.ezer.task.TaskService.Companion.ACTION_CLOSE_KEPT_PAGE
-import com.shlok.ezer.task.TaskService.Companion.CHANNEL_PROGRESS
-import com.shlok.ezer.task.TaskService.Companion.ID_PROGRESS
-import com.shlok.ezer.task.TaskService.Companion.ID_KEPT
-import com.shlok.ezer.task.TaskService.Companion.REQUEST_CLOSE_KEPT
-import com.shlok.ezer.task.TaskService.Companion.TAG
-import com.shlok.ezer.task.TaskService.Companion.cancel
-import com.shlok.ezer.task.TaskService.Companion.answer
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.taskEngine
 
 internal fun TaskService.summarizeStop(run: TaskRun, runId: String, draft: String?, store: ConversationOps) {
     TaskMemoryAccess.of(this).scope.launch(store.meter(run.conversationId)) {

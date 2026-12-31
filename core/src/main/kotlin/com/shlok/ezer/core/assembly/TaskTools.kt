@@ -1,61 +1,57 @@
 package com.shlok.ezer.core.assembly
 
-import com.shlok.ezer.core.agent.CoreSections
-import com.shlok.ezer.core.agent.DO_STEPS_TOOL
+import com.shlok.ezer.core.cap.devicefiles.DEVICE_FILES
+import com.shlok.ezer.core.cap.devicefiles.DeviceFilesCapability
+import com.shlok.ezer.core.cap.devicefiles.DeviceFilesGroup
 import com.shlok.ezer.core.cap.phone.AppPacing
 import com.shlok.ezer.core.cap.phone.AppTempo
 import com.shlok.ezer.core.cap.phone.PHONE
 import com.shlok.ezer.core.cap.phone.PhoneCapability
-import com.shlok.ezer.core.cap.root.RootCapability
-import com.shlok.ezer.core.cap.root.RootGroup
 import com.shlok.ezer.core.cap.root.RootPort
-import com.shlok.ezer.core.cap.sandbox.SandboxCapability
 import com.shlok.ezer.core.cap.sandbox.SANDBOX
 import com.shlok.ezer.core.cap.sandbox.SANDBOX_BUDGET_MS
-import com.shlok.ezer.core.cap.sandbox.SandboxGroup
-import com.shlok.ezer.core.cap.sandbox.SandboxPort
-import com.shlok.ezer.core.cap.devicefiles.DEVICE_FILES
-import com.shlok.ezer.core.cap.devicefiles.DeviceFilesCapability
-import com.shlok.ezer.core.cap.devicefiles.DeviceFilesGroup
-import com.shlok.ezer.core.cap.web.WEB
-import com.shlok.ezer.core.cap.web.WebCapability
-import com.shlok.ezer.core.cap.web.WebGroup
-import com.shlok.ezer.core.cap.web.WebPort
+import com.shlok.ezer.core.engine.agent.batch.DO_STEPS_TOOL
+import com.shlok.ezer.core.engine.agent.context.CoreSections
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.mcpclient.McpConnection
+import com.shlok.ezer.core.engine.memory.MemoryStore
+import com.shlok.ezer.core.engine.memory.ProfileStore
+import com.shlok.ezer.core.engine.memory.UserUtterances
+import com.shlok.ezer.core.engine.screen.IdleScroll
+import com.shlok.ezer.core.engine.screen.PlacePace
+import com.shlok.ezer.core.engine.screen.user.UserScreenSource
+import com.shlok.ezer.core.engine.skills.PersonalSkills
+import com.shlok.ezer.core.engine.web.PagePacing
+import com.shlok.ezer.core.engine.web.WEB
+import com.shlok.ezer.core.engine.web.WEB_FAMILY
+import com.shlok.ezer.core.engine.web.WebCapability
+import com.shlok.ezer.core.engine.web.WebPort
+import com.shlok.ezer.core.general.GeneralGroup
+import com.shlok.ezer.core.run.ChildRunHost
+import com.shlok.ezer.core.run.RunId
+import com.shlok.ezer.core.run.RunOrigin
+import com.shlok.ezer.core.run.RunSpec
+import com.shlok.ezer.core.run.record.RunRecords
 import com.shlok.ezer.core.safety.gate.SecretText
+import com.shlok.ezer.core.sandbox.SandboxPort
 import com.shlok.ezer.core.screen.uistate.CoveredScreenPort
+import com.shlok.ezer.core.screen.uistate.ScreenPort
+import com.shlok.ezer.core.screen.vision.ImageOps
 import com.shlok.ezer.core.screen.vision.ModelImage
-import com.shlok.ezer.core.screen.uistate.IdleScroll
-import com.shlok.ezer.core.cap.web.PagePacing
-import com.shlok.ezer.core.screen.uistate.PlacePace
-import com.shlok.ezer.core.cap.mcp.McpConnection
+import com.shlok.ezer.core.screen.vision.VisionService
+import com.shlok.ezer.core.tool.AgentTool
+import com.shlok.ezer.core.tool.LegacyNames
 import com.shlok.ezer.core.tool.PluginCapability
 import com.shlok.ezer.core.tool.PluginScriptTool
 import com.shlok.ezer.core.tool.PluginToolSpec
 import com.shlok.ezer.core.tool.ScriptRunner
-import com.shlok.ezer.core.general.GeneralGroup
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
-import com.shlok.ezer.core.learn.memory.MemoryStore
-import com.shlok.ezer.core.run.record.RunRecords
-import com.shlok.ezer.core.learn.memory.ProfileStore
-import com.shlok.ezer.core.learn.memory.UserUtterances
-import com.shlok.ezer.core.learn.skills.PersonalSkills
-import com.shlok.ezer.core.screen.uistate.ScreenPort
-import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.LegacyNames
 import com.shlok.ezer.core.tool.ToolConfig
 import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.ToolIndex
-import com.shlok.ezer.core.screen.vision.ImageOps
-import com.shlok.ezer.core.screen.vision.VisionService
-import com.shlok.ezer.core.workspace.WorkspacePathCheck
-import com.shlok.ezer.core.run.RunId
-import com.shlok.ezer.core.run.RunSpec
-import com.shlok.ezer.core.run.RunOrigin
+import com.shlok.ezer.core.trigger.ScheduleAdmin
 import com.shlok.ezer.core.trigger.Scheduled
 import com.shlok.ezer.core.trigger.TriggerDefinition
-import com.shlok.ezer.core.trigger.ScheduleAdmin
-import com.shlok.ezer.core.run.ChildRunHost
-import com.shlok.ezer.core.screen.user.UserScreenSource
+import com.shlok.ezer.core.workspace.WorkspacePathCheck
 import java.io.File
 
 fun toolDispatcher(
@@ -133,7 +129,7 @@ fun toolDispatcher(
     
     runRecords: RunRecords? = null,
     
-    audio: com.shlok.ezer.core.cap.audio.AudioPort? = null,
+    audio: com.shlok.ezer.core.media.AudioPort? = null,
     
     audioSaveEnabled: Boolean = false,
     
@@ -141,9 +137,9 @@ fun toolDispatcher(
     
     audioSpeakTool: Boolean = false,
     
-    video: com.shlok.ezer.core.cap.video.VideoPort? = null,
+    video: com.shlok.ezer.core.media.VideoPort? = null,
     
-    videoGeneration: com.shlok.ezer.core.cap.video.VideoGenerationPort? = null,
+    videoGeneration: com.shlok.ezer.core.media.VideoGenerationPort? = null,
     
     videoMaxPerTask: Int = 1,
     
@@ -151,11 +147,11 @@ fun toolDispatcher(
     videoAspect: String = "16:9",
     videoResolution: String = "720p",
     
-    transcribe: com.shlok.ezer.core.cap.transcribe.TranscribePort? = null,
+    transcribe: com.shlok.ezer.core.media.TranscribePort? = null,
     
-    transcribeProvider: (() -> com.shlok.ezer.core.cap.transcribe.TranscribePort?)? = null,
+    transcribeProvider: (() -> com.shlok.ezer.core.media.TranscribePort?)? = null,
     
-    image: com.shlok.ezer.core.cap.image.ImagePort? = null,
+    image: com.shlok.ezer.core.media.ImagePort? = null,
     
     imageSaveEnabled: Boolean = false,
     
@@ -180,11 +176,11 @@ fun toolDispatcher(
     /** Null on a phone without app actions. */
     appActions: com.shlok.ezer.core.cap.appactions.AppActionsPort? = null,
     
-    taskMemory: com.shlok.ezer.core.learn.memory.TaskMemoryStore? = null,
+    taskMemory: com.shlok.ezer.core.engine.memory.TaskMemoryStore? = null,
     
-    notices: com.shlok.ezer.core.proactive.NoticeSource? = null,
+    notices: com.shlok.ezer.core.engine.proactive.NoticeSource? = null,
     
-    deviceFiles: com.shlok.ezer.core.cap.devicefiles.DeviceFilesPort? = null,
+    deviceFiles: com.shlok.ezer.core.workspace.DeviceFilesPort? = null,
     
     channelOwner: com.shlok.ezer.core.cap.channel.ChannelOwnerPort? = null,
     
@@ -196,7 +192,7 @@ fun toolDispatcher(
     
     miniapps: com.shlok.ezer.core.miniapp.MiniAppPort? = null,
     
-    skillFetch: com.shlok.ezer.core.learn.skills.SkillFetch? = null,
+    skillFetch: com.shlok.ezer.core.engine.skills.SkillFetch? = null,
     /** Without it no message is held back because of a name. */
     people: com.shlok.ezer.core.person.PeoplePort? = null,
 ): ToolDispatcher {
@@ -205,10 +201,10 @@ fun toolDispatcher(
             !runSpec.readOnly && (runSpec.capabilities == null || DEVICE_FILES in runSpec.capabilities)
     }
     val screenshotStore = sandbox?.takeIf {
-        it.status() !is com.shlok.ezer.core.cap.sandbox.SandboxStatus.Unsupported &&
+        it.status() !is com.shlok.ezer.core.sandbox.SandboxStatus.Unsupported &&
             !runSpec.readOnly && runSpec.provenance.origin != com.shlok.ezer.core.run.RunOrigin.Child &&
             (runSpec.capabilities == null || "sandbox" in runSpec.capabilities)
-    }?.let { com.shlok.ezer.core.cap.sandbox.WorkspaceScreenshots(it, workspace) }
+    }?.let { com.shlok.ezer.core.engine.sandbox.ScreenshotFiles(it, workspace) }
     val secrets = SecretText()
     val config = ToolConfig(visionEnabled, skills, recordFrames, vision, inlineScreen, adaptiveVision, memory, profile, utterances, conversationId,
         imageOps, scheduleTrigger, scheduleAdmin, runSpec, childHost, userScreens, personalSkills, selfConfig, runRecords, webSearch, self, selfOperate,
@@ -217,62 +213,125 @@ fun toolDispatcher(
     val shownScreen = (imageOps ?: ModelImage.installed)?.let { CoveredScreenPort(screen, secrets, it) } ?: screen
     val providers: List<CapabilityProvider> = listOf(
         object : CapabilityProvider {
-            override val id = PHONE
-            override fun open(spec: RunSpec) = PhoneCapability(shownScreen, deepLinks, appPacing(), appTempo, appCapped, appIdleScroll())
+            override val id = com.shlok.ezer.core.engine.phone.PHONE
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.phone.PhoneCapability(
+                shownScreen,
+                deepLinks,
+                pacing = appPacing().let { p ->
+                    fun AppPacing.Limits.engine() = com.shlok.ezer.core.engine.phone.AppPacing.Limits(
+                        sameScreenMs, newScreenMs, readMsPerChar, maxReadMs, pauseChance, pauseMs, maxDwellMs, idleScroll,
+                    )
+                    com.shlok.ezer.core.engine.phone.AppPacing(
+                        if (p.paced) kotlin.random.Random.Default else null,
+                        p.limits.engine(),
+                        p.careful.engine(),
+                        p.screenCap,
+                    )
+                },
+                appTempo = { pkg -> com.shlok.ezer.core.engine.phone.AppTempo.valueOf(appTempo(pkg).name) },
+                appCapped = appCapped,
+                idle = appIdleScroll(),
+                screenTools = com.shlok.ezer.core.engine.screen.tools.ScreenTool.of(com.shlok.ezer.core.engine.phone.PHONE_FAMILY),
+            )
         },
         object : CapabilityProvider {
             override val id = WEB
-            override fun open(spec: RunSpec) = WebCapability(web, workspacePath, webPacing(), webPlacePace, webIdleScroll())
+            override fun open(spec: RunSpec) = WebCapability(
+                web,
+                workspacePath,
+                pacing = webPacing(),
+                pace = webPlacePace,
+                idle = webIdleScroll(),
+                screenTools = com.shlok.ezer.core.engine.screen.tools.ScreenTool.of(WEB_FAMILY),
+            )
         },
         object : CapabilityProvider {
-            override val id = SANDBOX
-            override fun open(spec: RunSpec) = SandboxCapability(sandbox, workspace, visionEnabled,
-                onSandboxCommand, onSandboxProgress, onSandboxPreparing, onSandboxScript,
+            override val id = com.shlok.ezer.core.engine.sandbox.SandboxCapability.ID
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.sandbox.SandboxCapability(
+                sandbox,
+                workspace,
+                visionEnabled,
+                com.shlok.ezer.core.engine.sandbox.SandboxNews(onSandboxCommand, onSandboxProgress, onSandboxPreparing, onSandboxScript),
                 folderAccess = phoneFiles != null,
-                budgetMs = sandboxBudgetMs)
+                budgetMs = sandboxBudgetMs,
+            )
         },
         object : CapabilityProvider {
-            override val id = com.shlok.ezer.core.cap.channel.ChannelOwnerCapability.CHANNEL_OWNER
+            override val id = com.shlok.ezer.core.engine.channels.ChannelOwnerCapability.CHANNEL_OWNER
             override fun open(spec: RunSpec) =
-                channelOwner?.let { com.shlok.ezer.core.cap.channel.ChannelOwnerCapability(it) }
+                channelOwner?.let { port ->
+                    com.shlok.ezer.core.engine.channels.ChannelOwnerCapability(
+                        object : com.shlok.ezer.core.engine.channels.ChannelOwnerPort {
+                            override fun channels() = port.channels()
+                            override suspend fun send(text: String, channel: String?) = port.send(text, channel).let { r ->
+                                com.shlok.ezer.core.engine.channels.ChannelOwnerResult(
+                                    com.shlok.ezer.core.engine.channels.ChannelOwnerResult.Status.valueOf(r.status.name),
+                                    r.message,
+                                )
+                            }
+                        },
+                    )
+                }
         },
     ) + listOfNotNull(video?.let { port ->
         object : CapabilityProvider {
             override val id = com.shlok.ezer.core.cap.video.VIDEO
-            override fun open(spec: RunSpec) = com.shlok.ezer.core.cap.video.VideoCapability(port, videoGeneration, videoMaxPerTask, videoDurationSec, videoAspect, videoResolution)
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.media.VideoCapability(port, videoGeneration, videoMaxPerTask, videoDurationSec, videoAspect, videoResolution)
         }
     }) + listOfNotNull(if (transcribe != null || transcribeProvider != null) {
         object : CapabilityProvider {
             override val id = com.shlok.ezer.core.cap.transcribe.TRANSCRIBE
-            override fun open(spec: RunSpec) = com.shlok.ezer.core.cap.transcribe.TranscribeCapability(transcribe, transcribeProvider)
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.media.TranscribeCapability(transcribe, transcribeProvider)
         }
     } else null) + listOfNotNull(audio?.let { port ->
         object : CapabilityProvider {
             override val id = com.shlok.ezer.core.cap.audio.AUDIO
-            override fun open(spec: RunSpec) = com.shlok.ezer.core.cap.audio.AudioCapability(port, audioSaveEnabled, audioAskBeforeSave, audioSpeakTool)
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.media.AudioCapability(port, audioSaveEnabled, audioAskBeforeSave, audioSpeakTool)
         }
     }) + listOfNotNull(image?.let { port ->
         object : CapabilityProvider {
             override val id = com.shlok.ezer.core.cap.image.IMAGE
-            override fun open(spec: RunSpec) = com.shlok.ezer.core.cap.image.ImageCapability(
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.media.ImageCapability(
                 port, imageSaveEnabled, imageAskBeforeSave, imageMaxPerTask,
             )
         }
     }) + listOfNotNull(root?.let { port ->
         object : CapabilityProvider {
-            override val id = RootCapability.KEY.name
-            override fun open(spec: RunSpec) = RootCapability(port)
+            override val id = com.shlok.ezer.core.engine.root.ROOT
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.root.RootCapability(
+                object : com.shlok.ezer.core.engine.root.RootPort {
+                    override suspend fun run(command: String, timeoutMs: Long) = when (val r = port.run(command, timeoutMs)) {
+                        is com.shlok.ezer.core.cap.root.RootRun.Done -> com.shlok.ezer.core.engine.root.RootRun.Done(
+                            r.exitCode, r.timedOut, r.stdout, r.stderr, r.droppedBytes, r.durationMs,
+                        )
+                        com.shlok.ezer.core.cap.root.RootRun.Denied -> com.shlok.ezer.core.engine.root.RootRun.Denied
+                        com.shlok.ezer.core.cap.root.RootRun.NoAnswer -> com.shlok.ezer.core.engine.root.RootRun.NoAnswer
+                        com.shlok.ezer.core.cap.root.RootRun.Unavailable -> com.shlok.ezer.core.engine.root.RootRun.Unavailable
+                    }
+                },
+            )
         }
     }, phoneCalls?.let { port ->
         object : CapabilityProvider {
             override val id = "calls"
-            override fun open(spec: RunSpec) = com.shlok.ezer.core.calls.PhoneCallsCapability(port, spec.threadId, spec.preauthorizedCallNumber)
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.calls.PhoneCallsEngineCapability(port, spec.threadId, spec.preauthorizedCallNumber)
         }
     }, phoneData?.let { port ->
         object : CapabilityProvider {
-            override val id = com.shlok.ezer.core.cap.phonedata.PHONE_DATA
-            override fun open(spec: RunSpec) = com.shlok.ezer.core.cap.phonedata.PhoneDataCapability(port, mediaImporter,
-                if (mediaImporter != null) listOf(CopyMediaToWorkspace) else emptyList())
+            override val id = com.shlok.ezer.core.engine.phonedata.PHONE_DATA
+            override fun open(spec: RunSpec): com.shlok.ezer.core.engine.phonedata.PhoneDataCapability {
+                val adaptedPort = object : com.shlok.ezer.core.engine.phonedata.PhoneDataPort {
+                    override suspend fun read(kind: String, args: kotlinx.serialization.json.JsonObject) = port.read(kind, args)
+                    override suspend fun write(kind: String, args: kotlinx.serialization.json.JsonObject) = port.write(kind, args)
+                    override suspend fun sendSms(to: String, text: String, sim: String?) = port.sendSms(to, text, sim)
+                }
+                val adaptedMedia = mediaImporter?.let { importer ->
+                    com.shlok.ezer.core.engine.phonedata.MediaImporter { id, ws -> importer.import(id, ws) }
+                }
+                return com.shlok.ezer.core.engine.phonedata.PhoneDataCapability(
+                    adaptedPort, adaptedMedia, if (adaptedMedia != null) listOf(CopyMediaToWorkspace) else emptyList(),
+                )
+            }
         }
     }, appActions?.takeIf { it.known?.isEmpty() != true }?.let { port ->
         object : CapabilityProvider {
@@ -282,12 +341,12 @@ fun toolDispatcher(
     }, phoneFiles?.let { port ->
         object : CapabilityProvider {
             override val id = DEVICE_FILES
-            override fun open(spec: RunSpec) = DeviceFilesCapability(port, workspace)
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.media.DeviceFilesCapability(port, workspace)
         }
     }, miniapps?.let { port ->
         object : CapabilityProvider {
-            override val id = com.shlok.ezer.core.miniapp.MINIAPP
-            override fun open(spec: RunSpec) = com.shlok.ezer.core.miniapp.MiniAppCapability(port, spec) { name -> name in spec.goal }
+            override val id = com.shlok.ezer.core.engine.miniapp.MINIAPP
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.miniapp.MiniAppCapability(port, spec) { name -> name in spec.goal }
         }
     }, pluginScriptRunner?.takeIf { pluginTools.isNotEmpty() }?.let { runner ->
         object : CapabilityProvider {
@@ -332,7 +391,7 @@ fun legacyNames(): LegacyNames =
 fun recordedTools(): ToolIndex = legacyNames().let { legacy -> ToolIndex(allTools()) { legacy.resolve(it) } }
 
 internal fun allTools(): List<AgentTool> =
-    GeneralGroup.tools + PhoneCapability.tools() + WebGroup.tools + SandboxGroup.tools + com.shlok.ezer.core.cap.audio.AudioGroup.tools + com.shlok.ezer.core.cap.transcribe.TranscribeGroup.tools + com.shlok.ezer.core.cap.image.ImageGroup.tools + com.shlok.ezer.core.cap.video.VideoGroup.tools + com.shlok.ezer.core.miniapp.MiniAppGroup.tools + RootGroup.tools + com.shlok.ezer.core.calls.callAgentTools + com.shlok.ezer.core.cap.phonedata.PhoneDataGroup.tools + com.shlok.ezer.core.cap.appactions.AppActionsGroup.tools + CopyMediaToWorkspace + DeviceFilesGroup.tools + com.shlok.ezer.core.cap.channel.channelOwnerAgentTools
+    GeneralGroup.tools + (com.shlok.ezer.core.engine.screen.tools.ScreenTool.of(com.shlok.ezer.core.engine.phone.PHONE_FAMILY) + com.shlok.ezer.core.engine.phone.PhoneGroup.tools) + (com.shlok.ezer.core.engine.screen.tools.ScreenTool.of(WEB_FAMILY) + com.shlok.ezer.core.engine.web.WEB_ONLY_TOOLS) + com.shlok.ezer.core.engine.sandbox.SandboxTools.all + com.shlok.ezer.core.engine.media.AudioGroup.tools + com.shlok.ezer.core.engine.media.TranscribeGroup.tools + com.shlok.ezer.core.engine.media.ImageGroup.tools + com.shlok.ezer.core.engine.media.VideoGroup.tools + com.shlok.ezer.core.engine.miniapp.MiniAppGroup.tools + com.shlok.ezer.core.engine.root.RootGroup.tools + com.shlok.ezer.core.calls.callAgentTools + com.shlok.ezer.core.engine.phonedata.PhoneDataGroup.tools + com.shlok.ezer.core.cap.appactions.AppActionsGroup.tools + CopyMediaToWorkspace + com.shlok.ezer.core.engine.media.DeviceFilesGroup.tools + com.shlok.ezer.core.engine.channels.channelOwnerAgentTools
 
 fun knownTools(): ToolIndex = ToolIndex(allTools())
 

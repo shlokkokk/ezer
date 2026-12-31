@@ -1,9 +1,5 @@
 package com.shlok.ezer.takeover
 
-import com.shlok.ezer.cap.phone.shell.AudioMuteLedger
-import org.junit.Rule
-import com.shlok.ezer.EnglishUi
-import com.shlok.ezer.DeviceTaskState
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
@@ -12,29 +8,33 @@ import android.graphics.Rect
 import android.view.Display
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.shlok.ezer.DeviceTaskState
+import com.shlok.ezer.EnglishUi
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport.SETTINGS
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport.pollUntil
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport.sh
-import com.shlok.ezer.core.agent.AgentLoop
+import com.shlok.ezer.cap.phone.shell.AudioMuteLedger
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.engine.agent.AgentLoop
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.shell.IEzerShell
 import com.shlok.ezer.task.ScriptedModel
+import com.shlok.ezer.task.TaskEnvironment
 import com.shlok.ezer.task.TaskService
+import com.shlok.ezer.task.testTasks
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import com.shlok.ezer.task.testTasks
-import com.shlok.ezer.task.TaskEnvironment
 
 @RunWith(AndroidJUnit4::class)
 class TakeoverTest {

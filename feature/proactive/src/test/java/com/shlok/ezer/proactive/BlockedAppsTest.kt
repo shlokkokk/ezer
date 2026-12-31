@@ -7,17 +7,17 @@ import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.ToolSpec
-import com.shlok.ezer.core.proactive.LearnTuning
-import com.shlok.ezer.core.proactive.NoticeHints
-import com.shlok.ezer.core.proactive.NoticeInbox
-import com.shlok.ezer.core.proactive.NoticeRecord
-import com.shlok.ezer.core.proactive.NoticeTriage
-import com.shlok.ezer.core.proactive.TargetedModel
-import com.shlok.ezer.core.proactive.TopicPoolData
-import com.shlok.ezer.core.proactive.TriageConsent
-import com.shlok.ezer.core.proactive.TriagePlanner
-import com.shlok.ezer.core.proactive.TriageTarget
-import com.shlok.ezer.core.model.usage.ProactiveBudget
+import com.shlok.ezer.core.engine.proactive.LearnTuning
+import com.shlok.ezer.core.engine.proactive.NoticeHints
+import com.shlok.ezer.core.engine.proactive.NoticeInbox
+import com.shlok.ezer.core.engine.proactive.NoticeRecord
+import com.shlok.ezer.core.engine.proactive.NoticeTriage
+import com.shlok.ezer.core.engine.proactive.TargetedModel
+import com.shlok.ezer.core.engine.proactive.TopicPoolData
+import com.shlok.ezer.core.engine.proactive.TriageConsent
+import com.shlok.ezer.core.engine.proactive.TriagePlanner
+import com.shlok.ezer.core.engine.proactive.TriageTarget
+import com.shlok.ezer.core.engine.model.ProactiveBudget
 import java.time.ZoneOffset
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -195,15 +195,15 @@ class BlockedAppsTest {
 
     @get:org.junit.Rule val tmp = org.junit.rules.TemporaryFolder()
 
-    @Test fun unreadableAppAccessKeepsReadingNotifications() {
+    @Test fun unreadableAppAccessReadsNoNotifications() {
         val broken = java.io.File(tmp.root, "broken.json").apply { writeText("{broken") }
         val state = com.shlok.ezer.settings.AppAccessStore(broken).current()
         assertFalse(state.available)
         assertTrue(state.blocked.isEmpty())
         val unknown = AppGate.of(state)
         val r = NoticeRecord("k", "com.chat", 1L, "title", "text")
-        assertTrue(BlockedApps.readable("com.chat", setOf("com.chat"), unknown))
-        assertTrue(BlockedApps.admits(r, setOf("com.chat"), unknown))
+        assertFalse(BlockedApps.readable("com.chat", setOf("com.chat"), unknown))
+        assertFalse(BlockedApps.admits(r, setOf("com.chat"), unknown))
         val fresh = com.shlok.ezer.settings.AppAccessStore(java.io.File(tmp.root, "none.json")).current()
         val known = AppGate.of(fresh)
         assertTrue(BlockedApps.readable("com.chat", setOf("com.chat"), known))

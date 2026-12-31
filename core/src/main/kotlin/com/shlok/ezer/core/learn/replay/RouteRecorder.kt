@@ -2,7 +2,7 @@ package com.shlok.ezer.core.learn.replay
 
 import com.shlok.ezer.core.miniapp.PageValues
 import com.shlok.ezer.core.net.jsonObjectOrNull
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.tool.ToolIndex
 import com.shlok.ezer.core.tool.Verb

@@ -9,8 +9,8 @@ import com.shlok.ezer.core.cap.appactions.AppAction
 import com.shlok.ezer.core.cap.appactions.AppActionAnswer
 import com.shlok.ezer.core.cap.appactions.AppActionIndex
 import com.shlok.ezer.core.cap.appactions.AppActionsPort
-import com.shlok.ezer.core.device.shell.PermissionCommands
-import com.shlok.ezer.core.device.shell.PermissionCommands.quote
+import com.shlok.ezer.core.engine.device.CommandQuoting
+import com.shlok.ezer.core.engine.device.CommandQuoting.quote
 import com.shlok.ezer.core.device.shell.ShellCommandRunner
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -89,13 +89,13 @@ class AndroidAppActions internal constructor(
 
         private suspend fun exec(runner: () -> ShellCommandRunner?, command: String): Pair<Int?, String>? {
             val output = try {
-                (runner() ?: return null).exec(PermissionCommands.checked(command))
+                (runner() ?: return null).exec(CommandQuoting.checked(command))
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
                 return null
             }
-            return PermissionCommands.exitCode(output) to output.lines().filterNot { it.trim().startsWith(PermissionCommands.EXIT_MARK) }.joinToString("\n").trim()
+            return CommandQuoting.exitCode(output) to CommandQuoting.body(output).trim()
         }
 
         internal fun listCommand(user: Int, piece: Int) =

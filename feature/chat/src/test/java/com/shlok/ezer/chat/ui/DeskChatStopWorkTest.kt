@@ -7,26 +7,27 @@ import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.chat.RetryAttachmentResult
 import com.shlok.ezer.chat.RetryAttachmentStatus
-import com.shlok.ezer.core.agent.DeskTurn
+import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.frontdesk.DeskBrain
-import com.shlok.ezer.core.frontdesk.DeskLedger
-import com.shlok.ezer.core.frontdesk.DeskReport
-import com.shlok.ezer.core.frontdesk.DeskSink
-import com.shlok.ezer.core.frontdesk.DeskTaskPort
-import com.shlok.ezer.core.frontdesk.DeskToolExecutor
-import com.shlok.ezer.core.frontdesk.DeskTools
-import com.shlok.ezer.core.frontdesk.DispatchOutcome
-import com.shlok.ezer.core.frontdesk.FrontDesk
-import com.shlok.ezer.core.frontdesk.ReplyContext
-import com.shlok.ezer.core.frontdesk.ReportPolicy
-import com.shlok.ezer.strings.EnglishStrings
-import com.shlok.ezer.contracts.AccessibilityState
+import com.shlok.ezer.core.device.shell.BuiltinShellStatus
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
+import com.shlok.ezer.core.engine.frontdesk.DeskBrain
+import com.shlok.ezer.core.engine.frontdesk.DeskLedger
+import com.shlok.ezer.core.engine.frontdesk.DeskReport
+import com.shlok.ezer.core.engine.frontdesk.DeskSink
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPort
+import com.shlok.ezer.core.engine.frontdesk.DeskToolExecutor
+import com.shlok.ezer.core.engine.frontdesk.DeskTools
+import com.shlok.ezer.core.engine.frontdesk.DispatchOutcome
+import com.shlok.ezer.core.engine.frontdesk.FrontDesk
+import com.shlok.ezer.core.engine.frontdesk.ReplyContext
+import com.shlok.ezer.core.engine.frontdesk.ReportPolicy
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.settings.SystemStatus
-import com.shlok.ezer.core.device.shell.BuiltinShellStatus
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.takeover.Takeover
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -45,7 +46,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import kotlin.coroutines.CoroutineContext
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeskChatStopWorkTest {

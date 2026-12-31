@@ -9,7 +9,7 @@ import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.cap.web.UploadStaging
 import com.shlok.ezer.contracts.WorkspaceLookup
-import com.shlok.ezer.core.workspace.SandboxPaths
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

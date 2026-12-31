@@ -1,16 +1,16 @@
 package com.shlok.ezer.core.general
 
-import com.shlok.ezer.core.agent.DO_STEPS_TOOL
-import com.shlok.ezer.core.learn.knowledge.FrontMatter
-import com.shlok.ezer.core.learn.knowledge.PERSONAL_KIND
+import com.shlok.ezer.core.engine.agent.batch.DO_STEPS_TOOL
+import com.shlok.ezer.core.engine.knowledge.FrontMatter
+import com.shlok.ezer.core.engine.knowledge.PERSONAL_KIND
+import com.shlok.ezer.core.engine.skills.PersonalSkill
+import com.shlok.ezer.core.engine.skills.PersonalSkills
+import com.shlok.ezer.core.engine.skills.SkillDrafter
+import com.shlok.ezer.core.engine.skills.SkillStatus
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.prompt.Prompts
-import com.shlok.ezer.core.learn.skills.PersonalSkill
-import com.shlok.ezer.core.learn.skills.PersonalSkills
-import com.shlok.ezer.core.learn.skills.SkillDrafter
-import com.shlok.ezer.core.learn.skills.SkillStatus
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.ToolDef

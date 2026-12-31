@@ -1,20 +1,20 @@
 package com.shlok.ezer.core.prompt
 
-import com.shlok.ezer.core.agent.BatchRunner
+import com.shlok.ezer.core.engine.agent.batch.BatchRunner
+import com.shlok.ezer.core.engine.assembly.everyTool
+import com.shlok.ezer.core.testing.BATCHABLE
 import com.shlok.ezer.core.testing.PromptSurface
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
-import com.shlok.ezer.core.testing.BATCHABLE
-import com.shlok.ezer.core.assembly.allTools
 
 class PromptLayoutTest {
     private val root = File("src/main/resources/prompts")
     private fun files(layer: String) = File(root, layer).listFiles().orEmpty().filter { it.isFile }.map { it.name }.toSet()
     private fun size(layer: String) = File(root, layer).listFiles().orEmpty().filter { it.isFile }.sumOf { it.readBytes().size }
 
-    private val toolNames = allTools().map { it.name } + BatchRunner.spec(BATCHABLE).name
+    private val toolNames = everyTool().map { it.name } + BatchRunner.spec(BATCHABLE).name
     
     private val plainWords = setOf("phone_screenshot", "phone_back", "wait", "phone_tap", "phone_scroll", "phone_swipe")
 
@@ -29,14 +29,14 @@ class PromptLayoutTest {
     
     @Test fun generalNamesNoCapabilityTool() {
         val text = File(root, "capabilities/general.md").readText()
-        val named = allTools().filter { it.capability != null }.map { it.name }
+        val named = everyTool().filter { it.capability != null }.map { it.name }
             .filter { Regex("(?<![A-Za-z_])${Regex.escape(it)}(?![A-Za-z_])").containsMatchIn(text) }
         assertTrue("capabilities/general.md names capability tools $named; put them in that capability's section", named.isEmpty())
     }
 
     @Test fun everyToolHasExactlyOneDescriptionFile() {
-        val used = allTools().associate { it.name to it.promptFile } + (BatchRunner.spec(BATCHABLE).name to "do_steps")
-        val defs = allTools().associate { it.name to it.description } + (BatchRunner.spec(BATCHABLE).name to BatchRunner.spec(BATCHABLE).description)
+        val used = everyTool().associate { it.name to it.promptFile } + (BatchRunner.spec(BATCHABLE).name to "do_steps")
+        val defs = everyTool().associate { it.name to it.description } + (BatchRunner.spec(BATCHABLE).name to BatchRunner.spec(BATCHABLE).description)
         for ((tool, file) in used) {
             assertTrue("$tool: missing prompts/tools/$file.md", File(root, "tools/$file.md").isFile)
             val template = File(root, "tools/$file.md").readText().trim()
@@ -48,8 +48,8 @@ class PromptLayoutTest {
 
     
     @Test fun everyEntryToolHasShortDescription() {
-        val entries = allTools().filter { it.entry != null }.map { it.name }
-        assertEquals(setOf("phone_system_command", "phone_launch_app", "phone_list_apps", "phone_set_alarm", "phone_set_timer", "phone_add_calendar_event", "phone_calendar_bulk_insert", "web_navigate", "web_read_page", "run_command", "audio_generate", "audio_transcribe", "speak", "image_generate", "video_frames", "video_generate", "phone_data_read", "phone_actions_find", "phone_take_user_app", "miniapp_open"), entries.toSet())
+        val entries = everyTool().filter { it.entry != null }.map { it.name }
+        assertEquals(setOf("phone_system_command", "phone_launch_app", "phone_list_apps", "phone_set_alarm", "phone_set_timer", "phone_show_alarms", "phone_add_calendar_event", "phone_calendar_bulk_insert", "web_navigate", "web_read_page", "run_command", "audio_generate", "audio_transcribe", "speak", "image_generate", "video_frames", "video_generate", "phone_data_read", "phone_actions_find", "phone_take_user_app", "miniapp_open"), entries.toSet())
         assertEquals(entries.map { "$it.md" }.toSet(), files("entries"))
         for (e in entries) {
             val text = File(root, "entries/$e.md").readText()

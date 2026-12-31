@@ -22,7 +22,7 @@ import com.shlok.ezer.core.device.shell.BuiltinShellFix
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.core.device.shell.PairingChannelHealth
 import com.shlok.ezer.core.device.shell.PairingDiscovery
-import com.shlok.ezer.core.device.shell.PhoneSetupFlow
+import com.shlok.ezer.core.engine.device.SetupFlowModel
 import com.shlok.ezer.core.device.shell.SetupInputs
 import com.shlok.ezer.core.device.shell.SetupStep
 import com.shlok.ezer.core.device.shell.SetupSuspect
@@ -55,7 +55,7 @@ class PhoneSetupScreenTest {
         usbCommand: String? = null,
     ) = compose.setContent {
         PhoneSetupContent(
-            view = PhoneSetupFlow.view(inputs),
+            view = SetupFlowModel.view(inputs),
             onStepAction = { calls += "step $it" },
             onFailureFix = { calls += "fix $it" },
             onAllowNotifications = { calls += "notify" },
@@ -409,7 +409,7 @@ class PhoneSetupScreenTest {
         compose.setContent {
             var asked by remember { mutableStateOf(false) }
             PhoneSetupContent(
-                view = PhoneSetupFlow.view(wirelessStep.copy(usbAsked = asked)),
+                view = SetupFlowModel.view(wirelessStep.copy(usbAsked = asked)),
                 onStepAction = {}, onFailureFix = {}, onAllowNotifications = {}, onConfirmStep = {}, onSubmit = { _, _ -> }, onClose = {},
                 usbCommand = "adb shell sh /sdcard/usb-start.sh",
                 onAskUsb = { asked = true },
@@ -429,7 +429,7 @@ class PhoneSetupScreenTest {
     fun normalPairingStepHasNoUsbOption() {
         compose.setContent {
             PhoneSetupContent(
-                view = PhoneSetupFlow.view(SetupInputs(true, true, BuiltinShellStatus.NotPaired)),
+                view = SetupFlowModel.view(SetupInputs(true, true, BuiltinShellStatus.NotPaired)),
                 onStepAction = {}, onFailureFix = {}, onAllowNotifications = {}, onConfirmStep = {}, onSubmit = { _, _ -> }, onClose = {},
                 usbCommand = "adb shell sh /sdcard/usb-start.sh",
             )

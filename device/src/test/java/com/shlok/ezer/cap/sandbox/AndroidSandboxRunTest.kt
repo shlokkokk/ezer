@@ -1,8 +1,8 @@
 package com.shlok.ezer.cap.sandbox
 
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.TreeLock
 import com.shlok.ezer.core.workspace.SandboxError
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -18,7 +18,7 @@ import com.shlok.ezer.contracts.FileTooLarge
 @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
 class AndroidSandboxRunTest {
     private val tmp: File = Files.createTempDirectory("android-sandbox-run").toFile()
-    private val sb = AndroidSandbox(SandboxDirs(File(tmp, "files/sandbox"), File(tmp, "cache"), File(tmp, "lib"), JVM_GATE, SandboxTree()), { SandboxStatus.Ready(false) }, { emptyList() })
+    private val sb = AndroidSandbox(SandboxDirs(File(tmp, "files/sandbox"), File(tmp, "cache"), File(tmp, "lib"), JVM_GATE, TreeLock()), { SandboxStatus.Ready(false) }, { emptyList() })
 
     @Test fun cwdOutsideWorkspaceRejected() = runBlocking {
         for (cwd in listOf("../..", "/etc", "/opt/ezer/skills/x", "a/../../b")) {
@@ -33,7 +33,7 @@ class AndroidSandboxRunTest {
 
     
     @Test fun bindSourcesExistBeforeLaunch() = runBlocking {
-        val dirs = SandboxDirs(File(tmp, "s3/files/sandbox"), File(tmp, "s3/cache"), File(tmp, "s3/lib"), JVM_GATE, SandboxTree())
+        val dirs = SandboxDirs(File(tmp, "s3/files/sandbox"), File(tmp, "s3/cache"), File(tmp, "s3/lib"), JVM_GATE, TreeLock())
         val sb = AndroidSandbox(dirs, { SandboxStatus.Ready(false) }, { emptyList() })
         assertFalse(dirs.skills.exists())
         runCatching { sb.run("c1", listOf("true"), null, 1_000) {} }
@@ -43,7 +43,7 @@ class AndroidSandboxRunTest {
     }
 
     @Test fun existingSandboxGetsUpdatedClientScript() = runBlocking {
-        val dirs = SandboxDirs(File(tmp, "client/files/sandbox"), File(tmp, "client/cache"), File(tmp, "client/lib"), JVM_GATE, SandboxTree())
+        val dirs = SandboxDirs(File(tmp, "client/files/sandbox"), File(tmp, "client/cache"), File(tmp, "client/lib"), JVM_GATE, TreeLock())
         val client = File(dirs.rootfs, "usr/local/bin/ezer")
         client.parentFile!!.mkdirs()
         client.writeText("old bridge")
@@ -58,7 +58,7 @@ class AndroidSandboxRunTest {
     @Test fun awaitReadyStartsPreparationAndWaits() = runBlocking {
         var status: SandboxStatus = SandboxStatus.NotInstalled
         var starts = 0
-        val dirs = SandboxDirs(File(tmp, "s4/files/sandbox"), File(tmp, "s4/cache"), File(tmp, "s4/lib"), JVM_GATE, SandboxTree())
+        val dirs = SandboxDirs(File(tmp, "s4/files/sandbox"), File(tmp, "s4/cache"), File(tmp, "s4/lib"), JVM_GATE, TreeLock())
         val sb = AndroidSandbox(dirs, { status }, { emptyList() }, startPreparing = {
             starts++
             kotlinx.coroutines.GlobalScope.launch { kotlinx.coroutines.delay(50); status = SandboxStatus.Ready(false) }
@@ -98,10 +98,10 @@ class AndroidSandboxRunTest {
 
     
     @Test fun workspaceMaxComesFromTheConfiguredTier() {
-        assertEquals(com.shlok.ezer.core.cap.sandbox.SANDBOX_WORKSPACE_MAX_BYTES, sb.workspaceMaxBytes())
+        assertEquals(com.shlok.ezer.core.sandbox.SANDBOX_WORKSPACE_MAX_BYTES, sb.workspaceMaxBytes())
         var mb = 4L shl 30
         val tiered = AndroidSandbox(
-            SandboxDirs(File(tmp, "tier/files/sandbox"), File(tmp, "tier/cache"), File(tmp, "tier/lib"), JVM_GATE, SandboxTree()),
+            SandboxDirs(File(tmp, "tier/files/sandbox"), File(tmp, "tier/cache"), File(tmp, "tier/lib"), JVM_GATE, TreeLock()),
             { SandboxStatus.Ready(false) }, { emptyList() }, workspaceMax = { mb },
         )
         assertEquals(4L shl 30, tiered.workspaceMaxBytes())
@@ -111,7 +111,7 @@ class AndroidSandboxRunTest {
 
     
     @Test fun hasRoomFollowsTheConfiguredTier() {
-        val dirs = SandboxDirs(File(tmp, "room/files/sandbox"), File(tmp, "room/cache"), File(tmp, "room/lib"), JVM_GATE, SandboxTree())
+        val dirs = SandboxDirs(File(tmp, "room/files/sandbox"), File(tmp, "room/cache"), File(tmp, "room/lib"), JVM_GATE, TreeLock())
         val key = WorkspaceKey.Conversation("c1")
         dirs.workspace(key).apply { mkdirs() }.resolve("a.bin").writeBytes(ByteArray(4096))
         fun sandbox(max: Long) = AndroidSandbox(dirs, { SandboxStatus.Ready(false) }, { emptyList() }, workspaceMax = { max })
@@ -122,7 +122,7 @@ class AndroidSandboxRunTest {
     }
 
     @Test fun shareGoesToExporterWithItsOwnWorkspace() = runBlocking {
-        val dirs = SandboxDirs(File(tmp, "s2/files/sandbox"), File(tmp, "s2/cache"), File(tmp, "s2/lib"), JVM_GATE, SandboxTree())
+        val dirs = SandboxDirs(File(tmp, "s2/files/sandbox"), File(tmp, "s2/cache"), File(tmp, "s2/lib"), JVM_GATE, TreeLock())
         val calls = mutableListOf<Pair<String, String>>()
         var fail: Exception? = null
         val sb = AndroidSandbox(dirs, { SandboxStatus.Ready(false) }, { emptyList() }, exporter = { g, n ->
@@ -158,7 +158,7 @@ class AndroidSandboxRunTest {
     }
 
     @Test fun projectWorkspaceWireMapsToPDirAndSharesMetrics() {
-        val dirs = SandboxDirs(File(tmp, "proj/files/sandbox"), File(tmp, "proj/cache"), File(tmp, "proj/lib"), JVM_GATE, SandboxTree())
+        val dirs = SandboxDirs(File(tmp, "proj/files/sandbox"), File(tmp, "proj/cache"), File(tmp, "proj/lib"), JVM_GATE, TreeLock())
         val sb = AndroidSandbox(dirs, { SandboxStatus.Ready(false) }, { emptyList() })
         val projectKey = WorkspaceKey.Project("proj-alpha")
         val ws = dirs.workspace(projectKey)

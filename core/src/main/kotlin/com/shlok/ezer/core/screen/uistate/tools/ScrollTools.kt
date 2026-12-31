@@ -3,8 +3,8 @@ package com.shlok.ezer.core.screen.uistate.tools
 import com.shlok.ezer.core.screen.uistate.ScreenFamily
 import com.shlok.ezer.core.safety.gate.GateTarget
 import com.shlok.ezer.core.screen.uistate.DEFAULT_SWIPE_MS
-import com.shlok.ezer.core.tool.ArgError
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.ArgError
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.COORD
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext

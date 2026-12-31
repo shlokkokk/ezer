@@ -253,9 +253,19 @@ internal fun CallRuntime.subscription(handle: PhoneAccountHandle): Int? =
         telephony?.createForPhoneAccountHandle(handle)?.subscriptionId?.takeIf { it >= 0 }
     }.getOrNull()
 
-internal fun CallRuntime.callEndMessage(call: Tracked): CallText = when (call.call.details?.disconnectCause?.code) {
+internal fun CallRuntime.callEndMessage(call: Tracked): CallText {
+    val details = call.call.details
+    return callEnd(details?.disconnectCause?.code, answered = (details?.connectTimeMillis ?: 0L) > 0L, outgoing = call.direction == CallDirection.OUTGOING)
+}
+
+/** Android calls it a plain end when nobody picks up, so whether it ever connected decides. */
+internal fun callEnd(cause: Int?, answered: Boolean, outgoing: Boolean): CallText = when (cause) {
     android.telecom.DisconnectCause.BUSY -> CallMsg.BUSY()
     android.telecom.DisconnectCause.ERROR, android.telecom.DisconnectCause.RESTRICTED -> CallMsg.FAILED()
     android.telecom.DisconnectCause.MISSED -> CallMsg.MISSED()
-    else -> CallMsg.ENDED()
+    else -> when {
+        answered || !outgoing -> CallMsg.ENDED()
+        cause == android.telecom.DisconnectCause.REJECTED -> CallMsg.DECLINED()
+        else -> CallMsg.NOT_ANSWERED()
+    }
 }

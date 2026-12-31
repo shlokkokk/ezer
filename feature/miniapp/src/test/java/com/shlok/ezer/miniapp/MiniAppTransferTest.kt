@@ -1,7 +1,7 @@
 package com.shlok.ezer.miniapp
 
 import com.shlok.ezer.core.miniapp.AppOrigin
-import com.shlok.ezer.core.miniapp.MiniAppPackage
+import com.shlok.ezer.core.engine.miniapp.MiniAppPackage
 import com.shlok.ezer.core.miniapp.MiniAppSamples
 import com.shlok.ezer.core.miniapp.PackageContent
 import com.shlok.ezer.core.miniapp.PackageMeta

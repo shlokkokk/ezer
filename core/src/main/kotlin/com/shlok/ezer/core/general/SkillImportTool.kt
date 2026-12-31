@@ -1,14 +1,14 @@
 package com.shlok.ezer.core.general
 
-import com.shlok.ezer.core.agent.DO_STEPS_TOOL
-import com.shlok.ezer.core.learn.skills.SkillDeps
-import com.shlok.ezer.core.learn.skills.SkillDiscovery
-import com.shlok.ezer.core.learn.skills.SkillImporter
-import com.shlok.ezer.core.learn.skills.SkillOrigin
-import com.shlok.ezer.core.learn.skills.SkillStatus
+import com.shlok.ezer.core.engine.agent.batch.DO_STEPS_TOOL
+import com.shlok.ezer.core.engine.skills.SkillDeps
+import com.shlok.ezer.core.engine.skills.SkillDiscovery
+import com.shlok.ezer.core.engine.skills.SkillImporter
+import com.shlok.ezer.core.engine.skills.SkillOrigin
+import com.shlok.ezer.core.engine.skills.SkillStatus
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.ToolDef
@@ -18,6 +18,7 @@ import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.tool.ok
 import com.shlok.ezer.core.tool.str
 import com.shlok.ezer.core.tool.strArray
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -25,7 +26,6 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import java.io.IOException
 
 internal object SkillImportTool : AgentTool {
     override val verb = Verb.SkillImport
@@ -69,7 +69,7 @@ internal object SkillImportTool : AgentTool {
             put("note", "There are ${found.size} skills here. Ask the user which ones they want, then call skill_import again with skills, " +
                 "or tell them they can pick from the full list in Settings › Assistant › Skills › Import a skill.")
         }
-        val builtin = catalog.items.filter { it.kind != com.shlok.ezer.core.learn.knowledge.PERSONAL_KIND }.map { it.name }.toSet()
+        val builtin = catalog.items.filter { it.kind != com.shlok.ezer.core.engine.knowledge.PERSONAL_KIND }.map { it.name }.toSet()
         val scriptTool = ctx.tools.nameOf(Verb.RunBundledScript)
         val reserved = mutableSetOf<String>()
         val now = System.currentTimeMillis()

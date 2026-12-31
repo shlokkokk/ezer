@@ -4,9 +4,7 @@ import com.shlok.ezer.ui.theme.LocalFlatGroup
 import com.shlok.ezer.ui.theme.LocalRowInset
 import com.shlok.ezer.ui.theme.LocalPageMargin
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
@@ -23,6 +21,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
@@ -74,11 +74,11 @@ fun EzerDialog(
             if (actions != null) {
                 actions()
             } else {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                DialogActions {
                     if (dismissButton != null) {
-                        DialogAction(Modifier.weight(1f), c.fill, c.ink2, androidx.compose.ui.text.font.FontWeight.Normal) { dismissButton() }
+                        DialogAction(Modifier, c.fill, c.ink2, androidx.compose.ui.text.font.FontWeight.Normal) { dismissButton() }
                     }
-                    DialogAction(Modifier.weight(1f), if (danger) c.bad.copy(alpha = 0.12f) else c.fill, if (danger) c.bad else c.ink, androidx.compose.ui.text.font.FontWeight.SemiBold) { confirmButton() }
+                    DialogAction(Modifier, if (danger) c.bad.copy(alpha = 0.12f) else c.fill, if (danger) c.bad else c.ink, androidx.compose.ui.text.font.FontWeight.SemiBold) { confirmButton() }
                 }
             }
         },
@@ -94,6 +94,31 @@ fun EzerDialog(
             decorFitsSystemWindows = properties.decorFitsSystemWindows,
         ),
     )
+}
+
+/**
+ * Two buttons side by side, always equally wide and equally high. When a label needs more than its half, they stand one
+ * above the other with the action first, so no language breaks a word or makes one button taller than the other.
+ */
+@Composable
+internal fun DialogActions(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val gap = 10.dp
+    Layout(content, modifier.fillMaxWidth()) { buttons, limits ->
+        val width = limits.maxWidth
+        val space = gap.roundToPx()
+        if (buttons.isEmpty()) return@Layout layout(width, 0) {}
+        val share = (width - space * (buttons.size - 1)) / buttons.size
+        val stacked = buttons.any { it.maxIntrinsicWidth(Constraints.Infinity) > share }
+        val each = if (stacked) width else share
+        val height = buttons.maxOf { it.minIntrinsicHeight(each) }
+        val placed = buttons.map { it.measure(Constraints(each, each, height, Constraints.Infinity)) }
+        val total = if (stacked) placed.sumOf { it.height } + space * (placed.size - 1) else placed.maxOf { it.height }
+        layout(width, total) {
+            var at = 0
+            if (stacked) placed.asReversed().forEach { it.placeRelative(0, at); at += it.height + space }
+            else placed.forEach { it.placeRelative(at, 0); at += each + space }
+        }
+    }
 }
 
 @Composable

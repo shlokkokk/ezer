@@ -1,8 +1,8 @@
 package com.shlok.ezer.memory.ui
 
 import com.shlok.ezer.strings.EnglishStrings
-import com.shlok.ezer.core.learn.memory.MemoryKind
-import com.shlok.ezer.core.learn.memory.MemorySource
+import com.shlok.ezer.core.engine.memory.MemoryKind
+import com.shlok.ezer.core.engine.memory.MemorySource
 import com.shlok.ezer.task.memoryStore
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,7 +38,7 @@ class MemoryViewModelTest {
     }
 
     @Test fun inferredMemoryShowsItWasEzersConclusion() = runTest {
-        store.add(MemoryKind.fact, "user is often around Zhangjiang Road", emptyList(), said.copy(type = com.shlok.ezer.core.learn.memory.MemoryContext.INFERRED, quote = "summarize a few points yourself and save them to memory")).getOrThrow()
+        store.add(MemoryKind.fact, "user is often around Zhangjiang Road", emptyList(), said.copy(type = com.shlok.ezer.core.engine.memory.MemoryContext.INFERRED, quote = "summarize a few points yourself and save them to memory")).getOrThrow()
         val vm = vm()
         assertEquals("Ezer's conclusion on Oct 23, at your request: “summarize a few points yourself and save them to memory”", vm.ui.value.rows.first { it.content == "user is often around Zhangjiang Road" }.source)
     }
@@ -125,14 +125,14 @@ class MemoryViewModelTest {
             .also { runCurrent() }
 
     @Test fun restoreSuspended() = runTest {
-        val s = com.shlok.ezer.core.learn.skills.PersonalSkill("meeting-notes", skillMd("meeting-notes", "## Steps\n1. tap search"), com.shlok.ezer.core.learn.skills.SkillStatus.suspended, "r0", null, 0, listOf("failed", "verified", "unverified"))
+        val s = com.shlok.ezer.core.engine.skills.PersonalSkill("meeting-notes", skillMd("meeting-notes", "## Steps\n1. tap search"), com.shlok.ezer.core.engine.skills.SkillStatus.suspended, "r0", null, 0, listOf("failed", "verified", "unverified"))
         val skills = com.shlok.ezer.task.MapSkills(s)
         val vm = skillsVm(skills)
         val row = vm.ui.value.skills.installed.single()
         assertTrue(row.suspended)
         assertEquals(listOf("Didn’t work out", "Check passed", "Couldn’t verify"), row.recent)
         vm.restoreSkill("meeting-notes"); runCurrent()
-        assertEquals(com.shlok.ezer.core.learn.skills.SkillStatus.active, skills.get("meeting-notes")!!.status)
+        assertEquals(com.shlok.ezer.core.engine.skills.SkillStatus.active, skills.get("meeting-notes")!!.status)
         assertTrue(skills.get("meeting-notes")!!.outcomes.isEmpty())
         assertTrue(!vm.ui.value.skills.installed.single().suspended)
         vm.suspendSkill("meeting-notes"); runCurrent()
@@ -142,8 +142,8 @@ class MemoryViewModelTest {
     }
 
     @Test fun editInstalledSkillKeepsSourceStatusAndOutcomes() = runTest {
-        val s = com.shlok.ezer.core.learn.skills.PersonalSkill("meeting-notes", fullMd("meeting-notes", "1. use `phone_tap` tap search"),
-            com.shlok.ezer.core.learn.skills.SkillStatus.active, null, null, 7, listOf("verified"), source = com.shlok.ezer.core.learn.skills.PersonalSkill.SOURCE_USER)
+        val s = com.shlok.ezer.core.engine.skills.PersonalSkill("meeting-notes", fullMd("meeting-notes", "1. use `phone_tap` tap search"),
+            com.shlok.ezer.core.engine.skills.SkillStatus.active, null, null, 7, listOf("verified"), source = com.shlok.ezer.core.engine.skills.PersonalSkill.SOURCE_USER)
         val skills = com.shlok.ezer.task.MapSkills(s)
         val vm = skillsVm(skills)
         assertTrue(vm.editSkill("meeting-notes", skillMd("meeting-notes", "## Steps\n1. tap the search box"))!!.contains("five sections"))

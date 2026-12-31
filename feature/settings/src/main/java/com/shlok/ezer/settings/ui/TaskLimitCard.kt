@@ -20,7 +20,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.shlok.ezer.core.model.usage.TaskLimit
+import com.shlok.ezer.core.engine.model.TaskLimit
 import com.shlok.ezer.i18n.TokenFormat
 import com.shlok.ezer.record.RunRecordStore
 import com.shlok.ezer.settings.TaskLimitPrefs

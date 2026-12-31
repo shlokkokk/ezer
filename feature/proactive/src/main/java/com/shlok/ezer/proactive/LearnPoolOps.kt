@@ -1,8 +1,8 @@
 package com.shlok.ezer.proactive
 
-import com.shlok.ezer.core.proactive.ContactPool
-import com.shlok.ezer.core.proactive.TopicPool
-import com.shlok.ezer.core.model.usage.ProactiveBudget
+import com.shlok.ezer.core.engine.proactive.ContactPool
+import com.shlok.ezer.core.engine.proactive.TopicPool
+import com.shlok.ezer.core.engine.model.ProactiveBudget
 import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.job

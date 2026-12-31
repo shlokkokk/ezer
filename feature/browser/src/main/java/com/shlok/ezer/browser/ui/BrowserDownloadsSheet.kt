@@ -88,7 +88,7 @@ fun DownloadsSheet(downloads: BrowserDownloads, onDismiss: () -> Unit) {
             )
             if (!loaded) LoadingNote()
             else if (items.isEmpty()) EmptyNote(S.browser.downloadEmpty, icon = EzerIcons.Download)
-            Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 items.forEachIndexed { i, item ->
                     if (i > 0) Hairline(start = 20.dp)
                     DownloadRow(

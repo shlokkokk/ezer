@@ -82,10 +82,29 @@ data class TriggerDefinition(
 
     fun calendarClocks(): List<String> = calendarTimes.ifEmpty { listOfNotNull(calendarTime) }
 
+    internal val isOnce: Boolean get() = intervalMs == null && calendarTime == null
+
     
     fun executionAtOrAfter(atMs: Long): Long =
         if (executionWindows.isEmpty() || reminderText != null) atMs
         else nextExecutionWindowAt(executionWindows, executionWindowZone!!, atMs)
+}
+
+/**
+ * What this phone cannot read in the clocks of the plan, for example a zone that is missing in its older zone data.
+ * Such a plan stays saved and is shown, but does not run by the clock and stops no other plan.
+ */
+fun TriggerDefinition.clockProblem(): PlanValidation? = when {
+    calendarTime == null -> null
+    runCatching { ZoneId.of(calendarZone) }.isFailure -> PlanValidation.InvalidZone
+    runCatching { calendarClocks().map(LocalTime::parse) }.isFailure -> PlanValidation.InvalidClock
+    else -> null
+}
+
+/** The next time of a repeating plan later than [afterMs], which is not before its own next time. An interval keeps its rhythm. */
+internal fun TriggerDefinition.nextTimeAfter(afterMs: Long): Long {
+    val every = intervalMs ?: return nextCalendarAt(calendarClocks(), calendarZone!!, calendarDays, afterMs)
+    return nextAtMs + ((afterMs - nextAtMs) / every + 1) * every
 }
 
 internal fun TriggerDefinition.matchesCalendarRule(clocks: List<String>, zone: String, days: List<Int>): Boolean =
@@ -139,6 +158,12 @@ interface TriggerStore {
      * that wrong time, so without this they would wait until the real clock gets there.
      */
     fun undoFutureRuns(nowMs: Long): Boolean = false
+
+    /**
+     * Moves repeating plans on whose next time was used already, by a run started by hand at that moment or before a small
+     * correction of the clock. The same slot never runs twice, so without this they would never run again.
+     */
+    fun leaveUsedSlots(nowMs: Long): Boolean = false
     
     fun retireDeliveredOneShots()
     fun remove(id: String)
@@ -169,15 +194,22 @@ class MemoryTriggerStore(initial: TriggerSnapshot = TriggerSnapshot(emptyList(),
     
     @Synchronized fun edit(trigger: TriggerDefinition, original: TriggerDefinition? = null): Boolean {
         val previous = triggers[trigger.id] ?: return false
-        val updated = if (original != null) trigger.withLatestSchedule(original, previous) else trigger
+        val updated = if (original != null) trigger.mergedInto(previous, original, windows()) else trigger
+        // A one-time check that this edit cancels has no later turn. Nothing was done yet, so it is checked once more, in a slot of its own.
+        val again = previous.isOnce && previous.conditionGoal != null && (trigger.enabled || original?.enabled == false) &&
+            ledger["${previous.id}:${previous.nextAtMs}"]?.state.let { it == TriggerWindowState.Claimed || it == TriggerWindowState.Dispatched }
         if (previous.conditionGoal != null) {
             ledger.values.filter { it.triggerId == trigger.id &&
                 (it.state == TriggerWindowState.Claimed || it.state == TriggerWindowState.Dispatched) }
                 .forEach { mark(it.key, TriggerWindowState.Skipped, CONDITION_PLAN_EDITED) }
         }
-        triggers[trigger.id] = updated.storable().withConditionHistoryFrom(previous)
+        triggers[trigger.id] = updated.storable().withConditionHistoryFrom(previous).let {
+            if (!again) it else it.copy(enabled = true, nextAtMs = if (it.isOnce) freeSlot(it.id, it.nextAtMs) else it.nextAtMs)
+        }
         return true
     }
+
+    private fun freeSlot(id: String, fromMs: Long): Long = generateSequence(fromMs) { it + 1 }.first { "$id:$it" !in ledger }
 
     @Synchronized override fun remove(id: String) {
         triggers.remove(id)
@@ -192,7 +224,7 @@ class MemoryTriggerStore(initial: TriggerSnapshot = TriggerSnapshot(emptyList(),
             it.state == TriggerWindowState.Dispatched || it.state == TriggerWindowState.ActionDispatched }
             .map { it.triggerId }.toSet()
         val due = triggers.values.filter { it.enabled && it.id !in active && it.nextAtMs <= nowMs &&
-            ledger["${it.id}:${it.nextAtMs}"] == null && eligible(it) }
+            ledger["${it.id}:${it.nextAtMs}"] == null && it.clockProblem() == null && eligible(it) }
         return due.map { t ->
             val interval = t.intervalMs
             val missed = if (interval == null) 0 else (nowMs - t.nextAtMs) / interval
@@ -211,8 +243,7 @@ class MemoryTriggerStore(initial: TriggerSnapshot = TriggerSnapshot(emptyList(),
     @Synchronized override fun claimNow(id: String, nowMs: Long): TriggerWindow? {
         if (triggers[id] == null || ledger.values.any { it.triggerId == id && it.state in setOf(
                 TriggerWindowState.Claimed, TriggerWindowState.Dispatched, TriggerWindowState.ActionDispatched) }) return null
-        val at = generateSequence(nowMs) { it + 1 }.first { "$id:$it" !in ledger }
-        return TriggerWindow(id, at, nowMs).also { ledger[it.key] = it }
+        return TriggerWindow(id, freeSlot(id, nowMs), nowMs).also { ledger[it.key] = it }
     }
 
     @Synchronized override fun mark(key: String, state: TriggerWindowState, reason: String?): Boolean {
@@ -235,7 +266,7 @@ class MemoryTriggerStore(initial: TriggerSnapshot = TriggerSnapshot(emptyList(),
     @Synchronized override fun undoFutureRuns(nowMs: Long): Boolean {
         var changed = false
         for (t in triggers.values.toList()) {
-            if (t.intervalMs == null && t.calendarTime == null) continue
+            if (t.isOnce || t.clockProblem() != null) continue
             val windows = ledger.values.filter { it.triggerId == t.id }
             if (windows.any { it.state == TriggerWindowState.Claimed || it.state == TriggerWindowState.Dispatched ||
                     it.state == TriggerWindowState.ActionDispatched }) continue
@@ -254,37 +285,30 @@ class MemoryTriggerStore(initial: TriggerSnapshot = TriggerSnapshot(emptyList(),
         return changed
     }
 
+    @Synchronized override fun leaveUsedSlots(nowMs: Long): Boolean {
+        val used = triggers.values.filter { t -> !t.isOnce && "${t.id}:${t.nextAtMs}" in ledger && t.clockProblem() == null &&
+            ledger.values.none { it.triggerId == t.id && it.state in setOf(
+                TriggerWindowState.Claimed, TriggerWindowState.Dispatched, TriggerWindowState.ActionDispatched) } }
+        used.forEach { t ->
+            val next = generateSequence(t.nextTimeAfter(maxOf(nowMs, t.nextAtMs)), t::nextTimeAfter).first { "${t.id}:$it" !in ledger }
+            triggers[t.id] = t.copy(nextAtMs = next)
+        }
+        return used.isNotEmpty()
+    }
+
     @Synchronized override fun retireDeliveredOneShots() {
-        val retired = triggers.values.filter { it.intervalMs == null && it.calendarTime == null && ledger.values.any { w ->
+        val retired = triggers.values.filter { it.isOnce && ledger.values.any { w ->
             w.triggerId == it.id && w.dueAtMs == it.nextAtMs && w.state == TriggerWindowState.Delivered } }
             .map { it.id }
         retired.forEach { id -> triggers.remove(id); ledger.entries.removeAll { it.value.triggerId == id } }
     }
 }
 
-private fun TriggerDefinition.withLatestSchedule(original: TriggerDefinition, previous: TriggerDefinition): TriggerDefinition {
-    if (intervalMs != null && intervalMs == original.intervalMs && intervalMs == previous.intervalMs &&
-        nextAtMs == original.nextAtMs
-    ) return copy(nextAtMs = previous.nextAtMs)
-
-    val zone = calendarZone ?: return this
-    val clocks = calendarClocks()
-    if (!original.matchesCalendarRule(clocks, zone, calendarDays)) return this
-    if (previous.nextAtMs == original.nextAtMs && previous.matchesCalendarRule(clocks, zone, calendarDays)) return this
-    return copy(
-        nextAtMs = previous.nextAtMs,
-        intervalMs = previous.intervalMs,
-        calendarTime = previous.calendarTime,
-        calendarTimes = previous.calendarTimes,
-        calendarZone = previous.calendarZone,
-        calendarDays = previous.calendarDays,
-    )
-}
-
 fun TriggerDefinition.slotTaken(windows: List<TriggerWindow>): Boolean =
     windows.any { it.triggerId == id && it.dueAtMs == nextAtMs }
 
-fun TriggerDefinition.canToggle(windows: List<TriggerWindow>): Boolean = enabled || !slotTaken(windows)
+fun TriggerDefinition.canToggle(windows: List<TriggerWindow>): Boolean =
+    enabled || (!slotTaken(windows) && clockProblem() == null)
 
 fun nextCalendarAt(time: String, zone: String, days: List<Int>, afterMs: Long): Long =
     nextCalendarAt(listOf(time), zone, days, afterMs)
@@ -317,15 +341,15 @@ fun normalizedCalendarTimes(times: List<String>): List<String> {
 }
 
 /** Times that passed while a repeating plan was off are not made up for: it goes on with its next one. */
-private fun TriggerDefinition.switchedOn(nowMs: Long): TriggerDefinition {
-    val every = intervalMs
-    val next = when {
-        nextAtMs > nowMs -> nextAtMs
-        calendarTime != null -> nextCalendarAt(calendarClocks(), calendarZone!!, calendarDays, nowMs)
-        every != null -> nextAtMs + ((nowMs - nextAtMs) / every + 1) * every
-        else -> nextAtMs
-    }
-    return copy(enabled = true, nextAtMs = next)
+private fun TriggerDefinition.switchedOn(nowMs: Long): TriggerDefinition =
+    copy(enabled = true, nextAtMs = if (nextAtMs > nowMs || isOnce) nextAtMs else nextTimeAfter(nowMs))
+
+/** In a new zone the clocks stay. A run that is due stays due, and a start planned for a later day keeps its date. */
+private fun TriggerDefinition.nextInZone(nowMs: Long, zone: ZoneId): Long {
+    if (nextAtMs <= nowMs) return nextAtMs
+    val later = nextAtMs > nextTimeAfter(nowMs)
+    val moved = Instant.ofEpochMilli(nextAtMs).atZone(ZoneId.of(calendarZone)).toLocalDateTime().atZone(zone).toInstant().toEpochMilli()
+    return if (later && moved > nowMs) moved else nextCalendarAt(calendarClocks(), zone.id, calendarDays, nowMs)
 }
 
 fun TriggerDefinition.rescheduledTo(nextAtMs: Long, windows: List<TriggerWindow>): TriggerDefinition {
@@ -348,7 +372,7 @@ fun TriggerDefinition.reopenedIfRanAndMoved(original: TriggerDefinition, windows
     if (!enabled && nextAtMs != original.nextAtMs && original.slotTaken(windows)) copy(enabled = true) else this
 
 fun upcoming(def: TriggerDefinition, afterMs: Long, count: Int): List<Long> {
-    if (count <= 0) return emptyList()
+    if (count <= 0 || def.clockProblem() != null) return emptyList()
     val out = ArrayList<Long>(count)
     val constrained = def.executionWindows.isNotEmpty() && def.reminderText == null
     when {
@@ -385,12 +409,13 @@ class TriggerEngine(private val store: TriggerStore, private val scheduleAlarm: 
     fun rearm(nowMs: Long) {
         store.windows().filter { it.state == TriggerWindowState.Claimed }
             .forEach { store.mark(it.key, TriggerWindowState.Unknown, "process restarted before dispatch confirmation") }
+        store.leaveUsedSlots(nowMs)
         val idle = isIdle()
         val windows = store.windows()
         val active = windows.filter { it.state == TriggerWindowState.Claimed ||
             it.state == TriggerWindowState.Dispatched || it.state == TriggerWindowState.ActionDispatched }
             .map { it.triggerId }.toSet()
-        scheduleAlarm(store.all().filter { it.enabled && (it.id in active || !it.slotTaken(windows)) }.minOfOrNull {
+        scheduleAlarm(store.all().filter { it.enabled && (it.id in active || (!it.slotTaken(windows) && it.clockProblem() == null)) }.minOfOrNull {
             if (it.id in active) nowMs + idleRetryMs
             else {
                 val earliest = maxOf(if (it.idleOnly && !idle) nowMs + idleRetryMs else nowMs, it.nextAtMs)
@@ -401,8 +426,9 @@ class TriggerEngine(private val store: TriggerStore, private val scheduleAlarm: 
 
     
     fun setEnabled(id: String, enabled: Boolean, nowMs: Long): Boolean {
+        if (enabled) store.leaveUsedSlots(nowMs)
         val trigger = store.get(id) ?: return false
-        if (enabled && trigger.slotTaken(store.windows())) return false
+        if (enabled && (trigger.slotTaken(store.windows()) || trigger.clockProblem() != null)) return false
         if (!enabled && trigger.conditionGoal != null) {
             store.windows().filter { it.triggerId == id &&
                 (it.state == TriggerWindowState.Claimed || it.state == TriggerWindowState.Dispatched) }
@@ -416,16 +442,16 @@ class TriggerEngine(private val store: TriggerStore, private val scheduleAlarm: 
     
     fun rezone(nowMs: Long, fromZone: String, toZone: ZoneId) {
         if (fromZone == toZone.id) return
-        store.all().filter { (it.enabled && it.calendarTime != null && it.calendarZone == fromZone) ||
+        store.all().filter { (it.enabled && it.calendarTime != null && it.calendarZone == fromZone && it.clockProblem() == null) ||
             it.executionWindowZone == fromZone }
             .forEach { t ->
-                val moveCalendar = t.enabled && t.calendarTime != null && t.calendarZone == fromZone
+                val moveCalendar = t.enabled && t.calendarTime != null && t.calendarZone == fromZone && t.clockProblem() == null
                 val moveExecution = t.executionWindowZone == fromZone &&
                     !(t.executionWindowZone == DEEPSEEK_OFF_PEAK_ZONE && t.executionWindows == DEEPSEEK_OFF_PEAK_WINDOWS)
                 store.upsert(
                     t.copy(
                         calendarZone = if (moveCalendar) toZone.id else t.calendarZone,
-                        nextAtMs = if (moveCalendar) nextCalendarAt(t.calendarClocks(), toZone.id, t.calendarDays, nowMs) else t.nextAtMs,
+                        nextAtMs = if (moveCalendar) t.nextInZone(nowMs, toZone) else t.nextAtMs,
                         executionWindowZone = if (moveExecution) toZone.id else t.executionWindowZone,
                     )
                 )

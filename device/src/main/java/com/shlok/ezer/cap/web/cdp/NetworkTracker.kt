@@ -2,9 +2,9 @@ package com.shlok.ezer.cap.web.cdp
 
 import com.shlok.ezer.diag.EzerLog
 import android.util.Log
-import com.shlok.ezer.core.cap.web.cdp.CdpSession
-import com.shlok.ezer.core.cap.web.CapturedResponse
-import com.shlok.ezer.core.cap.web.NetworkLedger
+import com.shlok.ezer.core.engine.web.cdp.CdpSession
+import com.shlok.ezer.core.engine.web.CapturedResponse
+import com.shlok.ezer.core.engine.web.NetworkLedger
 import com.shlok.ezer.cap.web.WebTab
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope

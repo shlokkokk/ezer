@@ -26,7 +26,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.core.run.record.RunMetrics
-import com.shlok.ezer.core.run.record.RunMetricsStore
+import com.shlok.ezer.core.engine.run.record.RunMetricsStore
+import com.shlok.ezer.core.engine.run.record.RunSummary
 import com.shlok.ezer.core.run.record.RunStats
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
@@ -35,6 +36,7 @@ import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.ListRow
+import com.shlok.ezer.ui.components.Unfold
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.RowActions
@@ -142,7 +144,7 @@ fun RunMetricsSummary(m: RunMetrics) {
         Text(RunMetricsCopy.summaryLine(m), style = EzerType.Caption, color = c.ink2)
         Text(if (open) S.design.collapse else S.task.metricsWhereTime, Modifier.padding(top = 2.dp), style = EzerType.Hint, color = c.accent)
     }
-    if (open) RunMetricsCopy.breakdown(m).forEach { (k, v) -> ListRow(null, k) { RowValue(v) } }
+    Unfold(open) { RunMetricsCopy.breakdown(m).forEach { (k, v) -> ListRow(null, k) { RowValue(v) } } }
 }
 
 @Composable
@@ -152,7 +154,7 @@ fun RunStatsScreen(store: RunMetricsStore, onBack: () -> Unit) {
     val read = rememberLoaded(store) { store.all() }
     val all = read.value
     val picked = remember(all, range) { all?.let { list -> RunMetricsCopy.RANGES[range]?.let { list.takeLast(it) } ?: list } }
-    val stats = remember(picked) { picked?.takeIf { it.isNotEmpty() }?.let(RunStats::of) }
+    val stats = remember(picked) { picked?.takeIf { it.isNotEmpty() }?.let(RunSummary::of) }
     RunStatsContent(
         stats, range, { range = it },
         onCopy = { picked?.let { copyJson(context, it) } },

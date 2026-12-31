@@ -4,14 +4,14 @@ import android.graphics.Rect
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import com.shlok.ezer.core.engine.screen.BackAffordance
 import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.screen.uistate.BackAffordance
 import com.shlok.ezer.core.screen.uistate.DEFAULT_SWIPE_MS
 import com.shlok.ezer.core.screen.uistate.SystemCommandResult
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import kotlin.math.roundToInt
 
 internal class ScreenActions(private val screen: AndroidScreen) {
 

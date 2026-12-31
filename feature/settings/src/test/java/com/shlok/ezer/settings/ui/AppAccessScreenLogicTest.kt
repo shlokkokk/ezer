@@ -51,6 +51,6 @@ class AppAccessScreenLogicTest {
         assertEquals("Couldn’t save", formatFailureMessage("Couldn’t save", null))
         assertEquals("Couldn’t save", formatFailureMessage("Couldn’t save", ""))
         assertEquals("Couldn’t save", formatFailureMessage("Couldn’t save", "   "))
-        assertEquals("Couldn’t save — disk full", formatFailureMessage("Couldn’t save", "disk full"))
+        assertEquals("Couldn’t save: disk full", formatFailureMessage("Couldn’t save", "disk full"))
     }
 }

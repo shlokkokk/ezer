@@ -1,9 +1,10 @@
 package com.shlok.ezer.media
 
-import com.shlok.ezer.runAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport.SETTINGS
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
@@ -13,8 +14,9 @@ import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
-import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.screen.vision.VisionService
+import com.shlok.ezer.runAction
+import kotlin.math.roundToInt
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -23,8 +25,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import kotlin.math.roundToInt
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 @RunWith(AndroidJUnit4::class)
 class LocateDeviceTest {

@@ -1,8 +1,8 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.core.agent.TaskStage
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.assembly.knownTools
+import com.shlok.ezer.core.engine.agent.progress.TaskStage
+import com.shlok.ezer.core.engine.assembly.knownTools
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.i18n.ToolLabels
 import com.shlok.ezer.strings.S
@@ -20,19 +20,22 @@ internal fun taskChip(origin: RunOrigin, state: TaskState, stage: TaskStage? = n
         is TaskState.WaitingTakeover -> S.taskEngine.chipTakeOver
         is TaskState.Held -> when {
             state.reason.queued -> return null
-            state.reason.waitingSeat -> return stage?.compact ?: S.taskEngine.running
+            state.reason.waitingSeat -> return stage?.chip ?: S.taskEngine.running
             state.reason == TaskGate.LOCKED -> S.taskEngine.waitUnlock
             state.reason.needsYou -> S.taskEngine.screensNeedsYou
             else -> S.taskEngine.chatPaused
         }
         TaskState.Idle, is TaskState.Terminal -> return null
-        is TaskState.Running -> return stage?.compact ?: (if (state.step <= 1) S.platform.runtimePreparing else S.taskEngine.running)
+        is TaskState.Running -> return stage?.chip ?: (if (state.step <= 1) S.platform.runtimePreparing else S.taskEngine.running)
     }
     return label
 }
 
+/** "1/1" says nothing, so a task of one stage has only its name, when that fits. */
+private val TaskStage.chip get() = if (total > 1) compact else compact.removePrefix(ordinal).trim().ifEmpty { null }
+
 internal fun chipDetail(state: TaskState.Running, stage: TaskStage? = null): String {
-    if (stage != null) return "${stage.ordinal} · ${stage.detail}"
+    if (stage != null) return if (stage.total < 2) stage.detail else "${stage.ordinal} · ${stage.detail}"
     val tool = state.tool
     return when {
         state.progress != null || state.step == 0 -> TaskService.describe(state).second

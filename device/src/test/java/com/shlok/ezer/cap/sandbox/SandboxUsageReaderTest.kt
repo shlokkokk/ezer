@@ -1,6 +1,6 @@
 package com.shlok.ezer.cap.sandbox
 
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.TreeLock
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -13,7 +13,7 @@ import com.shlok.ezer.contracts.WorkspaceKey
 
 class SandboxUsageReaderTest {
     private val tmp: File = Files.createTempDirectory("usage").toFile()
-    private val dirs = SandboxDirs(File(tmp, "files/sandbox"), File(tmp, "cache"), File(tmp, "lib"), JVM_GATE, SandboxTree())
+    private val dirs = SandboxDirs(File(tmp, "files/sandbox"), File(tmp, "cache"), File(tmp, "lib"), JVM_GATE, TreeLock())
     private val active = mutableListOf<String>()
     private val reader = SandboxUsageReader(dirs, { listOf(WorkspaceConversation("a", "track the parcel"), WorkspaceConversation("b", "tidy the sheet")) }, { active })
 

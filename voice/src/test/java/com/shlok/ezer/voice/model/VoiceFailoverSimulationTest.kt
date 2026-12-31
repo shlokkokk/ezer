@@ -1,7 +1,7 @@
 package com.shlok.ezer.voice.model
 
 import android.content.ContextWrapper
-import com.shlok.ezer.core.model.KeyPoolManager
+import com.shlok.ezer.core.engine.model.KeyPool
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.StreamingTtsModel
 import com.shlok.ezer.core.model.TtsAudioPart
@@ -67,7 +67,7 @@ class VoiceFailoverSimulationTest {
 
     private fun sttModel(path: String, keys: String, model: String): VoiceModelRef {
         val p = store.connect(path, ProviderConfig.Kind.OpenAiCompat, server.url("/$path/v1").toString().trimEnd('/'), keys, emptyList())
-        KeyPoolManager.shared.reset(p.id)
+        KeyPool.shared.reset(p.id)
         val service = VoiceService("provider:${p.id}", path, VoiceAccount.ExistingProvider(p.id))
         catalog.upsertService(service)
         catalog.upsertModel(VoiceModel(service.id, model, model, stt = SttBinding(SttProtocol.AudioTranscriptions)))
@@ -105,7 +105,7 @@ class VoiceFailoverSimulationTest {
         assertEquals("before that k1 rate limited,swap k2;k2 overload is not the key's fault,no more key switching", listOf("k1", "k2"), primaryKeys.distinct())
         assertEquals("b1", trace.last().substringAfter(':'))
         val id = providerId(primary)
-        assertEquals(setOf("k2"), (1..4).mapNotNull { KeyPoolManager.shared.getActiveKey(id) }.toSet())
+        assertEquals(setOf("k2"), (1..4).mapNotNull { KeyPool.shared.getActiveKey(id) }.toSet())
         assertEquals("k2", store.activeApiKey(id))
     }
 
@@ -315,7 +315,7 @@ class VoiceFailoverSimulationTest {
         val entry = testPackEntry("sense")
         installTestPack(packs, entry)
         val p = store.connect("dead", ProviderConfig.Kind.OpenAiCompat, "http://127.0.0.1:9/v1", "k1", emptyList())
-        KeyPoolManager.shared.reset(p.id)
+        KeyPool.shared.reset(p.id)
         val service = VoiceService("provider:${p.id}", "dead", VoiceAccount.ExistingProvider(p.id))
         catalog.upsertService(service)
         catalog.upsertModel(VoiceModel(service.id, "whisper-1", "whisper-1", stt = SttBinding(SttProtocol.AudioTranscriptions)))

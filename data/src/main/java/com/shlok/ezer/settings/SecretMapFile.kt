@@ -1,6 +1,6 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.diag.EzerLog
 import java.io.File
 import kotlinx.serialization.json.Json

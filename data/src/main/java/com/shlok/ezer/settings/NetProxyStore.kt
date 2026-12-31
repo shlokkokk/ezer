@@ -1,9 +1,9 @@
 package com.shlok.ezer.settings
 
 import android.content.Context
-import com.shlok.ezer.core.net.NetProxy
-import com.shlok.ezer.core.net.ProxyAddress
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.net.NetProxy
+import com.shlok.ezer.core.engine.net.ProxyAddress
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import java.io.File
 import com.shlok.ezer.contracts.WebProxyOwner
 

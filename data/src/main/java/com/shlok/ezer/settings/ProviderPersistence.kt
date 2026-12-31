@@ -4,7 +4,7 @@ import com.shlok.ezer.core.model.GroupMember
 import com.shlok.ezer.core.model.GroupLimits
 import com.shlok.ezer.core.model.GroupStrategy
 import com.shlok.ezer.core.model.ModelGroup
-import com.shlok.ezer.core.model.KeyPoolManager
+import com.shlok.ezer.core.engine.model.KeyPool
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ListedModel
 import com.shlok.ezer.core.model.ModelEndpoint
@@ -12,7 +12,8 @@ import com.shlok.ezer.core.model.ModelProtocol
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.OpenAiServiceTier
 import com.shlok.ezer.core.model.PromptCaching
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.DamagedFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -60,7 +61,7 @@ internal fun ProviderStore.load() = com.shlok.ezer.diag.traceSection("Ezer:Provi
     if (keyFile.isFile) runCatching {
         keys = json.parseToJsonElement(keyFile.readText()).jsonObject.mapValues { it.value.jsonPrimitive.content }
         keys.forEach { (pid, _) ->
-            providerKey(pid)?.let { rawKey -> KeyPoolManager.shared.register(pid, rawKey) }
+            providerKey(pid)?.let { rawKey -> KeyPool.shared.register(pid, rawKey) }
         }
     }
     migrate(dropKeys = complete)
@@ -88,7 +89,7 @@ private fun ProviderStore.configRoot(damaged: () -> Unit): JsonObject? {
     return runCatching { read(configFile) }.getOrElse { e ->
         damaged()
         com.shlok.ezer.diag.EzerLog.e("EzerProviders", "providers.json cannot be read", e)
-        runCatching { AtomicFiles.quarantine(configFile, AtomicFiles.Quarantine.CopyCorrupt) }
+        runCatching { DamagedFiles.quarantine(configFile, DamagedFiles.Quarantine.CopyCorrupt) }
         if (goodConfigFile.isFile) runCatching { read(goodConfigFile) }.getOrNull() else null
     }
 }

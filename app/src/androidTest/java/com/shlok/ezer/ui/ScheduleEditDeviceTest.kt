@@ -3,8 +3,8 @@ package com.shlok.ezer.ui
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.shlok.ezer.core.trigger.TriggerDefinition
-import com.shlok.ezer.core.trigger.editedTrigger
-import com.shlok.ezer.core.trigger.toPlanDraft
+import com.shlok.ezer.core.engine.trigger.editedTrigger
+import com.shlok.ezer.core.engine.trigger.toPlanDraft
 import com.shlok.ezer.task.LocalScheduleAdmin
 import com.shlok.ezer.task.TriggerRuntime
 import kotlinx.coroutines.runBlocking

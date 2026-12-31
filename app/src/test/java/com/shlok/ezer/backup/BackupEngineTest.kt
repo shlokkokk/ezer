@@ -1,8 +1,8 @@
 package com.shlok.ezer.backup
 
 import com.shlok.ezer.chat.ProjectEnvStore
-import com.shlok.ezer.core.learn.memory.TaskMemory
-import com.shlok.ezer.core.learn.memory.TaskMemoryStep
+import com.shlok.ezer.core.engine.memory.TaskMemory
+import com.shlok.ezer.core.engine.memory.TaskMemoryStep
 import com.shlok.ezer.memory.TaskMemoryFile
 import com.shlok.ezer.settings.AesGcmKeyCipher
 import com.shlok.ezer.settings.KeyCipher

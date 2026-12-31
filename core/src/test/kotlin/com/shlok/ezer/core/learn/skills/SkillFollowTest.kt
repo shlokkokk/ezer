@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.learn.skills
 
-import com.shlok.ezer.core.assembly.knownTools
+import com.shlok.ezer.core.engine.assembly.knownTools
 import com.shlok.ezer.core.learn.knowledge.GuideCatalog
 import com.shlok.ezer.core.learn.knowledge.SkillPlaces
-import com.shlok.ezer.core.screen.observation.Place
 import com.shlok.ezer.core.run.record.RunEvent
+import com.shlok.ezer.core.screen.observation.Place
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

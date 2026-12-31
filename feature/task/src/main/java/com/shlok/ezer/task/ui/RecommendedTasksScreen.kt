@@ -1,5 +1,8 @@
 package com.shlok.ezer.task.ui
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.PaddingValues
 import com.shlok.ezer.ui.components.rememberLeave
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
@@ -262,13 +265,13 @@ fun RecommendedTaskDialog(store: RecommendedTaskStore, initial: RecommendedTask?
                     maxLines = 8,
                     enabled = !saving,
                     visualTransformation = FillMarkers.transformation(EzerTheme.colors.accent),
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("saved-task-prompt"),
+                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp).testTag("saved-task-prompt"),
                 )
-                TextButton({ addingField = true }, enabled = !saving, modifier = Modifier.testTag("task-field-add")) {
+                TextButton({ addingField = true }, enabled = !saving, contentPadding = PaddingValues(horizontal = 4.dp), modifier = Modifier.testTag("task-field-add")) {
                     Icon(EzerIcons.Plus, null, Modifier.size(EzerSize.SmallIcon))
                     Text(S.task.fieldAdd, Modifier.padding(start = 6.dp))
                 }
-                Text(S.task.fieldHint, Modifier.padding(horizontal = 12.dp), style = EzerType.Caption, color = EzerTheme.colors.ink3)
+                Text(S.task.fieldHint, Modifier.padding(horizontal = 4.dp), style = EzerType.Caption, color = EzerTheme.colors.ink3)
                 error?.let {
                     Text(recommendationError(it), Modifier.padding(top = 8.dp), color = EzerTheme.colors.bad)
                 }
@@ -318,9 +321,11 @@ fun RecommendedTaskDialog(store: RecommendedTaskStore, initial: RecommendedTask?
 @Composable
 private fun MinusButton(onClick: () -> Unit) {
     val c = EzerTheme.colors
+    val name = S.task.recommendationsDelete
     Box(
         Modifier.padding(start = 12.dp).size(EzerSize.IconButton).clip(CircleShape)
-            .clickable(role = Role.Button, onClickLabel = S.task.recommendationsDelete, onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = name }
             .testTag("recommendations-minus"),
         contentAlignment = Alignment.Center,
     ) {

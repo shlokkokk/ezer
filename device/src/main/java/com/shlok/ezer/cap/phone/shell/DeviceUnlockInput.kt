@@ -1,5 +1,6 @@
 package com.shlok.ezer.cap.phone.shell
 
+import com.shlok.ezer.core.engine.device.PhoneAccessEngine
 import com.shlok.ezer.device.SystemPackages
 import android.app.KeyguardManager
 import android.content.Context
@@ -114,7 +115,7 @@ internal class DeviceUnlockInput(private val context: Context, private val injec
             val type = CredentialKind.entries.getOrNull(kind) ?: return false
             if (bytes.any { it.toInt() !in 32..126 }) return false
             chars = CharArray(bytes.size) { bytes[it].toInt().toChar() }
-            if (!DeviceCredential.valid(type, chars)) return false
+            if (!PhoneAccessEngine.isValidCredential(type, chars)) return false
             val map = KeyCharacterMap.load(KeyCharacterMap.VIRTUAL_KEYBOARD)
             val events = if (type == CredentialKind.Password) map.getEvents(chars) ?: return false else null
             if (type == CredentialKind.Pin) {

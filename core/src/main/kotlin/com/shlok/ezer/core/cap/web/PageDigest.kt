@@ -1,18 +1,18 @@
 package com.shlok.ezer.core.cap.web
 
+import com.shlok.ezer.core.engine.screen.ScreenCheck
+import com.shlok.ezer.core.engine.screen.ScreenDiagnosis
+import com.shlok.ezer.core.engine.screen.ScreenFacts
 import com.shlok.ezer.core.model.takeWhole
 import com.shlok.ezer.core.model.wholeEnd
-import com.shlok.ezer.core.screen.uistate.ScreenCheck
-import com.shlok.ezer.core.screen.uistate.ScreenDiagnosis
-import com.shlok.ezer.core.screen.uistate.ScreenFacts
+import java.time.LocalDate
+import java.time.LocalTime
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
-import java.time.LocalDate
-import java.time.LocalTime
 
 data class PageRead(
     val maxChars: Int,

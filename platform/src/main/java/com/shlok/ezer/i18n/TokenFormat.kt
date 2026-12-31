@@ -1,15 +1,17 @@
 package com.shlok.ezer.i18n
 
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.platform
 import java.math.BigDecimal
 import java.math.RoundingMode
 import kotlin.math.roundToInt
 
 /** Token counts and shares as shown in usage, run details and chat. */
 object TokenFormat {
-    const val UNIT = "Token"
+    val UNIT: String get() = S.platform.tokenUnit
 
     fun tokens(n: Long): String {
-        if (n < 10_000) return n.toString()
+        if (n < 1_000) return n.toString()
         return formatMetricTokens(n, ::round3)
     }
 

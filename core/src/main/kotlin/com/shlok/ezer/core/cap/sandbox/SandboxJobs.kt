@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.cap.sandbox
 
+import com.shlok.ezer.core.sandbox.SandboxProcess
 import java.io.InputStream
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger

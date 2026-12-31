@@ -12,9 +12,9 @@ import android.os.IBinder
 import android.os.SystemClock
 import android.util.Log
 import com.shlok.ezer.cap.phone.PhoneServices
-import com.shlok.ezer.core.device.shell.HandoffDiagnostics
-import com.shlok.ezer.core.device.shell.HandoffNonces
-import com.shlok.ezer.core.device.shell.HelperHandoff
+import com.shlok.ezer.core.engine.device.HandoffDiag
+import com.shlok.ezer.core.engine.device.HandoffNonceManager
+import com.shlok.ezer.core.engine.device.HandoffProtocol
 import com.shlok.ezer.core.device.shell.HelperRestoreReport
 import com.shlok.ezer.core.device.shell.NonceSlots
 import com.shlok.ezer.core.device.shell.NonceStore
@@ -57,7 +57,7 @@ class HelperHub internal constructor(
     
     val restores: StateFlow<HelperRestoreReport?> = _restores.asStateFlow()
 
-    private val handoffDiagnostics = HandoffDiagnostics()
+    private val handoffDiagnostics = HandoffDiag()
 
     
     val lastHandoffRejection: String? get() = handoffDiagnostics.lastRejection
@@ -125,7 +125,7 @@ class HelperHub internal constructor(
 
     
     private val token = Binder()
-    private val nonces: HandoffNonces by lazy { HandoffNonces(PrefsNonceStore(app), SystemClock::elapsedRealtime, System::currentTimeMillis) }
+    private val nonces: HandoffNonceManager by lazy { HandoffNonceManager(PrefsNonceStore(app), SystemClock::elapsedRealtime, System::currentTimeMillis) }
 
     
     fun issueLaunchNonce(): String {
@@ -151,43 +151,43 @@ class HelperHub internal constructor(
     
     @Synchronized
     fun offer(extras: Bundle?, callingUid: Int, callingPid: Int): Bundle {
-        val binder = extras?.getBinder(HelperHandoff.KEY_BINDER)
-        HelperHandoff.check(
+        val binder = extras?.getBinder(HandoffProtocol.KEY_BINDER)
+        HandoffProtocol.check(
             callingUid, callingPid,
-            reportedUid = extras?.getInt(HelperHandoff.KEY_UID, -1) ?: -1,
-            reportedPid = extras?.getInt(HelperHandoff.KEY_PID, -1) ?: -1,
-            helperApk = extras?.getString(HelperHandoff.KEY_APK),
+            reportedUid = extras?.getInt(HandoffProtocol.KEY_UID, -1) ?: -1,
+            reportedPid = extras?.getInt(HandoffProtocol.KEY_PID, -1) ?: -1,
+            helperApk = extras?.getString(HandoffProtocol.KEY_APK),
             appApk = app.applicationInfo.sourceDir,
             hasBinder = binder != null,
         )?.let { return reject(callingUid, it) }
         val gate = nonces
-        val nonce = extras?.getString(HelperHandoff.KEY_NONCE)
-        if (!gate.matches(nonce)) return reject(callingUid, HelperHandoff.Reject.BadNonce)
+        val nonce = extras?.getString(HandoffProtocol.KEY_NONCE)
+        if (!gate.matches(nonce)) return reject(callingUid, HandoffProtocol.Reject.BadNonce)
         val shell = IEzerShell.Stub.asInterface(binder!!)
         val ids = runCatching { shell.identity() }.getOrNull()
         if (ids == null || ids.size < 2 || ids[0] != callingUid || ids[1] != callingPid) {
-            return reject(callingUid, HelperHandoff.Reject.BinderElsewhere)
+            return reject(callingUid, HandoffProtocol.Reject.BinderElsewhere)
         }
-        val next = gate.accept(nonce) ?: return reject(callingUid, HelperHandoff.Reject.BadNonce)
+        val next = gate.accept(nonce) ?: return reject(callingUid, HandoffProtocol.Reject.BadNonce)
         try {
             binder.linkToDeath({ synchronized(deviceFilesLock) { _shell.compareAndSet(shell, null) } }, 0)
         } catch (e: Exception) {
-            return reject(callingUid, HelperHandoff.Reject.NoBinder)
+            return reject(callingUid, HandoffProtocol.Reject.NoBinder)
         }
         handoffDiagnostics.clear()
         synchronized(deviceFilesLock) {
             _shell.value = shell
         }
-        if (extras?.containsKey(HelperHandoff.KEY_RESTORED_AT) == true) {
+        if (extras?.containsKey(HandoffProtocol.KEY_RESTORED_AT) == true) {
             _restores.value = HelperRestoreReport(
-                extras.getLong(HelperHandoff.KEY_RESTORED_AT), extras.getInt(HelperHandoff.KEY_RESTORES), extras.getLong(HelperHandoff.KEY_GAVE_UP_AT),
+                extras.getLong(HandoffProtocol.KEY_RESTORED_AT), extras.getInt(HandoffProtocol.KEY_RESTORES), extras.getLong(HandoffProtocol.KEY_GAVE_UP_AT),
             )
         }
         Log.i(TAG, "helper pid $callingPid handed off")
         return Bundle().apply {
-            putBoolean(HelperHandoff.KEY_ACCEPTED, true)
-            putString(HelperHandoff.KEY_NEXT, next)
-            putBinder(HelperHandoff.KEY_TOKEN, token)
+            putBoolean(HandoffProtocol.KEY_ACCEPTED, true)
+            putString(HandoffProtocol.KEY_NEXT, next)
+            putBinder(HandoffProtocol.KEY_TOKEN, token)
         }
     }
 
@@ -199,7 +199,7 @@ class HelperHub internal constructor(
     fun attachShizuku(binder: IBinder): IEzerShell? {
         val shell = IEzerShell.Stub.asInterface(binder) ?: return null
         val ids = runCatching { shell.identity() }.getOrNull()
-        if (ids == null || ids.size < 2 || (ids[0] != HelperHandoff.SHELL_UID && ids[0] != 0)) {
+        if (ids == null || ids.size < 2 || (ids[0] != HandoffProtocol.SHELL_UID && ids[0] != 0)) {
             EzerLog.w(TAG, "shizuku helper identity rejected: ${ids?.contentToString()}")
             return null
         }
@@ -239,12 +239,12 @@ class HelperHub internal constructor(
         }
     }
 
-    private fun reject(callingUid: Int, why: HelperHandoff.Reject): Bundle {
+    private fun reject(callingUid: Int, why: HandoffProtocol.Reject): Bundle {
         handoffDiagnostics.reject(why, callingUid)
         EzerLog.w(TAG, "helper handoff rejected: ${handoffDiagnostics.lastRejection}")
         return Bundle().apply {
-            putBoolean(HelperHandoff.KEY_ACCEPTED, false)
-            putString(HelperHandoff.KEY_REASON, why.name)
+            putBoolean(HandoffProtocol.KEY_ACCEPTED, false)
+            putString(HandoffProtocol.KEY_REASON, why.name)
         }
     }
 
@@ -270,7 +270,7 @@ open class HandoffProvider : ContentProvider() {
     override fun onCreate() = true
 
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
-        if (method != HelperHandoff.METHOD_ATTACH) return null
+        if (method != HandoffProtocol.METHOD_ATTACH) return null
         val ctx = context ?: return null
         return PhoneServices.of(ctx).hub.offer(extras, Binder.getCallingUid(), Binder.getCallingPid())
     }

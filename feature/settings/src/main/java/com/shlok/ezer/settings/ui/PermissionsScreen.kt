@@ -1,5 +1,7 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.settings.AutoPermissions
+import androidx.compose.runtime.LaunchedEffect
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -57,7 +59,10 @@ internal fun PermissionsScreen(
     val scope = rememberCoroutineScope()
     val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         reads++
-        if (result.isNotEmpty() && result.values.any { !it }) openFirst(context, appDetails(context))
+        val refused = result.filterValues { !it }.keys
+        if (refused.any { it in SystemPermissions.PHONE }) AutoPermissions.refused(context, SystemPermission.Phone)
+        if (refused.any { it in SystemPermissions.CONTACTS }) AutoPermissions.refused(context, SystemPermission.Contacts)
+        if (refused.isNotEmpty()) openFirst(context, appDetails(context))
     }
 
     // Android shows nothing when a granted permission is asked for again, so that tap opens the app's own page instead.
@@ -134,9 +139,15 @@ internal fun permissionsSummary(status: SystemStatus): Pair<String, ValueTone> {
     val context = LocalContext.current
     var reads by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) { reads++; onPauseOrDispose {} }
-    val missing = remember(reads, status) { SystemPermissions.missing(context, status).size }
-    return if (missing == 0) S.settings.permAllOn to ValueTone.Plain
-    else S.settings.permMissing(count = missing) to ValueTone.Warn
+    val missing = remember(reads, status) { SystemPermissions.missing(context, status) }
+    LaunchedEffect(missing) {
+        if (missing.isNotEmpty() && AutoPermissions.of(context) { runViaHelper(context, it) }.run() > 0) reads++
+    }
+    return when (missing.size) {
+        0 -> S.settings.permAllOn to ValueTone.Plain
+        1 -> S.settings.permOneOff(name = missing.single().title()) to ValueTone.Warn
+        else -> S.settings.permMissing(count = missing.size) to ValueTone.Warn
+    }
 }
 
 private fun SystemPermission.icon(): ImageVector = when (this) {

@@ -45,11 +45,11 @@ internal fun runRecovery(app: EzerApp): RunRecovery {
 internal fun projectDeleter(app: EzerApp): ProjectDeleter {
     return ProjectDeleter(
         app.projects, app.conversations, app.taskState.activeConversations,
-        cancelTasks = { id -> app.taskState.runs.value.filter { it.conversationId == id }.forEach { TaskService.cancel(app, it.key) } },
+        cancelTasks = { id -> app.followUpQueue.dropConversation(id); app.taskState.runs.value.filter { it.conversationId == id }.forEach { TaskService.cancel(app, it.key) } },
         schedulesOf = { id -> TriggerRuntime.list(app).filter { it.threadId == id }.map { it.id } },
         deleteProjectWorkspace = { pid -> SandboxDirs(app).deleteWorkspace(WorkspaceKey.Project(pid)) },
         forgetRemoteTasks = { id ->
-            if (com.shlok.ezer.core.remote.RemoteTaskService.isConversation(id)) app.remoteTasks.forget(id)
+            if (com.shlok.ezer.core.engine.remote.RemoteTaskService.isConversation(id)) app.remoteTasks.forget(id)
         },
         onDeleted = { pid, ids ->
             val imports = com.shlok.ezer.task.DeviceImportStore.get(app)
@@ -57,6 +57,7 @@ internal fun projectDeleter(app: EzerApp): ProjectDeleter {
             ids.forEach(imports::removeConversation)
             app.projectEnv.delete(pid)
         },
+        deleteChat = { id -> app.conversationDeleter.delete(id) },
     )
 }
 
@@ -64,15 +65,20 @@ internal fun conversationDeleter(app: EzerApp): ConversationDeleter {
     return ConversationDeleter(
         app.conversations, app.taskState.activeConversations,
         forgetRemoteTasks = { id ->
-            if (com.shlok.ezer.core.remote.RemoteTaskService.isConversation(id)) app.remoteTasks.forget(id)
+            if (com.shlok.ezer.core.engine.remote.RemoteTaskService.isConversation(id)) app.remoteTasks.forget(id)
         },
-        cancelTasks = { id -> app.taskState.runs.value.filter { it.conversationId == id }.forEach { TaskService.cancel(app, it.key) } },
+        cancelTasks = { id -> app.followUpQueue.dropConversation(id); app.taskState.runs.value.filter { it.conversationId == id }.forEach { TaskService.cancel(app, it.key) } },
         schedulesOf = { id -> TriggerRuntime.list(app).filter { it.threadId == id }.map { it.id } },
         deleteWorkspace = { id ->
             SandboxDirs(app).deleteWorkspace(WorkspaceKey.Conversation(id))
         },
         isSharedWorkspace = { id -> app.workspaceResolver.isShared(id) },
+        deleteRuns = { ids ->
+            app.runRecords.delete(ids)
+            ids.forEach(app.detailedTraces.store::delete)
+        },
         onDeleted = { id ->
+            app.followUpQueue.dropConversation(id)
             com.shlok.ezer.task.DeviceImportStore.get(app).removeConversation(id)
             com.shlok.ezer.chat.KeptFiles.deleteFor(app, id)
         },
@@ -82,14 +88,14 @@ internal fun conversationDeleter(app: EzerApp): ConversationDeleter {
 internal fun mcpRuntime(app: EzerApp): com.shlok.ezer.mcp.McpRuntime {
     val settingsDir = java.io.File(app.filesDir, "settings")
     val settings = com.shlok.ezer.settings.McpSettings(settingsDir, com.shlok.ezer.settings.KeystoreKeyCipher("ezer-mcp-token"),
-        migrateTaskOwner = { app.remoteTasks.migrateOwner(it, com.shlok.ezer.core.remote.RemoteOwnership.NETWORK) })
+        migrateTaskOwner = { app.remoteTasks.migrateOwner(it, com.shlok.ezer.core.engine.remote.RemoteOwnership.NETWORK) })
     val history = com.shlok.ezer.task.PhoneHistory(app.conversationAccess, app.runRecords, app.detailedTraces.store,
         live = { app.remoteTasks.list(100) })
     return com.shlok.ezer.mcp.McpRuntime(app, settings,
         com.shlok.ezer.settings.McpUsbSettings(settingsDir,
             bootId = { android.provider.Settings.Global.getString(app.contentResolver, android.provider.Settings.Global.BOOT_COUNT) ?: "null" },
-            infoFile = { app.getExternalFilesDir(null)?.let { java.io.File(it, com.shlok.ezer.core.mcp.McpUsb.INFO_FILE) } },
-            migrateTaskOwner = { app.remoteTasks.migrateOwner(it, com.shlok.ezer.core.remote.RemoteOwnership.USB) }),
+            infoFile = { app.getExternalFilesDir(null)?.let { java.io.File(it, com.shlok.ezer.core.engine.mcp.UsbConnection.INFO_FILE) } },
+            migrateTaskOwner = { app.remoteTasks.migrateOwner(it, com.shlok.ezer.core.engine.remote.RemoteOwnership.USB) }),
         app.remoteTasks, app.deviceAccess,
         com.shlok.ezer.settings.RelaySettings(settingsDir, com.shlok.ezer.settings.KeystoreKeyCipher("ezer-remote-relay")),
         history, app.callPort, app.remoteCompanion,
@@ -108,9 +114,9 @@ internal fun mcpServerStore(app: EzerApp): com.shlok.ezer.settings.McpServerStor
         java.io.File(app.filesDir, "settings"),
         com.shlok.ezer.settings.KeystoreKeyCipher("ezer-mcp-servers"),
         clientVersion = app.appInfo.versionName,
-        stdio = com.shlok.ezer.core.cap.mcp.McpStdioLauncher { workspace, argv, environment ->
+        stdio = com.shlok.ezer.core.engine.mcpclient.McpStdioLauncher { workspace, argv, environment ->
             val process = AndroidSandbox(app, SandboxState.get(app)).openProcess(workspace, argv, null, environment, maxSeconds = 0)
-            object : com.shlok.ezer.core.cap.mcp.McpStdioProcess {
+            object : com.shlok.ezer.core.engine.mcpclient.McpStdioProcess {
                 override val stdin get() = process.stdin
                 override val stdout get() = process.stdout
                 override val stderr get() = process.stderr

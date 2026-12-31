@@ -230,4 +230,17 @@ class McpOAuthTest {
     }
 
     private fun String.toUrl() = toHttpUrl()
+
+    @Test(timeout = 20_000) fun aHugeSignInAnswerIsRefused() = runBlocking {
+        val server = MockWebServer().also { it.start() }
+        try {
+            val base = server.url("/").newBuilder().host("127.0.0.1").build().toString().trimEnd('/')
+            server.enqueue(json("""{"client_id":"cid","pad":"${"a".repeat(2 * 1024 * 1024)}"}"""))
+            val meta = McpOAuthServer("$base/authorize".toUrl(), "$base/token".toUrl(), "$base/register".toUrl(), serverUrl(server), "mcp")
+            val error = runCatching { McpOAuth(OkHttpClient()).register(meta, "http://127.0.0.1:7777/auth/callback") }.exceptionOrNull()
+            assertTrue("$error", error is java.io.IOException && "larger than 1 MiB" in error.message.orEmpty())
+        } finally {
+            server.shutdown()
+        }
+    }
 }

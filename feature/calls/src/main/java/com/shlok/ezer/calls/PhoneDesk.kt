@@ -2,11 +2,11 @@ package com.shlok.ezer.calls
 import com.shlok.ezer.voice.*
 
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.frontdesk.DeskBackground
-import com.shlok.ezer.core.frontdesk.DeskPrompt
-import com.shlok.ezer.core.frontdesk.DeskTaskPhase
-import com.shlok.ezer.core.frontdesk.DeskTools
-import com.shlok.ezer.core.frontdesk.deskPhaseOf
+import com.shlok.ezer.core.engine.frontdesk.DeskBackground
+import com.shlok.ezer.core.engine.frontdesk.DeskPrompt
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase
+import com.shlok.ezer.core.engine.frontdesk.DeskTools
+import com.shlok.ezer.core.engine.frontdesk.deskPhaseOf
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.StateFlow

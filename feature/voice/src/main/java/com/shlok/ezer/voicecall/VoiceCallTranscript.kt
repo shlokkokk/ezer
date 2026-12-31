@@ -1,8 +1,8 @@
 package com.shlok.ezer.voicecall
 
 import com.shlok.ezer.chat.ConversationCall
-import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.Turn as ChatTurn
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable

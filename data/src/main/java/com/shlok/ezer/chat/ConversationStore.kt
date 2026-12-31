@@ -1,42 +1,42 @@
 package com.shlok.ezer.chat
 
-import com.shlok.ezer.contracts.SharedFile
-import com.shlok.ezer.contracts.ConversationAccess
 import android.content.Context
-import com.shlok.ezer.core.agent.NoticeTurn
-import com.shlok.ezer.core.run.record.RunMetricsStore
-import com.shlok.ezer.core.model.usage.ConversationMeter
-import com.shlok.ezer.core.model.usage.ConversationUsage
-import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.workspace.AtomicFiles
-import com.shlok.ezer.settings.ModelChoice
-import com.shlok.ezer.settings.PersonaStore
+import com.shlok.ezer.contracts.ConversationAccess
+import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.agent.GeneratedAudio
 import com.shlok.ezer.core.agent.GeneratedPhoto
-import com.shlok.ezer.core.learn.memory.MemoryNote
-import com.shlok.ezer.core.learn.memory.NoteKind
-import com.shlok.ezer.core.learn.skills.SkillNote
+import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.talk.NoticeTurn
+import com.shlok.ezer.core.engine.memory.MemoryNote
+import com.shlok.ezer.core.engine.memory.NoteKind
+import com.shlok.ezer.core.engine.model.ConversationMeter
+import com.shlok.ezer.core.engine.run.record.RunMetricsStore
+import com.shlok.ezer.core.engine.skills.SkillNote
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
+import com.shlok.ezer.core.model.usage.ConversationUsage
+import com.shlok.ezer.settings.ModelChoice
+import com.shlok.ezer.settings.PersonaStore
+import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
-import java.io.File
-import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.LinkOption
-import java.util.UUID
 
 class ConversationStore(
     internal val dir: File,
@@ -301,12 +301,10 @@ class ConversationStore(
             settingsFile(conversationId).name, settingsFile(conversationId).name + ".tmp")
         val files = dir.listFiles { f -> f.name == main || f.name.startsWith("$main.") || f.name in metadata }
             ?: if (Files.notExists(dir.toPath())) emptyArray() else throw IOException("Cannot list conversation files")
-        // Leave the history in place if any of its companion files cannot be removed.
-        files.sortedBy { it.name == main }.forEach { file ->
-            val path = file.toPath()
-            if (Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) throw IOException("Unexpected conversation directory: ${file.name}")
-            Files.deleteIfExists(path)
-        }
+        files.firstOrNull { Files.isDirectory(it.toPath(), LinkOption.NOFOLLOW_LINKS) }?.let { throw IOException("Unexpected conversation directory: ${it.name}") }
+        // Leave the history in place if any of its companion files cannot be removed. Whose work it is goes last, so it never stays without an owner.
+        val owner = deskParentFile(conversationId).name
+        files.sortedBy { when (it.name) { owner -> 2; main -> 1; else -> 0 } }.forEach { Files.deleteIfExists(it.toPath()) }
         usageRevision.value++
         deleted += safe(conversationId)
         liveDeskParents.remove(safe(conversationId))
@@ -465,7 +463,7 @@ class ConversationStore(
         if (!ProjectStore.isValidId(projectId)) return false
         dir.mkdirs()
         val ok = runCatching {
-            AtomicFiles.write(f, projectId, durable = false, move = AtomicFiles.Move.AtomicThenRename, fallback = AtomicFiles.Fallback.WriteDirect)
+            AtomicFiles.write(f, projectId, durable = true, move = AtomicFiles.Move.AtomicThenRename, fallback = AtomicFiles.Fallback.WriteDirect)
         }.isSuccess
         touch(conversationId) { it.copy(projectId = projectId(conversationId)) }
         if (ok) _changes.tryEmit(conversationId)

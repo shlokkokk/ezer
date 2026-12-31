@@ -1,21 +1,21 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.strings.withLanguage
-import com.shlok.ezer.strings.EnglishStrings
-import com.shlok.ezer.core.safety.guard.GuardCode
 import com.shlok.ezer.core.agent.ChainLink
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.FailureCode
-import com.shlok.ezer.core.agent.FailureTexts
 import com.shlok.ezer.core.agent.GuardWhy
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.engine.agent.end.FailureTexts
+import com.shlok.ezer.core.safety.guard.GuardCode
+import com.shlok.ezer.strings.EnglishStrings
+import com.shlok.ezer.strings.withLanguage
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import java.util.Locale
 
 class TaskFailureCopyTest {
     @get:Rule val strings = EnglishStrings()
@@ -27,6 +27,7 @@ class TaskFailureCopyTest {
         FailureCode.NoNewData(4) to listOf("4"),
         FailureCode.NoAnswer to emptyList(),
         FailureCode.ToolCallAsText to emptyList(),
+        FailureCode.NothingDone("SaidX") to listOf("SaidX"),
         FailureCode.ModelException("BoomX") to listOf("BoomX"),
         FailureCode.ModelAuth to emptyList(),
         FailureCode.IllegalHeader to emptyList(),

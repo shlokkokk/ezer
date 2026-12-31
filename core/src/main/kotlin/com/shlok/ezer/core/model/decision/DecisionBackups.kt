@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.model.decision
 
+import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.ModelSwitches
 import com.shlok.ezer.core.model.withBackups
 import kotlinx.serialization.json.JsonElement
@@ -23,6 +24,8 @@ class DecisionModelWithBackups(
     private fun mayMoveOn(e: Throwable): Boolean = when (e) {
         is DecisionError.Network, is DecisionError.InvalidResponse -> true
         is DecisionError.Http -> e.status in KEY_OR_MODEL || e.status >= 500
+        // The adapters report a bad key, an empty account and a busy service this way.
+        is ModelError.Auth, is ModelError.QuotaExceeded, is ModelError.RateLimited, is ModelError.ModelNotAvailable -> true
         else -> false
     }
 

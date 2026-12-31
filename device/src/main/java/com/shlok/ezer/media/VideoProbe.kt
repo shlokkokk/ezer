@@ -3,7 +3,7 @@ package com.shlok.ezer.media
 import android.graphics.Bitmap
 import android.media.MediaDataSource
 import android.media.MediaMetadataRetriever
-import com.shlok.ezer.core.workspace.GatedFile
+import com.shlok.ezer.core.engine.workspace.CheckedFile
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import kotlin.math.max
@@ -12,7 +12,7 @@ internal object VideoProbe {
     class Meta(val durationMs: Long?, val width: Int, val height: Int, val hasAudio: Boolean)
 
     
-    fun <T> open(g: GatedFile, block: (MediaMetadataRetriever) -> T): T {
+    fun <T> open(g: CheckedFile, block: (MediaMetadataRetriever) -> T): T {
         val retriever = MediaMetadataRetriever()
         try {
             retriever.setDataSource(GatedSource(g))
@@ -72,7 +72,7 @@ internal object VideoProbe {
     }
 
     
-    private class GatedSource(private val g: GatedFile) : MediaDataSource() {
+    private class GatedSource(private val g: CheckedFile) : MediaDataSource() {
         override fun getSize(): Long = g.size
 
         override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int {

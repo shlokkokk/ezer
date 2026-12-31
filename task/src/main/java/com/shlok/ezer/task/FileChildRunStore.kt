@@ -3,7 +3,8 @@ package com.shlok.ezer.task
 import com.shlok.ezer.core.run.ChildPhase
 import com.shlok.ezer.core.run.ChildRecord
 import com.shlok.ezer.core.run.ChildRunStore
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.DamagedFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import java.io.File
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.decodeFromString
@@ -20,7 +21,7 @@ class FileChildRunStore(
         if (file.isFile) runCatching { Json.decodeFromString<List<ChildRecord>>(file.readText()) }.onSuccess { loaded ->
             loaded.forEach { records[it.id] = if (it.phase == ChildPhase.Running) it.copy(phase = ChildPhase.Unknown) else it }
             if (loaded.any { it.phase == ChildPhase.Running }) persist()
-        }.onFailure { AtomicFiles.quarantine(file, AtomicFiles.Quarantine.CopyCorrupt) }
+        }.onFailure { DamagedFiles.quarantine(file, DamagedFiles.Quarantine.CopyCorrupt) }
     }
 
     @Synchronized override fun save(record: ChildRecord) {

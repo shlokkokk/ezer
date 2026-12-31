@@ -3,7 +3,7 @@ package com.shlok.ezer.core.mcp
 import com.shlok.ezer.core.calls.PhoneCallPort
 import com.shlok.ezer.core.calls.PhoneCallScene
 import com.shlok.ezer.core.calls.PhoneCallTask
-import com.shlok.ezer.core.remote.*
+import com.shlok.ezer.core.engine.remote.*
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.*
 import org.junit.Assert.*

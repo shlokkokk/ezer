@@ -184,7 +184,7 @@ class WrappedKeyFile(private val file: File, private val wrappingKey: () -> Secr
         val iv = c.iv
         val out = byteArrayOf(iv.size.toByte()) + iv + c.doFinal(pkcs8)
         file.parentFile?.mkdirs()
-        check(AtomicFiles.write(file, out, durable = false, move = AtomicFiles.Move.Rename)) { "cannot write ${file.name}" }
+        check(AtomicFiles.write(file, out, durable = true, move = AtomicFiles.Move.Rename)) { "cannot write ${file.name}" }
     }
 
     override fun clear() {

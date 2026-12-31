@@ -1,5 +1,6 @@
 package com.shlok.ezer.browser.ui
 
+import com.shlok.ezer.ui.components.fieldName
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -62,7 +63,7 @@ import com.shlok.ezer.browser.SiteLooks
 import com.shlok.ezer.browser.StartPageModel
 import com.shlok.ezer.browser.UserBrowser
 import com.shlok.ezer.browser.AppLinkAsk
-import com.shlok.ezer.core.cap.web.WebUrlPolicy
+import com.shlok.ezer.core.engine.web.WebUrlPolicy
 import com.shlok.ezer.core.screen.uistate.PageDialog
 import com.shlok.ezer.ui.components.PageBackground
 import com.shlok.ezer.ui.components.showNotice
@@ -188,8 +189,7 @@ fun BrowserScreen(
                 bookmarks = bookmarks,
                 onOpenBookmark = { b -> browser.open(b.url)?.let(toast) },
                 onShowBookmarks = { bookmarksOpen = true },
-                onDownloads = { downloadsOpen = true },
-                tabsCount = tabs.size,
+                tabsCount = tabs.size, tabs = tabs, onTabs = { tabsOpen = true },
                 onMenu = { menuOpen = true },
                 onHistory = { historyOpen = true },
                 engine = searchEngines.selected,
@@ -341,6 +341,7 @@ fun BrowserScreen(
             onTabs = { menuOpen = false; tabsOpen = true },
             onHistory = { menuOpen = false; historyOpen = true },
             onClearData = { menuOpen = false; clearOpen = true },
+            onDownloads = { menuOpen = false; downloadsOpen = true },
         )
     }
     if (tabsOpen) {
@@ -349,7 +350,7 @@ fun BrowserScreen(
             onDismiss = { tabsOpen = false },
             onSelect = { id -> tabsOpen = false; browser.selectTab(id) },
             onClose = browser::closeTab,
-            onNew = { tabsOpen = false; browser.newTab() },
+            onNew = { tabsOpen = false; browser.newTab() }, face = face,
         )
     }
     if (historyOpen) {
@@ -358,7 +359,7 @@ fun BrowserScreen(
             onDismiss = { historyOpen = false },
             onOpen = { r -> historyOpen = false; browser.open(r.url)?.let(toast) },
             onRemove = { r -> browser.recent.remove(r.url) },
-            onClear = browser.recent::clear,
+            onClear = browser.recent::clear, face = face,
         )
     }
     if (clearOpen) {
@@ -474,7 +475,7 @@ private fun PageDialogBox(d: PageDialog, answer: (Boolean, String?) -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (d.message.isNotBlank()) Text(d.message)
                 if (leave && d.message.isBlank()) Text(S.browser.leaveBody)
-                if (d.kind == PageDialog.PROMPT) EzerTextField(input, { input = it }, singleLine = true)
+                if (d.kind == PageDialog.PROMPT) EzerTextField(input, { input = it }, Modifier.fieldName(d.message.ifBlank { S.browser.pageSays }), singleLine = true)
             }
         },
         confirmButton = {

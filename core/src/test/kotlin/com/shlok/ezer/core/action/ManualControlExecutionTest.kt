@@ -1,16 +1,20 @@
 package com.shlok.ezer.core.action
 
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
-import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.action.ActionExecutor
+import com.shlok.ezer.core.engine.action.ActionOutcome
+import com.shlok.ezer.core.engine.action.ActionRecorder
+import com.shlok.ezer.core.engine.action.Origin
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.run.ManualControl
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.run.ManualControl
-import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.tool.execute
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenPort
-import kotlinx.coroutines.test.runTest
+import com.shlok.ezer.core.tool.FakeScreen
+import com.shlok.ezer.core.tool.execute
 import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -26,7 +30,7 @@ class ManualControlExecutionTest {
             nextStep.await()
             bridge.call("snapshot", kotlinx.serialization.json.JsonObject(emptyMap()))
             continued = true
-            com.shlok.ezer.core.cap.web.ScriptRun.Done(null)
+            com.shlok.ezer.core.engine.web.ScriptRun.Done(null)
         }
         val control = ManualControl()
         val tools = toolDispatcher(FakeScreen(), web = web).also { it.manualControl = control }

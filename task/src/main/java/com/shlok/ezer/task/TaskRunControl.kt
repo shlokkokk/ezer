@@ -1,23 +1,23 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.core.action.ConfirmChoice
-import com.shlok.ezer.core.agent.AgentLoop
-import com.shlok.ezer.core.agent.startNothingMore
 import com.shlok.ezer.core.agent.GateReason
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.run.ChildAgentRunner
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.startNothingMore
+import com.shlok.ezer.core.engine.run.ChildAgentRunner
+import com.shlok.ezer.core.engine.run.RunInbox
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.InputReceipt
-import com.shlok.ezer.core.run.RunInbox
-import com.shlok.ezer.core.run.RunInput
 import com.shlok.ezer.core.run.RunId
-import com.shlok.ezer.task.ConfirmationNotifier
+import com.shlok.ezer.core.run.RunInput
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.platform
 import com.shlok.ezer.takeover.Takeover
+import com.shlok.ezer.task.ConfirmationNotifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.platform
 
 internal class TaskRunControl(
     private val service: TaskService,

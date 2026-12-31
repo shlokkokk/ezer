@@ -33,11 +33,11 @@ import androidx.webkit.ProfileStore
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import com.shlok.ezer.core.cap.web.DialogReply
-import com.shlok.ezer.core.cap.web.ExternalLink
-import com.shlok.ezer.core.cap.web.PageDialogs
+import com.shlok.ezer.core.engine.web.DialogReply
+import com.shlok.ezer.core.engine.web.ExternalLink
+import com.shlok.ezer.core.engine.web.PageDialogs
 import com.shlok.ezer.core.screen.uistate.PageDialog
-import com.shlok.ezer.core.cap.web.WebUrlPolicy
+import com.shlok.ezer.core.engine.web.WebUrlPolicy
 import com.shlok.ezer.cap.web.cdp.WebDevtools
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers

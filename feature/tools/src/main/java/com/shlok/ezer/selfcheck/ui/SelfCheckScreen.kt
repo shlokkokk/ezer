@@ -7,69 +7,73 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.shlok.ezer.platform.EzerLinks
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.shlok.ezer.cap.phone.setup.ShellGrantHints
+import com.shlok.ezer.core.engine.selfcheck.SelfCheckEngineReport
+import com.shlok.ezer.core.engine.selfcheck.SelfCheckEngineRunner
+import com.shlok.ezer.core.engine.selfcheck.SelfCheckEngineState
 import com.shlok.ezer.core.selfcheck.Advice
 import com.shlok.ezer.core.selfcheck.CheckOutcome
 import com.shlok.ezer.core.selfcheck.CheckResult
 import com.shlok.ezer.core.selfcheck.CheckStatus
 import com.shlok.ezer.core.selfcheck.SelfCheck
-import com.shlok.ezer.core.selfcheck.SelfCheckReport
-import com.shlok.ezer.core.selfcheck.SelfCheckRunner
-import com.shlok.ezer.core.selfcheck.SelfCheckState
+import com.shlok.ezer.diag.LogRedaction
+import com.shlok.ezer.platform.EzerLinks
 import com.shlok.ezer.selfcheck.AndroidSelfCheck
 import com.shlok.ezer.settings.SystemStatus
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.tools
 import com.shlok.ezer.ui.components.ButtonKind
+import com.shlok.ezer.ui.components.ButtonSize
+import com.shlok.ezer.ui.components.EzerButton
+import com.shlok.ezer.ui.components.FoldRow
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.ListRow
-import com.shlok.ezer.ui.components.EzerButton
-import com.shlok.ezer.ui.components.PageIntro
 import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.components.ValueTone
 import com.shlok.ezer.ui.components.showNotice
+import com.shlok.ezer.ui.openInBrowser
 import com.shlok.ezer.ui.theme.EzerIcons
+import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.ui.theme.EzerRadius
-import com.shlok.ezer.ui.theme.EzerShapes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.shlok.ezer.ui.openInBrowser
-import com.shlok.ezer.cap.phone.setup.ShellGrantHints
-import com.shlok.ezer.diag.LogRedaction
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.design
-import com.shlok.ezer.strings.tools
 
 object SelfCheckCopy {
     fun name(c: SelfCheck): String = (when (c) {
@@ -154,19 +158,19 @@ fun SelfCheckScreen(status: SystemStatus, onBack: () -> Unit) {
     val current = rememberUpdatedState(status)
     val taskBusy by taskState.busy.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    var runner by remember { mutableStateOf<SelfCheckRunner?>(null) }
+    var runner by remember { mutableStateOf<SelfCheckEngineRunner?>(null) }
     var job by remember { mutableStateOf<Job?>(null) }
     var screenOffJob by remember { mutableStateOf<Job?>(null) }
     var screenOffRunning by remember { mutableStateOf(false) }
     val screenOffResults = remember { MutableStateFlow(emptyList<Pair<String, CheckOutcome>>()) }
     val screenOffReport by screenOffResults.collectAsStateWithLifecycle()
-    val idle = remember { MutableStateFlow(SelfCheckState()) }
+    val idle = remember { MutableStateFlow(SelfCheckEngineState()) }
     val state by (runner?.state ?: idle).collectAsStateWithLifecycle()
     SelfCheckContent(
         state = state,
         taskBusy = taskBusy,
         onStart = {
-            val r = SelfCheckRunner(AndroidSelfCheck(context) { current.value })
+            val r = SelfCheckEngineRunner(AndroidSelfCheck(context) { current.value })
             runner = r
             job = scope.launch(Dispatchers.Default) { r.run() }
         },
@@ -174,64 +178,51 @@ fun SelfCheckScreen(status: SystemStatus, onBack: () -> Unit) {
         onCopy = { copyReport(context, render(state), S.tools.selfcheckCopied) },
         onGithub = {
             copyReport(context, render(state), S.tools.selfcheckGithubCopied)
-            openInBrowser(context, SelfCheckReport.issueUrl(EzerLinks.NEW_ISSUE, state.facts))
+            openInBrowser(context, SelfCheckEngineReport.issueUrl(EzerLinks.NEW_ISSUE, state.facts))
         },
         onBack = onBack,
         canStart = !screenOffRunning,
         screenOffContent = {
-            if (state.phase != SelfCheckState.Phase.Running) {
-                EzerButton(
-                    if (screenOffRunning) S.tools.selfcheckCancel else S.tools.selfcheckScreenOffStart,
-                    onClick = {
-                        if (screenOffRunning) {
-                            screenOffJob?.cancel()
-                        } else if (job?.isActive != true) {
-                            screenOffResults.value = emptyList()
-                            screenOffRunning = true
-                            screenOffJob = scope.launch {
-                                try {
-                                    withContext(Dispatchers.Default) {
-                                        AndroidSelfCheck(context) { current.value }.checkScreenOff({ taskState.busy.value }) { stage, result ->
-                                            screenOffResults.update { it + (stage to result) }
-                                        }
+            if (state.phase != SelfCheckEngineState.Phase.Running) ScreenOffCheck(
+                screenOffRunning, screenOffReport, enabled = screenOffRunning || !taskBusy,
+                onClick = {
+                    if (screenOffRunning) {
+                        screenOffJob?.cancel()
+                    } else if (job?.isActive != true) {
+                        screenOffResults.value = emptyList()
+                        screenOffRunning = true
+                        screenOffJob = scope.launch {
+                            try {
+                                withContext(Dispatchers.Default) {
+                                    AndroidSelfCheck(context) { current.value }.checkScreenOff({ taskState.busy.value }) { stage, result ->
+                                        screenOffResults.update { it + (stage to result) }
                                     }
-                                } finally {
-                                    screenOffRunning = false
                                 }
+                            } finally {
+                                screenOffRunning = false
                             }
                         }
-                    },
-                    modifier = Modifier.fillMaxWidth().testTag("selfcheck-screen-off-start"),
-                    enabled = screenOffRunning || !taskBusy,
-                    kind = ButtonKind.Tonal,
-                )
-                if (screenOffRunning && screenOffReport.isEmpty()) FooterNote(S.tools.selfcheckScreenOffWait)
-                if (screenOffReport.isNotEmpty()) {
-                    val report = screenOffReport.joinToString("\n") { (stage, result) ->
-                        "${stage} · ${SelfCheckCopy.status(result.status)} — ${result.detail}"
                     }
-                    FooterNote(report)
-                    if (!screenOffRunning) EzerButton(
-                        S.tools.selfcheckCopy,
-                        onClick = { copyReport(context, report, S.tools.selfcheckCopied) },
-                        kind = ButtonKind.Tonal,
-                    )
-                }
-            }
+                },
+                onCopy = {
+                    val report = screenOffReport.joinToString("\n") { (stage, result) -> "$stage · ${SelfCheckCopy.status(result.status)}: ${result.detail}" }
+                    copyReport(context, report, S.tools.selfcheckCopied)
+                },
+            )
         },
     )
 }
 
-private fun render(s: SelfCheckState) = SelfCheckReport.render(s, LogRedaction::sanitize)
+private fun render(s: SelfCheckEngineState) = SelfCheckEngineReport.render(s, LogRedaction::sanitize)
 
 private fun copyReport(context: Context, text: String, toast: String) {
-    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(SelfCheckReport.HEADER, text))
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(SelfCheckEngineReport.HEADER, text))
     context.showNotice(toast, long = true)
 }
 
 @Composable
 fun SelfCheckContent(
-    state: SelfCheckState,
+    state: SelfCheckEngineState,
     taskBusy: Boolean,
     onStart: () -> Unit,
     onCancel: () -> Unit,
@@ -241,9 +232,14 @@ fun SelfCheckContent(
     canStart: Boolean = true,
     screenOffContent: (@Composable () -> Unit)? = null,
 ) {
-    val running = state.phase == SelfCheckState.Phase.Running
+    val running = state.phase == SelfCheckEngineState.Phase.Running
+    val rows = state.results.filter { !state.ended || it.status != CheckStatus.Pass }
+    val passed = state.results.filter { state.ended && it.status == CheckStatus.Pass }
+    val wrong = state.results.count { it.status == CheckStatus.Fail || it.status == CheckStatus.Partial }
+    var passedOpen by rememberSaveable { mutableStateOf(false) }
+    var reportOpen by rememberSaveable(state.ended) { mutableStateOf(state.ended && wrong > 0) }
     PageScaffold(S.design.selfcheckTitle, onBack) {
-        PageIntro(S.tools.selfcheckIntro)
+        CheckBoard(state, wrong)
         if (running) {
             EzerButton(S.tools.selfcheckCancel, onCancel, Modifier.fillMaxWidth().testTag("selfcheck-cancel"), kind = ButtonKind.Tonal)
         } else {
@@ -254,33 +250,71 @@ fun SelfCheckContent(
             if (taskBusy) FooterNote(S.tools.selfcheckTaskRunning, Modifier.padding(top = 8.dp), color = EzerTheme.colors.warn)
         }
 
-        screenOffContent?.invoke()
-        GroupLabel(S.tools.selfcheckChecks, Modifier.padding(top = 12.dp))
-        GroupCard {
-            state.results.forEachIndexed { i, r ->
-                val (icon, tone) = look(r.status)
-                ListRow(
-                    icon, SelfCheckCopy.name(r.check), SelfCheckCopy.line(r), first = i == 0, tone = tone,
-                ) { RowValue(SelfCheckCopy.status(r.status), valueTone(r.status)) }
+        if (rows.isNotEmpty()) {
+            GroupLabel(if (state.ended) S.tools.selfcheckLook else S.tools.selfcheckChecks, Modifier.padding(top = 12.dp))
+            GroupCard { rows.forEachIndexed { i, r -> CheckRow(r, first = i == 0) } }
+        }
+        if (passed.isNotEmpty()) GroupCard(Modifier.padding(top = 12.dp)) {
+            FoldRow(S.tools.selfcheckPassed(count = passed.size), passedOpen, { passedOpen = !passedOpen }, Modifier.testTag("selfcheck-passed"), EzerIcons.Check, TileTone.Ok) {
+                Column { passed.forEachIndexed { i, r -> CheckRow(r, first = i == 0) } }
             }
         }
+        screenOffContent?.invoke()
 
         if (state.ended) {
             val text = remember(state) { render(state) }
-            GroupLabel(S.tools.selfcheckReport)
-            val c = EzerTheme.colors
-            Box(
-                Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 360.dp).testTag("selfcheck-report")
-                    .background(c.fill, EzerShapes.Chip).verticalScroll(rememberScrollState())
-                    .horizontalScroll(rememberScrollState()).padding(12.dp),
-            ) {
-                Text(text, fontFamily = FontFamily.Monospace, style = EzerType.Hint, color = c.ink2)
+            Spacer(Modifier.height(EzerTheme.dims.sectionGap))
+            GroupCard {
+                FoldRow(S.tools.selfcheckReport, reportOpen, { reportOpen = !reportOpen }, Modifier.testTag("selfcheck-report-row"), EzerIcons.Doc, subtitle = S.tools.selfcheckReportNote) {
+                    val c = EzerTheme.colors
+                    Column(Modifier.padding(horizontal = EzerTheme.rowInset)) {
+                        Box(
+                            Modifier.fillMaxWidth().testTag("selfcheck-report").background(c.fill, EzerShapes.Chip)
+                                .horizontalScroll(rememberScrollState()).padding(12.dp),
+                        ) { Text(text, fontFamily = FontFamily.Monospace, style = EzerType.Hint, color = c.ink2) }
+                        val large = LocalDensity.current.fontScale >= 1.3f
+                        FlowRow(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            val wide = if (large) Modifier.fillMaxWidth() else Modifier.weight(1f)
+                            EzerButton(S.tools.selfcheckCopy, onCopy, wide.testTag("selfcheck-copy"), maxLines = 2)
+                            EzerButton(S.tools.selfcheckGithub, onGithub, wide.testTag("selfcheck-github"), kind = ButtonKind.Tonal, maxLines = 2)
+                        }
+                    }
+                }
             }
-            Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                EzerButton(S.tools.selfcheckCopy, onCopy, Modifier.weight(1f).testTag("selfcheck-copy"))
-                EzerButton(S.tools.selfcheckGithub, onGithub, Modifier.weight(1f).testTag("selfcheck-github"), kind = ButtonKind.Tonal)
+        }
+    }
+}
+
+@Composable
+private fun CheckRow(r: CheckResult, first: Boolean) {
+    val (icon, tone) = look(r.status)
+    // What passed says so with its tick alone.
+    val line = if (r.status == CheckStatus.Pass || r.status == CheckStatus.Pending) null else SelfCheckCopy.line(r)
+    ListRow(icon, SelfCheckCopy.name(r.check), line, first = first, tone = tone) { RowValue(SelfCheckCopy.status(r.status), valueTone(r.status)) }
+}
+
+/** The check that needs the screen off: what it is for, what to do for it, then what it found. */
+@Composable
+internal fun ScreenOffCheck(running: Boolean, results: List<Pair<String, CheckOutcome>>, enabled: Boolean, onClick: () -> Unit, onCopy: () -> Unit) {
+    val c = EzerTheme.colors
+    Spacer(Modifier.height(EzerTheme.dims.sectionGap))
+    Column(Modifier.fillMaxWidth().background(c.fill, EzerShapes.Card).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(S.tools.selfcheckScreenOffTitle, style = EzerType.BodyStrong, color = c.ink)
+        Text(if (running) S.tools.selfcheckScreenOffWait else S.tools.selfcheckScreenOffSub, style = EzerType.Caption, color = c.ink2)
+        for ((stage, result) in results) Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val (icon, tone) = look(result.status)
+            Icon(icon, SelfCheckCopy.status(result.status), Modifier.padding(top = 2.dp).size(18.dp), tint = if (tone == TileTone.Bad) c.bad else if (tone == TileTone.Warn) c.warn else c.ok)
+            Column {
+                Text(stage, style = EzerType.Body, color = c.ink)
+                Text(result.detail, style = EzerType.Caption, color = c.ink2)
             }
-            FooterNote(S.tools.selfcheckReportNote)
+        }
+        FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            EzerButton(
+                if (running) S.tools.selfcheckCancel else S.tools.selfcheckScreenOffStart, onClick,
+                Modifier.testTag("selfcheck-screen-off-start"), kind = ButtonKind.Secondary, size = ButtonSize.Small, enabled = enabled, maxLines = 2,
+            )
+            if (!running && results.isNotEmpty()) EzerButton(S.tools.selfcheckCopy, onCopy, kind = ButtonKind.Secondary, size = ButtonSize.Small, maxLines = 2)
         }
     }
 }

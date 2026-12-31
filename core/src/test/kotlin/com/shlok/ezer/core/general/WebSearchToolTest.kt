@@ -1,13 +1,13 @@
 package com.shlok.ezer.core.general
 
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.screen.observation.Trust
 import com.shlok.ezer.core.search.WebSearch
 import com.shlok.ezer.core.search.WebSearchHit
 import com.shlok.ezer.core.search.WebSearchResult
-import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.ActionPass
+import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.Risk
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject

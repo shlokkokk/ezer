@@ -17,7 +17,8 @@ interface ExternalDesk {
     fun list(caller: Caller): List<Line>
 
     
-    fun file(conversation: String, id: String, offset: Long): FileChunk
+    /** A picture over [maxPicture] bytes comes back as a smaller copy. */
+    fun file(conversation: String, id: String, offset: Long, maxPicture: Int): FileChunk
 
     
     val uploads: RemoteUploads?
@@ -27,6 +28,9 @@ interface ExternalDesk {
 
     
     fun gaveUp(caller: Caller, afterMs: Long) {}
+
+    /** The caller was still there when its answer came after [ms]. */
+    fun waited(caller: Caller, ms: Long) {}
 
     
     data class Caller(val key: String, val label: String)
@@ -44,7 +48,8 @@ interface ExternalDesk {
     data class Line(val conversation: String, val title: String, val via: String?, val updatedAt: Long?, val active: String?)
 
     
-    class FileChunk(val name: String, val mime: String, val size: Long, val sha256: String?, val offset: Long, val data: ByteArray, val nextOffset: Long?)
+    class FileChunk(val name: String, val mime: String, val size: Long, val sha256: String?, val offset: Long, val data: ByteArray, val nextOffset: Long?,
+        val smaller: Boolean = false)
 
     
     class Refused(message: String) : Exception(message)

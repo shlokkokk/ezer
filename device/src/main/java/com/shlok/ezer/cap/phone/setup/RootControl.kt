@@ -1,7 +1,8 @@
 package com.shlok.ezer.cap.phone.setup
 
+import com.shlok.ezer.core.engine.device.SuProbeHelper
 import android.content.Context
-import com.shlok.ezer.core.device.shell.HelperHandoff
+import com.shlok.ezer.core.engine.device.HandoffProtocol
 import com.shlok.ezer.core.device.shell.RootGrant
 import com.shlok.ezer.core.device.shell.RootStart
 import com.shlok.ezer.core.device.shell.SuAnswer
@@ -31,9 +32,9 @@ class RootControl(context: Context, private val scope: CoroutineScope, private v
         State(
             suPresent = false,
             startRequested = prefs.getBoolean(KEY_START, false),
-            startGrant = RootGrant.of(answer(KEY_START_ANSWER)),
+            startGrant = SuProbeHelper.rootGrantOf(answer(KEY_START_ANSWER)),
             commands = prefs.getBoolean(KEY_COMMANDS, false),
-            commandsGrant = RootGrant.of(answer(KEY_COMMANDS_ANSWER)),
+            commandsGrant = SuProbeHelper.rootGrantOf(answer(KEY_COMMANDS_ANSWER)),
         ),
     )
     val state: StateFlow<State> = _state.asStateFlow()
@@ -61,13 +62,13 @@ class RootControl(context: Context, private val scope: CoroutineScope, private v
     }
 
     
-    fun rootStart(): RootStart = RootStart.of(_state.value.startRequested, suPresent(), answer(KEY_START_ANSWER))
+    fun rootStart(): RootStart = SuProbeHelper.rootStartOf(_state.value.startRequested, suPresent(), answer(KEY_START_ANSWER))
 
     
     fun setStartAnswer(a: SuAnswer?) {
         if (a == null) prefs.edit().remove(KEY_START_ANSWER).apply()
         else prefs.edit().putString(KEY_START_ANSWER, a.name).apply()
-        _state.update { it.copy(startGrant = RootGrant.of(a)) }
+        _state.update { it.copy(startGrant = SuProbeHelper.rootGrantOf(a)) }
     }
 
     
@@ -85,7 +86,7 @@ class RootControl(context: Context, private val scope: CoroutineScope, private v
         prefs.edit().putBoolean(KEY_START, true).remove(KEY_START_ANSWER).apply()
         _state.update { it.copy(startRequested = true, startGrant = RootGrant.Pending) }
         scope.launch {
-            val a = withContext(Dispatchers.IO) { RootShell.ask(HelperHandoff.SHELL_UID, ASK_TIMEOUT_MS) }
+            val a = withContext(Dispatchers.IO) { RootShell.ask(HandoffProtocol.SHELL_UID, ASK_TIMEOUT_MS) }
             if (request != startRequest.get()) return@launch
             if (a == null) {
                 setStartAnswer(null)
@@ -122,7 +123,7 @@ class RootControl(context: Context, private val scope: CoroutineScope, private v
             if (a == null) suGone()
             val ok = a == SuAnswer.Granted
             prefs.edit().putBoolean(KEY_COMMANDS, ok).putString(KEY_COMMANDS_ANSWER, a?.name).apply()
-            _state.update { it.copy(commands = ok, commandsGrant = RootGrant.of(a)) }
+            _state.update { it.copy(commands = ok, commandsGrant = SuProbeHelper.rootGrantOf(a)) }
         }
     }
 
@@ -130,7 +131,7 @@ class RootControl(context: Context, private val scope: CoroutineScope, private v
     fun commandsDenied(a: SuAnswer) {
         commandsRequest.incrementAndGet()
         prefs.edit().putBoolean(KEY_COMMANDS, false).putString(KEY_COMMANDS_ANSWER, a.name).apply()
-        _state.update { it.copy(commands = false, commandsGrant = RootGrant.of(a)) }
+        _state.update { it.copy(commands = false, commandsGrant = SuProbeHelper.rootGrantOf(a)) }
     }
 
     private fun answer(key: String): SuAnswer? = prefs.getString(key, null)?.let { n -> SuAnswer.entries.firstOrNull { it.name == n } }

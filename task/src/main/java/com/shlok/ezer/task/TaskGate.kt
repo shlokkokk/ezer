@@ -30,6 +30,8 @@ class TaskGate(
     private val resumeTimeoutMs: Long? = null,
     
     private val allowVirtualDisplayWhileLocked: () -> Boolean = { false },
+    /** True while the user has paused phone control in the settings. */
+    private val switchedOff: StateFlow<Boolean> = MutableStateFlow(false),
     private val moveBack: suspend () -> Boolean,
 ) {
     private val movedAway = MutableStateFlow(false)
@@ -70,6 +72,12 @@ class TaskGate(
                 userOnPage.value -> {
                     setWaiting(TaskState.Held(paused(USER_ON_PAGE)))
                     userOnPage.first { !it }
+                }
+                onPhone && switchedOff.value -> {
+                    setWaiting(TaskState.Held(SWITCHED_OFF))
+                    val limit = resumeTimeoutMs
+                    if (limit == null) switchedOff.first { !it }
+                    else withTimeoutOrNull(limit) { switchedOff.first { !it } } ?: throw UnattendedPauseException(S.taskEngine.phoneControlPaused)
                 }
                 onPhone && !shellAvailable.value -> {
                     if (!pauseUntilResume(SHELL_DOWN, setWaiting) && !shellAvailable.value) throw UnattendedPauseException(S.taskEngine.gateShellDownGaveUp(minutes = waitedMinutes()))
@@ -146,6 +154,9 @@ class TaskGate(
 
         
         fun finishCopy(app: String?) = app?.let { S.taskEngine.gateFinishApp(app = it) } ?: S.taskEngine.gateFinishUnknown
+
+        /** Only switching phone control on again ends this, so it offers no Continue. */
+        val SWITCHED_OFF: GateReason get() = GateReason("switched_off", S.taskEngine.phoneControlPausedTask)
 
         val MOVED_AWAY: String get() = S.taskEngine.gateMovedAway
         val MOVE_BACK_FAILED: String get() = S.taskEngine.gateMoveBackFailed

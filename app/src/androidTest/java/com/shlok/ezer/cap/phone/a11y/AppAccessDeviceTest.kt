@@ -22,7 +22,7 @@ class AppAccessDeviceTest {
         val display = AgentDisplay(shell, 720, 1600, 320, InstrumentationRegistry.getInstrumentation().targetContext.getSystemService(android.hardware.display.DisplayManager::class.java))
         try {
             val native = AndroidScreen(DeviceSupport.service(), shell, DeviceSupport.ready(display), appAccess = app.appAccess)
-            val screen = com.shlok.ezer.core.screen.uistate.AppAccessScreenPort(native, app.appAccess,
+            val screen = com.shlok.ezer.core.engine.screen.access.AppAccessScreenPort(native, app.appAccess,
                 packages = native::accessPackages, protectedUi = { app.appAccess.sensitiveUi }, ownPackage = app.packageName)
             app.appAccess.setBlocked(pkg, true)
             try { screen.openApp(pkg); fail("Blocked launch must be denied") }
@@ -49,7 +49,7 @@ class AppAccessDeviceTest {
         val display = AgentDisplay(shell, 720, 1600, 320, InstrumentationRegistry.getInstrumentation().targetContext.getSystemService(android.hardware.display.DisplayManager::class.java))
         try {
             val native = AndroidScreen(DeviceSupport.service(), shell, DeviceSupport.ready(display), appAccess = app.appAccess)
-            val screen = com.shlok.ezer.core.screen.uistate.AppAccessScreenPort(native, app.appAccess,
+            val screen = com.shlok.ezer.core.engine.screen.access.AppAccessScreenPort(native, app.appAccess,
                 packages = native::accessPackages, protectedUi = { app.appAccess.sensitiveUi }, ownPackage = app.packageName,
                 windowToken = { ScreenAccessibility.windowGeneration() })
             app.appAccess.setBlocked(pkg, false)

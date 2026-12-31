@@ -1,6 +1,6 @@
 package com.shlok.ezer.voicecall.ui
 
-import com.shlok.ezer.core.frontdesk.DeskTaskPhase
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase
 import android.text.format.DateFormat
 import android.view.View
 import android.view.ViewParent
@@ -237,12 +237,11 @@ private fun rememberStartedAt(state: VoiceCallState): Long? {
 }
 
 @Composable
-private fun CallDialog(content: @Composable () -> Unit) {
+private fun CallDialog(onBack: () -> Unit, content: @Composable () -> Unit) {
     Dialog(
-        onDismissRequest = {},
+        onDismissRequest = onBack,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
-            dismissOnBackPress = false,
             dismissOnClickOutside = false,
             decorFitsSystemWindows = false,
         ),
@@ -615,10 +614,10 @@ private val LINE_BREAKS = Regex("\\s*\\n+\\s*")
 private fun PillButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = EzerTheme.colors
     Box(
-        modifier.clip(EzerShapes.Button).background(c.accent).clickable(onClick = onClick)
+        modifier.clip(EzerShapes.Button).background(c.ink).clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 28.dp, vertical = 12.dp),
     ) {
-        Text(label, style = EzerType.BodyStrong, color = c.onAccent)
+        Text(label, style = EzerType.BodyStrong, color = c.surface)
     }
 }
 
@@ -632,7 +631,7 @@ fun VoiceCallGate(
     onGoConfigure: () -> Unit,
     onCollapse: () -> Unit,
 ) {
-    CallDialog {
+    CallDialog(onCollapse) {
         val c = EzerTheme.colors
         val ballColors = ballColors(c, failed = false)
         CallPage(

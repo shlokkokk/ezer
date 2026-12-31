@@ -1,5 +1,7 @@
 package com.shlok.ezer.export
 
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
 import com.shlok.ezer.core.export.AssetKind
 import com.shlok.ezer.core.export.AssetRequest
 import com.shlok.ezer.core.export.ExportAsset
@@ -9,9 +11,15 @@ import com.shlok.ezer.core.export.ExportFileRef
 import com.shlok.ezer.core.export.ExportIds
 import com.shlok.ezer.core.export.ExportLabels
 import com.shlok.ezer.core.export.ExportSelection
-import com.shlok.ezer.core.export.ExportWarning
 import com.shlok.ezer.core.export.ExportSource
 import com.shlok.ezer.core.export.ExportTurnRecord
+import com.shlok.ezer.core.export.ExportWarning
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.io.InputStream
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.zip.ZipFile
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -21,12 +29,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.ByteArrayInputStream
-import java.io.File
-import java.io.InputStream
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
-import java.util.zip.ZipFile
 
 class ExportRuntimeTest {
     @Test fun previewUsesSelectedSourceSnapshot() = runBlocking {
@@ -77,6 +79,15 @@ class ExportRuntimeTest {
             assertEquals("payload", files.entries.single { it.key.endsWith("assets/a.txt") }.value)
             assertTrue(files.values.any { "three" in it })
             assertTrue("Nothing stays behind", File(root, "exports/staging").listFiles().orEmpty().isEmpty())
+        }
+    }
+
+    @Test fun aChatWithoutATitleIsNotNamedAfterWhatWasAttached() {
+        val page = AttachedPage.compose(AttachedPage.Page("https://example.com/cb?token=abc123", "Page", null), "Compare these")
+        val first = AttachmentLines.compose(page, listOf("/workspace/inbox/plan.pdf" to "1 KB"))
+        for (format in listOf("markdown", "json", "html")) all(format, chat("a", first) { FakeSource("one") }) { files, _, _ ->
+            assertTrue("${files.keys}", files.keys.all { it.substringBefore('/').endsWith(" Compare these") })
+            assertTrue(files.values.joinToString(), files.values.none { "abc123" in it || "/workspace" in it })
         }
     }
 

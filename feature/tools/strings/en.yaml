@@ -96,7 +96,7 @@ backup_included_label:
 backup_included_body:
   text: "All model choices with their keys and backups: main, vision, light, listening, speaking, live calls, phone calls, pictures, video, decisions and web search. Also chats, personas, skills, memory, workflows, plans, people you picked, task runs, mini apps and their data, and settings."
 backup_excluded_body:
-  text: "Not included: wireless-debugging pairing (re-pair after import), the accessibility service setting (turn it back on in Android Settings), the sandbox workspace, and file library attachments. Offline voice packs are large and are not backed up; download them again after restoring. Call recordings on this phone are not included. Screenshots saved with task runs and personal-mode replay frames are not included either."
+  text: "Not included: pairing for phone control, the accessibility switch, chat attachments, files in the sandbox, call recordings, voice packs, and pictures saved with tasks. Set up or download these again after restoring."
   critical: true
 backup_export:
   text: "Export backup"
@@ -180,7 +180,7 @@ storage_runs:
 storage_workspaces:
   text: "Conversation workspaces"
 storage_voice_packs:
-  text: "Offline voice packs"
+  text: "Offline listening"
 storage_mini_apps:
   text: "Mini apps"
 storage_webview:
@@ -396,7 +396,26 @@ plugins_rules_view:
 plugins_rules_restore:
   text: "Restore default"
 selfcheck_intro:
-  text: "Takes about 1 minute. It doesn’t touch your other apps, doesn’t change settings and doesn’t use the network. Please stay on this page while it runs."
+  text: "About 1 minute. Nothing is changed or sent. Stay on this page while it runs."
+selfcheck_ready:
+  text: "Does everything work here?"
+selfcheck_all_fine:
+  text: "Everything works"
+selfcheck_wrong:
+  text: "{count, plural, one {# thing needs a look} other {# things need a look}}"
+selfcheck_stopped:
+  text: "Stopped early"
+selfcheck_progress:
+  text: "{done} of {total} done"
+  args: { done: number, total: number }
+selfcheck_look:
+  text: "Needs a look"
+selfcheck_passed:
+  text: "{count, plural, one {# check passed} other {# checks passed}}"
+selfcheck_screen_off_title:
+  text: "With the screen off"
+selfcheck_screen_off_sub:
+  text: "Can {assistant} still see its own screen while yours is off?"
 selfcheck_start:
   text: "Start"
 selfcheck_again:
@@ -418,7 +437,7 @@ selfcheck_copied:
 selfcheck_github_copied:
   text: "Report copied. Paste it into “Self-check report” on the page that opens."
 selfcheck_report_note:
-  text: "The report only has the phone model, system version and the result of each check, with no accounts, app lists or your content. You can read it before posting."
+  text: "Phone model, Android version and results. No accounts, apps or messages."
 selfcheck_check_device:
   text: "Device"
 selfcheck_check_permissions:
@@ -540,9 +559,9 @@ selfcheck_target_row:
   text: "Row {number}"
   args: { number: text }
 selfcheck_screen_off_start:
-  text: "Screen-off self-check"
+  text: "Check with the screen off"
 selfcheck_screen_off_wait:
-  text: "Press the power button to turn the screen off and lock the phone within 45 seconds. Come back here after the test to see the result."
+  text: "Now turn the screen off with the power button. You have 45 seconds. Come back after a minute for the result."
 selfcheck_screen_off_interrupted:
   text: "The screen turned on, the phone was unlocked, or another task started during the test."
 selfcheck_screen_off_lock:

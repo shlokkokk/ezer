@@ -56,7 +56,7 @@ class SettingsForEveryoneTest(private val name: String) {
             connectedChannels = 1, computerAccess = false, mcpServersCount = 2, memoryCount = 12, skillsCount = 3, capsuleModeLabel = "During tasks",
             aboutTrailing = { RowValue("0.2.0 available", ValueTone.Plain) },
         )
-        private val tools = AppToolRows(proxy = "", sandbox = com.shlok.ezer.core.cap.sandbox.SandboxStatus.Ready(network = false), pluginsCount = 2, developer = true)
+        private val tools = AppToolRows(proxy = "", sandbox = com.shlok.ezer.core.sandbox.SandboxStatus.Ready(network = false), pluginsCount = 2, developer = true)
 
         private val PAGES: Map<String, @Composable () -> Unit> = mapOf(
             "home" to {
@@ -68,7 +68,7 @@ class SettingsForEveryoneTest(private val name: String) {
             "assistant" to { AssistantSettings(summaries, onBack = {}, onOpenPage = {}, onOpenPersonas = {}, onOpenMemory = {}, onOpenSkills = {}) },
             "voice" to { VoiceCallsSettings(onBack = {}, onOpen = {}, values = VoiceChoices("This phone", "gemini-3-flash-tts", "Step by step")) },
             "connections" to { ConnectionsSettings(summaries, onBack = {}, onOpenPage = {}) },
-            "safety" to { SafetySettings("1 to fix" to ValueTone.Warn, blockedApps = 2, onBack = {}, onOpenPage = {}) },
+            "safety" to { SafetySettings("Notifications: off" to ValueTone.Warn, blockedApps = 2, onBack = {}, onOpenPage = {}) },
             "app" to { AppSettings(summaries, "English", onBack = {}, onOpenPage = {}, onOpenAbout = {}, tools = tools, onOpenProxy = {}) },
         )
 

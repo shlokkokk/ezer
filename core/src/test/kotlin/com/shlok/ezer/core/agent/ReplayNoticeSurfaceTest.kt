@@ -1,21 +1,23 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.model.ModelReply
-import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.model.StopReason
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.learn.replay.MemRoutes
 import com.shlok.ezer.core.learn.replay.Notes
 import com.shlok.ezer.core.learn.replay.PagedScreen
-import com.shlok.ezer.core.learn.replay.RouteMatcher
+import com.shlok.ezer.core.engine.replay.RouteMatcher
 import com.shlok.ezer.core.learn.replay.RouteStep
 import com.shlok.ezer.core.learn.replay.Selector
 import com.shlok.ezer.core.learn.replay.ui
+import com.shlok.ezer.core.model.ModelReply
+import com.shlok.ezer.core.model.Part
+import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.testing.PromptSurface
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 class ReplayNoticeSurfaceTest {
     private var seq = 0

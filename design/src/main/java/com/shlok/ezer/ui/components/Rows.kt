@@ -1,16 +1,7 @@
 package com.shlok.ezer.ui.components
 
-import androidx.compose.ui.layout.findRootCoordinates
-import androidx.compose.ui.layout.onPlaced
-import androidx.compose.foundation.LocalIndication
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.interaction.InteractionSource
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.runtime.currentCompositeKeyHashCode
-import androidx.compose.ui.semantics.heading
-import com.shlok.ezer.ui.theme.LocalFlatGroup
-import com.shlok.ezer.ui.theme.LocalPageMargin
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -24,10 +15,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,54 +39,56 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.currentCompositeKeyHashCode
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.Placeable
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
 import com.shlok.ezer.ui.theme.EzerColors
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerMotion
@@ -99,15 +96,14 @@ import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.ui.theme.LocalFlatGroup
+import com.shlok.ezer.ui.theme.LocalPageMargin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.design
 
 /** Text between groups starts at the page edge, or in line with the rows of a sheet. */
 @Composable
-private fun pageStart(): Dp = if (LocalPageMargin.current != null) 0.dp else EzerTheme.rowInset
+fun pageStart(): Dp = if (LocalPageMargin.current != null) 0.dp else EzerTheme.rowInset
 
 @Composable
 fun GroupLabel(text: String, modifier: Modifier = Modifier) {
@@ -132,7 +128,7 @@ fun DetailNote(summary: String, detail: String, modifier: Modifier = Modifier) {
         if (summary.isNotBlank()) Text(summary, style = EzerType.Hint, color = EzerTheme.colors.ink3)
         if (detail.isNotBlank()) {
             Row(
-                Modifier.clickable { open = !open }.padding(top = 4.dp),
+                Modifier.clip(EzerShapes.Chip).clickable(role = Role.Button) { open = !open }.heightIn(min = 40.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 DirectionalIcon(
@@ -352,7 +348,7 @@ private fun Modifier.collapsedUnless(shown: () -> Boolean): Modifier = layout { 
 
 /** Gives way a little under the finger. Only drawing changes, so nothing around it moves. */
 @Composable
-private fun Modifier.sinksWhenPressed(touch: InteractionSource): Modifier {
+fun Modifier.sinksWhenPressed(touch: InteractionSource): Modifier {
     val pressed by touch.collectIsPressedAsState()
     val scale = animateFloatAsState(if (pressed && !EzerTheme.reduceMotion) 0.975f else 1f, EzerMotion.expressive(EzerTheme.reduceMotion), label = "press")
     return graphicsLayer { scaleX = scale.value; scaleY = scale.value }
@@ -360,7 +356,7 @@ private fun Modifier.sinksWhenPressed(touch: InteractionSource): Modifier {
 
 /** The rows of a page that opens settle one after the other, from the top down. */
 @Composable
-private fun Modifier.arrives(): Modifier {
+fun Modifier.arrives(): Modifier {
     val arrival = LocalPageArrival.current ?: return this
     val down = remember { floatArrayOf(0f) }
     return onPlaced {
@@ -440,7 +436,7 @@ fun ListRow(
             }
         },
         trailing = {
-            CompositionLocalProvider(LocalRowSwitch provides rowSwitch.takeIf { onClick == null }, LocalRowArrow provides arrow) {
+            CompositionLocalProvider(LocalRowSwitch provides rowSwitch.takeIf { onClick == null }, LocalRowTitle provides title, LocalRowArrow provides arrow) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = RowEnds,
@@ -471,8 +467,9 @@ fun RowScope.RowValue(text: String, tone: ValueTone = ValueTone.Plain, modifier:
     )
 }
 
+/** The arrow at the end of a row. With [open] the row shows more below itself, and the arrow turns down for it. */
 @Composable
-fun RowChevron() {
+fun RowChevron(open: Boolean = false) {
     val arrow = LocalRowArrow.current
     DirectionalIcon(
         EzerIcons.Chevron, null,
@@ -483,7 +480,7 @@ fun RowChevron() {
             val tuck = room.coerceAtMost(p.width)
             arrow?.width = p.width - tuck
             layout(p.width - tuck, p.height) { p.placeRelative(-tuck, -(arrow?.up?.intValue ?: 0)) }
-        }.size(EzerSize.SmallIcon),
+        }.size(EzerSize.SmallIcon).turnsWhen(open),
         tint = EzerTheme.colors.ink3.copy(alpha = 0.6f),
     )
 }
@@ -533,7 +530,7 @@ private fun RadioMark(selected: Boolean, enabled: Boolean = true) {
     val reduce = EzerTheme.reduceMotion
     val active = selected && enabled
     val fillTarget = if (active) c.accent else Color.Transparent
-    val borderTarget = if (active) fillTarget else c.hair
+    val borderTarget = if (active) fillTarget else c.ink3.copy(alpha = if (enabled) 0.8f else 0.4f)
     val fill by animateColorAsState(fillTarget, EzerMotion.switch(reduce), label = "radio-fill")
     val borderColor by animateColorAsState(borderTarget, EzerMotion.switch(reduce), label = "radio-border")
     val dotScale by animateFloatAsState(
@@ -566,7 +563,6 @@ fun InputRow(
     first: Boolean = false,
     keyboard: KeyboardType = KeyboardType.Text,
     secret: Boolean = false,
-    labelWidth: Dp = 84.dp,
     modifier: Modifier = Modifier,
     onClear: (() -> Unit)? = null,
     clearDescription: String = "",
@@ -574,18 +570,18 @@ fun InputRow(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val c = EzerTheme.colors
-    Row(
+    Column(
         Modifier.fillMaxWidth().topHairline(first, TextStartPlain, c.hair).keepsKeyboard()
             .heightIn(min = EzerTheme.dims.rowMin).padding(horizontal = EzerTheme.rowInset, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
     ) {
-        Text(label, Modifier.width(labelWidth).padding(end = 8.dp), style = EzerType.Body, color = c.ink)
+        // Above the box: beside it a longer word, another language or large text would squeeze the field.
+        if (label.isNotEmpty()) Text(label, style = EzerType.Label, color = c.ink2)
         // The box is what says that one can write here. All of it opens the keyboard, not only the line of text.
         val touch = remember { MutableInteractionSource() }
         val writing by touch.collectIsFocusedAsState()
-        val edge by animateColorAsState(if (writing) c.accent else c.edge, EzerMotion.switch(EzerTheme.reduceMotion), label = "input-edge")
         Row(
-            Modifier.weight(1f).heightIn(min = 44.dp).background(c.fill, EzerShapes.Button).border(1.dp, edge, EzerShapes.Button),
+            Modifier.fillMaxWidth().heightIn(min = 44.dp).fieldBox(writing),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BasicTextField(
@@ -602,8 +598,8 @@ fun InputRow(
                 },
             )
             if (onClear != null && value.isNotEmpty()) FieldClearButton(clearDescription, onClear, clearModifier.padding(end = 7.dp))
+            if (trailing != null) Box(Modifier.padding(end = 4.dp)) { trailing() }
         }
-        if (trailing != null) Box(Modifier.padding(start = 8.dp)) { trailing() }
     }
 }
 

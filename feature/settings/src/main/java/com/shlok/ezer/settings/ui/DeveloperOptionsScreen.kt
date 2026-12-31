@@ -1,6 +1,5 @@
 package com.shlok.ezer.settings.ui
 
-import com.shlok.ezer.platform.AppLaunch
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
@@ -9,21 +8,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import com.shlok.ezer.core.agent.SpeedFlags
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.platform.AppLaunch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
+import com.shlok.ezer.ui.components.EzerSwitch
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.ListRow
-import com.shlok.ezer.ui.components.EzerSwitch
 import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.RowChevron
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.design
-import com.shlok.ezer.strings.settings
+import kotlinx.coroutines.launch
 
 data class DevSwitch(
     val id: String, val title: String, val subtitle: String, val checked: Boolean, val change: (Boolean) -> SpeedFlags,

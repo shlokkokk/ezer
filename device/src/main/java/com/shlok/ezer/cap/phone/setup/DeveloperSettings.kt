@@ -7,7 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import com.shlok.ezer.core.device.VendorFamily
-import com.shlok.ezer.core.device.shell.WirelessDebuggingAvailability
+import com.shlok.ezer.core.engine.device.WirelessMissingCheck
 import com.shlok.ezer.device.DeviceProfiles
 
 object DeveloperSettings {
@@ -32,7 +32,7 @@ object DeveloperSettings {
 
     
     fun wirelessDebuggingMissing(cr: ContentResolver): Boolean = runCatching {
-        WirelessDebuggingAvailability.missing(
+        WirelessMissingCheck.missing(
             Settings.Global.getString(cr, ADB_WIFI_ENABLED),
             vendorRemovesIt = DeviceProfiles.family == VendorFamily.Huawei,
         )

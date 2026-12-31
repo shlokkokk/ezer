@@ -1,9 +1,9 @@
 package com.shlok.ezer.core.mcp
 
-import com.shlok.ezer.core.remote.RemoteHost
-import com.shlok.ezer.core.remote.RemoteAccess
-import com.shlok.ezer.core.remote.HttpRequest
-import com.shlok.ezer.core.remote.HttpResponse
+import com.shlok.ezer.core.engine.remote.RemoteHost
+import com.shlok.ezer.core.engine.remote.RemoteAccess
+import com.shlok.ezer.core.engine.remote.HttpRequest
+import com.shlok.ezer.core.engine.remote.HttpResponse
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive

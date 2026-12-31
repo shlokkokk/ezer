@@ -5,9 +5,9 @@ import com.shlok.ezer.voice.CallRealtimeSession
 import com.shlok.ezer.voice.CallVoiceProfile
 import com.shlok.ezer.voice.LiveVoiceCredentials
 import com.shlok.ezer.voice.LiveVoiceProtocol
-import com.shlok.ezer.core.frontdesk.DeskBackground
-import com.shlok.ezer.core.frontdesk.LlmBrain
-import com.shlok.ezer.core.model.usage.ConversationMeter
+import com.shlok.ezer.core.engine.frontdesk.DeskBackground
+import com.shlok.ezer.core.engine.frontdesk.LlmBrain
+import com.shlok.ezer.core.engine.model.ConversationMeter
 import com.shlok.ezer.voice.model.VoiceModelError
 import kotlinx.serialization.json.JsonObject
 

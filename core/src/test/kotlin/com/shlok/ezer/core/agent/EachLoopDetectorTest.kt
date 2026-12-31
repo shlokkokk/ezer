@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.engine.agent.loop.EachLoopDetector
 import com.shlok.ezer.core.tool.Verb
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

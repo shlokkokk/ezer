@@ -3,14 +3,14 @@ package com.shlok.ezer.settings
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.async
 import com.shlok.ezer.strings.EnglishStrings
-import com.shlok.ezer.core.cap.mcp.McpCopy
-import com.shlok.ezer.core.cap.mcp.McpOAuthTokens
-import com.shlok.ezer.core.cap.mcp.McpPreset
-import com.shlok.ezer.core.cap.mcp.McpPresetField
-import com.shlok.ezer.core.cap.mcp.McpStdioLauncher
-import com.shlok.ezer.core.cap.mcp.McpStdioProcess
-import com.shlok.ezer.core.run.ResourceScope
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.mcpclient.McpCopy
+import com.shlok.ezer.core.engine.mcpclient.McpOAuthTokens
+import com.shlok.ezer.core.engine.mcpclient.McpPreset
+import com.shlok.ezer.core.engine.mcpclient.McpPresetField
+import com.shlok.ezer.core.engine.mcpclient.McpStdioLauncher
+import com.shlok.ezer.core.engine.mcpclient.McpStdioProcess
+import com.shlok.ezer.core.engine.run.ResourceScope
+import com.shlok.ezer.core.engine.workspace.TreeLock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -267,7 +267,7 @@ class McpServerStoreTest {
     }
 
     
-    private fun leasingLauncher(tree: SandboxTree, closes: AtomicInteger, revokes: AtomicInteger = AtomicInteger()): McpStdioLauncher {
+    private fun leasingLauncher(tree: TreeLock, closes: AtomicInteger, revokes: AtomicInteger = AtomicInteger()): McpStdioLauncher {
         val inner = stdioLauncher()
         return McpStdioLauncher { ws, argv, _ ->
             val p = if (argv.first() == "silent") silentProcess() else inner.launch(ws, argv, emptyMap())
@@ -284,7 +284,7 @@ class McpServerStoreTest {
 
     
     @Test fun taskScopeCloseClosesConnectionsAndFreesThePermit() = runBlocking {
-        val tree = SandboxTree()
+        val tree = TreeLock()
         val closes = AtomicInteger()
         val s = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), stdio = leasingLauncher(tree, closes))
         s.add(McpServerConfig(name = "local", url = "", transport = "stdio", command = "fake-server")).getOrThrow()
@@ -301,7 +301,7 @@ class McpServerStoreTest {
 
     
     @Test fun exclusiveStopsALongLivedServerInsteadOfWaiting() = runBlocking {
-        val tree = SandboxTree()
+        val tree = TreeLock()
         val closes = AtomicInteger()
         val revokes = AtomicInteger()
         val s = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), stdio = leasingLauncher(tree, closes, revokes))
@@ -315,7 +315,7 @@ class McpServerStoreTest {
 
     
     @Test fun cancelDuringConnectClosesWhatConnected() = runBlocking {
-        val tree = SandboxTree()
+        val tree = TreeLock()
         val closes = AtomicInteger()
         val s = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), stdio = leasingLauncher(tree, closes))
         val ok = s.add(McpServerConfig(name = "local", url = "", transport = "stdio", command = "fake-server")).getOrThrow()
@@ -334,7 +334,7 @@ class McpServerStoreTest {
         val fast = MockWebServer().also { it.start() }
         try {
             scriptTools(fast, "search")
-            val tree = SandboxTree()
+            val tree = TreeLock()
             val closes = AtomicInteger()
             val s = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), stdio = leasingLauncher(tree, closes))
             val cf = s.add("fast", "https://localhost/a").getOrThrow()

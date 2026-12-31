@@ -1,36 +1,36 @@
 package com.shlok.ezer.cap.web
 
-import com.shlok.ezer.core.screen.uistate.KeyCombo
-import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.device.access.AppAccessPolicy
-import com.shlok.ezer.core.screen.uistate.AfterTaskMarks
+import com.shlok.ezer.core.engine.screen.ScreenCheck
+import com.shlok.ezer.core.engine.screen.access.AfterTaskMarks
+import com.shlok.ezer.core.engine.web.CapturedResponse
+import com.shlok.ezer.core.engine.web.DownloadInfo
+import com.shlok.ezer.core.engine.web.EvalJs
+import com.shlok.ezer.core.engine.web.NavResult
+import com.shlok.ezer.core.engine.web.PageRead
+import com.shlok.ezer.core.engine.web.PageText
+import com.shlok.ezer.core.engine.web.ScriptBridge
+import com.shlok.ezer.core.engine.web.ScriptRun
+import com.shlok.ezer.core.engine.web.TabInfo
+import com.shlok.ezer.core.engine.web.WaitKind
+import com.shlok.ezer.core.engine.web.WaitOutcome
+import com.shlok.ezer.core.engine.web.WebPoint
+import com.shlok.ezer.core.engine.web.WebPort
+import com.shlok.ezer.core.engine.web.WebTabCrashed
+import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.AppCopy
 import com.shlok.ezer.core.screen.uistate.AppWait
-import com.shlok.ezer.core.screen.uistate.ScreenCheck
+import com.shlok.ezer.core.engine.screen.KeyCombo
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.SystemAction
 import com.shlok.ezer.core.screen.uistate.SystemActionResult
 import com.shlok.ezer.core.screen.uistate.SystemCommandResult
 import com.shlok.ezer.core.screen.uistate.VisibleTextLine
 import com.shlok.ezer.core.screen.uistate.WheelOutcome
-import com.shlok.ezer.core.cap.web.CapturedResponse
-import com.shlok.ezer.core.cap.web.DownloadInfo
-import com.shlok.ezer.core.cap.web.EvalJs
-import kotlinx.serialization.json.JsonObject
-import com.shlok.ezer.core.cap.web.NavResult
-import com.shlok.ezer.core.cap.web.PageRead
-import com.shlok.ezer.core.cap.web.PageText
-import com.shlok.ezer.core.cap.web.ScriptBridge
-import com.shlok.ezer.core.cap.web.ScriptRun
-import com.shlok.ezer.core.cap.web.TabInfo
-import com.shlok.ezer.core.cap.web.WebPoint
-import com.shlok.ezer.core.cap.web.WaitKind
-import com.shlok.ezer.core.cap.web.WaitOutcome
-import com.shlok.ezer.core.cap.web.WebPort
-import com.shlok.ezer.core.cap.web.WebTabCrashed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.JsonObject
 
 class LazyWebPort(private val create: suspend () -> WebPort) : WebPort {
     private val lock = Mutex()

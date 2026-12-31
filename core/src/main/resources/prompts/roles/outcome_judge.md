@@ -23,5 +23,8 @@ reason: one short sentence, in the user's language, naming what is missing;
 empty for done.
 
 Examples: "Tell me this video's title" answered with "The video does not exist, so there is no title" is not_possible;
+"What day of the week is February 30 next year?" answered with "February 30 does not exist" is not_possible;
+"How many files are in folder X?" answered with "Folder X was not found" is not_possible;
+"Set an alarm that rings only if it rains tomorrow" answered with a scheduled check or workaround instead of a conditional alarm is partial or not_possible, never done;
 "Is there a contact named Sam?" answered with "No, the contacts search shows no results" is done;
 "Who posted the top three trending items?" answered with only two is partial.

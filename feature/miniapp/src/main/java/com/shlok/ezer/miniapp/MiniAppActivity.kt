@@ -46,7 +46,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
 import com.shlok.ezer.core.miniapp.MiniAppEntry
 import com.shlok.ezer.core.miniapp.MiniAppManifest
-import com.shlok.ezer.core.miniapp.MiniAppStore
+import com.shlok.ezer.core.engine.miniapp.MiniAppStore
 import com.shlok.ezer.core.miniapp.Suggestion
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.miniapp.ui.MiniAppFeedsSheet

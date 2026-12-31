@@ -8,7 +8,7 @@ import com.shlok.ezer.cap.sandbox.ShareExporter
 import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.contracts.WorkspaceKey
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
@@ -19,7 +19,7 @@ import com.shlok.ezer.core.model.Usage
 import com.shlok.ezer.core.model.usage.UsagePurpose
 import com.shlok.ezer.core.model.usage.UsageSink
 import com.shlok.ezer.core.model.usage.UsageSource
-import com.shlok.ezer.core.model.usage.metered
+import com.shlok.ezer.core.engine.model.metered
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.chat.ConversationStore
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -173,7 +173,7 @@ class ChatScreenDeviceTest {
         waitFor("Latest main model request")
         compose.onNodeWithText("System prompt and tool definitions").assertExists()
         model.answer("Hello.")
-        waitFor("This chat: 1.1K Token")
+        waitFor("This chat: 1.1K tokens")
         compose.onNodeWithText("80%").assertExists()
         close()
         compose.waitUntil(15_000) { !vm.busy() }
@@ -183,12 +183,12 @@ class ChatScreenDeviceTest {
         model.answer("OK.")
         compose.waitUntil(15_000) { !vm.busy() }
         open()
-        waitFor("This chat: 2.2K Token")
+        waitFor("This chat: 2.2K tokens")
         compose.onNodeWithText("80%").assertExists()
         close()
         compose.runOnUiThread { vm.newConversation() }
         open()
-        waitFor("This chat: 0 Token")
+        waitFor("Nothing used yet. Tokens show up here once Ezer has answered.")
         compose.onNodeWithText("No context breakdown recorded yet.").assertExists()
     }
 

@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.eval
 
-import com.shlok.ezer.core.assembly.legacyNames
+import com.shlok.ezer.core.engine.assembly.legacyNames
 import com.shlok.ezer.core.run.record.RunEvent
+import com.shlok.ezer.core.safety.verify.RecordedVerifications
 import com.shlok.ezer.core.testing.RECORDED_TOOLS
 import com.shlok.ezer.core.testing.TOOLS
-import com.shlok.ezer.core.safety.verify.RecordedVerifications
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test

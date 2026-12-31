@@ -1,6 +1,8 @@
 package com.shlok.ezer.core.assembly
 
-import com.shlok.ezer.core.frontdesk.DeskTools
+import com.shlok.ezer.core.engine.assembly.DeskToolIndex
+import com.shlok.ezer.core.engine.assembly.allTools
+import com.shlok.ezer.core.engine.frontdesk.DeskTools
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

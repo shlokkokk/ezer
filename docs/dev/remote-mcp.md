@@ -52,7 +52,7 @@ ezer --url https://ezer.example.com --token-file /path/to/token doctor
 ezer --url https://ezer.example.com --token-file /path/to/token task list --limit 5
 ```
 
-Every remote call must pass `--url` and `--token-file`; `ezer connect` only verifies the connection and does not save remote configuration. The HTTP API through the gateway and LAN access use the same task service and behave the same. Through the gateway, as on the LAN, MCP has only three tools, `ezer_send`, `ezer_read` and `ezer_file`, and messages go to the conversation's front desk.
+Every remote call must pass `--url` and `--token-file`; `ezer connect` only verifies the connection and does not save remote configuration. The HTTP API through the gateway and LAN access use the same task service and behave the same. Through the gateway, as on the LAN, MCP has only four tools, `ezer_send`, `ezer_read`, `ezer_file` and `ezer_take_over`, and messages go to the conversation's front desk.
 
 ### Waking and unlocking through the gateway
 

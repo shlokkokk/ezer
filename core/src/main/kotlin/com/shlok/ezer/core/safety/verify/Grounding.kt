@@ -4,7 +4,7 @@ internal object Grounding {
     private val QUOTED = Regex("\u300C([^\u300D]*)\u300D|\u300E([^\u300F]*)\u300F|“([^”]*)”|\"([^\"]*)\"|‘([^’]*)’")
     private val EVIDENCE = Regex("(?i:evidence|basis|source(?:\\(s\\)|s)?)\\**\\s*[:\uFF1A]")
     
-    private val NUMBER = Regex("(?<!\\d)(?<!\\d[.,])\\d+(?:[.,]\\d+)*(?!\\d)([ \\t]*(?i:billion|million|thousand|bn)(?![A-Za-z]))?")
+    private val NUMBER = Regex("(?<!\\d)(?<!\\d[.,])\\d+(?:[.,]\\d+)*+(?!\\d)([ \\t]*(?i:billion|million|thousand|bn)(?![A-Za-z]))?")
     private val THOUSANDS = Regex("^(?:\\d{1,3}(?:,\\d{3})+|\\d{1,2}(?:,\\d{2})+,\\d{3})(?:\\.\\d+)?$")
     private val DIGITS = Regex("\\d+")
     
@@ -34,7 +34,7 @@ internal object Grounding {
     private val PIECE_BREAK = Regex("[^\\p{L}\\p{N}]+")
     
     private val REF_CITATION = Regex(
-        "[(\\[\u3010]\\s*@[ev]\\d+(?:\\s*[,\u3001]\\s*@[ev]\\d+)*\\s*[)\\]\u3011]|(?<![A-Za-z0-9_])@[ev]\\d+(?!\\d)",
+        "[(\\[\u3010]\\s*@[ev]\\d+(?:\\s*[,\u3001]\\s*@[ev]\\d+)*+\\s*[)\\]\u3011]|(?<![A-Za-z0-9_])@[ev]\\d+(?!\\d)",
     )
     private val FOOTNOTE = Regex("\\[\\^?\\d{1,3}]|\u3010\\d{1,3}\u3011")
     private val MAGNITUDE = mapOf("billion" to 9, "bn" to 9, "million" to 6, "thousand" to 3)

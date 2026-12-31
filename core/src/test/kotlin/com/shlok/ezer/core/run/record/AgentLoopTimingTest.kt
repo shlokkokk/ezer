@@ -1,17 +1,19 @@
 package com.shlok.ezer.core.run.record
 
-import com.shlok.ezer.core.agent.AgentLoop
+import com.shlok.ezer.core.engine.run.record.RunMeter
 import com.shlok.ezer.core.agent.FakeModel
+import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
+import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.model.ModelError
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
@@ -20,7 +22,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 class AgentLoopTimingTest {
     private var now = 0L
@@ -106,7 +107,7 @@ class AgentLoopTimingTest {
         val first = events.filterIsInstance<RunEvent.ModelReply>().first()
         assertEquals(1000L, first.repliedAtMs)
         assertTrue(first.atMs >= 1300)
-        assertEquals(1000L, RunMetrics.of(events)!!.firstFeedbackMs)
+        assertEquals(1000L, RunMeter.of(events)!!.firstFeedbackMs)
     }
 
     @Test fun failedEndCarriesItsKind() {

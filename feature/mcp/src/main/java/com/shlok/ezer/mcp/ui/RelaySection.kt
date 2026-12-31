@@ -1,5 +1,6 @@
 package com.shlok.ezer.mcp.ui
 
+import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.components.rememberAsk
 import com.shlok.ezer.ui.components.Question
 import com.shlok.ezer.ui.components.EzerDialog
@@ -20,8 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
-import com.shlok.ezer.core.remote.RelayGateway
-import com.shlok.ezer.core.remote.RelayState
+import com.shlok.ezer.core.engine.remote.RelayGateway
+import com.shlok.ezer.core.engine.remote.RelayState
 import com.shlok.ezer.mcp.McpRuntime
 import com.shlok.ezer.settings.RelayConfig
 import com.shlok.ezer.settings.TailscaleSettings
@@ -89,7 +90,7 @@ private fun GatewaySection(runtime: McpRuntime, onCopy: (String) -> Unit, onUseT
         onCopyConfig = { change {
             runtime.relaySettings.pairing()?.let { p ->
                 val token = runtime.tokenClients.newToken()
-                runtime.issueToken(token, com.shlok.ezer.core.remote.TokenClients.FROM_CONFIG)
+                runtime.issueToken(token, com.shlok.ezer.core.engine.remote.TokenClients.FROM_CONFIG)
                 val text = McpRuntime.clientConfig(RelayGateway.parse(p.gateway).newBuilder().encodedPath("/mcp").build().toString(), token)
                 withContext(Dispatchers.Main) { onCopy(text) }
             }
@@ -114,12 +115,10 @@ internal fun RelayControls(config: RelayConfig, state: RelayState, busy: Boolean
                 "https://ezer.example.com", keyboard = KeyboardType.Uri, modifier = Modifier.testTag("relay-gateway"))
             InputRow(S.mcp.relayCode, code, { if (!busy) code = it.take(64) },
                 S.mcp.relayCodeHint, secret = true, keyboard = KeyboardType.Password, modifier = Modifier.testTag("relay-code"))
-            RowActions {
-                EzerButton(if (busy) S.mcp.relayBusy else S.mcp.relayPair, {
-                    onPair(gateway.trim(), code.trim()); code = ""
-                }, size = ButtonSize.Small, enabled = !busy && code.trim().length in 8..64 && runCatching { RelayGateway.parse(gateway) }.isSuccess,
-                    modifier = Modifier.testTag("relay-pair"))
-            }
+            EzerButton(if (busy) S.mcp.relayBusy else S.mcp.relayPair, {
+                onPair(gateway.trim(), code.trim()); code = ""
+            }, Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 8.dp).testTag("relay-pair"),
+                enabled = !busy && code.trim().length in 8..64 && runCatching { RelayGateway.parse(gateway) }.isSuccess)
         }
     } else {
         val status = when {

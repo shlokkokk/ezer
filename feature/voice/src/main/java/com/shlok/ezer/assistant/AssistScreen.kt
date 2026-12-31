@@ -1,6 +1,5 @@
 package com.shlok.ezer.assistant
 
-import com.shlok.ezer.diag.EzerLog
 import android.app.assist.AssistStructure
 import android.content.Context
 import android.content.Intent
@@ -11,17 +10,18 @@ import android.view.View
 import com.shlok.ezer.cap.phone.a11y.MainScreenCapture
 import com.shlok.ezer.cap.phone.a11y.PhoneOcr
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
-import com.shlok.ezer.core.screen.user.AssistScreenText
-import com.shlok.ezer.core.screen.user.AssistText
-import com.shlok.ezer.core.screen.user.CapturedScreen
-import com.shlok.ezer.core.screen.user.UserScreen
+import com.shlok.ezer.core.engine.screen.user.AssistScreenText
+import com.shlok.ezer.core.engine.screen.user.AssistText
+import com.shlok.ezer.core.engine.screen.user.CapturedScreen
+import com.shlok.ezer.core.engine.screen.user.UserScreen
+import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.media.BitmapImageOps
 import com.shlok.ezer.platform.AppLabels
+import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import java.io.ByteArrayOutputStream
 
 internal object AssistScreen {
     private const val TAG = "EzerAssistScreen"

@@ -467,7 +467,7 @@ internal fun EzerRoot(
         is AppRoute.Settings -> {
             val settingsSlots = com.shlok.ezer.rememberEzerSettingsSlots(context, onFix)
             SettingsScreen(store, status, release, onFix, onBack = back, onOpenMemory = { nav.push(AppRoute.Memory) }, onOpenSkills = { nav.push(AppRoute.Skills) },
-                onUseSavedTask = { prompt -> if (app.chat.openSharedDraft(SharedDraft("", prompt), inCurrentConversation = false)) nav.reset() },
+                onUseSavedTask = { prompt -> if (app.chat.startWith(prompt)) nav.reset() },
                 onOpenConversation = { app.chat.openConversation(it); nav.reset() },
                 onOpenModels = { nav.push(AppRoute.Models) },
                 onOpenFiles = { nav.push(AppRoute.Files(app.chat.ui.value.conversationId)) },
@@ -512,7 +512,7 @@ internal fun EzerRoot(
         AppRoute.MiniApps -> {
             val draft = S.app.miniappNewDraft
             com.shlok.ezer.miniapp.ui.MiniAppsPage(onBack = back, onNew = {
-                if (app.chat.openSharedDraft(SharedDraft("", draft), inCurrentConversation = false)) nav.reset()
+                if (app.chat.startWith(draft)) nav.reset()
             })
         }
         AppRoute.About -> AboutScreen(

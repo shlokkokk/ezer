@@ -23,9 +23,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.core.model.OpenAiVideos
 import com.shlok.ezer.core.model.VideoBackend
-import com.shlok.ezer.core.model.VideoBackends
+import com.shlok.ezer.core.engine.model.VideoBackends
 import com.shlok.ezer.core.model.VideoRequest
 import com.shlok.ezer.settings.Ability
 import com.shlok.ezer.settings.Provider

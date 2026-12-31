@@ -187,7 +187,7 @@ object Redactor {
     }
 
     private val JSON_PAIR = Regex(""""((?:[^"\\]|\\.){1,100})"(\s*:\s*)("(?:[^"\\]|\\.)*"|-?\d[\d.eE+\-]*|true|false|null)""")
-    private val FORM = Regex("""^[^\s{}\[\]"<>]+=[^\s]*$""")
+    private val FORM = Regex("""^[^\s{}\[\]"<>][^\s{}\[\]"<>=]*=[^\s]*$""")
 
     private fun maskBody(b: String): String {
         if (FORM.matches(b)) return maskParams(b, bareKey = false)
@@ -196,13 +196,17 @@ object Redactor {
         }
     }
 
-    private val JWT = Regex("""\beyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}""")
+    // Reads each run of signs once and looks for the start only when the two dots are there. Without that, "eyJ-eyJ-eyJ-" takes minutes.
+    private val JWT = Regex(
+        """(?<![A-Za-z0-9_\-])(?=[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,})([A-Za-z0-9_\-]*?)""" +
+            """\beyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}""",
+    )
     private val LONG_WITH_SLASH = Regex("""[A-Za-z0-9_\-+/=]{32,}""")
     private val LONG = Regex("""[A-Za-z0-9_\-+=]{32,}""")
 
     
     private fun values(s: String, slash: Boolean): String {
-        var out = JWT.replace(s, MASK)
+        var out = JWT.replace(s) { it.groupValues[1] + MASK }
         out = (if (slash) LONG_WITH_SLASH else LONG).replace(out) { m ->
             val v = m.value
             if (v.any(Char::isUpperCase) && v.any(Char::isLowerCase) && v.any(Char::isDigit)) MASK else v

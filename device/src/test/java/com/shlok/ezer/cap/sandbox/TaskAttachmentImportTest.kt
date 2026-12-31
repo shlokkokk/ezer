@@ -1,11 +1,11 @@
 package com.shlok.ezer.cap.sandbox
 
-import com.shlok.ezer.core.cap.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
+import com.shlok.ezer.core.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
 import com.shlok.ezer.core.workspace.FdSys
-import com.shlok.ezer.core.workspace.NioFdSys
+import com.shlok.ezer.core.engine.workspace.JvmFdSys
 import com.shlok.ezer.core.workspace.OpenFd
-import com.shlok.ezer.core.workspace.SandboxTree
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
+import com.shlok.ezer.core.engine.workspace.TreeLock
+import com.shlok.ezer.core.engine.workspace.FileGate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
@@ -87,11 +87,11 @@ class TaskAttachmentImportTest {
         val inbox = File(ws, "inbox").apply { mkdir() }
         val existing = File(inbox, "keep").apply { writeText("original") }
         val deletions = mutableListOf<String>()
-        val gate = WorkspaceFileGate(object : FdSys by NioFdSys {
+        val gate = FileGate(object : FdSys by JvmFdSys {
             override fun remove(dir: OpenFd, name: String) {
                 deletions += name
                 if (name == "blocked" || name == "oversized") throw IOException("unlink refused")
-                NioFdSys.remove(dir, name)
+                JvmFdSys.remove(dir, name)
             }
         })
         val result = Attachments.importBatch(
@@ -123,7 +123,7 @@ class TaskAttachmentImportTest {
         val inbox = File(ws, "inbox").apply { mkdir() }
         val earlier = File(inbox, "checklist.csv").apply { writeText("original") }
         val items = listOf("A", "B").map { "checklist.csv" to temp.newFile().apply { writeText(it) } }
-        val tree = SandboxTree()
+        val tree = TreeLock()
         val result = Attachments.withTaskFiles(items, ws, JVM_GATE, tree, { true }) { records ->
             records.map { (path, size) ->
                 assertEquals(1L, size)

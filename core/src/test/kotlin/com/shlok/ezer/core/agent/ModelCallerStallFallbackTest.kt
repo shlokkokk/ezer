@@ -1,19 +1,23 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.core.engine.agent.model.ModelCaller
+import com.shlok.ezer.core.engine.agent.model.RetryPolicy
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.model.OpenAiCompatModel
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.KeepAliveSseServer
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
-import com.shlok.ezer.core.model.OpenAiCompatModel
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.testing.answerReply
 import com.shlok.ezer.core.tool.FakeScreen
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import okhttp3.OkHttpClient
@@ -21,7 +25,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.concurrent.TimeUnit
 
 class ModelCallerStallFallbackTest {
     private class Answerer(override val name: String) : ChatModel {

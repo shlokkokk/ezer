@@ -1,6 +1,7 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.screen.user.UserScreenMessage
+import com.shlok.ezer.core.engine.agent.progress.LearnGate
+import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

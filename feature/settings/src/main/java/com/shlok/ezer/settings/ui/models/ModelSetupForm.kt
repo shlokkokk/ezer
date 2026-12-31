@@ -1,7 +1,5 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.ui.components.rememberReveal
-import com.shlok.ezer.ui.components.nameWhenEmpty
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -10,13 +8,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import com.shlok.ezer.ui.components.EzerDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -33,27 +30,31 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.core.model.ApiKeyText
+import com.shlok.ezer.core.engine.model.KeyText
 import com.shlok.ezer.settings.ProviderConfig
 import com.shlok.ezer.settings.ProviderKeySites
 import com.shlok.ezer.settings.ProviderPresets
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
+import com.shlok.ezer.ui.components.EzerButton
+import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.Hairline
 import com.shlok.ezer.ui.components.InputRow
-import com.shlok.ezer.ui.components.EzerButton
-import com.shlok.ezer.ui.components.SelectChip
-import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.components.Link
+import com.shlok.ezer.ui.components.SelectChip
+import com.shlok.ezer.ui.components.fieldBox
+import com.shlok.ezer.ui.components.nameWhenEmpty
+import com.shlok.ezer.ui.components.rememberReveal
+import com.shlok.ezer.ui.openInSystemBrowser
+import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.design
-import com.shlok.ezer.strings.settings
-import com.shlok.ezer.ui.openInSystemBrowser
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -75,7 +76,7 @@ internal fun AccountIdField(f: AddForm, setAccountId: (String) -> Unit) {
     val c = EzerTheme.colors
     Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset).padding(top = 10.dp, bottom = 4.dp)) {
         Text(S.settings.modelSetupAccountId, style = EzerType.Body, color = c.ink, modifier = Modifier.padding(bottom = 6.dp))
-        Box(Modifier.fillMaxWidth().background(c.fill, EzerShapes.Button).padding(horizontal = 14.dp, vertical = 12.dp)) {
+        Box(Modifier.fillMaxWidth().fieldBox().padding(horizontal = 14.dp, vertical = 12.dp)) {
             if (f.accountId.isEmpty()) {
                 Text(S.settings.modelSetupAccountIdPlaceholder, style = EzerType.Body, color = c.ink3)
             }
@@ -97,7 +98,7 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
     val c = EzerTheme.colors
     val reveal = rememberReveal(saved = remember { f.apiKey.isNotEmpty() })
     val showKey = reveal.shown
-    val parsedKeys = remember(f.apiKey) { com.shlok.ezer.core.model.KeyPoolManager.shared.parseKeys(f.apiKey) }
+    val parsedKeys = remember(f.apiKey) { com.shlok.ezer.core.engine.model.KeyPool.shared.parseKeys(f.apiKey) }
     val poolActive = parsedKeys.size > 1
     Column(
         Modifier
@@ -112,16 +113,16 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
         ) {
             Text(
                 ModelSetupCopy.API_KEY,
-                style = EzerType.Body, color = c.ink,
+                style = EzerType.Label, color = c.ink2,
                 modifier = Modifier.weight(1f),
             )
             Link(if (showKey) S.design.hide else S.design.show, { reveal.toggle() })
         }
-        // Large text area for single or multi-key paste
+        // One line until more is written: a second key makes it grow.
         Box(
             Modifier
                 .fillMaxWidth()
-                .background(c.fill, EzerShapes.Button)
+                .fieldBox()
                 .padding(horizontal = 14.dp, vertical = 12.dp)
         ) {
             if (f.apiKey.isEmpty()) {
@@ -134,11 +135,10 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
             androidx.compose.foundation.text.BasicTextField(
                 value = f.apiKey,
                 onValueChange = { raw ->
-                    val accepted = com.shlok.ezer.core.model.ApiKeyText.accept(raw)
+                    val accepted = com.shlok.ezer.core.engine.model.KeyText.accept(raw)
                     setApiKey(accepted.text)
                 },
                 modifier = Modifier.fillMaxWidth().testTag("setup-api-key").nameWhenEmpty(f.apiKey, if (f.keyRequired) ModelSetupCopy.KEY_POOL_HINT else ModelSetupCopy.KEY_OPTIONAL),
-                minLines = 2,
                 maxLines = 5,
                 textStyle = EzerType.Body.copy(
                     color = c.ink,
@@ -151,17 +151,20 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
         }
         // Live pool feedback
         when {
+            f.apiKey.isBlank() && f.keyRequired -> Text(
+                S.settings.modelKeySeveral, Modifier.padding(top = 6.dp), style = EzerType.Caption, color = c.ink3,
+            )
             poolActive -> Text(
                 KeyPoolCopy.detectedSetup(parsedKeys.size),
                 Modifier.padding(top = 6.dp).testTag("setup-key-notice"),
                 style = EzerType.Caption, color = c.ok,
             )
-            f.keyNotice == com.shlok.ezer.core.model.ApiKeyText.Notice.IllegalCharacters -> Text(
+            f.keyNotice == com.shlok.ezer.core.engine.model.KeyText.Notice.IllegalCharacters -> Text(
                 ModelSetupCopy.KEY_ILLEGAL,
                 Modifier.padding(top = 6.dp).testTag("setup-key-notice-illegal"),
                 style = EzerType.Caption, color = c.bad,
             )
-            f.keyNotice == com.shlok.ezer.core.model.ApiKeyText.Notice.InvisibleRemoved -> Text(
+            f.keyNotice == com.shlok.ezer.core.engine.model.KeyText.Notice.InvisibleRemoved -> Text(
                 ModelSetupCopy.KEY_INVISIBLE_REMOVED,
                 Modifier.padding(top = 6.dp).testTag("setup-key-notice"),
                 style = EzerType.Caption, color = c.ink2,
@@ -181,13 +184,13 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
 }
 
 @Composable
-internal fun ApiKeyNoticeNote(notice: ApiKeyText.Notice, tag: String = "setup-key-notice") {
+internal fun ApiKeyNoticeNote(notice: KeyText.Notice, tag: String = "setup-key-notice") {
     val c = EzerTheme.colors
     when (notice) {
-        ApiKeyText.Notice.None -> Unit
-        ApiKeyText.Notice.InvisibleRemoved ->
+        KeyText.Notice.None -> Unit
+        KeyText.Notice.InvisibleRemoved ->
             FooterNote(ModelSetupCopy.KEY_INVISIBLE_REMOVED, Modifier.testTag(tag), color = c.ink2)
-        ApiKeyText.Notice.IllegalCharacters ->
+        KeyText.Notice.IllegalCharacters ->
             FooterNote(ModelSetupCopy.KEY_ILLEGAL, Modifier.testTag("$tag-illegal"), color = c.bad)
     }
 }

@@ -143,7 +143,7 @@
 ### interact on phone
 {"ok":true,"changed":true,"effect":{"kind":"small_change"},"interfaceStale":true,"hint":"Only a small local change followed (focus, highlight, or one or two elements). Check that it did what you meant before relying on it.","moreTools":"From your next call on you also have the full web tools (web_observe, web_list_elements, web_tap, web_scroll and the rest), with their descriptions and how to use them."}
 ### script on phone
-{"ok":false,"error":"devtools_unavailable","message":"Page scripts need the page's DevTools connection, which is not available here.. Do the steps with web_observe, web_tap and web_type_text instead.","recoverable":true,"actions":[]}
+{"ok":false,"error":"devtools_unavailable","message":"Page scripts need the page's DevTools connection, which is not available here. Do the steps with web_observe, web_tap and web_type_text instead.","recoverable":true,"actions":[]}
 ### navigate
 {"ok":true,"tabId":"t1","url":"https://shop.example.com/","title":"Cart","httpStatus":200,"loaded":true,"newTab":false}
 ### tabs switch unknown
@@ -153,7 +153,7 @@
 ### wait without devtools
 {"ok":false,"error":"devtools_unavailable","message":"This needs the page's DevTools connection, which this tab does not have right now. For page actions use web_tap, web_type_text or web_press_key instead (hover menus usually also open on tap); for network data use web_read_page, web_observe or wait.","recoverable":true}
 ### wait not met
-{"ok":true,"condition":"text_present","met":false,"waitedMs":5000,"url":"https://shop.example.com/","hint":"Not met within 5.0 seconds. Observe to see what the page shows now."}
+{"ok":true,"condition":"text_present","met":false,"waitedMs":5000,"url":"https://shop.example.com/","hint":"Not met within 5 seconds. Observe to see what the page shows now."}
 ### capture unknown id
 {"ok":false,"error":"capture_not_found","message":"No response r9 on this tab (older ones are dropped). Call web_capture without id to list them.","recoverable":true}
 ### upload outside

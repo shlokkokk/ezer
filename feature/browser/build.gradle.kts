@@ -1,6 +1,7 @@
 plugins {
     id("ezer.android.library")
     id("ezer.compose")
+    id("ezer.screen-tests")
     alias(libs.plugins.kotlin.serialization)
 }
 
@@ -24,4 +25,5 @@ dependencies {
     testImplementation(testFixtures(project(":device")))
     testImplementation(testFixtures(project(":task")))
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(testFixtures(project(":design")))
 }

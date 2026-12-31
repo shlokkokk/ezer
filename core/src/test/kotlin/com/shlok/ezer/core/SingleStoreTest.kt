@@ -31,6 +31,16 @@ class SingleStoreTest {
         assertEquals(emptyList<String>(), files.filter { (_, text) -> copiesItsMemory(text) }.map { it.first })
     }
 
+    /** The app fills in the proxy setting of the new network part only. Whoever still asks the old one goes around the user's proxy. */
+    @Test fun everybodyAsksTheSameProxySetting() {
+        val old = Regex("""\bcom\.shlok\.ezer\.core\.net\.(?:NetProxy|\*)""")
+        val left = listOf("core/net", "core/search").map { it.replace('/', java.io.File.separatorChar) }
+        val files = RepoSources().modules.flatMap { it.mainSourceDirs }.flatMap { dir -> dir.walkTopDown().filter { it.extension == "kt" } }
+        val askTheOld = files.filter { f -> left.none { f.parentFile.path.endsWith("ezer" + java.io.File.separatorChar + it) } && old.containsMatchIn(f.readText()) }
+        assertEquals(emptyList<String>(), askTheOld.map { it.name })
+        assertTrue(files.count { "core.engine.net.NetProxy" in it.readText() } >= 15)
+    }
+
     @Test fun hiltMakesEveryObjectOnce() {
         val provided = RepoSources().modules.flatMap { it.mainSourceDirs }.flatMap { dir ->
             dir.walkTopDown().filter { it.extension == "kt" }.flatMap { file -> file.readLines().filter { "@Provides" in it } }

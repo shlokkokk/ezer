@@ -5,12 +5,12 @@ import com.shlok.ezer.core.miniapp.AppOrigin
 import com.shlok.ezer.core.miniapp.FeedOn
 import com.shlok.ezer.core.miniapp.FeedState
 import com.shlok.ezer.core.miniapp.JdbcOpener
-import com.shlok.ezer.core.miniapp.LocalMiniAppPort
+import com.shlok.ezer.core.engine.miniapp.LocalMiniAppPort
 import com.shlok.ezer.core.miniapp.MiniAppHost
 import com.shlok.ezer.core.miniapp.MiniAppManifest
 import com.shlok.ezer.core.miniapp.MiniAppSamples
-import com.shlok.ezer.core.miniapp.MiniAppSaver
-import com.shlok.ezer.core.miniapp.MiniAppStore
+import com.shlok.ezer.core.engine.miniapp.MiniAppSaver
+import com.shlok.ezer.core.engine.miniapp.MiniAppStore
 import com.shlok.ezer.core.miniapp.NotificationOn
 import com.shlok.ezer.core.miniapp.parseManifest
 import kotlinx.coroutines.CompletableDeferred

@@ -7,12 +7,12 @@ import android.net.Uri
 import com.shlok.ezer.core.miniapp.AppOrigin
 import com.shlok.ezer.core.miniapp.DataCheck
 import com.shlok.ezer.core.miniapp.DataProblem
-import com.shlok.ezer.core.miniapp.ImportedData
+import com.shlok.ezer.core.engine.miniapp.ImportedData
 import com.shlok.ezer.core.miniapp.ImportedDataException
 import com.shlok.ezer.core.miniapp.InstallResult
-import com.shlok.ezer.core.miniapp.ManifestCheck
+import com.shlok.ezer.core.engine.miniapp.ManifestCheck
 import com.shlok.ezer.core.miniapp.MiniAppManifest
-import com.shlok.ezer.core.miniapp.MiniAppPackage
+import com.shlok.ezer.core.engine.miniapp.MiniAppPackage
 import com.shlok.ezer.core.miniapp.PackageContent
 import com.shlok.ezer.core.miniapp.PackageException
 import com.shlok.ezer.core.miniapp.PackageMeta

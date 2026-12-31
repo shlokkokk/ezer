@@ -2,18 +2,20 @@ package com.shlok.ezer.export
 
 import android.content.Context
 import android.net.Uri
-import com.shlok.ezer.core.export.DirectoryExportSink
+import com.shlok.ezer.core.engine.export.DirectoryExportSink
+import com.shlok.ezer.core.engine.export.ExportDocumentBuilder
+import com.shlok.ezer.core.engine.export.ExportNames
+import com.shlok.ezer.core.engine.export.ExportPackage
+import com.shlok.ezer.core.engine.export.json.JsonExportBackend
+import com.shlok.ezer.core.engine.export.markdown.MarkdownExportBackend
 import com.shlok.ezer.core.export.ExportAssetReader
+import com.shlok.ezer.core.export.ExportBackend
 import com.shlok.ezer.core.export.ExportBlock
 import com.shlok.ezer.core.export.ExportContent
 import com.shlok.ezer.core.export.ExportDocument
-import com.shlok.ezer.core.export.ExportDocumentBuilder
 import com.shlok.ezer.core.export.ExportManifest
-import com.shlok.ezer.core.export.ExportNames
-import com.shlok.ezer.core.export.ExportPackage
 import com.shlok.ezer.core.export.ExportPhase
 import com.shlok.ezer.core.export.ExportProgress
-import com.shlok.ezer.core.export.ExportBackend
 import com.shlok.ezer.core.export.ExportSelection
 import com.shlok.ezer.core.export.ExportSource
 import com.shlok.ezer.core.export.ExportWarning
@@ -23,14 +25,7 @@ import com.shlok.ezer.core.export.ManifestCounts
 import com.shlok.ezer.core.export.ManifestEntry
 import com.shlok.ezer.core.export.ManifestSelection
 import com.shlok.ezer.core.export.ManifestWarning
-import com.shlok.ezer.core.export.json.JsonExportBackend
-import com.shlok.ezer.core.export.markdown.MarkdownExportBackend
 import com.shlok.ezer.export.html.HtmlExportBackend
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.withContext
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.IOException
@@ -41,6 +36,11 @@ import java.time.ZoneId
 import java.util.Locale
 import java.util.UUID
 import java.util.zip.ZipOutputStream
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 
 data class ExportOutcome(
     val warnings: List<ExportWarning>,
@@ -182,21 +182,20 @@ internal class ExportProcessor(
                     onProgress(index)
                     val staging = File(cacheDir, "exports/staging/${UUID.randomUUID()}")
                     try {
-                        val staged = try {
+                        val title = try {
                             staging.mkdirs()
                             if (staging.usableSpace < ROOM_LEFT) throw NoRoom()
                             val source = chat.open()
-                            stage(source.first, source.second, chat.title, ExportSelection(chat.id), ExportContent(includeTimestamps = true), formatId, staging, true) {}
-                            true
+                            stage(source.first, source.second, chat.title, ExportSelection(chat.id), ExportContent(includeTimestamps = true), formatId, staging, true) {}.document.meta.title
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: NoRoom) {
                             throw e
                         } catch (e: Exception) {
                             if (staging.usableSpace < ROOM_LEFT) throw NoRoom()
-                            false
+                            null
                         }
-                        if (staged) ExportPackage.addTo(zip, staging, folderName(chat, used)) else skipped++
+                        if (title != null) ExportPackage.addTo(zip, staging, folderName(chat, title, used)) else skipped++
                     } finally {
                         staging.deleteRecursively()
                     }
@@ -209,9 +208,9 @@ internal class ExportProcessor(
         }
 
     /** The day in front, so the folders are in order. Two names that differ only in case would be one folder on some computers. */
-    private fun folderName(chat: ChatToExport, used: MutableSet<String>): String {
+    private fun folderName(chat: ChatToExport, title: String, used: MutableSet<String>): String {
         val name = Instant.ofEpochMilli(chat.updatedAt).atZone(ZoneId.systemDefault()).toLocalDate().toString() + " " +
-            ExportNames.folder(com.shlok.ezer.core.export.ExportRedactor.apply(chat.title, com.shlok.ezer.core.export.RedactionLevel.Secrets), "chat")
+            ExportNames.folder(title, "chat")
         var n = 1
         while (true) {
             val candidate = if (n == 1) name else "$name ($n)"

@@ -1,5 +1,11 @@
 package com.shlok.ezer.ui.components
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,7 +48,7 @@ fun EzerSheet(
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     containerColor: Color = EzerTheme.colors.surface,
-    dragHandle: (@Composable () -> Unit)? = { BottomSheetDefaults.DragHandle() },
+    dragHandle: (@Composable () -> Unit)? = { SheetHandle() },
     scrimColor: Color = BottomSheetDefaults.ScrimColor,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -56,6 +62,17 @@ fun EzerSheet(
         scrimColor = scrimColor,
         content = { PopupLeaves(sheet = true); PathsLeave(onDismissRequest) { Contained { content() } } },
     )
+}
+
+val SheetHandleHeight = 24.dp
+
+/** The bar at the top of a sheet that says: this can be pulled down. */
+@Composable
+private fun SheetHandle() {
+    val name = S.design.sheetHandle
+    Box(Modifier.semantics { contentDescription = name }.fillMaxWidth().height(SheetHandleHeight), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(width = 36.dp, height = 5.dp).background(EzerTheme.colors.ink3.copy(alpha = 0.35f), CircleShape))
+    }
 }
 
 class SheetTrailing(

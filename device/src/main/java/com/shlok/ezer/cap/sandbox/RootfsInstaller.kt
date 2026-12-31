@@ -3,9 +3,9 @@ package com.shlok.ezer.cap.sandbox
 import com.shlok.ezer.diag.EzerLog
 import android.content.Context
 import android.os.Build
-import com.shlok.ezer.core.cap.sandbox.RootfsExtractor
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.sandbox.ImageUnpacker
+import com.shlok.ezer.core.sandbox.SandboxStatus
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -157,20 +157,20 @@ class RootfsInstaller(
 
     
     private fun extractAndSwap() {
-        RootfsExtractor.deleteTree(fresh)
+        ImageUnpacker.deleteTree(fresh)
         deleteReachable(old)
         val digest = MessageDigest.getInstance("SHA-256")
         try {
             DigestInputStream(BufferedInputStream(bundle.open(), 1 shl 16), digest).use { raw ->
                 val keepOpen = object : FilterInputStream(raw) { override fun close() = Unit }
-                RootfsExtractor.extractTar(XZInputStream(keepOpen), fresh, maxBytes = bundle.maxBytes, maxEntries = bundle.maxEntries)
+                ImageUnpacker.unpack(XZInputStream(keepOpen), fresh, maxBytes = bundle.maxBytes, maxEntries = bundle.maxEntries)
                 val buf = ByteArray(1 shl 16)
                 while (raw.read(buf) >= 0) Unit
             }
             val actual = digest.digest().joinToString("") { "%02x".format(it) }
             if (actual != bundle.sha256) throw IOException(S.device.installChecksum)
         } catch (e: Exception) {
-            RootfsExtractor.deleteTree(fresh)
+            ImageUnpacker.deleteTree(fresh)
             throw IOException(S.device.installUnpackFailed(message = e.message ?: e.javaClass.simpleName), e)
         }
         if (Files.exists(dirs.rootfs.toPath(), LinkOption.NOFOLLOW_LINKS)) {
@@ -278,7 +278,7 @@ class RootfsInstaller(
 
     
     private fun writeProcStandIns() {
-        RootfsExtractor.deleteTree(dirs.procStandIns)
+        ImageUnpacker.deleteTree(dirs.procStandIns)
         dirs.procStandIns.mkdirs()
         for ((name, content) in procStandInContents()) {
             if (!procReadable("/proc/$name")) File(dirs.procStandIns, name).writeText(content)

@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.chat
 import com.shlok.ezer.ui.components.BarIconButton
@@ -39,6 +40,10 @@ import com.shlok.ezer.ui.theme.EzerMotion
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+
+/** Whether a task of another chat than [shown] waits for the user. */
+@Composable
+internal fun ChatViewModel.anotherChatWaits(shown: String?): Boolean = waitingChats.collectAsStateWithLifecycle().value.any { it != shown }
 
 /** A task at work: what it is doing now, and a way to stop it without opening it. */
 @Composable
@@ -53,7 +58,7 @@ internal fun LiveRow(item: DrawerConversation, onOpen: () -> Unit, onStop: (() -
             .heightIn(min = 64.dp).padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(8.dp).background(c.accent, CircleShape))
+        Box(Modifier.size(8.dp).background(if (item.waiting) c.warnSolid else c.accent, CircleShape))
         Column(Modifier.weight(1f).padding(start = 12.dp, end = 4.dp)) {
             Text(item.title, style = EzerType.Body.copy(fontWeight = FontWeight.Medium), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             // The next step pushes the last one up, so a change is noticed without anything blinking.
@@ -67,7 +72,7 @@ internal fun LiveRow(item: DrawerConversation, onOpen: () -> Unit, onStop: (() -
                         sizeTransform = SizeTransform(clip = true),
                     )
                 }, label = "live-step",
-            ) { step -> Text(step, Modifier.fillMaxWidth(), style = EzerType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            ) { step -> Text(step, Modifier.fillMaxWidth(), style = EzerType.Hint, color = if (item.waiting) c.warn else c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
         if (onStop != null) BarIconButton(EzerIcons.Stop, S.chat.drawerLiveStop(title = item.title), { ask(stopTaskQuestion(item.title), onStop) }, modifier = Modifier.testTag("drawer-live-stop"))
     }

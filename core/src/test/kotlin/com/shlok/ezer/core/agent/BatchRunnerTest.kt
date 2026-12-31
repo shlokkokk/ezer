@@ -1,20 +1,24 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.tool.execute
-import com.shlok.ezer.core.safety.guard.OperationGuards
-import com.shlok.ezer.core.action.ActionExecutor
-import com.shlok.ezer.core.action.ActionRecorder
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.action.ActionExecutor
+import com.shlok.ezer.core.engine.action.ActionRecorder
+import com.shlok.ezer.core.engine.agent.batch.BatchRunner
+import com.shlok.ezer.core.engine.agent.batch.BatchStep
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.screen.uistate.Verification
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
+import com.shlok.ezer.core.screen.uistate.Verification
+import com.shlok.ezer.core.testing.BATCHABLE
 import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.Until
+import com.shlok.ezer.core.tool.execute
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.currentTime
@@ -30,8 +34,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.testing.BATCHABLE
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 private class BatchScreen(vararg val screens: List<Pair<String, List<Int>>>) : ScreenPort by FakeScreen() {
     val calls = mutableListOf<String>()
@@ -104,7 +106,7 @@ class BatchRunnerTest {
 
     @Test fun steerCuttingAWaitStepSkipsItAndTheRest() = runTest {
         val s = BatchScreen(home)
-        val inbox = com.shlok.ezer.core.run.RunInbox()
+        val inbox = com.shlok.ezer.core.engine.run.RunInbox()
         launch { delay(1_000); inbox.send(com.shlok.ezer.core.run.RunInput.Steer("m1", "Hold on")) }
         val r = withContext(inbox.signal) {
             runner(toolDispatcher(s)).run(steps(st("phone_back"), st("wait", """{"seconds":10}"""), st("phone_back")), "c1").content

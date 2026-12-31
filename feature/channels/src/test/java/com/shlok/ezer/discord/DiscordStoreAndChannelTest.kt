@@ -2,11 +2,11 @@ package com.shlok.ezer.discord
 
 import com.shlok.ezer.channel.SavedChannelImage
 import com.shlok.ezer.strings.EnglishStrings
-import com.shlok.ezer.core.cap.discord.DiscordApi
-import com.shlok.ezer.core.cap.discord.DiscordAttachment
-import com.shlok.ezer.core.cap.discord.DiscordMessage
-import com.shlok.ezer.core.cap.discord.DiscordReferencedMessage
-import com.shlok.ezer.core.cap.discord.DiscordUser
+import com.shlok.ezer.core.engine.channels.DiscordApi
+import com.shlok.ezer.core.engine.channels.DiscordAttachment
+import com.shlok.ezer.core.engine.channels.DiscordMessage
+import com.shlok.ezer.core.engine.channels.DiscordReferencedMessage
+import com.shlok.ezer.core.engine.channels.DiscordUser
 import com.shlok.ezer.core.run.ChannelInput
 import com.shlok.ezer.core.run.ChannelInputSink
 import com.shlok.ezer.core.run.ChannelPeer

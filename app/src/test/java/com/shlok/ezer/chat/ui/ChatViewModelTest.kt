@@ -1,12 +1,5 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.chat.ChatTarget
-
-import com.shlok.ezer.strings.EnglishStrings
-import com.shlok.ezer.task.TaskGate
-
-import com.shlok.ezer.contracts.AttachmentFailure
-import com.shlok.ezer.contracts.AttachmentFailureReason
 import com.shlok.ezer.cap.sandbox.AttachmentLimits
 import com.shlok.ezer.cap.sandbox.Attachments
 import com.shlok.ezer.cap.sandbox.ImportResult
@@ -14,54 +7,66 @@ import com.shlok.ezer.cap.sandbox.JVM_GATE
 import com.shlok.ezer.chat.BranchCopyResult
 import com.shlok.ezer.chat.BranchOrigin
 import com.shlok.ezer.chat.BranchWorkspace
-import com.shlok.ezer.chat.RetryAttachmentResult
-import com.shlok.ezer.chat.RetryAttachmentStatus
+import com.shlok.ezer.chat.ChatTarget
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.CurrentChat
 import com.shlok.ezer.chat.DeleteBatch
+import com.shlok.ezer.chat.ExchangeStatus
+import com.shlok.ezer.chat.RetryAttachmentResult
+import com.shlok.ezer.chat.RetryAttachmentStatus
 import com.shlok.ezer.chat.SharedDraft
 import com.shlok.ezer.chat.SharedDraftAttachment
 import com.shlok.ezer.chat.SharedDraftStore
-import com.shlok.ezer.task.ConfirmationNotifier
-import com.shlok.ezer.core.agent.FailKind
-import com.shlok.ezer.core.agent.GateReason
-import com.shlok.ezer.core.agent.QuoteMessage
-import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.chat.StepRow
 import com.shlok.ezer.chat.StepState
 import com.shlok.ezer.chat.answerParts
 import com.shlok.ezer.chat.splitEvidence
 import com.shlok.ezer.chat.steerLabel
 import com.shlok.ezer.chat.steersAroundDraft
+import com.shlok.ezer.chat.ui.PipPhysics.Corner
+import com.shlok.ezer.contracts.AccessibilityState
+import com.shlok.ezer.contracts.AttachmentFailure
+import com.shlok.ezer.contracts.AttachmentFailureReason
+import com.shlok.ezer.contracts.AttachmentRules
+import com.shlok.ezer.contracts.QueuedFollowUp
+import com.shlok.ezer.contracts.QueuedSource
+import com.shlok.ezer.contracts.SteerNote
+import com.shlok.ezer.contracts.SteerState
+import com.shlok.ezer.core.agent.FailKind
+import com.shlok.ezer.core.agent.GateReason
+import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.device.shell.BuiltinShellStatus
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
+import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
+import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
-import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.contracts.AccessibilityState
+import com.shlok.ezer.files.ui.LibraryAttachmentResult
+import com.shlok.ezer.files.ui.LibraryFileHandle
+import com.shlok.ezer.files.ui.LibraryStaged
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.settings.Problem
-import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.settings.SystemStatus
+import com.shlok.ezer.settings.ui.models.refresh
+import com.shlok.ezer.strings.EnglishStrings
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.platform
 import com.shlok.ezer.takeover.Takeover
-import com.shlok.ezer.contracts.SteerNote
-import com.shlok.ezer.contracts.SteerState
-import com.shlok.ezer.contracts.QueuedFollowUp
-import com.shlok.ezer.contracts.QueuedSource
-import com.shlok.ezer.chat.ui.PipPhysics.Corner
-import com.shlok.ezer.contracts.AttachmentRules
-import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.core.screen.user.UserScreenMessage
+import com.shlok.ezer.task.ConfirmationNotifier
+import com.shlok.ezer.task.TaskGate
+import com.shlok.ezer.ui.components.Page
 import java.io.File
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -71,13 +76,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import com.shlok.ezer.files.ui.LibraryAttachmentResult
-import com.shlok.ezer.files.ui.LibraryFileHandle
-import com.shlok.ezer.files.ui.LibraryStaged
-import com.shlok.ezer.ui.components.Page
-import com.shlok.ezer.settings.ui.models.refresh
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.platform
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatViewModelTest {
@@ -2365,9 +2363,9 @@ class ChatViewModelTest {
         override suspend fun save(notes: com.shlok.ezer.contracts.TaskRunNotes) { savedNotes += notes }
     }
     private val notesFlow = MutableStateFlow<Map<String, com.shlok.ezer.contracts.TaskRunNotes>>(emptyMap())
-    private fun item(id: String, content: String) = com.shlok.ezer.core.learn.memory.MemoryItem(
-        id, com.shlok.ezer.core.learn.memory.MemoryKind.preference, content, emptyList(),
-        com.shlok.ezer.core.learn.memory.MemorySource("manual", atMs = 0), com.shlok.ezer.core.learn.memory.MemoryStatus.active, createdAt = 0, updatedAt = 0,
+    private fun item(id: String, content: String) = com.shlok.ezer.core.engine.memory.MemoryItem(
+        id, com.shlok.ezer.core.engine.memory.MemoryKind.preference, content, emptyList(),
+        com.shlok.ezer.core.engine.memory.MemorySource("manual", atMs = 0), com.shlok.ezer.core.engine.memory.MemoryStatus.active, createdAt = 0, updatedAt = 0,
     )
     private val items = MutableStateFlow(listOf(item("a", "user orders takeout without cilantro"), item("b", "user drinks coffee without sugar"), item("p1", "compare prices before ordering takeout")))
 
@@ -2379,7 +2377,7 @@ class ChatViewModelTest {
         }
     }
 
-    private val remembered = com.shlok.ezer.core.learn.memory.MemoryNote(com.shlok.ezer.core.learn.memory.NoteKind.added, "a", "t1", null)
+    private val remembered = com.shlok.ezer.core.engine.memory.MemoryNote(com.shlok.ezer.core.engine.memory.NoteKind.added, "a", "t1", null)
 
     @Test fun memoryNotesShownUnderResult() = runTest {
         val vm = vmWithHistory()
@@ -2420,8 +2418,8 @@ class ChatViewModelTest {
 
     @Test fun suspendedSkillRestoreAndView() = runTest {
         val vm = vmWithHistory()
-        val learned = com.shlok.ezer.core.learn.skills.SkillNote("Ezer learned a skill:send a chat", draftId = "d1")
-        val suspended = com.shlok.ezer.core.learn.skills.SkillNote("this skill has not worked well lately,disabled for now", suspended = "chatapp-msg")
+        val learned = com.shlok.ezer.core.engine.skills.SkillNote("Ezer learned a skill:send a chat", draftId = "d1")
+        val suspended = com.shlok.ezer.core.engine.skills.SkillNote("this skill has not worked well lately,disabled for now", suspended = "chatapp-msg")
         notesFlow.value = mapOf("r1" to com.shlok.ezer.contracts.TaskRunNotes("c1", "r1", skillNotes = listOf(learned, suspended)))
         runCurrent()
         vm.viewSkill(learned)

@@ -2,7 +2,7 @@ package com.shlok.ezer.settings
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.shlok.ezer.core.agent.SpeedFlags
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
 
 class SpeedPrefs(private val prefs: SharedPreferences) {
     fun speedFlags(): SpeedFlags {

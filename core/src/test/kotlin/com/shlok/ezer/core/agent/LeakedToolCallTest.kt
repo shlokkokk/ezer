@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.engine.agent.say.LeakedToolCall
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -40,8 +41,30 @@ class LeakedToolCallTest {
     }
 
     
+    @Test fun defaultApiInlineCallIsCaughtUnlessQuoted() {
+        val raw = """<default_api:phone_launch_appKraken data-reason="Open Android Settings" package="com.android.settings"/>"""
+        assertEquals("phone_launch_appKraken", LeakedToolCall.unknown(raw))
+        assertNull(LeakedToolCall.unknown("Quoted example: `$raw`"))
+    }
+
     @Test fun toolNameMustBeAWholeWord() {
         assertNull(LeakedToolCall.find("<tool_call>{\"name\": \"ask_user_later\"}</tool_call>", tools))
         assertNull(LeakedToolCall.find("<tool_call>{\"name\": \"my_ask_user\"}</tool_call>", tools))
+    }
+
+    @Test
+    fun aCallWrittenWithoutBracketsIsFound() {
+        val raw = "call:default_api:run_command{command:python3 -c \"print(1)\"}"
+        assertEquals("run_command", LeakedToolCall.unknown(raw))
+        assertEquals("run_command", LeakedToolCall.unknown("print(default_api.run_command(command='ls'))"))
+        assertEquals(null, LeakedToolCall.unknown("Write `call:default_api:run_command` in your file."))
+        assertEquals(null, LeakedToolCall.unknown("The default_api module is documented here."))
+    }
+
+    @Test
+    fun aDraftEndsWhereACallBegins() {
+        assertEquals("One moment. ", LeakedToolCall.beforeCall("One moment. call:default_api:run_command{comm"))
+        assertEquals("Write `<tool_call>` there.", LeakedToolCall.beforeCall("Write `<tool_call>` there."))
+        assertEquals("Hello", LeakedToolCall.beforeCall("Hello"))
     }
 }

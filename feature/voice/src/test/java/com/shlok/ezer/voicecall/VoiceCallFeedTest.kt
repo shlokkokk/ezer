@@ -3,9 +3,9 @@ package com.shlok.ezer.voicecall
 import com.shlok.ezer.voicecall.VoiceCallFeedItem.Said
 import com.shlok.ezer.voicecall.VoiceCallFeedItem.Speaker
 import com.shlok.ezer.voicecall.VoiceCallFeedItem.Task
-import com.shlok.ezer.core.frontdesk.DeskStep
-import com.shlok.ezer.core.frontdesk.DeskTaskPhase
-import com.shlok.ezer.core.frontdesk.DeskTaskView
+import com.shlok.ezer.core.engine.frontdesk.DeskStep
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

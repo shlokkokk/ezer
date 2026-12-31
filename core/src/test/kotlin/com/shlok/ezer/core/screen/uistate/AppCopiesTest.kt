@@ -1,13 +1,13 @@
 package com.shlok.ezer.core.screen.uistate
 
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.device.access.AppAccessPolicy
 import com.shlok.ezer.core.device.access.AppAccessState
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.tool.execute
 import com.shlok.ezer.core.screen.uistate.AppCopies.User
 import com.shlok.ezer.core.screen.uistate.AppCopies.Verdict
+import com.shlok.ezer.core.tool.FakeScreen
+import com.shlok.ezer.core.tool.execute
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray

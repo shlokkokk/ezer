@@ -4,8 +4,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport
 import com.shlok.ezer.cap.phone.a11y.SystemPickers
+import com.shlok.ezer.core.engine.tool.LinkRules
 import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.tool.LinkPolicy
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -28,8 +28,8 @@ class OpenLinkDeviceTest {
         assertNotNull("no settings app on this device", settings)
         val main = DeviceSupport.mainScreenState(shell)
         val failed = mutableListOf<String>()
-        for (action in LinkPolicy.SETTINGS_ACTIONS.sorted()) {
-            val uri = if (action == LinkPolicy.APP_DETAILS) "package:${DeviceSupport.TEST_PACKAGE}" else null
+        for (action in LinkRules.SETTINGS_ACTIONS.sorted()) {
+            val uri = if (action == LinkRules.APP_DETAILS) "package:${DeviceSupport.TEST_PACKAGE}" else null
             val r = agent.screen.openLink(action, uri, null)
             if (r is ActionResult.Failed && r.reason == "link_unresolved") continue
             val top = agent.screen.snapshot().packageName

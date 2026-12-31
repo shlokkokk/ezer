@@ -1,11 +1,12 @@
 package com.shlok.ezer.chat
 
-import com.shlok.ezer.core.action.ApprovalMode
 import com.shlok.ezer.contracts.SharedFile
-import com.shlok.ezer.core.agent.NoticeTurn
+import com.shlok.ezer.core.action.ApprovalMode
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.talk.NoticeTurn
+import com.shlok.ezer.core.engine.workspace.DamagedFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.core.model.usage.ConversationUsage
-import com.shlok.ezer.core.workspace.AtomicFiles
 import java.io.File
 
 internal fun ConversationStore.usageSnapshotImpl(id: String): ConversationUsage {
@@ -108,7 +109,7 @@ internal fun ConversationStore.appendImpl(
     val f = file(conversationId)
     val prior = if (f.isFile) read(f) else emptyList()
     if (prior == null) {
-        AtomicFiles.quarantine(f, AtomicFiles.Quarantine.RenameCorrupt, dedupe = false)
+        DamagedFiles.quarantine(f, DamagedFiles.Quarantine.RenameCorrupt, dedupe = false)
     }
     val pendingEdit = pendingEditMetadata.remove(conversationId)
     val withEdit = if (pendingEdit != null && pendingEdit.first == turn.userText && pendingEdit.second.isNotEmpty()) {
@@ -151,7 +152,7 @@ internal fun ConversationStore.writeImpl(conversationId: String, all: List<Pair<
     AtomicFiles.write(
         file(conversationId),
         ConversationCodec.encode(all),
-        durable = false,
+        durable = true,
         move = AtomicFiles.Move.Rename,
         fallback = AtomicFiles.Fallback.WriteDirect,
     )
@@ -207,4 +208,21 @@ fun ConversationStore.runApproval(conversationId: String): ApprovalMode? {
     (pendingSettings(conversationId) ?: settings(conversationId)).approval?.let { return it }
     val parent = deskParent(conversationId)?.takeIf { it != conversationId } ?: return null
     return (pendingSettings(parent) ?: settings(parent)).approval
+}
+
+/**
+ * The task records that go when this chat is deleted. A branch keeps the ids of the turns it was copied with, so what another branch, or the
+ * chat it came from, still shows is not among them.
+ */
+fun ConversationStore.runsOnlyIn(id: String): Set<String> {
+    val own = turns(id).mapNotNullTo(LinkedHashSet()) { it.runId }
+    val isBranch = branchFile(id).isFile
+    val main = file(id)
+    dir.listFiles().orEmpty().forEach { other ->
+        if (own.isEmpty()) return own
+        if (other.extension != "json" || other == main || !(isBranch || File(dir, "${other.nameWithoutExtension}.branch").isFile)) return@forEach
+        val text = other.readText()
+        own.removeAll { it in text }
+    }
+    return own
 }

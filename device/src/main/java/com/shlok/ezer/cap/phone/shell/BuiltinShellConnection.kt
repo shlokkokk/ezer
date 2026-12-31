@@ -1,6 +1,6 @@
 package com.shlok.ezer.cap.phone.shell
 
-import com.shlok.ezer.core.device.shell.HelperLink
+import com.shlok.ezer.core.engine.device.ShellLink
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -10,7 +10,7 @@ import com.shlok.ezer.shell.IEzerShell
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BuiltinShellConnection(hub: HelperHub, need: () -> Unit) : ShellBinding {
-    private val link = HelperLink(
+    private val link = ShellLink(
         hub.shell,
         CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1)),
         release = { it.releaseAll() },

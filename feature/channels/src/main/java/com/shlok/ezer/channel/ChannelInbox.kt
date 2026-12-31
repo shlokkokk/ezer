@@ -1,6 +1,6 @@
 package com.shlok.ezer.channel
 
-import com.shlok.ezer.core.run.ChannelCommands
+import com.shlok.ezer.core.engine.run.ChannelCommands
 import com.shlok.ezer.core.run.ChannelInput
 import com.shlok.ezer.core.run.ChannelInputSink
 import com.shlok.ezer.core.run.ChannelPeer

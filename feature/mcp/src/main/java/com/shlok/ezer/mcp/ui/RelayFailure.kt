@@ -1,6 +1,6 @@
 package com.shlok.ezer.mcp.ui
 
-import com.shlok.ezer.core.remote.RelayGateway
+import com.shlok.ezer.core.engine.remote.RelayGateway
 
 enum class RelayFailure { PairingRejected, PairingRateLimited, Generic }
 

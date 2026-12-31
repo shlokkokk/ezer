@@ -1,5 +1,6 @@
 package com.shlok.ezer.voice
 
+import com.shlok.ezer.core.engine.device.PhoneIdentityResolver
 import com.shlok.ezer.core.device.DeviceProfile
 import com.shlok.ezer.core.device.SystemSkin
 import com.shlok.ezer.core.device.VendorFamily
@@ -151,8 +152,8 @@ class SystemSpeechTest {
         assertEquals(false, compat(36, VendorFamily.Xiaomi, SystemSkin.MIUI))
         assertEquals(false, compat(36, VendorFamily.Xiaomi, null))
         assertEquals(false, SystemSpeech.serviceCompatibility(36, VendorFamily.Generic) { error("skin read for another family") })
-        assertEquals(true, compat(36, DeviceProfile.family(" Redmi ", null), SystemSkin.HyperOS))
-        assertEquals(true, compat(36, DeviceProfile.family("unknown", "POCO"), SystemSkin.HyperOS))
+        assertEquals(true, compat(36, PhoneIdentityResolver.family(" Redmi ", null), SystemSkin.HyperOS))
+        assertEquals(true, compat(36, PhoneIdentityResolver.family("unknown", "POCO"), SystemSkin.HyperOS))
     }
 
     @Test fun compatibleSingleServiceStillHasAnExplicitFallback() {

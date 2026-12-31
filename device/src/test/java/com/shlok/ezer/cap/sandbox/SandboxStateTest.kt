@@ -2,8 +2,8 @@ package com.shlok.ezer.cap.sandbox
 
 import org.junit.Rule
 import com.shlok.ezer.strings.EnglishStrings
-import com.shlok.ezer.core.workspace.SandboxTree
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.engine.workspace.TreeLock
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -16,7 +16,7 @@ class SandboxStateTest {
     @get:Rule val texts = EnglishStrings()
 
     private val tmp: File = Files.createTempDirectory("sandbox-state").toFile()
-    private val dirs = SandboxDirs(File(tmp, "files/sandbox"), File(tmp, "cache/proot-tmp"), File(tmp, "lib"), JVM_GATE, SandboxTree())
+    private val dirs = SandboxDirs(File(tmp, "files/sandbox"), File(tmp, "cache/proot-tmp"), File(tmp, "lib"), JVM_GATE, TreeLock())
     private fun state(abis: List<String> = listOf("arm64-v8a")) = SandboxState(dirs, File(tmp, "files/sandbox-settings.json")) { abis }
 
     @Test

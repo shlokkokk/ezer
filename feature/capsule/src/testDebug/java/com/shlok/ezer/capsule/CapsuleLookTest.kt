@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.shlok.ezer.core.agent.RunProgress
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.model.ModelSwitch
+import com.shlok.ezer.core.engine.model.ModelSwitch
 import com.shlok.ezer.task.ConfirmationCopy
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.SAFE_TAP_MS

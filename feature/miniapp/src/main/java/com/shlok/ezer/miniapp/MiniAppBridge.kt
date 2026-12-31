@@ -1,12 +1,12 @@
 package com.shlok.ezer.miniapp
 
 import android.webkit.JavascriptInterface
+import com.shlok.ezer.core.engine.miniapp.MiniAppStore
 import com.shlok.ezer.core.miniapp.ActionKind
 import com.shlok.ezer.core.miniapp.ActionResult
 import com.shlok.ezer.core.miniapp.MiniAppJson
 import com.shlok.ezer.core.miniapp.MiniAppManifest
 import com.shlok.ezer.core.miniapp.MiniAppPort
-import com.shlok.ezer.core.miniapp.MiniAppStore
 import com.shlok.ezer.core.miniapp.PageCaller
 import com.shlok.ezer.core.miniapp.parseManifest
 import kotlinx.coroutines.CancellationException

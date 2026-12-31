@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.cap.phone
 
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenPort
@@ -97,6 +97,18 @@ class SplashAdTest {
         assertTrue(s.clicks.isEmpty() && s.taps.isEmpty())
     }
 
+    @Test fun nothingLooksForAnAdOnceTheTaskIsOver() = runTest {
+        for (ended in listOf(false, true)) {
+            val s = SplashScreen(mutableListOf(frame(content = 40))); val tools = toolDispatcher(s)
+            tools.execute(Part.ToolCall("l", "phone_launch_app", """{"package":"com.shop"}"""))
+            val before = s.asked.size
+            if (ended) tools.taskEnded()
+            testScheduler.advanceTimeBy(500)
+            assertEquals(ended, s.asked.size == before)
+            if (!ended) tools.taskEnded()
+        }
+    }
+
     @Test fun launchUsesOcrWhenTheTreeIsBlind() = runTest {
         val s = SplashScreen(mutableListOf(frame(content = 1)), ocr = listOf(VisibleTextLine("Skip", corner)))
         assertEquals(1, launch(s).content["splashAdSkipped"]!!.jsonPrimitive.content.toInt())
@@ -121,7 +133,7 @@ class SplashAdTest {
 
     @Test fun backgroundWatchEndsQuietlyWhenABlockedAppComesToTheFront() = runTest {
         var probes = 0
-        val port = com.shlok.ezer.core.screen.uistate.AppAccessScreenPort(
+        val port = com.shlok.ezer.core.engine.screen.access.AppAccessScreenPort(
             SplashScreen(mutableListOf(frame(content = 40))),
             com.shlok.ezer.core.device.access.AppAccessPolicy {
                 com.shlok.ezer.core.device.access.AppAccessState(blocked = setOf("com.landing"))

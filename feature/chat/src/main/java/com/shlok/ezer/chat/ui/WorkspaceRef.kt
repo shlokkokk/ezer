@@ -1,6 +1,6 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.core.workspace.SandboxPaths
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import com.shlok.ezer.ui.MarkdownModel
 
 fun outputRefsParsed(answer: String): AttachmentMessage.Parsed {

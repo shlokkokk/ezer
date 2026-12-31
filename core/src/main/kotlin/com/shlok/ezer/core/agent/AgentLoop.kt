@@ -1,34 +1,35 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.tool.fail
-import com.shlok.ezer.core.run.trace.RunTrace
-import com.shlok.ezer.core.safety.guard.OperationGuards
-import com.shlok.ezer.core.safety.guard.GuardVerdict
-import com.shlok.ezer.core.screen.observation.Place
-import com.shlok.ezer.core.screen.observation.tag
-import com.shlok.ezer.core.prompt.Feedback
-import com.shlok.ezer.core.prompt.PromptVersion
-import com.shlok.ezer.core.tool.parseArgs
 import com.shlok.ezer.core.action.ActionExecutor
 import com.shlok.ezer.core.action.ActionOutcome
 import com.shlok.ezer.core.action.ActionRecorder
-import com.shlok.ezer.core.action.OutwardPacing
 import com.shlok.ezer.core.action.ApprovalSettings
 import com.shlok.ezer.core.action.ConfirmChoice
 import com.shlok.ezer.core.action.FollowUp
 import com.shlok.ezer.core.action.Origin
+import com.shlok.ezer.core.action.OutwardPacing
 import com.shlok.ezer.core.action.Presented
 import com.shlok.ezer.core.action.Refusals
 import com.shlok.ezer.core.device.access.AppAccessDenied
+import com.shlok.ezer.core.engine.knowledge.AppKindLookup
+import com.shlok.ezer.core.engine.knowledge.ChannelFacts
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
+import com.shlok.ezer.core.engine.memory.MemoryStore
+import com.shlok.ezer.core.engine.memory.ProfileEntry
+import com.shlok.ezer.core.engine.model.takeWhole
+import com.shlok.ezer.core.engine.proactive.ObservedContext
+import com.shlok.ezer.core.engine.run.RunEventBus
+import com.shlok.ezer.core.engine.run.RunInbox
+import com.shlok.ezer.core.engine.run.record.Redactor
+import com.shlok.ezer.core.engine.run.trace.RunTrace
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.safety.verify.Verifier
+import com.shlok.ezer.core.engine.screen.map.ScreenMapStore
+import com.shlok.ezer.core.engine.screen.user.UserScreenSource
+import com.shlok.ezer.core.learn.replay.RouteMatcher
 import com.shlok.ezer.core.model.Author
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
-import com.shlok.ezer.core.safety.gate.ConfirmationRequest
-import com.shlok.ezer.core.learn.knowledge.AppKindLookup
-import com.shlok.ezer.core.learn.knowledge.ChannelFacts
-import com.shlok.ezer.core.learn.knowledge.KnowledgeStore
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
-import com.shlok.ezer.core.learn.memory.ProfileEntry
-import com.shlok.ezer.core.learn.memory.MemoryStore
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
@@ -36,29 +37,30 @@ import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.ToolSpec
-import com.shlok.ezer.core.model.takeWhole
-import com.shlok.ezer.core.proactive.ObservedContext
-import com.shlok.ezer.core.run.record.Redactor
-import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.run.record.RunSink
-import com.shlok.ezer.core.run.RunEventBus
-import com.shlok.ezer.core.run.RunInbox
-import com.shlok.ezer.core.run.RunSpec
-import com.shlok.ezer.core.run.RunProvenance
-import com.shlok.ezer.core.run.RunOrigin
+import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.prompt.PromptVersion
+import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.Interaction
 import com.shlok.ezer.core.run.LocalInteraction
-import com.shlok.ezer.core.run.Delivery
+import com.shlok.ezer.core.run.RunOrigin
+import com.shlok.ezer.core.run.RunProvenance
+import com.shlok.ezer.core.run.RunSpec
+import com.shlok.ezer.core.run.record.RunEvent
+import com.shlok.ezer.core.run.record.RunSink
+import com.shlok.ezer.core.safety.gate.ConfirmationRequest
+import com.shlok.ezer.core.safety.guard.GuardVerdict
+import com.shlok.ezer.core.screen.observation.Place
+import com.shlok.ezer.core.screen.observation.tag
+import com.shlok.ezer.core.tool.AskPort
 import com.shlok.ezer.core.tool.HandBack
 import com.shlok.ezer.core.tool.HandBackOutcome
 import com.shlok.ezer.core.tool.Outcome
-import com.shlok.ezer.core.tool.AskPort
 import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.Verb
-import com.shlok.ezer.core.learn.replay.RouteMatcher
-import com.shlok.ezer.core.screen.map.ScreenMapStore
-import com.shlok.ezer.core.safety.verify.Verifier
+import com.shlok.ezer.core.tool.fail
+import com.shlok.ezer.core.tool.parseArgs
+import java.time.ZoneId
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -74,8 +76,6 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
-import java.time.ZoneId
-import com.shlok.ezer.core.screen.user.UserScreenSource
 
 internal fun batchViewNote(content: String) = Feedback.format("batch_view_note", "screen" to content)
 
@@ -100,14 +100,10 @@ class AgentLoop(
     internal val maxSteps: Int = DEFAULT_MAX_STEPS,
     internal val gate: suspend (setWaiting: (TaskState?) -> Unit) -> Unit = {},
     internal val knowledge: KnowledgeStore? = null,
-    
     internal val screenMaps: ScreenMapStore? = null,
     sink: RunSink = RunSink.NONE,
-    
     internal val installedApps: suspend () -> List<Pair<String, String>> = { emptyList() },
-    
     internal val appKinds: AppKindLookup? = null,
-    
     internal val verifier: Verifier? = null,
     
     internal val confirmations: ConfirmationGate? = ConfirmationGate(),
@@ -400,7 +396,7 @@ class AgentLoop(
         offer.refresh()
         openingMark("tools")
         val guards = OperationGuards(maxSteps)
-        val recorder = ActionRecorder(sink, clock, saveScreen = { id, png -> sink.media(id, png) })
+        val recorder = ActionRecorder(sink, clock, saveScreen = { id, png -> sink.media(id, png) }, hide = tools.secrets::hide)
         val executor = ActionExecutor(tools, guards, confirmations, gate = ::awaitGate, recorder = recorder, offScreen = tools.offScreenGuard(), approvals = approvals,
             provenance = provenance,
             selfPackage = selfPackage, pacing = outwardPacing, onScreenAction = stages?.let { it::action }, stopped = { cancelRequested })
@@ -437,6 +433,7 @@ class AgentLoop(
         private var resultReadNudged = false
         private var languageNudged = false
         private var leakNudged = false
+        private var toldToAct = false
         private var changeWentThrough = false
         private var endQuestioned = false
         private fun facts() = ReviewFacts(acted, paymentHandedOver || recorder.outwardActs > 0, recorder.lastChangeMark?.let { !tools.readSince(it) } == true)
@@ -545,7 +542,6 @@ class AgentLoop(
             }
         }
 
-        
         private suspend fun handleAnswer(
             step: Int,
             calls: ReplyCalls,
@@ -569,12 +565,17 @@ class AgentLoop(
                 return null
             }
             emptyNudged = false
-            val leaked = LeakedToolCall.find(text, allToolNames)
+            val leaked = LeakedToolCall.find(text, allToolNames) ?: LeakedToolCall.unknown(text)
             if (leaked != null) {
                 if (leakNudged) return StopRules.toolCallAsText()
                 leakNudged = true
                 emit(RunEvent.State(now(), "tool_call_as_text", RunEvent.clip(leaked)))
                 TurnPolicy.leakedToolCall(leaked).let { history += ctx.notice(it.source, it.text) }
+                return null
+            }
+            if (!toldToAct && forgotToAct(progress.plan, acted)) {
+                toldToAct = true
+                TurnPolicy.nothingDone().let { history += ctx.notice(it.source, it.text) }
                 return null
             }
             val owed = owedFollowUp(answered).takeIf { !followUpNudged }
@@ -602,7 +603,7 @@ class AgentLoop(
                     return null
                 }
             }
-            val result = conclude(task, text, step, currentFacts, history)
+            val result = (if (toldToAct && !handsOn) onlyTalked(text, step, progress.plan) else null) ?: conclude(task, text, step, currentFacts, history)
             if (result != null) {
                 if (inbox?.closeUnlessSteered() == false) { keepFinished(history, inbox); return null }
                 return result
@@ -610,7 +611,6 @@ class AgentLoop(
             return null
         }
 
-        
         private suspend fun handleTool(
             step: Int,
             calls: ReplyCalls,
@@ -704,7 +704,7 @@ class AgentLoop(
                         recordReply(Redactor.args(tools.verb(first.name), first.argsJson, secretField = true))
                         return StopRules.guard(it)
                     }
-                    if (AppAccessDenied.isAppAccessCode(action.code) || action.code == com.shlok.ezer.core.run.ManualControl.CHANGED) {
+                    if (AppAccessDenied.isAppAccessCode(action.code) || action.code == com.shlok.ezer.core.engine.run.ManualControl.CHANGED) {
                         track.after(tools.verb(first.name), ok = false, guard = false, changed = null, recovery = false, app = null)
                         return null
                     }

@@ -1,7 +1,6 @@
 package com.shlok.ezer.core.model
 
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -90,19 +89,13 @@ class OpenAiVideosModel(
         val seconds = OpenAiVideos.seconds(request.durationSec)
         val submitted = submit(request, seconds)
         val jobId = submitted.jobId
+        // The job is paid for. Only the user's stop deletes it, never trouble with asking for its state.
         val done = try {
             onProgress(VideoJobStage.Submitted)
             withTimeoutOrNull(timeoutMs) { poll(jobId, submitted.key, onProgress) }
         } catch (e: CancellationException) {
             abandon(jobId, submitted.key); throw e
-        } catch (e: Exception) {
-            if (e !is VideoModelError.Failed && e !is VideoModelError.Timeout) abandon(jobId, submitted.key)
-            throw e
-        }
-        if (done == null) {
-            abandon(jobId, submitted.key)
-            throw VideoModelError.Timeout("video job did not finish within ${timeoutMs / 60_000} minutes")
-        }
+        } ?: throw VideoModelError.Timeout("video job did not finish within ${timeoutMs / 60_000} minutes")
         val durationMs = seconds * 1000L
         val link = done.url?.let { absolute(it) }
         if (link != null && link.host != root.toHttpUrlOrNull()?.host) return VideoOutput(url = link.toString(), jobId = jobId, durationMs = durationMs)
@@ -150,22 +143,25 @@ class OpenAiVideosModel(
 
     private suspend fun poll(jobId: String, key: String, onProgress: suspend (VideoJobStage) -> Unit): Done {
         var last = VideoJobStage.Submitted
-        var errors = 0
+        var failures = 0
+        var refusals = 0
         while (true) {
-            delay(pollMs)
-            val r = try {
-                HttpSupport.execute(http, video(jobId, key).get().build())
+            delay(pause(failures))
+            val o = try {
+                val r = HttpSupport.execute(http, video(jobId, key).get().build())
+                if (r.status !in 200..299) throw ModelHttp.openAiError(r.status, r.retryAfter, r.body, model)
+                parse(r.body)
             } catch (e: ModelError) {
-                if (e.transient() && ++errors <= MAX_POLL_ERRORS) continue
-                throw e
+                failures++
+                // One refusal can come from a gateway in between. Several mean that the key or the job is gone.
+                if (!e.transient() && ++refusals >= MAX_REFUSALS) throw e
+                continue
+            } catch (_: VideoModelError.BadResponse) {
+                failures++
+                continue
             }
-            if (r.status !in 200..299) {
-                val err = ModelHttp.openAiError(r.status, r.retryAfter, r.body, model)
-                if (err.transient() && ++errors <= MAX_POLL_ERRORS) continue
-                throw err
-            }
-            errors = 0
-            val o = parse(r.body)
+            failures = 0
+            refusals = 0
             when (str(o, "status")?.lowercase()) {
                 "completed", "succeeded", "success" -> return Done(str(o, "url") ?: str(o, "video_url")
                     ?: listOf("result", "content", "data", "output").firstNotNullOfOrNull { k ->
@@ -185,6 +181,8 @@ class OpenAiVideosModel(
         }
     }
 
+    private fun pause(failures: Int): Long = (pollMs shl failures.coerceAtMost(10)).coerceAtMost(maxOf(pollMs, MAX_PAUSE_MS))
+
     private fun absolute(link: String): okhttp3.HttpUrl? {
         val base = root.toHttpUrlOrNull() ?: return link.toHttpUrlOrNull()
         return link.toHttpUrlOrNull() ?: base.resolve(link)
@@ -194,25 +192,23 @@ class OpenAiVideosModel(
         val req = Request.Builder().url(url).withHeaders(headers)
             .headerOrReject("Authorization", "Bearer $key").get().build()
         return try {
-            withContext(Dispatchers.IO) {
-                http.newCall(req).execute().use { resp ->
-                    if (!resp.isSuccessful) throw ModelError.Server(resp.code, resp.body?.string()?.take(200))
-                    val body = resp.body ?: throw VideoModelError.BadResponse("empty video content")
-                    val out = ByteArrayOutputStream()
-                    body.byteStream().use { input ->
-                        val buf = ByteArray(64 * 1024)
-                        var total = 0L
-                        while (true) {
-                            currentCoroutineContext().ensureActive()
-                            val n = input.read(buf)
-                            if (n < 0) break
-                            total += n
-                            if (total > MAX_VIDEO_BYTES) throw VideoModelError.BadResponse("video larger than ${MAX_VIDEO_BYTES / 1_000_000} MB")
-                            out.write(buf, 0, n)
-                        }
+            HttpSupport.load(http, req) { resp ->
+                if (!resp.isSuccessful) throw ModelError.Server(resp.code, resp.body?.string()?.take(200))
+                val body = resp.body ?: throw VideoModelError.BadResponse("empty video content")
+                val out = ByteArrayOutputStream()
+                body.byteStream().use { input ->
+                    val buf = ByteArray(64 * 1024)
+                    var total = 0L
+                    while (true) {
+                        currentCoroutineContext().ensureActive()
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        total += n
+                        if (total > MAX_VIDEO_BYTES) throw VideoModelError.BadResponse("video larger than ${MAX_VIDEO_BYTES / 1_000_000} MB")
+                        out.write(buf, 0, n)
                     }
-                    out.toByteArray()
                 }
+                out.toByteArray()
             }
         } catch (e: IOException) {
             throw HttpSupport.networkError(http, req, e)
@@ -234,10 +230,12 @@ class OpenAiVideosModel(
     private fun str(o: JsonObject, key: String): String? = (o[key] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
 
     private fun ModelError.transient(): Boolean =
-        this is ModelError.Network || this is ModelError.RateLimited || (this is ModelError.Server && status >= 500)
+        this is ModelError.Network || this is ModelError.RateLimited || (this is ModelError.Server && status >= 500) ||
+            (this is ModelError.Proxy && ModelErrors.transient(this))
 
     companion object {
-        private const val MAX_POLL_ERRORS = 5
+        private const val MAX_REFUSALS = 5
+        private const val MAX_PAUSE_MS = 60_000L
         private const val MAX_VIDEO_BYTES = 300_000_000L
     }
 }

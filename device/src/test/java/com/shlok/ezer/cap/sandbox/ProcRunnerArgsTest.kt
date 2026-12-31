@@ -1,6 +1,6 @@
 package com.shlok.ezer.cap.sandbox
 
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.TreeLock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -11,7 +11,7 @@ import java.util.TimeZone
 import com.shlok.ezer.contracts.WorkspaceKey
 
 class ProcRunnerArgsTest {
-    private val dirs = SandboxDirs(File("/data/m/files/sandbox"), File("/data/m/cache/proot-tmp"), File("/data/app/lib/arm64"), JVM_GATE, SandboxTree())
+    private val dirs = SandboxDirs(File("/data/m/files/sandbox"), File("/data/m/cache/proot-tmp"), File("/data/app/lib/arm64"), JVM_GATE, TreeLock())
     private val ws = dirs.workspace(WorkspaceKey.Conversation("conv1"))
 
     private fun List<String>.hasPair(a: String, b: String) = indices.any { it + 1 < size && this[it] == a && this[it + 1] == b }

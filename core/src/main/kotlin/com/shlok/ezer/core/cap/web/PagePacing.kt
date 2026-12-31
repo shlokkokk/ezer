@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.cap.web
 
+import com.shlok.ezer.core.engine.screen.PlacePace
 import com.shlok.ezer.core.net.UrlHost
 import kotlin.random.Random
-import com.shlok.ezer.core.screen.uistate.PlacePace
 
 class PagePacing(private val random: Random?, val limits: Limits = Limits(), val careful: Limits = Limits.CAREFUL) {
     

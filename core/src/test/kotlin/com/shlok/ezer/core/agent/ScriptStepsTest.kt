@@ -1,25 +1,28 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.tool.execute
-import com.shlok.ezer.core.safety.guard.OperationGuards
-import com.shlok.ezer.core.safety.guard.GuardVerdict
-import com.shlok.ezer.core.action.ActionExecutor
-import com.shlok.ezer.core.action.ActionOutcome
-import com.shlok.ezer.core.action.ActionRecorder
-import com.shlok.ezer.core.action.Origin
-import com.shlok.ezer.core.action.execution
+import com.shlok.ezer.core.engine.action.ActionExecutor
+import com.shlok.ezer.core.engine.action.ActionOutcome
+import com.shlok.ezer.core.engine.action.ActionRecorder
+import com.shlok.ezer.core.engine.action.Origin
+import com.shlok.ezer.core.engine.action.execution
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
+import com.shlok.ezer.core.engine.web.FakeWebPort
+import com.shlok.ezer.core.engine.web.ScriptRun
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
+import com.shlok.ezer.core.safety.guard.GuardVerdict
 import com.shlok.ezer.core.screen.uistate.UiElement
+import com.shlok.ezer.core.testing.WEB_SCRIPT_TOOL
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.ScriptWebPort
-import com.shlok.ezer.core.tool.ToolDispatcher
-import com.shlok.ezer.core.cap.web.FakeWebPort
-import com.shlok.ezer.core.cap.web.ScriptRun
+import com.shlok.ezer.core.tool.execute
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -33,8 +36,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.testing.WEB_SCRIPT_TOOL
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 class ScriptStepsTest {
     private val events = mutableListOf<RunEvent>()
@@ -62,7 +63,7 @@ class ScriptStepsTest {
     }
 
     private fun steps(d: ToolDispatcher, guards: OperationGuards = OperationGuards()) =
-        Steps(ActionExecutor(d, guards, com.shlok.ezer.core.safety.gate.ConfirmationGate(), gate = { gates++ }, recorder = ActionRecorder(sink)), step = 4)
+        Steps(ActionExecutor(d, guards, com.shlok.ezer.core.engine.safety.gate.ConfirmationGate(), gate = { gates++ }, recorder = ActionRecorder(sink)), step = 4)
 
     @Test fun ordinaryActionRunsAndIsRecordedAsScriptStep() = runTest {
         val web = shop()
@@ -96,7 +97,7 @@ class ScriptStepsTest {
 
     @Test fun startedActionFinishesAndIsRecordedEvenIfCancelled() = runTest {
         val web = shop()
-        val slow = object : com.shlok.ezer.core.cap.web.WebPort by web {
+        val slow = object : com.shlok.ezer.core.engine.web.WebPort by web {
             override suspend fun tapRef(ref: String, snapshotId: String): com.shlok.ezer.core.screen.uistate.ActionResult {
                 kotlinx.coroutines.delay(5_000); return web.tapRef(ref, snapshotId)
             }

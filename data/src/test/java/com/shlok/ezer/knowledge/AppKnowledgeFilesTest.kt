@@ -1,8 +1,8 @@
 package com.shlok.ezer.knowledge
 
-import com.shlok.ezer.core.learn.knowledge.AppKnowledgeDraft
-import com.shlok.ezer.core.learn.knowledge.AppKnowledgeStage
-import com.shlok.ezer.core.learn.knowledge.LearnedNote
+import com.shlok.ezer.core.engine.knowledge.AppKnowledgeDraft
+import com.shlok.ezer.core.engine.knowledge.AppKnowledgeStage
+import com.shlok.ezer.core.engine.knowledge.LearnedNote
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

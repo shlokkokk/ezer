@@ -1,6 +1,5 @@
 package com.shlok.ezer.capsule
 
-import com.shlok.ezer.diag.EzerLog
 import android.graphics.Bitmap
 import android.view.Gravity
 import android.widget.Toast
@@ -12,24 +11,29 @@ import com.shlok.ezer.cap.phone.a11y.PhoneOcr
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.capsule.CapsuleController.Companion.TAG
 import com.shlok.ezer.capsule.region.RegionBitmap
+import com.shlok.ezer.capsule.region.RegionCaptureAttach
 import com.shlok.ezer.capsule.region.RegionCaptureOverlay
 import com.shlok.ezer.capsule.region.RegionDelivery
 import com.shlok.ezer.capsule.region.RegionEdit
 import com.shlok.ezer.capsule.region.RegionInputState
 import com.shlok.ezer.capsule.region.RegionText
-import com.shlok.ezer.capsule.region.regionDelivery
-import com.shlok.ezer.capsule.region.RegionCaptureAttach
 import com.shlok.ezer.capsule.region.regionCaptureFinish
+import com.shlok.ezer.capsule.region.regionDelivery
 import com.shlok.ezer.capsule.region.regionInputAfter
 import com.shlok.ezer.capsule.region.spansOf
-import com.shlok.ezer.ui.components.screenThumbnail
+import com.shlok.ezer.core.engine.screen.user.CapturedScreen
+import com.shlok.ezer.core.engine.screen.user.UserScreen
+import com.shlok.ezer.core.engine.screen.user.UserScreenText
 import com.shlok.ezer.core.screen.uistate.VisibleTextLine
-import com.shlok.ezer.core.screen.user.CapturedScreen
-import com.shlok.ezer.core.screen.user.UserScreen
-import com.shlok.ezer.core.screen.user.UserScreenText
+import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.media.BitmapImageOps
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
+import com.shlok.ezer.strings.data
+import com.shlok.ezer.ui.components.screenThumbnail
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.animationsOff
+import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -37,10 +41,6 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.resume
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.data
-import com.shlok.ezer.strings.capsule
 
 internal fun CapsuleController.startRegionCapture() {
     if (capturing) return

@@ -129,6 +129,7 @@ internal class TaskProgressTracker(private val now: () -> Long, private val emit
 internal object CompletionPlanBlock {
     private const val OPEN = "<task_progress>"
     private val BLOCK = Regex("$OPEN(.*?)</task_progress>", RegexOption.DOT_MATCHES_ALL)
+    private val LEAKED_METRIC = Regex("<metric>\\s*\\{[^\\{\\}]*(?:\\}(?:\\s*</metric>)?|$)")
     private val ROOT_KEYS = setOf("criteria", "metric", "complete", "confirmed")
     private val METRIC_KEYS = setOf("name", "done", "total", "boundary", "scope")
 
@@ -136,7 +137,7 @@ internal object CompletionPlanBlock {
 
     
     fun visible(text: String): String {
-        val complete = BLOCK.replace(text, "")
+        val complete = LEAKED_METRIC.replace(BLOCK.replace(text, ""), "")
         val incomplete = incompleteStart(complete)
         return if (incomplete < 0) complete else complete.substring(0, incomplete)
     }

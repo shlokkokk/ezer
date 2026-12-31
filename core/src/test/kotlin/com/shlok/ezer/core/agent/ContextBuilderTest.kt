@@ -1,17 +1,30 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.model.TokenEstimate
-import com.shlok.ezer.core.screen.observation.Place
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.context.ContextBudget
+import com.shlok.ezer.core.engine.agent.context.ContextBuilder
+import com.shlok.ezer.core.engine.agent.context.ContextCompressor
+import com.shlok.ezer.core.engine.agent.context.ContextKind
+import com.shlok.ezer.core.engine.agent.context.ContextLayer
+import com.shlok.ezer.core.engine.agent.context.KNOWLEDGE_BODY_LIMIT
+import com.shlok.ezer.core.engine.agent.context.KNOWLEDGE_TRUNCATED_HINT
+import com.shlok.ezer.core.engine.agent.context.clipBody
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
+import com.shlok.ezer.core.engine.knowledge.Link
+import com.shlok.ezer.core.engine.knowledge.Surface
+import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.model.Author
-import com.shlok.ezer.core.learn.knowledge.KnowledgeEntry
-import com.shlok.ezer.core.learn.knowledge.Link
-import com.shlok.ezer.core.learn.knowledge.Surface
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
+import com.shlok.ezer.core.screen.observation.Place
+import com.shlok.ezer.core.testing.TOOLS
 import com.shlok.ezer.core.tool.FakeScreen
+import java.time.ZoneId
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,9 +32,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.ZoneId
-import com.shlok.ezer.core.testing.TOOLS
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 class ContextBuilderTest {
     private fun app(name: String, body: String = "Body $name", pkg: String = "p.$name", links: List<Link> = emptyList()) =
@@ -239,7 +249,7 @@ class RuntimeStateHistoryTest {
     
     private fun wire(req: List<Message>) = req.joinToString("\n") { it.toString() }
 
-    private fun run(flags: SpeedFlags, vararg script: ModelReply, web: com.shlok.ezer.core.cap.web.FakeWebPort? = null): FakeModel {
+    private fun run(flags: SpeedFlags, vararg script: ModelReply, web: com.shlok.ezer.core.engine.web.FakeWebPort? = null): FakeModel {
         val m = FakeModel(*script, finish)
         runBlocking {
             AgentLoop(m, toolDispatcher(FakeScreen(), web = web), "BASE", maxSteps = 20, clock = { 0L },
@@ -280,7 +290,7 @@ class RuntimeStateHistoryTest {
     }
 
     @Test fun webSurfaceAlwaysShowsCurrentMode() {
-        val web = com.shlok.ezer.core.cap.web.FakeWebPort()
+        val web = com.shlok.ezer.core.engine.web.FakeWebPort()
         val go = tools(Part.ToolCall("n1", "web_navigate", """{"url":"https://shop.example.com/a"}"""))
         val desktop = run(SpeedFlags.OFF, go, web = web)
         assertTrue(desktop.requests[1].runtimeStates().last(), desktop.requests[1].runtimeStates().last().startsWith("Current place: website shop.example.com (desktop version)"))
@@ -324,8 +334,8 @@ class RuntimeStateHistoryTest {
 
 class ForegroundAddsNoSkillsIndexTest {
     @Test fun foregroundAppAddsNoSkillLines() = runBlocking {
-        val catalog = com.shlok.ezer.core.learn.knowledge.GuideCatalog.loadBundled()
-        val store = com.shlok.ezer.core.learn.knowledge.KnowledgeStore(com.shlok.ezer.core.learn.knowledge.KnowledgeStore.loadBundled())
+        val catalog = com.shlok.ezer.core.engine.knowledge.GuideCatalog.loadBundled()
+        val store = com.shlok.ezer.core.engine.knowledge.KnowledgeStore(com.shlok.ezer.core.engine.knowledge.KnowledgeStore.loadBundled())
         val screen = object : com.shlok.ezer.core.screen.uistate.ScreenPort by FakeScreen() {
             override suspend fun snapshot() = com.shlok.ezer.core.screen.uistate.ScreenSnapshot("s", "com.whatsapp", emptyList(), 1080, 2400)
         }

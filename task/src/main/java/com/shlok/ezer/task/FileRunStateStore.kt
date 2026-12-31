@@ -7,7 +7,8 @@ import com.shlok.ezer.core.run.RunPhase
 import com.shlok.ezer.core.run.RunStore
 import com.shlok.ezer.core.run.StoredRun
 import com.shlok.ezer.core.run.putTakingOver
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.DamagedFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -49,7 +50,7 @@ class FileRunStateStore(
             }
         }.onFailure {
             EzerLog.e("EzerRunStore", "run store could not be read; preserving damaged file", it)
-            AtomicFiles.quarantine(file, AtomicFiles.Quarantine.CopyCorrupt)
+            DamagedFiles.quarantine(file, DamagedFiles.Quarantine.CopyCorrupt)
             records.clear()
         }
     }

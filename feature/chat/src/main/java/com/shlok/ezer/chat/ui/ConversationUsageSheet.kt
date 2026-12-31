@@ -35,6 +35,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.currentModelAllowance
@@ -46,7 +50,6 @@ import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.allowanceText
 import com.shlok.ezer.settings.rememberAllowanceQuery
 import com.shlok.ezer.i18n.TokenFormat
-import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -92,7 +95,7 @@ internal fun ConversationUsageContent(
         .padding(start = 20.dp, end = 20.dp, bottom = 20.dp).testTag("conversation-usage-sheet")) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(S.chat.usageTitle, Modifier.weight(1f), style = EzerType.Title, color = c.ink)
-            IconButton(onClick = onDismiss, modifier = Modifier.testTag("close-conversation-usage")) {
+            IconButton(onClick = onDismiss, modifier = Modifier.offset(x = 12.dp).testTag("close-conversation-usage")) {
                 Icon(EzerIcons.Close, S.design.reportClose, tint = c.ink2)
             }
         }
@@ -113,6 +116,7 @@ internal fun ConversationUsageContent(
 @Composable
 private fun ConversationTokens(usage: ConversationUsage) {
     val c = EzerTheme.colors
+    if (usage.input + usage.output == 0L) return Text(S.chat.usageNothingYet, style = EzerType.Caption, color = c.ink2)
     val total = "${TokenFormat.compactTokens(usage.input + usage.output)} ${TokenFormat.UNIT}"
     Text(if (usage.partial) S.chat.conversationTokensPartial(tokens = total) else S.chat.conversationTokens(tokens = total),
         Modifier.padding(top = 16.dp), style = EzerType.BodyStrong, color = c.ink)
@@ -131,7 +135,7 @@ private fun CurrentModelSection(store: ProviderStore, mainOverride: ModelChoice?
     val revisions by store.providerKeyRevisions.collectAsStateWithLifecycle()
     val current = remember(roles, configs, groups, providers, mainOverride) { currentModelAllowance(store, mainOverride) }
         ?: return
-    GroupLabel(S.chat.currentModel, Modifier.padding(top = 12.dp))
+    PartLabel(S.chat.currentModel)
     Text(current.modelLabel, Modifier.padding(top = 2.dp), style = EzerType.BodyStrong, color = EzerTheme.colors.ink)
     current.providers.forEach { provider ->
         AllowanceLine(provider, store, revisions[provider.id] ?: 0L)
@@ -141,6 +145,8 @@ private fun CurrentModelSection(store: ProviderStore, mainOverride: ModelChoice?
 @Composable
 private fun AllowanceLine(provider: Provider, store: ProviderStore, revision: Long) {
     val route = AllowanceRoute.forProvider(provider)
+    // Most services have no way to ask what is left; saying so in every chat tells nobody anything.
+    if (route.source == null && !route.selfHosted) return
     val query = rememberAllowanceQuery(provider, route.source, store, revision)
     val current = query.value
     val value = when {
@@ -148,7 +154,7 @@ private fun AllowanceLine(provider: Provider, store: ProviderStore, revision: Lo
         current != null -> allowanceText(current)
         route.source != null -> S.chat.usageAllowanceUnavailable
         route.selfHosted -> S.chat.usageAllowanceSelfHosted
-        else -> S.chat.usageAllowanceUnsupported
+        else -> S.chat.usageAllowanceUnavailable
     }
     CountRow(provider.name, value)
 }
@@ -158,12 +164,12 @@ private fun UsageDetailLink(onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(10.dp))
             .clickable(role = Role.Button, onClickLabel = S.chat.usageViewDetails) { onClick() }
-            .padding(vertical = 8.dp, horizontal = 2.dp)
+            .padding(vertical = 12.dp)
             .testTag("conversation-usage-open-detail"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(S.chat.usageViewDetails, Modifier.weight(1f), style = EzerType.Caption, color = EzerTheme.colors.ink2)
+        Text(S.chat.usageViewDetails, Modifier.weight(1f), style = EzerType.Body, color = EzerTheme.colors.ink)
         RowChevron()
     }
 }
@@ -171,12 +177,8 @@ private fun UsageDetailLink(onClick: () -> Unit) {
 @Composable
 private fun RequestContextDetails(usage: ConversationUsage) {
     val c = EzerTheme.colors
-    GroupLabel(S.chat.requestContext, Modifier.padding(top = 12.dp))
-    val snapshot = usage.latest
-    if (snapshot == null) {
-        Text(S.chat.noContext, style = EzerType.Caption, color = c.ink2)
-        return
-    }
+    val snapshot = usage.latest ?: return
+    PartLabel(S.chat.requestContext)
     Text(S.chat.requestSize(model = snapshot.model, step = snapshot.step, tokens = TokenFormat.compactTokens(snapshot.total), most = TokenFormat.compactTokens(snapshot.window.toLong())), style = EzerType.Caption, color = c.ink2)
     val parts = listOf(S.chat.contextInstructions to snapshot.instructions, S.chat.contextDialogue to snapshot.dialogue,
         S.chat.contextReferences to snapshot.references, S.chat.contextTools to snapshot.toolsAndMedia,
@@ -194,11 +196,16 @@ private fun RequestContextDetails(usage: ConversationUsage) {
 }
 
 @Composable
+private fun PartLabel(text: String) =
+    Text(text, Modifier.padding(top = 20.dp, bottom = 4.dp).semantics { heading() }, style = EzerType.Label, color = EzerTheme.colors.ink2)
+
+@Composable
 private fun CountRow(label: String, value: String, color: Color? = null) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (color != null) Spacer(Modifier.size(8.dp).background(color, CircleShape))
         Text(label, Modifier.weight(1f), style = EzerType.Caption, color = EzerTheme.colors.ink2)
-        Text(value, style = EzerType.Label, color = EzerTheme.colors.ink)
+        // Numbers and signs read from left to right in every language.
+        Text(value, style = EzerType.Label.copy(textDirection = TextDirection.Ltr), color = EzerTheme.colors.ink, maxLines = 1)
     }
 }

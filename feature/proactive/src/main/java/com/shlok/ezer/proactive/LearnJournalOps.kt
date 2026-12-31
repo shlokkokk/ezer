@@ -1,8 +1,8 @@
 package com.shlok.ezer.proactive
 
-import com.shlok.ezer.core.proactive.DigestNote
-import com.shlok.ezer.core.proactive.NoticeJournal
-import com.shlok.ezer.core.proactive.NoticeView
+import com.shlok.ezer.core.engine.proactive.DigestNote
+import com.shlok.ezer.core.engine.proactive.NoticeJournal
+import com.shlok.ezer.core.engine.proactive.NoticeView
 import kotlinx.coroutines.CancellationException
 import com.shlok.ezer.proactive.LearnRunner.Companion.MARK_ALL
 import com.shlok.ezer.proactive.LearnRunner.Companion.LIVE_WINDOW_MS

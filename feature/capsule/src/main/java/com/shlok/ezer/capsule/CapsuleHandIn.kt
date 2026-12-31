@@ -1,7 +1,7 @@
 package com.shlok.ezer.capsule
 
 import com.shlok.ezer.chat.UserScreenSend
-import com.shlok.ezer.core.screen.user.CapturedScreen
+import com.shlok.ezer.core.engine.screen.user.CapturedScreen
 import kotlinx.coroutines.launch
 
 fun CapsuleController.handIn(shot: CapturedScreen?, words: String, sent: (CardInputKind) -> Unit): Boolean {

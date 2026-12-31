@@ -1,9 +1,10 @@
 package com.shlok.ezer.core.net
 
+import com.shlok.ezer.core.engine.net.NetProxy as AppNetProxy
 import com.shlok.ezer.core.agent.RetryPolicy
 import com.shlok.ezer.core.model.HttpSupport
 import com.shlok.ezer.core.model.ListFailure
-import com.shlok.ezer.core.model.ModelCatalog
+import com.shlok.ezer.core.engine.model.ModelCatalog
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.ModelListResult
 import kotlinx.coroutines.test.runTest
@@ -124,6 +125,43 @@ class NetProxyTest {
         assertNull(recorded.getHeader("Proxy-Authorization"))
     }
 
+    /** Java reads no host from such a name, and OkHttp then connects directly without asking for the proxy. */
+    @Test fun aHostNameTheProxyCannotTakeIsAnErrorInsteadOfADirectCall() = runTest {
+        var lookups = 0
+        val dns = object : okhttp3.Dns {
+            override fun lookup(hostname: String) = listOf(java.net.InetAddress.getLoopbackAddress()).also { lookups++ }
+        }
+        val target = MockWebServer().also { it.start() }
+        val odd = "http://my_host.example.test:${target.port}/"
+        var setting = "http://127.0.0.1:${server.port}"
+        val http = NetProxy { setting }.client(OkHttpClient.Builder().dns(dns))
+        suspend fun get(url: String) = HttpSupport.execute(http, Request.Builder().url(url).build())
+        try {
+            get(odd)
+            fail("expected an error")
+        } catch (e: ModelError.Network) {
+            assertTrue(generateSequence<Throwable>(e) { it.cause }.any { "my_host.example.test" in it.message.orEmpty() })
+        }
+        assertEquals(0, lookups)
+        server.enqueue(MockResponse().setResponseCode(302).setHeader("Location", odd))
+        try {
+            get("http://api.example.test/")
+            fail("expected an error")
+        } catch (e: ModelError.Network) {
+            assertTrue(generateSequence<Throwable>(e) { it.cause }.any { "my_host.example.test" in it.message.orEmpty() })
+        }
+        assertEquals("nothing is sent past the proxy", 0, target.requestCount)
+
+        target.enqueue(MockResponse().setBody("lan"))
+        assertEquals("a local name needs no proxy", "lan", get("http://my_nas:${target.port}/").body)
+        target.enqueue(MockResponse().setBody("loopback"))
+        assertEquals("loopback", get("http://127.1:${target.port}/").body)
+        setting = ""
+        target.enqueue(MockResponse().setBody("no proxy"))
+        assertEquals("no proxy", get(odd).body)
+        target.shutdown()
+    }
+
     @Test fun rejectedCredentialsAreAProxyAuthFailure() = runTest {
         val net = NetProxy { "http://alice:wrong@${server.hostName}:${server.port}" }
         repeat(3) { server.enqueue(MockResponse().setResponseCode(407).setHeader("Proxy-Authenticate", "Basic realm=\"proxy\"")) }
@@ -140,7 +178,7 @@ class NetProxyTest {
 
     @Test fun unreachableProxyIsSaidSoAndDirectFailuresStayNetworkErrors() = runTest {
         val port = closedPort()
-        val net = NetProxy { "http://127.0.0.1:$port" }
+        val net = AppNetProxy { "http://127.0.0.1:$port" }
         try {
             HttpSupport.execute(net.client(), Request.Builder().url("https://api.example.test/v1/models").build())
             fail("expected a proxy error")
@@ -157,7 +195,8 @@ class NetProxyTest {
     }
 
     @Test fun modelListSaysWhenTheProxyIsTheProblem() = runTest {
-        val net = NetProxy { "http://127.0.0.1:${closedPort()}" }
+        val port = closedPort()
+        val net = AppNetProxy { "http://127.0.0.1:$port" }
         val r = ModelCatalog(net.client()).openAiCompat("https://api.example.test/v1", "k", emptyMap())
         assertEquals(ListFailure.ProxyUnreachable, (r as ModelListResult.Failed).reason)
         assertEquals(ListFailure.ProxyAuth, ListFailure.of(ModelError.Proxy(ProxyFailure.AuthFailed)))

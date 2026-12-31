@@ -10,6 +10,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -69,6 +72,11 @@ class ModelsPagesTest {
     private fun looks(name: String) =
         compose.onNodeWithTag("page").captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "$name.png"))
 
+    /** What is kept on the phone is read in the background and shows a moment later. */
+    private fun storedValuesShow() = compose.waitUntil(10_000) {
+        compose.onAllNodes(hasTestTag("models-web-search") and (hasText("Off") or hasAnyDescendant(hasText("Off"))), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+    }
+
     /** Hands the last change to the page before the stopped clock moves on. */
     private fun after(ms: Long) {
         Snapshot.sendApplyNotifications()
@@ -91,13 +99,14 @@ class ModelsPagesTest {
 
     @Test fun everyModelHasItsOwnRow() {
         show { Models(ui(full)) }
+        storedValuesShow()
         looks("models")
         for (role in ModelRole.entries) compose.onNodeWithTag("role-${role.name.lowercase()}").performScrollTo().performClick()
         compose.onNodeWithTag("models-providers").performScrollTo().performClick()
         assertEquals(listOf("Main", "Vision", "Light", "accounts"), done)
     }
 
-    @Test fun modelsInDark() { show(GalleryLook(dark = true)) { Models(ui(full)) }; looks("models-dark") }
+    @Test fun modelsInDark() { show(GalleryLook(dark = true)) { Models(ui(full)) }; storedValuesShow(); looks("models-dark") }
 
     @Test fun backupsCanBeChangedAddedAndRemoved() {
         show { Role(ui(full), ModelRole.Main) }

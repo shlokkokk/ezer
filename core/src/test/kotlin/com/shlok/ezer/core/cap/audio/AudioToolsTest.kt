@@ -1,14 +1,15 @@
 package com.shlok.ezer.core.cap.audio
 
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.media.AudioPort
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.SavedAudio
 import com.shlok.ezer.core.model.StoredAudio
 import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.TtsRequest
 import com.shlok.ezer.core.model.TtsResponse
-import com.shlok.ezer.core.tool.ActionPass
 import com.shlok.ezer.core.screen.vision.LocScreen
+import com.shlok.ezer.core.tool.ActionPass
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -107,5 +108,14 @@ class AudioToolsTest {
         assertEquals("Music/Ezer/line.wav", r.s("savedAs"))
         assertEquals("/workspace/out/audio/line.wav", port.savedPath)
         assertEquals("line.wav", port.savedName)
+    }
+
+    @Test fun theNameIsCheckedBeforeTheServiceIsPaid() = runTest {
+        val port = FakePort()
+        val d = dispatcher(port)
+        val long = d.execute(call("audio_generate", """{"text":"hello","name":"${"n".repeat(121)}"}"""), ActionPass()).content
+        assertEquals("invalid_arguments", long.s("error"))
+        assertEquals(0, port.requests.size)
+        assertEquals("true", d.execute(call("audio_generate", """{"text":"hello","name":""}"""), ActionPass()).content.s("ok"))
     }
 }

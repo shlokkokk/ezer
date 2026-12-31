@@ -1,6 +1,6 @@
 package com.shlok.ezer.cap.phone.a11y
 
-import com.shlok.ezer.core.screen.uistate.UnseenField
+import com.shlok.ezer.core.engine.screen.UnseenField
 
 internal object ContextPastePolicy {
     fun canProbe(enabled: Boolean, password: Boolean, inList: Boolean, role: String): Boolean =

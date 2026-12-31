@@ -1,7 +1,7 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.run.trace.TraceStore
+import com.shlok.ezer.core.engine.run.trace.TraceStore
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.diag.LogZip
 import com.shlok.ezer.record.RunRecordStore

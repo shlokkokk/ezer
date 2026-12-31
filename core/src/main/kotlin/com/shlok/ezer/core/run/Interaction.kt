@@ -1,5 +1,7 @@
 package com.shlok.ezer.core.run
 
+import com.shlok.ezer.core.engine.run.Outbox
+
 interface Interaction {
     suspend fun publish(ask: Delivery.Ask): DeliveryState
     fun resolved(askId: String)

@@ -1,13 +1,17 @@
 package com.shlok.ezer.core.screen.uistate.tools
 
-import com.shlok.ezer.core.safety.gate.IrreversibleDetector
+import com.shlok.ezer.core.engine.screen.ScreenDiagnosis
+import com.shlok.ezer.core.engine.screen.visual.Recall
 import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.safety.gate.IrreversibleDetector
 import com.shlok.ezer.core.screen.uistate.ScreenFamily
-import com.shlok.ezer.core.tool.Args
-import com.shlok.ezer.core.tool.HINT_PROTECTED
+import com.shlok.ezer.core.screen.uistate.lastSnapshot
+import com.shlok.ezer.core.screen.uistate.screen
+import com.shlok.ezer.core.screen.uistate.screenText
+import com.shlok.ezer.core.screen.uistate.session
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.HINT_DISPLAY_CAPTURE
-import com.shlok.ezer.core.screen.uistate.ScreenDiagnosis
-import com.shlok.ezer.core.screen.visual.Recall
+import com.shlok.ezer.core.tool.HINT_PROTECTED
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.ToolDef
@@ -17,13 +21,9 @@ import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.tool.okObj
 import com.shlok.ezer.core.tool.str
 import com.shlok.ezer.core.workspace.SandboxError
-import com.shlok.ezer.core.screen.uistate.screenText
-import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import com.shlok.ezer.core.screen.uistate.lastSnapshot
-import com.shlok.ezer.core.screen.uistate.screen
-import com.shlok.ezer.core.screen.uistate.session
 
 internal class Observe(f: ScreenFamily) : ScreenTool(f, "observe") {
     override val verb = Verb.Observe

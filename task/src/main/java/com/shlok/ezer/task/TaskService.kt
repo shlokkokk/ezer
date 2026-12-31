@@ -1,10 +1,5 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.contracts.QueuedFollowUp
-import com.shlok.ezer.contracts.QueuedSource
-import com.shlok.ezer.contracts.TaskNotificationChannels
-import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.core.miniapp.PageValues
 import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -15,25 +10,38 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.os.IBinder
+import com.shlok.ezer.contracts.AppLaunchPort
+import com.shlok.ezer.contracts.QueuedFollowUp
+import com.shlok.ezer.contracts.QueuedSource
+import com.shlok.ezer.contracts.TaskNotificationChannels
 import com.shlok.ezer.core.action.ConfirmChoice
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.task.ConfirmationCopy
-import com.shlok.ezer.task.ConfirmationNotifier
-import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.run.ChannelPeer
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.miniapp.PageValues
+import com.shlok.ezer.core.engine.web.KeptPageClose
+import com.shlok.ezer.core.run.Attendance
 import com.shlok.ezer.core.run.Channel
+import com.shlok.ezer.core.run.ChannelInteraction
+import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.RunId
-import com.shlok.ezer.core.run.SendOutcome
-import com.shlok.ezer.core.run.ChannelInteraction
-import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.RunOrigin
-import com.shlok.ezer.core.run.Attendance
-import com.shlok.ezer.takeover.Takeover
-import com.shlok.ezer.contracts.AppLaunchPort
+import com.shlok.ezer.core.run.RunProvenance
+import com.shlok.ezer.core.run.SendOutcome
+import com.shlok.ezer.design.R as DesignR
+import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.i18n.TaskStatusCopy
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.Strings
+import com.shlok.ezer.strings.data
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.taskEngine
+import com.shlok.ezer.takeover.Takeover
+import com.shlok.ezer.task.ConfirmationCopy
+import com.shlok.ezer.task.ConfirmationNotifier
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -43,14 +51,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
-import java.util.concurrent.atomic.AtomicInteger
-import com.shlok.ezer.core.cap.web.KeptPageClose
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.Strings
-import com.shlok.ezer.strings.data
-import com.shlok.ezer.strings.platform
-import com.shlok.ezer.strings.device
-import com.shlok.ezer.strings.taskEngine
 
 internal fun Notification.Builder.alertQuietly(): Notification.Builder =
     setGroup(QUIET_GROUP).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
@@ -148,7 +148,7 @@ class TaskService : Service() {
         when (intent?.action) {
             ACTION_START -> begin(intent.getStringExtra(EXTRA_GOAL).orEmpty(), intent.getStringExtra(EXTRA_CONVERSATION),
                 messageId = intent.getStringExtra(EXTRA_MESSAGE_ID), brief = intent.getStringExtra(EXTRA_BRIEF))
-            ReplyToResult.ACTION -> ReplyToResult.take(this, intent)?.let { begin(com.shlok.ezer.core.miniapp.PageValues.plain(it.text), it.threadId) }
+            ReplyToResult.ACTION -> ReplyToResult.take(this, intent)?.let { begin(com.shlok.ezer.core.engine.miniapp.PageValues.plain(it.text), it.threadId) }
             ACTION_ENQUEUE_FOLLOWUP -> {
                 val thread = intent.getStringExtra(EXTRA_CONVERSATION)
                 val text = intent.getStringExtra(EXTRA_GOAL).orEmpty()
@@ -619,7 +619,7 @@ class TaskService : Service() {
                 state.reason == TaskGate.LOCKED -> S.taskEngine.waitUnlock to S.taskEngine.waitUnlockBody
                 state.reason.queued -> S.taskEngine.chatQueued to state.reason.why
                 state.reason.waitingSeat -> S.taskEngine.running to state.reason.why
-                state.reason.resumable -> S.taskEngine.chatPaused to state.reason.why
+                state.reason.resumable || state.reason.code == TaskGate.SWITCHED_OFF.code -> S.taskEngine.chatPaused to state.reason.why
                 else -> S.taskEngine.chatWaitingForYou to state.reason.why
             }
             is TaskState.WaitingTakeover -> S.device.takeoverTitle to state.message

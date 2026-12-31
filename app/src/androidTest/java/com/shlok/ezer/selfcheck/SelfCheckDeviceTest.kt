@@ -7,9 +7,9 @@ import com.shlok.ezer.about.Diagnostics
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport
 import com.shlok.ezer.core.selfcheck.CheckStatus
-import com.shlok.ezer.core.selfcheck.SelfCheckReport
-import com.shlok.ezer.core.selfcheck.SelfCheckRunner
-import com.shlok.ezer.core.selfcheck.SelfCheckState
+import com.shlok.ezer.core.engine.selfcheck.SelfCheckEngineReport
+import com.shlok.ezer.core.engine.selfcheck.SelfCheckEngineRunner
+import com.shlok.ezer.core.engine.selfcheck.SelfCheckEngineState
 import com.shlok.ezer.settings.SystemStatusMonitor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -29,14 +29,14 @@ class SelfCheckDeviceTest {
         DeviceSupport.shell()
         DeviceSupport.service()
         val monitor = SystemStatusMonitor(context, PhoneServices.of(context).shellControl)
-        val runner = SelfCheckRunner(AndroidSelfCheck(context) { monitor.refresh(); monitor.status.value })
+        val runner = SelfCheckEngineRunner(AndroidSelfCheck(context) { monitor.refresh(); monitor.status.value })
         val s = withContext(Dispatchers.Default) { runner.run() }
-        val report = SelfCheckReport.render(s, Diagnostics::sanitize)
+        val report = SelfCheckEngineReport.render(s, Diagnostics::sanitize)
         report.lines().forEach { Log.i(TAG, it) }
 
-        assertEquals(SelfCheckState.Phase.Done, s.phase)
+        assertEquals(SelfCheckEngineState.Phase.Done, s.phase)
         assertTrue(report, s.results.all { it.status.final })
-        assertTrue(report, s.elapsedMs < SelfCheckRunner.TOTAL_BUDGET_MS + 30_000)
+        assertTrue(report, s.elapsedMs < SelfCheckEngineRunner.TOTAL_BUDGET_MS + 30_000)
         if (strict) assertTrue(report, s.results.none { it.status == CheckStatus.Fail })
     }
 

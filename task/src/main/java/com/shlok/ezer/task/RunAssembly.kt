@@ -1,32 +1,32 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.core.action.ApprovalSettings
-import com.shlok.ezer.core.action.TaskApproval
 import android.os.IBinder
 import android.util.DisplayMetrics
-import com.shlok.ezer.contracts.BrowserLoanAccess
 import com.shlok.ezer.cap.phone.a11y.LazyPhoneScreen
 import com.shlok.ezer.cap.web.WebStack
 import com.shlok.ezer.cap.web.WebTab
+import com.shlok.ezer.contracts.BrowserLoanAccess
+import com.shlok.ezer.core.action.ApprovalSettings
+import com.shlok.ezer.core.engine.phone.AppPacePlan
 import com.shlok.ezer.core.device.access.AppAccessDenied
-import com.shlok.ezer.core.agent.SpeedFlags
-import com.shlok.ezer.core.cap.phone.AppPacePlan
-import com.shlok.ezer.core.model.decision.DecisionModel
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
-import com.shlok.ezer.core.learn.knowledge.KnowledgeStore
-import com.shlok.ezer.core.learn.memory.MemoryStore
-import com.shlok.ezer.core.learn.memory.ProfileEntry
-import com.shlok.ezer.core.learn.memory.TaskMemoryStore
-import com.shlok.ezer.core.learn.memory.UserUtterances
+import com.shlok.ezer.core.engine.action.TaskApproval
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
+import com.shlok.ezer.core.engine.memory.MemoryStore
+import com.shlok.ezer.core.engine.memory.ProfileEntry
+import com.shlok.ezer.core.engine.memory.TaskMemoryStore
+import com.shlok.ezer.core.engine.memory.UserUtterances
+import com.shlok.ezer.core.engine.model.RunCost
+import com.shlok.ezer.core.engine.model.RunUsageTally
+import com.shlok.ezer.core.engine.run.ResourceScope
+import com.shlok.ezer.core.engine.run.trace.RunTrace
+import com.shlok.ezer.core.engine.screen.user.UserScreenSource
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.model.ChatModel
-import com.shlok.ezer.core.run.record.RunSink
-import com.shlok.ezer.core.run.ResourceScope
-import com.shlok.ezer.core.run.trace.RunTrace
-import com.shlok.ezer.core.model.usage.RunUsageTally
-import com.shlok.ezer.core.model.usage.RunCost
+import com.shlok.ezer.core.model.decision.DecisionModel
 import com.shlok.ezer.core.run.RunSpec
-import com.shlok.ezer.core.tool.ToolDispatcher
-import com.shlok.ezer.core.screen.user.UserScreenSource
+import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.record.DetailedTraces
 import com.shlok.ezer.record.RunHandle
 import com.shlok.ezer.record.RunRecordStore
@@ -46,7 +46,7 @@ internal class RunAssembly(
     var connection: com.shlok.ezer.cap.phone.shell.ShellBinding? = null
     var watcher: DeviceStateWatcher? = null
     var mute: AudioMute? = null
-    var afterTask: com.shlok.ezer.core.screen.uistate.AfterTaskMarks? = null
+    var afterTask: com.shlok.ezer.core.engine.screen.access.AfterTaskMarks? = null
     var shellDeath: IBinder.DeathRecipient? = null
     var shellBinder: IBinder? = null
     var record: RunHandle? = null
@@ -55,7 +55,7 @@ internal class RunAssembly(
     var dispatcher: ToolDispatcher? = null
     var mcpEvents: AutoCloseable? = null
     var liveFeed: AutoCloseable? = null
-    var accessGuard: com.shlok.ezer.core.screen.uistate.AppAccessScreenPort? = null
+    var accessGuard: com.shlok.ezer.core.engine.screen.access.AppAccessScreenPort? = null
 
     private var approvals: ApprovalSettings? = null
 
@@ -94,7 +94,7 @@ internal class RunPhone(
     val shellUp: MutableStateFlow<Boolean>,
     val states: DeviceStateWatcher,
     val phoneScreen: LazyPhoneScreen,
-    val accessedPhone: com.shlok.ezer.core.screen.uistate.AppAccessScreenPort,
+    val accessedPhone: com.shlok.ezer.core.engine.screen.access.AppAccessScreenPort,
 )
 
 internal class RunRecord(val sink: RunSink, val trace: RunTrace?)

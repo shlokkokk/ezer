@@ -1,13 +1,13 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.cap.sandbox.SandboxDirs
-import com.shlok.ezer.core.cap.transcribe.TranscribeError
-import com.shlok.ezer.core.cap.transcribe.TranscribePort
+import com.shlok.ezer.core.media.TranscribeError
+import com.shlok.ezer.core.media.TranscribePort
 import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.TtsModel
 import com.shlok.ezer.core.model.VideoJobStage
 import com.shlok.ezer.core.run.RunProvenance
-import com.shlok.ezer.core.workspace.SandboxPaths
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import com.shlok.ezer.media.AndroidAudioPort
 import com.shlok.ezer.media.AndroidVideoPort
 import com.shlok.ezer.media.ShareFileExporter

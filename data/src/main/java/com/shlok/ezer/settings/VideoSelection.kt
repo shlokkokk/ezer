@@ -1,7 +1,7 @@
 package com.shlok.ezer.settings
 
 import com.shlok.ezer.core.model.VideoBackend
-import com.shlok.ezer.core.model.VideoBackends
+import com.shlok.ezer.core.engine.model.VideoBackends
 import com.shlok.ezer.core.model.VideoCapabilities
 
 data class VideoProvider(val provider: Provider, val backend: VideoBackend)

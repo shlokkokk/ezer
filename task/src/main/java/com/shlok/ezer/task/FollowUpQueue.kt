@@ -6,7 +6,8 @@ import com.shlok.ezer.core.run.Attendance
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunProvenance
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.DamagedFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -57,7 +58,7 @@ class FileFollowUpQueueStore(private val file: File) : FollowUpQueueStore {
                 )
             }.distinctBy { it.id }
         }.getOrElse {
-            runCatching { AtomicFiles.quarantine(file, AtomicFiles.Quarantine.RenameCorrupt) }
+            runCatching { DamagedFiles.quarantine(file, DamagedFiles.Quarantine.RenameCorrupt) }
             emptyList()
         }
     }

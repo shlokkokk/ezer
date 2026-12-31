@@ -2,14 +2,14 @@ package com.shlok.ezer.voice
 
 import android.content.Context
 import android.webkit.MimeTypeMap
-import com.shlok.ezer.core.cap.transcribe.TranscribeError
-import com.shlok.ezer.core.cap.transcribe.TranscribePort
-import com.shlok.ezer.core.cap.transcribe.Transcript
-import com.shlok.ezer.core.model.ClientHeaders
-import com.shlok.ezer.core.model.ModelSession
-import com.shlok.ezer.core.model.ModelSwitches
-import com.shlok.ezer.core.model.withBackups
-import com.shlok.ezer.core.model.withKeyRotationOnFailure
+import com.shlok.ezer.core.media.TranscribeError
+import com.shlok.ezer.core.media.TranscribePort
+import com.shlok.ezer.core.media.Transcript
+import com.shlok.ezer.core.engine.model.ClientHeaders
+import com.shlok.ezer.core.engine.model.ModelSession
+import com.shlok.ezer.core.engine.model.ModelSwitches
+import com.shlok.ezer.core.engine.model.withBackups
+import com.shlok.ezer.core.engine.model.withKeyRotationOnFailure
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.keyRotation
 import com.shlok.ezer.settings.providerKeys

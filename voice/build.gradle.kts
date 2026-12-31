@@ -1,6 +1,7 @@
 plugins {
     id("ezer.android.library")
     id("ezer.compose")
+    id("ezer.screen-tests")
     alias(libs.plugins.kotlin.serialization)
 }
 
@@ -39,6 +40,7 @@ dependencies {
     testFixturesImplementation(libs.compose.ui)
     testImplementation(files("../app/libs/sherpa-onnx-2.0.3-static.aar"))
     testImplementation(testFixtures(project(":platform")))
+    testImplementation(testFixtures(project(":design")))
     testImplementation(testFixtures(project(":device")))
     testImplementation(libs.okhttp.mockwebserver)
 }

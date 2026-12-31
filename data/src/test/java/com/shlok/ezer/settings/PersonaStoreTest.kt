@@ -9,7 +9,7 @@ import com.shlok.ezer.core.prompt.PersonaStyle
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import com.shlok.ezer.core.prompt.PersonaPrompt
+import com.shlok.ezer.core.engine.prompt.PersonaPrompt
 import java.io.File
 
 class PersonaStoreTest {
@@ -265,8 +265,8 @@ class PersonaStoreTest {
 
     
     private object PersonaPromptLimit {
-        const val NAME = com.shlok.ezer.core.prompt.PersonaPrompt.MAX_NAME
-        const val CHARS = com.shlok.ezer.core.prompt.PersonaPrompt.MAX_PROMPT_CHARS
+        const val NAME = com.shlok.ezer.core.engine.prompt.PersonaPrompt.MAX_NAME
+        const val CHARS = com.shlok.ezer.core.engine.prompt.PersonaPrompt.MAX_PROMPT_CHARS
     }
     @Test fun oneNameForEveryPersonaWithoutItsOwn() {
         val dir = java.nio.file.Files.createTempDirectory("personas").toFile()

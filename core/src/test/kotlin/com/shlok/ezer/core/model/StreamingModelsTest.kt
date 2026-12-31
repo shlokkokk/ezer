@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.model
 
-import com.shlok.ezer.core.agent.RetryPolicy
+import com.shlok.ezer.core.engine.agent.model.RetryPolicy
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse

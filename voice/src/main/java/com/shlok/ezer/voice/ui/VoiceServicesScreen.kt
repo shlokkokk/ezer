@@ -477,7 +477,7 @@ private fun VendorForm(vendor: VoiceVendor, onBack: () -> Unit, onSave: (VoicePr
                 InputRow(
                     vendorFieldLabel(field.key), values[field.key].orEmpty(), { values[field.key] = it },
                     if (field.optional) optional else if (field.key == VoiceVendors.F_REGION) "eastasia" else "",
-                    first = index == 0, secret = field.secret, labelWidth = 104.dp,
+                    first = index == 0, secret = field.secret,
                     modifier = Modifier.testTag("vendor-field-${field.key}"),
                 )
             }

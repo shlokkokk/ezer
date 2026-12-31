@@ -3,7 +3,7 @@ package com.shlok.ezer.memory.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.produceState
-import com.shlok.ezer.core.learn.memory.MemoryStatus
+import com.shlok.ezer.core.engine.memory.MemoryStatus
 import com.shlok.ezer.memory.MemoryRuntime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

@@ -4,10 +4,10 @@ import com.shlok.ezer.channel.SavedChannelImage
 import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.channel.ChannelGroupPolicy
 import com.shlok.ezer.channel.groupPeer
-import com.shlok.ezer.core.cap.slack.SLACK_MENTION
-import com.shlok.ezer.core.cap.slack.SlackApi
-import com.shlok.ezer.core.cap.slack.SlackFile
-import com.shlok.ezer.core.cap.slack.SlackMessage
+import com.shlok.ezer.core.engine.channels.SLACK_MENTION
+import com.shlok.ezer.core.engine.channels.SlackApi
+import com.shlok.ezer.core.engine.channels.SlackFile
+import com.shlok.ezer.core.engine.channels.SlackMessage
 import com.shlok.ezer.core.run.ChannelInput
 import com.shlok.ezer.core.run.ChannelInputSink
 import com.shlok.ezer.core.run.ChannelPeer

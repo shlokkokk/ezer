@@ -2,8 +2,8 @@ package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.action.Refusals
 import com.shlok.ezer.core.screen.observation.Observation
-import com.shlok.ezer.core.run.SKIPPED_FOR_NEW_MESSAGE
-import com.shlok.ezer.core.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.run.SKIPPED_FOR_NEW_MESSAGE
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
 import com.shlok.ezer.core.safety.guard.GuardVerdict
 import com.shlok.ezer.core.action.ActionExecutor
 import com.shlok.ezer.core.action.ActionOutcome
@@ -12,7 +12,7 @@ import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.prompt.Prompts
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.ToolExecution

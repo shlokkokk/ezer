@@ -1,7 +1,7 @@
 package com.shlok.ezer.discord.ui
 
 import android.content.Intent
-import com.shlok.ezer.core.run.ChannelPairing
+import com.shlok.ezer.core.engine.run.ChannelPairing
 import com.shlok.ezer.ui.components.EzerTextField
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
@@ -34,9 +34,9 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.channel.ui.ChannelDetails
 import com.shlok.ezer.channel.ui.ChannelGroupMentionSection
-import com.shlok.ezer.core.cap.discord.DiscordApi
-import com.shlok.ezer.core.cap.discord.DiscordAuthException
-import com.shlok.ezer.core.cap.discord.DiscordBotIdentity
+import com.shlok.ezer.core.engine.channels.DiscordApi
+import com.shlok.ezer.core.engine.channels.DiscordAuthException
+import com.shlok.ezer.core.engine.channels.DiscordBotIdentity
 import com.shlok.ezer.channel.ChannelConnectionState
 import com.shlok.ezer.discord.DiscordPairingSession
 import com.shlok.ezer.discord.DiscordRuntime
@@ -176,7 +176,6 @@ fun DiscordSettingsScreen(
                     )
                 }
 
-                GroupLabel(S.channels.discordTokenLabel)
                 GroupCard {
                     Column(
                         Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 16.dp),

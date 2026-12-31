@@ -1,14 +1,14 @@
 package com.shlok.ezer.i18n
 
-import com.shlok.ezer.core.assembly.knownTools
-import com.shlok.ezer.core.assembly.legacyNames
-import com.shlok.ezer.core.tool.LegacyNames
+import com.shlok.ezer.core.engine.assembly.knownTools
+import com.shlok.ezer.core.engine.assembly.legacyNames
+import com.shlok.ezer.core.engine.tool.FormerNames
 import com.shlok.ezer.core.tool.ToolIndex
 import com.shlok.ezer.core.tool.Verb
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.platform
 
-class ToolLabels(tools: () -> ToolIndex = ::knownTools, legacy: () -> LegacyNames = ::legacyNames) {
+class ToolLabels(tools: () -> ToolIndex = ::knownTools, legacy: () -> FormerNames = ::legacyNames) {
     constructor(tools: ToolIndex) : this({ tools })
 
     private val tools by lazy(tools)

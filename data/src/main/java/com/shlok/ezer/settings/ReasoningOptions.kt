@@ -1,6 +1,6 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.proactive.ProactiveCall
+import com.shlok.ezer.core.engine.proactive.ProactiveCall
 import com.shlok.ezer.core.model.ListedModel
 
 data class ReasoningOptions(val levels: List<String>, val fromProvider: Boolean) {

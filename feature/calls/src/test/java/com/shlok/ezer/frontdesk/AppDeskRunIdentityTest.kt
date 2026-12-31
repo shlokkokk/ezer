@@ -2,7 +2,7 @@ package com.shlok.ezer.frontdesk
 
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.frontdesk.DispatchOutcome
+import com.shlok.ezer.core.engine.frontdesk.DispatchOutcome
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.runCurrent

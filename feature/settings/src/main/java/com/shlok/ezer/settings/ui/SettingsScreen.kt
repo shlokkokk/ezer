@@ -1,25 +1,16 @@
 package com.shlok.ezer.settings.ui
 
-import com.shlok.ezer.contracts.SettingsFocusKey
-import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import com.shlok.ezer.core.agent.SpeedFlags
-import com.shlok.ezer.ui.components.focusHighlightTarget
-import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,14 +20,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
+import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
 import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.cap.web.WebProxy
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
-import com.shlok.ezer.core.model.ModelRole
-import com.shlok.ezer.core.device.shell.BuiltinShellStatus
-import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.contracts.AccessibilityState
+import com.shlok.ezer.contracts.SettingsFocusKey
+import com.shlok.ezer.core.device.shell.BuiltinShellStatus
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.core.model.ModelRole
+import com.shlok.ezer.core.sandbox.SandboxStatus
+import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.settings.NetProxyStore
 import com.shlok.ezer.settings.Prerequisites
@@ -48,18 +46,24 @@ import com.shlok.ezer.settings.WebSearchConfig
 import com.shlok.ezer.settings.WebSearchSettings
 import com.shlok.ezer.settings.configFor
 import com.shlok.ezer.settings.setVisionGroundingVerified
-import com.shlok.ezer.ui.components.NavSlide
-import com.shlok.ezer.ui.components.PageBack
+import com.shlok.ezer.settings.ui.models.edit
+import com.shlok.ezer.settings.ui.models.refresh
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.settings
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
+import com.shlok.ezer.ui.components.EzerButton
+import com.shlok.ezer.ui.components.EzerDialog
+import com.shlok.ezer.ui.components.EzerSwitch
 import com.shlok.ezer.ui.components.FocusTargetHost
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.LocalFocusTarget
-import com.shlok.ezer.ui.components.EzerButton
-import com.shlok.ezer.ui.components.EzerDialog
-import com.shlok.ezer.ui.components.EzerSwitch
+import com.shlok.ezer.ui.components.NavSlide
+import com.shlok.ezer.ui.components.PageBack
 import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.PageScrolls
 import com.shlok.ezer.ui.components.PillTone
@@ -69,18 +73,13 @@ import com.shlok.ezer.ui.components.StateCard
 import com.shlok.ezer.ui.components.StatusPill
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.components.ValueTone
+import com.shlok.ezer.ui.components.focusHighlightTarget
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.shlok.ezer.settings.ui.models.edit
-import com.shlok.ezer.settings.ui.models.refresh
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.design
-import com.shlok.ezer.strings.device
-import com.shlok.ezer.strings.settings
 
 private const val SHIZUKU_SETUP_GUIDE_URL = "https://shizuku.rikka.app/guide/setup/"
 private const val SHIZUKU_SITE_URL = "https://shizuku.rikka.app/"
@@ -201,7 +200,9 @@ fun SettingsScreen(
     LaunchedEffect(Unit) { webSearch = withContext(Dispatchers.IO) { searchSettings.get() } }
     val searchWrites = remember { Dispatchers.IO.limitedParallelism(1) }
     val flags = remember { FeatureFlags.get(context) }
+    val shizukuStart by shellManager.shizukuStarter.state.collectAsStateWithLifecycle()
     var splashSkip by remember { mutableStateOf(flags.splashSkip()) }
+    val phonePause by remember { flags.phonePauseChanges() }.collectAsStateWithLifecycle(remember { flags.phonePause() })
     var operatingPace by remember { mutableStateOf(flags.operatingPace()) }
     var language by remember { mutableStateOf(AppLanguage.tag(context)) }
     var speed by remember { mutableStateOf(flags.speedFlags()) }
@@ -323,7 +324,7 @@ fun SettingsScreen(
                 folderRoots = withContext(Dispatchers.IO) {
                     buildList {
                         addAll(com.shlok.ezer.cap.sandbox.GrantedFolderFiles(context, deviceDirectories).roots().keys)
-                        if (deviceDirectories.download().enabled) add(com.shlok.ezer.core.cap.sandbox.FolderFiles.DOWNLOAD)
+                        if (deviceDirectories.download().enabled) add(com.shlok.ezer.core.sandbox.FolderFiles.DOWNLOAD)
                     }
                 }
             }
@@ -342,6 +343,9 @@ fun SettingsScreen(
                     context.showNotice(PhoneSetupCopy.USB_COPIED)
                 },
                 shizukuActions = ShizukuActions(
+                    onStart = shellManager::startShizuku,
+                    onSetUp = { shellManager.startShizuku(); onFix(Fix.OpenPhoneSetup) },
+                    start = shizukuStart,
                     onGet = { slots.onOpenUrl(SHIZUKU_SITE_URL) },
                     onOpen = { if (!shellManager.shizuku.openShizukuApp(context)) slots.onOpenUrl(SHIZUKU_SETUP_GUIDE_URL) },
                     onWirelessDebugging = { onFix(Fix.OpenWirelessDebugging) },
@@ -352,6 +356,8 @@ fun SettingsScreen(
                 onOpenRoot = { open(SettingsPage.Root) },
                 splashSkip = splashSkip,
                 onSplashSkip = { flags.setSplashSkip(it); splashSkip = it },
+                phonePause = phonePause,
+                onPhonePause = flags::setPhonePause,
                 folders = folderRoots,
                 onOpenFolders = { open(SettingsPage.DeviceDirectories) },
                 permissions = permissionsSummary(status), onOpenPermissions = { open(SettingsPage.Permissions) },

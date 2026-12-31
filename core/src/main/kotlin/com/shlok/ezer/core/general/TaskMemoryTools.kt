@@ -1,14 +1,15 @@
 package com.shlok.ezer.core.general
 
-import com.shlok.ezer.core.learn.memory.TaskMemory
-import com.shlok.ezer.core.learn.memory.TaskMemoryIndex
-import com.shlok.ezer.core.learn.memory.TaskMemoryStore
+import com.shlok.ezer.core.engine.tool.EvidenceLog
+import com.shlok.ezer.core.engine.memory.TaskMemory
+import com.shlok.ezer.core.engine.memory.TaskMemoryIndex
+import com.shlok.ezer.core.engine.memory.TaskMemoryStore
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.Concurrency
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext
@@ -126,7 +127,7 @@ internal object TaskMemoryStepRead : AgentTool {
         }
     }
 
-    override fun observations(o: kotlinx.serialization.json.JsonObject, r: ToolExecution, log: com.shlok.ezer.core.tool.EvidenceLog): List<Observation> {
+    override fun observations(o: kotlinx.serialization.json.JsonObject, r: ToolExecution, log: com.shlok.ezer.core.engine.tool.EvidenceLog): List<Observation> {
         if (r.content["ok"] != JsonPrimitive(true)) return emptyList()
         return listOfNotNull((r.content["detail"] as? JsonPrimitive)?.content?.takeIf { it.isNotBlank() }?.let {
             Observation(ObsKind.Read, it, source = "task_memory")

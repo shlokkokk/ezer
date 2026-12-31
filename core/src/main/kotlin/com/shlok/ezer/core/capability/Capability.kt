@@ -3,7 +3,7 @@ package com.shlok.ezer.core.capability
 import com.shlok.ezer.core.screen.uistate.ScreenFamily
 import com.shlok.ezer.core.screen.uistate.Surface
 import com.shlok.ezer.core.safety.guard.OffScreenGuard
-import com.shlok.ezer.core.learn.knowledge.BundledScripts
+import com.shlok.ezer.core.engine.knowledge.BundledScripts
 import com.shlok.ezer.core.screen.observation.Look
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.ToolContext

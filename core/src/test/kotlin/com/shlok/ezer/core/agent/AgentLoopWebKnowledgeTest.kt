@@ -1,21 +1,25 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.learn.knowledge.ChannelFacts
-import com.shlok.ezer.core.learn.knowledge.KnowledgeStore
-import com.shlok.ezer.core.learn.knowledge.entry
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.context.ContextBuilder
+import com.shlok.ezer.core.engine.agent.context.ContextKind
+import com.shlok.ezer.core.engine.agent.context.SystemPrompt
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.knowledge.ChannelFacts
+import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
+import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
+import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.cap.web.FakeWebPort
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 class AgentLoopWebKnowledgeTest {
     private var n = 0
@@ -28,6 +32,8 @@ class AgentLoopWebKnowledgeTest {
     private fun List<Message>.userTexts() = filter { it.role == Role.User }.map { it.plainText() }
     private fun List<Message>.refs() = contextBodies(ContextKind.AppKnowledge, ContextKind.SiteKnowledge)
 
+    private fun entry(name: String, display: String = name, packages: List<String> = emptyList(), domains: List<String> = emptyList(), body: String? = "Body $name") =
+        KnowledgeEntry(name, display, com.shlok.ezer.core.engine.knowledge.Surface.Android, packages, domains, emptyList(), null, "", body)
     private val shop = entry("shop", "Good shop", domains = listOf("shop.example.com"))
     private val news = entry("news", "News", domains = listOf("news.example.org"))
 
@@ -76,7 +82,7 @@ class AgentLoopWebKnowledgeTest {
             facts = { ChannelFacts(setOf("com.instagram.android"), emptySet(), true) })
         val texts = m.requests[0].userTexts()
         val line = texts.single { it.startsWith("Available channels: ") }
-        assertEquals("Available channels: Instagram — app: installed (com.instagram.android); web: instagram.com", line)
+        assertEquals("Available channels: Instagram: app: installed (com.instagram.android); web: instagram.com", line)
         val kinds = m.requests[0].map { ContextBuilder.kindOf(it) }
         assertTrue(kinds.indexOf(ContextKind.Channel) in 0 until kinds.indexOf(ContextKind.AppKnowledge))
         val none = run("Search Instagram for camping guides", KnowledgeStore(listOf(insta)), finish)

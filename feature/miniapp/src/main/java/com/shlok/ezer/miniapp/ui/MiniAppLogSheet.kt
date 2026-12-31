@@ -30,6 +30,7 @@ import java.time.ZoneId
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.miniapp
+import com.shlok.ezer.ui.theme.EzerIcons
 
 enum class UndoOutcome(val message: () -> String) {
     Done(S.miniapp::uiUndone),
@@ -116,7 +117,7 @@ fun MiniAppLogSheet(appId: String, onDismiss: () -> Unit) {
     MiniAppSheet(S.miniapp.menuLog, "miniapp-log", onDismiss) {
         val list = batches.value ?: return@MiniAppSheet LoadedContent(batches) {}
         if (list.isEmpty()) {
-            EmptyNote(S.miniapp.logEmpty)
+            EmptyNote(S.miniapp.logEmpty, icon = EzerIcons.Clock)
             return@MiniAppSheet
         }
         list.forEachIndexed { i, b ->

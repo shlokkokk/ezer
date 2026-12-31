@@ -1,13 +1,10 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.chat
-import com.shlok.ezer.chat.ChatTarget
-
 import com.shlok.ezer.cap.sandbox.ImportResult
 import com.shlok.ezer.chat.BranchCopyResult
 import com.shlok.ezer.chat.BranchWorkspace
 import com.shlok.ezer.chat.ChatReduce
+import com.shlok.ezer.chat.ChatTarget
 import com.shlok.ezer.chat.ConversationDeleter
 import com.shlok.ezer.chat.ConversationSettings
 import com.shlok.ezer.chat.ConversationStore
@@ -16,29 +13,32 @@ import com.shlok.ezer.chat.RetryAttachmentResult
 import com.shlok.ezer.chat.RetryAttachmentStatus
 import com.shlok.ezer.chat.SharedDraft
 import com.shlok.ezer.chat.SharedDraftStore
-import com.shlok.ezer.core.agent.DeskTurn
+import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.GateReason
-import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.frontdesk.DeskBrain
-import com.shlok.ezer.core.frontdesk.DeskLedger
-import com.shlok.ezer.core.frontdesk.DeskReport
-import com.shlok.ezer.core.frontdesk.DeskSink
-import com.shlok.ezer.core.frontdesk.DeskSurface
-import com.shlok.ezer.core.frontdesk.DeskTaskPhase
-import com.shlok.ezer.core.frontdesk.DeskTaskPort
-import com.shlok.ezer.core.frontdesk.DeskToolExecutor
-import com.shlok.ezer.core.frontdesk.DeskToolSet
-import com.shlok.ezer.core.frontdesk.DeskTools
-import com.shlok.ezer.core.frontdesk.DispatchOutcome
-import com.shlok.ezer.core.frontdesk.FrontDesk
-import com.shlok.ezer.core.frontdesk.LlmBrain
-import com.shlok.ezer.core.frontdesk.ReplyContext
-import com.shlok.ezer.core.frontdesk.ReportPolicy
+import com.shlok.ezer.core.device.shell.BuiltinShellStatus
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
+import com.shlok.ezer.core.engine.frontdesk.DeskBrain
+import com.shlok.ezer.core.engine.frontdesk.DeskLedger
+import com.shlok.ezer.core.engine.frontdesk.DeskReport
+import com.shlok.ezer.core.engine.frontdesk.DeskSink
+import com.shlok.ezer.core.engine.frontdesk.DeskSurface
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPort
+import com.shlok.ezer.core.engine.frontdesk.DeskToolExecutor
+import com.shlok.ezer.core.engine.frontdesk.DeskToolSet
+import com.shlok.ezer.core.engine.frontdesk.DeskTools
+import com.shlok.ezer.core.engine.frontdesk.DispatchOutcome
+import com.shlok.ezer.core.engine.frontdesk.FrontDesk
+import com.shlok.ezer.core.engine.frontdesk.LlmBrain
+import com.shlok.ezer.core.engine.frontdesk.ReplyContext
+import com.shlok.ezer.core.engine.frontdesk.ReportPolicy
+import com.shlok.ezer.core.engine.miniapp.PageValues
+import com.shlok.ezer.core.engine.model.metered
 import com.shlok.ezer.core.miniapp.MiniAppMark
-import com.shlok.ezer.core.miniapp.PageValues
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
@@ -50,15 +50,16 @@ import com.shlok.ezer.core.model.Usage
 import com.shlok.ezer.core.model.usage.UsagePurpose
 import com.shlok.ezer.core.model.usage.UsageSink
 import com.shlok.ezer.core.model.usage.UsageSource
-import com.shlok.ezer.core.model.usage.metered
-import com.shlok.ezer.strings.EnglishStrings
-import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.settings.Problem
 import com.shlok.ezer.settings.SystemStatus
-import com.shlok.ezer.core.device.shell.BuiltinShellStatus
+import com.shlok.ezer.strings.EnglishStrings
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 import com.shlok.ezer.takeover.Takeover
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -72,8 +73,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import kotlin.coroutines.CoroutineContext
-import kotlin.coroutines.EmptyCoroutineContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -616,6 +615,14 @@ class DeskChatOpsTest {
             io = StandardTestDispatcher(testScheduler), desk = deps, sandboxReady = MutableStateFlow(true),
             activeConversations = MutableStateFlow(listOf("child-1")),
             runGoal = { "book Japanese food for tomorrow" }, runState = { running }).also { runCurrent() }
+        assertEquals(emptySet<String>(), vm.waitingChats.value)
+        running.value = TaskState.WaitingInput("Which day?")
+        runCurrent()
+        assertEquals(vm.runningByShown.value.keys, vm.waitingChats.value)
+        assertEquals(1, vm.waitingChats.value.size)
+        running.value = TaskState.Running(2, "working")
+        runCurrent()
+        assertEquals(emptySet<String>(), vm.waitingChats.value)
         vm.pageShown(true)
         vm.switchTo("child-1")
         runCurrent()
@@ -933,6 +940,30 @@ class DeskChatOpsTest {
         assertTrue(sent)
         assertEquals(choice, h.vm.ui.value.mainModel.override)
         assertEquals(choice, store.settings(h.vm.ui.value.conversationId!!).main)
+    }
+
+    @Test fun startingTheSameThingTwiceOpensTheChatThatIsStillWaiting() = runTest {
+        val h = harness(ScriptBrain({ _, ctx -> ctx.say("good.") }), sharedDrafts = SharedDraftStore(tmp.newFolder()))
+        fun open() = h.vm.ui.value.conversationId
+        assertTrue(h.vm.startWith("Build me a mini app: "))
+        runCurrent()
+        val first = open()
+        assertEquals("Build me a mini app: ", h.vm.ui.value.input)
+        assertTrue(h.vm.startWith("Build me a mini app: "))
+        assertEquals(first, open())
+        h.vm.newConversation()
+        runCurrent()
+        assertTrue(h.vm.startWith("Build me a mini app: "))
+        runCurrent()
+        assertEquals("found again from another chat", first, open())
+        assertEquals("Build me a mini app: ", h.vm.ui.value.input)
+        h.vm.input("Build me a mini app: a water counter")
+        assertTrue(h.vm.startWith("Build me a mini app: "))
+        runCurrent()
+        assertTrue("words of the user are never taken over", first != open())
+        h.vm.switchTo(first!!)
+        runCurrent()
+        assertEquals("Build me a mini app: a water counter", h.vm.ui.value.input)
     }
 
     @Test fun confirmedSharedDraftReplacementKeepsPendingChoiceForActualSend() = runTest {
@@ -1385,10 +1416,9 @@ class DeskChatOpsTest {
         deleteWorkspace = {}, io = EmptyCoroutineContext,
     )
 
-    private suspend fun deleteParent(store: ConversationStore) {
-        val deleter = deleter(store)
-        assertEquals(1, deleter.impact("parent").keptChildren)
-        deleter.delete("parent")
+    /** Earlier versions deleted only the chat itself. What they left behind can still be read. */
+    private fun deleteParent(store: ConversationStore) {
+        store.delete("parent")
         assertEquals("parent", store.deskParent("child"))
     }
 

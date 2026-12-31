@@ -1,8 +1,8 @@
 package com.shlok.ezer.voice
 
 import android.content.ContextWrapper
-import com.shlok.ezer.core.model.ModelSwitches
-import com.shlok.ezer.core.cap.transcribe.TranscribeError
+import com.shlok.ezer.core.engine.model.ModelSwitches
+import com.shlok.ezer.core.media.TranscribeError
 import com.shlok.ezer.core.model.KeyLedger
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderConfig

@@ -1,5 +1,9 @@
 package com.shlok.ezer.teach.ui
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.focus.onFocusChanged
+import com.shlok.ezer.ui.components.fieldBox
 import com.shlok.ezer.ui.components.nameWhenEmpty
 import com.shlok.ezer.ui.components.DrawnCheck
 import com.shlok.ezer.ui.components.rememberAsk
@@ -9,7 +13,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Icon
 import androidx.compose.ui.draw.clip
@@ -34,21 +37,19 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.core.learn.knowledge.FrontMatter
-import com.shlok.ezer.core.learn.skills.PersonalSkill
-import com.shlok.ezer.core.learn.teach.TeachPhase
-import com.shlok.ezer.core.learn.teach.TeachSession
+import com.shlok.ezer.core.engine.knowledge.FrontMatter
+import com.shlok.ezer.core.engine.skills.PersonalSkill
+import com.shlok.ezer.core.engine.teach.TeachPhase
+import com.shlok.ezer.core.engine.teach.TeachSession
 import com.shlok.ezer.teach.TeachNotice
 import com.shlok.ezer.teach.TeachRuntime
 import com.shlok.ezer.teach.TeachUi
@@ -138,7 +139,7 @@ private fun Notice(notice: TeachNotice?) {
         TeachNotice.WatchLost -> S.memory.teachWatchLost
         null -> return
     }
-    Text(text, Modifier.padding(horizontal = 20.dp, vertical = 8.dp), color = EzerTheme.colors.warn, style = EzerType.Body)
+    Text(text, Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 8.dp), color = EzerTheme.colors.warn, style = EzerType.Body)
 }
 
 @Composable
@@ -147,6 +148,7 @@ internal fun TeachIntroPage(initial: String, onStart: (String) -> Unit) {
     var goal by rememberSaveable(initial) { mutableStateOf(initial) }
     var detailed by remember { mutableStateOf(false) }
     var empty by remember { mutableStateOf(false) }
+    var writing by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = EzerTheme.rowInset).testTag("teach-form"),
@@ -165,15 +167,15 @@ internal fun TeachIntroPage(initial: String, onStart: (String) -> Unit) {
             }
             Text(
                 S.memory.teachGoodFor,
-                Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 8.dp), style = EzerType.Caption, color = c.ink3,
+                Modifier.padding(top = 10.dp), style = EzerType.Caption, color = c.ink3,
             )
             Text(
                 S.memory.teachGoalLabel,
-                Modifier.padding(start = 16.dp, top = 20.dp, bottom = 6.dp), style = EzerType.Caption, color = c.ink3,
+                Modifier.padding(top = 20.dp, bottom = 6.dp), style = EzerType.Label, color = c.ink2,
             )
             Box(
-                Modifier.fillMaxWidth().background(if (empty) c.badSoft else c.surface, RoundedCornerShape(18.dp))
-                    .padding(horizontal = EzerTheme.rowInset, vertical = 14.dp),
+                Modifier.fillMaxWidth().onFocusChanged { writing = it.hasFocus }.fieldBox(writing, bad = empty)
+                    .padding(horizontal = 14.dp, vertical = 14.dp),
             ) {
                 if (goal.isEmpty()) Text(S.memory.teachGoalHint, style = EzerType.Body, color = c.ink3)
                 BasicTextField(
@@ -184,11 +186,11 @@ internal fun TeachIntroPage(initial: String, onStart: (String) -> Unit) {
                 )
             }
             if (empty) {
-                Text(S.memory.teachNeedGoal, Modifier.padding(start = 16.dp, top = 6.dp), style = EzerType.Caption, color = c.bad)
+                Text(S.memory.teachNeedGoal, Modifier.padding(top = 6.dp), style = EzerType.Caption, color = c.bad)
             }
             Row(
                 Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 16.dp).clip(EzerShapes.Tile)
-                    .clickable { detailed = !detailed }.padding(horizontal = 4.dp, vertical = 4.dp).testTag("teach-disclosure"),
+                    .clickable { detailed = !detailed }.padding(vertical = 4.dp).testTag("teach-disclosure"),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Icon(EzerIcons.Shield, null, Modifier.size(15.dp).padding(top = 1.dp), tint = c.ink3)

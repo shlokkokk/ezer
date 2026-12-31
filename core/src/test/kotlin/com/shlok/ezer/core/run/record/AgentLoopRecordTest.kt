@@ -1,25 +1,25 @@
 package com.shlok.ezer.core.run.record
 
-import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.FakeModel
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.safety.verify.EvidenceLedger
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.screen.observation.Place
-import com.shlok.ezer.core.safety.verify.EvidenceLedger
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.Usage
+import com.shlok.ezer.core.screen.observation.Place
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
+import com.shlok.ezer.core.testing.TOOLS
 import com.shlok.ezer.core.tool.FakeScreen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.testing.TOOLS
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 private class ListSink : RunSink {
     val events = mutableListOf<RunEvent>()
@@ -47,7 +47,7 @@ class AgentLoopRecordTest {
             reply(call("phone_tap", """{"x":500,"y":500}""")),
             com.shlok.ezer.core.testing.answerReply("Done"),
         )
-        val ev = run(m).events.filterNot { it is RunEvent.State && it.name == com.shlok.ezer.core.agent.AgentLoop.OPENING_STATE }
+        val ev = run(m).events.filterNot { it is RunEvent.State && it.name == com.shlok.ezer.core.engine.agent.AgentLoop.OPENING_STATE }
         assertEquals(
             listOf("TaskStarted", "PromptVersion", "ModelReply", "ToolResult", "Observed", "Activity", "State", "State", "ModelReply", "ToolResult", "Activity", "State", "ModelReply", "AnswerCheck", "Sources", "TaskEnded"),
             ev.map { it::class.simpleName },
@@ -74,7 +74,7 @@ class AgentLoopRecordTest {
                 provenance = com.shlok.ezer.core.run.RunProvenance(origin, com.shlok.ezer.core.run.Attendance.Reachable))
             kotlinx.coroutines.runBlocking {
                 AgentLoop(FakeModel(com.shlok.ezer.core.testing.answerReply("80%")), toolDispatcher(FakeScreen(), runSpec = spec), "BASE", sink = sink)
-                    .run(spec, com.shlok.ezer.core.run.RunInbox())
+                    .run(spec, com.shlok.ezer.core.engine.run.RunInbox())
             }
             return sink.events.first() as RunEvent.TaskStarted
         }
@@ -245,7 +245,7 @@ class AgentLoopRecordTest {
 
     @Test fun recordedObservationsRebuildTheSameLedger() {
         val sb = com.shlok.ezer.core.cap.sandbox.FakeSandbox().apply {
-            next = { r -> com.shlok.ezer.core.cap.sandbox.CommandResult(0, false, false, 10, "42 lines in total ${r.argv}", 0, false) }
+            next = { r -> com.shlok.ezer.core.sandbox.CommandResult(0, false, false, 10, "42 lines in total ${r.argv}", 0, false) }
         }
         val m = FakeModel(
             reply(call("phone_observe")),
@@ -270,7 +270,7 @@ class AgentLoopRecordTest {
             reply(call("handle_obstacle", """{"kind":"bogus"}""")),
             com.shlok.ezer.core.testing.answerReply("x"),
         )
-        val ev = run(m).events.filterNot { it is RunEvent.State && it.name == com.shlok.ezer.core.agent.AgentLoop.OPENING_STATE }
+        val ev = run(m).events.filterNot { it is RunEvent.State && it.name == com.shlok.ezer.core.engine.agent.AgentLoop.OPENING_STATE }
         val b = ev.filterIsInstance<RunEvent.Barrier>()
         assertEquals(listOf("access_blocked"), b.map { it.kind })
         val at = ev.indexOf(b.single())

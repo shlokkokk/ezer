@@ -8,6 +8,7 @@ object SettingsFocusKey {
     const val WIRELESS = "wireless_debugging"
     const val APPROVAL = "approval"
     const val SPLASH_SKIP = "splash_skip"
+    const val PHONE_CONTROL_PAUSED = "phone_control_paused"
     const val LOCK_SCREEN_TASKS = "lock_screen_tasks"
     const val LOCK_SCREEN_CREDENTIAL = "lock_screen_credential"
     const val SCREEN_OFF_BATTERY = "screen_off_battery"
@@ -51,6 +52,7 @@ object SettingsFocusKey {
         WIRELESS,
         APPROVAL,
         SPLASH_SKIP,
+        PHONE_CONTROL_PAUSED,
         APPEARANCE,
         ACCENT_COLOR,
         BACKGROUND_SKIN,

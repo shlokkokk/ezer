@@ -1,27 +1,27 @@
 package com.shlok.ezer.slack
 
-import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.channel.ChannelGroupMentions
 import com.shlok.ezer.channel.ChannelInbox
 import com.shlok.ezer.channel.ChannelPlaceholders
 import com.shlok.ezer.channel.PendingChannelMessage
-import com.shlok.ezer.core.agent.AttachmentLines
-import com.shlok.ezer.core.cap.slack.SLACK_MENTION
-import com.shlok.ezer.core.cap.slack.SlackApi
-import com.shlok.ezer.core.cap.slack.SlackMessage
-import com.shlok.ezer.core.run.ChannelPairing
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
+import com.shlok.ezer.core.engine.channels.SLACK_MENTION
+import com.shlok.ezer.core.engine.channels.SlackApi
+import com.shlok.ezer.core.engine.channels.SlackMessage
+import com.shlok.ezer.core.engine.run.ChannelPairing
 import com.shlok.ezer.core.run.Channel
 import com.shlok.ezer.core.run.ChannelInputSink
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.SendOutcome
 import com.shlok.ezer.core.run.sendOutcomeOf
+import com.shlok.ezer.diag.EzerLog
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.io.IOException
 
 class SlackChannel(
     private val api: SlackApi,

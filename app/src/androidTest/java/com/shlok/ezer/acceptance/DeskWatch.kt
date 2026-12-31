@@ -1,9 +1,9 @@
 package com.shlok.ezer.acceptance
 
-import com.shlok.ezer.chat.ui.ChatUi
 import com.shlok.ezer.chat.ExchangeStatus
-import com.shlok.ezer.core.agent.DeskTurn
-import com.shlok.ezer.core.frontdesk.DeskTaskView
+import com.shlok.ezer.chat.ui.ChatUi
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

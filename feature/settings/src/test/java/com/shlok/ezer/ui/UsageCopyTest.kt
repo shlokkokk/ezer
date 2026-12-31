@@ -5,7 +5,7 @@ import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.model.usage.UsageCounts
 import com.shlok.ezer.core.model.usage.UsageKey
 import com.shlok.ezer.core.model.usage.UsagePurpose
-import com.shlok.ezer.core.model.usage.UsageQuery
+import com.shlok.ezer.core.engine.model.UsageQuery
 import com.shlok.ezer.core.model.usage.UsageRange
 import com.shlok.ezer.core.model.usage.UsageRow
 import com.shlok.ezer.core.model.usage.UsageSnapshot
@@ -75,7 +75,10 @@ class UsageCopyTest {
 
     @Test fun tokensUseKMBWithThreeSignificantDigits() {
         assertEquals("0", UsageCopy.tokens(0))
-        assertEquals("9999", UsageCopy.tokens(9_999))
+        assertEquals("999", UsageCopy.tokens(999))
+        assertEquals("1K", UsageCopy.tokens(1_000))
+        assertEquals("4.31K", UsageCopy.tokens(4_306))
+        assertEquals("10K", UsageCopy.tokens(9_999))
         assertEquals("10K", UsageCopy.tokens(10_000))
         assertEquals("12.3K", UsageCopy.tokens(12_345))
         assertEquals("12.4K", UsageCopy.tokens(12_350))

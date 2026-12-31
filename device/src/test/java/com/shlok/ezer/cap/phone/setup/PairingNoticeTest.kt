@@ -7,7 +7,7 @@ import com.shlok.ezer.core.device.shell.BuiltinShellFailure
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.core.device.shell.PairingChannelHealth
 import com.shlok.ezer.core.device.shell.PairingDiscovery
-import com.shlok.ezer.core.device.shell.PairingScreen
+import com.shlok.ezer.core.engine.device.PairingScreenParser
 import com.shlok.ezer.core.device.shell.PairingScreenReading
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -92,7 +92,7 @@ class PairingNoticeTest {
         ) + BuiltinShellFailure.entries.map { BuiltinShellStatus.Failed(it) }
         statuses.forEach { s ->
             val input = PairingNotice.of(s, PairingDiscovery.Found(5)) is PairingNotice.EnterCode
-            assertEquals(s.toString(), PairingScreen.attempt(reading, portFound = true, s, emptySet()) != null, input)
+            assertEquals(s.toString(), PairingScreenParser.attempt(reading, portFound = true, s, emptySet()) != null, input)
         }
     }
 
@@ -189,5 +189,13 @@ class PairingNoticeTest {
                 ),
             ),
         )
+    }
+
+    @Test
+    fun theCodeIsAskedForWhileShizukuDoesNotRun() {
+        val status = BuiltinShellStatus.Failed(BuiltinShellFailure.ShizukuNotRunning)
+        val (notice, done) = PairingNotice.follow(status, PairingDiscovery.Found(4000), repairing = false, submitted = false)
+        assertEquals(PairingNotice.EnterCode(4000), notice)
+        assertEquals(false, done)
     }
 }

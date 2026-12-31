@@ -1,17 +1,17 @@
 package com.shlok.ezer.chat
 
-import com.shlok.ezer.core.agent.AttachmentLines
-import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.core.cap.web.WebUrlPolicy
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
+import com.shlok.ezer.core.engine.miniapp.PageValues
+import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
+import com.shlok.ezer.core.engine.web.WebUrlPolicy
 import com.shlok.ezer.core.general.text.FoldedText
-import com.shlok.ezer.core.miniapp.PageValues
 import com.shlok.ezer.core.safety.gate.SecretText
-import com.shlok.ezer.core.screen.user.UserScreenMessage
+import java.io.File
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import java.io.File
 
 data class ConversationHit(
     val id: String,

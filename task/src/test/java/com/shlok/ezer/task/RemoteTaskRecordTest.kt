@@ -2,7 +2,7 @@ package com.shlok.ezer.task
 
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.remote.RemoteSteer
+import com.shlok.ezer.core.engine.remote.RemoteSteer
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

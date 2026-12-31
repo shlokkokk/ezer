@@ -49,6 +49,9 @@ data class DrawerConversation(
 
     /** When it was last used, or 0 for a chat that is not saved yet. */
     val updatedAt: Long = 0L,
+
+    /** Its task stands still until the user does something. */
+    val waiting: Boolean = false,
 )
 
 data class ArchiveBatch(val archived: Int, val skipped: Int)
@@ -158,6 +161,7 @@ fun drawerSections(
     zone: ZoneId = ZoneId.systemDefault(),
     projects: List<Project> = emptyList(),
     otherSubtitle: (String) -> String? = { null },
+    waiting: Set<String> = emptySet(),
 ): DrawerSections {
     val byId = all.associateBy { it.id }
     val projectNames = projects.associate { it.id to it.name }
@@ -166,7 +170,7 @@ fun drawerSections(
     fun archived(id: String?) = byId[id]?.archivedAt != null
     fun saved(id: String?) = byId[id]?.updatedAt?.let { it != 0L } ?: false
     fun projectOf(id: String?) = byId[id]?.projectId?.takeIf { it in projectNames }
-    val running = buildList {
+    val ran = buildList {
         if (current.running) {
             val pid = projectOf(current.id)
             add(DrawerConversation(current.id, current.title.ifBlank { S.design.chatNew }, current.subtitle, true, true, true, time = timeOf(current.id), pinned = pinned(current.id), site = byId[current.id]?.page?.host, branch = byId[current.id]?.branchOf != null, archived = archived(current.id), saved = saved(current.id), projectId = pid, projectName = pid?.let(projectNames::get)))
@@ -177,6 +181,7 @@ fun drawerSections(
             add(DrawerConversation(id, title, otherSubtitle(id) ?: S.design.drawerRunning, running = true, current = false, enabled = true, time = timeOf(id), pinned = pinned(id), site = byId[id]?.page?.host, branch = byId[id]?.branchOf != null, archived = archived(id), saved = saved(id), projectId = pid, projectName = pid?.let(projectNames::get)))
         }
     }
+    val running = ran.map { if (it.id in waiting) it.copy(subtitle = S.chat.deskPhaseNeedsYou, waiting = true) else it }
     val runningIds = running.mapNotNull { it.id }.toSet()
     fun entry(s: ConversationSummary): DrawerConversation =
         drawerEntry(s, current.id, running = s.id in runningIds, time = timeOf(s.id), subtitle = originLabel(s.origin).orEmpty(),

@@ -1,14 +1,14 @@
 package com.shlok.ezer.cap.web
 
 import com.shlok.ezer.core.workspace.SandboxError
-import com.shlok.ezer.core.workspace.SandboxPaths
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
+import com.shlok.ezer.core.engine.workspace.FileGate
 import java.io.File
 import java.util.UUID
 
 class UploadStaging(
     private val root: File,
-    private val gate: WorkspaceFileGate,
+    private val gate: FileGate,
     private val maxFileBytes: Long = 100L shl 20,
     private val maxTotalBytes: Long = 200L shl 20,
 ) {
@@ -71,8 +71,8 @@ class UploadStaging(
     }
 
     private fun codeOf(e: SandboxError) = when (e.code) {
-        WorkspaceFileGate.OUTSIDE -> "path_outside_workspace"
-        WorkspaceFileGate.LINKED_FILE -> WorkspaceFileGate.LINKED_FILE
+        FileGate.OUTSIDE -> "path_outside_workspace"
+        FileGate.LINKED_FILE -> FileGate.LINKED_FILE
         else -> "file_not_found"
     }
 

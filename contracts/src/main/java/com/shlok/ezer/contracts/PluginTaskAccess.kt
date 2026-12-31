@@ -1,6 +1,6 @@
 package com.shlok.ezer.contracts
 
-import com.shlok.ezer.core.learn.skills.PluginSkills
+import com.shlok.ezer.core.engine.skills.PluginSkills
 import com.shlok.ezer.core.tool.PluginToolSpec
 import com.shlok.ezer.core.tool.ScriptRunner
 

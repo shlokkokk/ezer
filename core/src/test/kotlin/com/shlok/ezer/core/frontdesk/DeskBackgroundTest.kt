@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.frontdesk
 
-import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

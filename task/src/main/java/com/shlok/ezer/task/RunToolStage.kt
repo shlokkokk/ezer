@@ -1,37 +1,37 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
-import com.shlok.ezer.core.screen.uistate.IdleScroll
-import com.shlok.ezer.core.screen.uistate.PlacePace
-import kotlin.random.Random
-import com.shlok.ezer.i18n.TaskStatusCopy
-import com.shlok.ezer.cap.sandbox.GrantedFolderFiles
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
-import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.phone.setup.RootShell
 import com.shlok.ezer.cap.root.RootCommands
-import com.shlok.ezer.core.agent.AgentLoop
-import com.shlok.ezer.core.run.record.HelperSteps
-import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.run.RunOrigin
-import com.shlok.ezer.core.run.RunSpec
-import com.shlok.ezer.contracts.ChannelTaskAccess
-import com.shlok.ezer.core.run.ChildAgentRunner
-import com.shlok.ezer.core.screen.vision.VisionService
-import com.shlok.ezer.settings.FeatureFlags
-import com.shlok.ezer.media.BitmapImageOps
+import com.shlok.ezer.cap.sandbox.GrantedFolderFiles
+import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.web.LazyWebPort
 import com.shlok.ezer.cap.web.WebStack
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import java.io.File
-import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.assembly.pagePacing
-import com.shlok.ezer.core.cap.web.WEB
+import com.shlok.ezer.contracts.ChannelTaskAccess
+import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.pagePacing
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.run.ChildAgentRunner
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.screen.IdleScroll
+import com.shlok.ezer.core.engine.screen.PlacePace
+import com.shlok.ezer.core.engine.web.WEB
+import com.shlok.ezer.core.run.RunOrigin
+import com.shlok.ezer.core.run.RunSpec
+import com.shlok.ezer.core.run.record.HelperSteps
+import com.shlok.ezer.core.run.record.RunEvent
+import com.shlok.ezer.core.sandbox.SandboxStatus
+import com.shlok.ezer.core.screen.vision.VisionService
+import com.shlok.ezer.diag.EzerLog
+import com.shlok.ezer.i18n.TaskStatusCopy
+import com.shlok.ezer.media.BitmapImageOps
+import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.taskEngine
+import java.io.File
+import kotlin.random.Random
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 private const val DEVICE_FILES_CAPABILITY = "device_files"
 
@@ -98,7 +98,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
             sink.event(RunEvent.State(System.currentTimeMillis(), "vision_fallback", "${from.name} -> ${to.name}"))
         })
     }
-    val approvals = com.shlok.ezer.core.action.ApprovalPolicy.inherited(a.approvals(this), provenance)
+    val approvals = com.shlok.ezer.core.engine.action.ApprovalPolicy.inherited(a.approvals(this), provenance)
     val childRunner = if (allowed.childAgents && web != null) ChildAgentRunner(
         create = { childSpec, childResources ->
             val childWeb = if (childSpec.parallelChild) {
@@ -144,7 +144,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         phoneData = phoneData.takeIf { !conditionCheck },
         appActions = com.shlok.ezer.cap.appactions.AndroidAppActions.of(service.application).takeIf { !conditionCheck },
         mediaImporter = mediaImports?.takeIf { !conditionCheck }?.let { imports ->
-            com.shlok.ezer.core.cap.phonedata.MediaImporter { id, workspace ->
+            com.shlok.ezer.core.engine.phonedata.MediaImporter { id, workspace ->
                 val (uri, name) = phoneData.mediaSource(id)
                 imports.fromMedia(uri.toString(), name, workspace) {
                     service.contentResolver.openInputStream(uri) ?: throw java.io.FileNotFoundException(id)

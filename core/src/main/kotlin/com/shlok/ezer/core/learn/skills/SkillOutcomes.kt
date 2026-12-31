@@ -1,9 +1,9 @@
 package com.shlok.ezer.core.learn.skills
 
 import com.shlok.ezer.core.agent.FailKind
-import com.shlok.ezer.core.agent.LearnGate
 import com.shlok.ezer.core.agent.RunOutcome
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.engine.agent.progress.LearnGate
 
 @Suppress("EnumEntryName")
 

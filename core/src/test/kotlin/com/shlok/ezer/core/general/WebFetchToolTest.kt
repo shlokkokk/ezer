@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.general
 
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.screen.observation.Trust
 import com.shlok.ezer.core.search.WebFetch

@@ -78,7 +78,7 @@ confirm_allow_task:
 device_local_unlock_failed:
   text: "The task couldn’t wake or unlock the phone. Unlock it yourself, or check “Wake and unlock” and the saved screen-lock credential under Settings › Phone control."
 device_unlock_keys_refused:
-  text: "The task reached the screen-lock PIN or password, but Android refused Ezer’s key presses, so nothing was typed. This doesn’t count as a wrong attempt; the next task will try again. {hint}"
+  text: "Android did not let Ezer type your screen lock, so nothing was typed. This is not a wrong attempt; the next task tries again. {hint}"
   args: { hint: text }
 device_local_unlock_paused:
   text: "Automatic unlock is paused. To resume it, save the screen-lock credential again under Settings › Phone control."
@@ -200,6 +200,8 @@ app_this_app:
   text: "This app"
 app_protected:
   text: "This screen needs you to handle it yourself; {assistant} can’t automate it."
+app_unreadable:
+  text: "The list of apps you blocked can’t be read, so {assistant} opens no app for now. Reset it in Settings › Safety and privacy › App access."
 app_unverified:
   text: "Couldn’t confirm which app is in front, so nothing more was done. Try again, or open the target app first."
 condition_interrupted:
@@ -209,9 +211,6 @@ check_unfinished:
   args: { reason: text }
 may_make_sound:
   text: "This app may make sound"
-notif_title:
-  text: "{assistant}: {task}"
-  args: { task: text }
 active:
   text: "{active, plural, one {# task running} other {# tasks running}}"
 behind:
@@ -222,6 +221,10 @@ takeover_queued:
   text: "Finish the other task’s takeover first, then this one"
 too_old:
   text: "Phone app control needs Android 12 or later. Chat, web and sandbox tasks are still available."
+phone_control_paused_task:
+  text: "You paused phone control. The task goes on when you turn it on again."
+phone_control_paused:
+  text: "Phone control is paused in Settings. Chat, web and sandbox tasks are still available."
 shell_died:
   text: "The phone control helper disconnected and the virtual screen closed. Try again once it reconnects."
 running:
@@ -256,7 +259,7 @@ stopped_body:
 gate_user_on_page:
   text: "You’re using the page, so {assistant} paused"
 no_phone_helper_usb:
-  text: "The phone helper has stopped (usually after a phone restart). Open Ezer and run the USB start command again; you can copy it in “Set up phone control”. Web and file tasks aren’t affected."
+  text: "The phone helper has stopped, usually after a restart. Run the USB command again; you can copy it in “Set up phone control”. Web and file tasks still work."
 screens_needs_you:
   text: "Needs you"
 trigger_failed_streak:
@@ -292,6 +295,9 @@ fail_no_answer:
   text: "The model stopped working without giving an answer."
 fail_tool_call_as_text:
   text: "The server did not recognize the model’s tool call and returned it as plain text, so it could not run."
+fail_nothing_done:
+  text: "Nothing was done. The AI model only answered: “{said}”"
+  args: { said: text }
 fail_model_exception:
   text: "The model call failed: {detail}"
   args: { detail: text }
@@ -311,7 +317,7 @@ fail_guard_failures:
 fail_guard_sandbox_loop:
   text: "the same command kept failing when repeated unchanged"
 fail_auth:
-  text: "The model service rejected the request: the API key is invalid or lacks permission. Check in Settings that the API key is correct and allowed to use this model."
+  text: "The model service rejected the request: the API key is invalid or lacks permission. Check in Settings › Models that the API key is correct and allowed to use this model."
 fail_illegal_header:
   text: "The API key contains characters that can’t be used. In Settings › Models, paste only the key itself, without notes, line breaks or emoji."
 fail_quota:
@@ -360,7 +366,7 @@ fail_tier_rejected_detail:
 fail_network:
   text: "Could not connect to the model service, even after retrying. Check your network and the Base URL."
 fail_proxy_unreachable:
-  text: "Could not reach the network proxy, or the proxy did not forward this request, even after retrying. Check that the proxy is running and that the address and port in Settings › App › Network proxy are correct; clear it if you don’t need a proxy."
+  text: "The network proxy did not answer. Check its address and port in Settings › App › Network proxy, or clear it if you don’t need one."
 fail_proxy_auth:
   text: "The network proxy rejected the username or password (HTTP 407). Check the username and password in the proxy address under Settings › App › Network proxy."
 fail_server:
@@ -370,20 +376,20 @@ fail_server_detail:
   text: "The model service returned an error (HTTP {status}: {detail}). Please try again later."
   args: { status: text, detail: text }
 fail_stream_cut:
-  text: "The connection was cut upstream before the model finished replying, even after retrying. This is usually an unstable network, or a relay or gateway with a short idle timeout (common when the model thinks for a long time). Please try again later."
+  text: "The connection was cut before the model finished, also after trying again. Usually the network is unstable, or a gateway gives up too early. Try again later."
 fail_bad_response_head:
   text: "The model returned content that could not be parsed"
 fail_bad_response_head_detail:
   text: "The model returned content that could not be parsed: {detail}"
   args: { detail: text }
 fail_bad_response_stream:
-  text: "{problem}. This happened partway through the model’s streamed reply and persisted after retrying; the relay or provider is probably having a temporary problem. Please try again later or use another model."
+  text: "{problem}. It happened in the middle of the answer, also after trying again. Try later or use another model."
   args: { problem: text }
 fail_bad_response_config:
   text: "{problem}. Check that the Base URL and API type match."
   args: { problem: text }
 fail_chatgpt_limit:
-  text: "Your ChatGPT usage limit has been reached; try again later. You can check usage in ChatGPT Settings / Usage (chatgpt.com/settings/usage). The Plus 5-hour allowance is shared with other apps signed in with ChatGPT. You can also switch to another model for now."
+  text: "Your ChatGPT limit is reached. Try later or switch to another model. The limit is shared with other apps where you use ChatGPT; see chatgpt.com/settings/usage."
 fail_chatgpt_not_eligible:
   text: "This account can’t use its ChatGPT allowance in other apps (it needs Plus or Pro, and your region and account settings must allow it). You can use another model."
 fail_chatgpt_not_eligible_detail:

@@ -2,9 +2,9 @@ package com.shlok.ezer.voice.cascade
 
 import com.shlok.ezer.voice.LiveVoiceEvent
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.frontdesk.DeskBrain
-import com.shlok.ezer.core.frontdesk.LlmBrain
-import com.shlok.ezer.core.frontdesk.ReplyContext
+import com.shlok.ezer.core.engine.frontdesk.DeskBrain
+import com.shlok.ezer.core.engine.frontdesk.LlmBrain
+import com.shlok.ezer.core.engine.frontdesk.ReplyContext
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
@@ -13,13 +13,13 @@ import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.StreamingChatModel
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.model.Usage
-import com.shlok.ezer.core.model.usage.ConversationMeter
+import com.shlok.ezer.core.engine.model.ConversationMeter
 import com.shlok.ezer.core.model.usage.ConversationUsage
 import com.shlok.ezer.core.model.usage.UsagePurpose
 import com.shlok.ezer.core.model.usage.UsageSink
 import com.shlok.ezer.core.model.usage.UsageSource
-import com.shlok.ezer.core.model.usage.metered
-import com.shlok.ezer.core.model.Pcm16
+import com.shlok.ezer.core.engine.model.metered
+import com.shlok.ezer.core.engine.model.Pcm16
 import com.shlok.ezer.voice.SpeechEvent
 import com.shlok.ezer.voice.SpeechSession
 import kotlinx.coroutines.CompletableDeferred

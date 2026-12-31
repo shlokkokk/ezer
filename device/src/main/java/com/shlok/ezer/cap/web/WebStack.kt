@@ -4,20 +4,20 @@ import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.core.tool.HandoverActivity
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import android.content.Context
-import com.shlok.ezer.core.cap.web.WebUrlPolicy
+import com.shlok.ezer.core.engine.web.WebUrlPolicy
 import android.os.SystemClock
 import android.util.Log
 import androidx.webkit.WebViewAssetLoader
-import com.shlok.ezer.core.run.ResourceScope
+import com.shlok.ezer.core.engine.run.ResourceScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
-import com.shlok.ezer.core.net.NetProxy
+import com.shlok.ezer.core.engine.workspace.FileGate
+import com.shlok.ezer.core.engine.net.NetProxy
 import java.io.File
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.TreeLock
 
 class WebStack private constructor(
     private val context: Context,
@@ -29,7 +29,7 @@ class WebStack private constructor(
     private val keeper: PageKeeper?,
 ) {
     
-    class Workspace(val dir: File, val gate: WorkspaceFileGate, val tree: SandboxTree)
+    class Workspace(val dir: File, val gate: FileGate, val tree: TreeLock)
 
     private val transfers = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

@@ -8,12 +8,14 @@ import com.shlok.ezer.core.capability.CapabilityKey
 import com.shlok.ezer.core.capability.CapabilityStatus
 import com.shlok.ezer.core.capability.PromptEnv
 import com.shlok.ezer.core.device.access.AppAccessPolicy
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.screen.observation.Untrusted
+import com.shlok.ezer.core.engine.tool.Args
+import com.shlok.ezer.core.engine.tool.ArgError
 import com.shlok.ezer.core.tool.*
 import kotlinx.serialization.json.*
 
@@ -88,8 +90,9 @@ internal object AppActionsFind : AppActionTool {
         val app = a.str("app", max = 200)?.trim()?.lowercase()
         val words = a.str("query", max = 200)?.lowercase()?.split(Regex("\\W+"))?.filter { it.isNotEmpty() }.orEmpty()
         val own = ctx[AppActionsCapability.KEY]!!
-        val blocked = own.access.current().blocked
-        val all = own.port.index()?.without { it in blocked } ?: return fail("app_actions_unavailable", Feedback["app_actions.unavailable"])
+        val access = own.access.current()
+        if (!access.available) access.denial(app)?.let { throw it }
+        val all = own.port.index()?.without(access::isBlocked) ?: return fail("app_actions_unavailable", Feedback["app_actions.unavailable"])
         val found = all.actions.filter { x ->
             (app == null || app in x.app.lowercase()) && words.all { it in x.name.lowercase() || it in x.description.lowercase() }
         }

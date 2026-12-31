@@ -2,7 +2,7 @@ package com.shlok.ezer.settings
 
 import com.shlok.ezer.capsule.CapsuleMode
 import com.shlok.ezer.capsule.CapsulePrefs
-import com.shlok.ezer.core.cap.phone.OperatingPace
+import com.shlok.ezer.core.engine.phone.OperatingPace
 import com.shlok.ezer.contracts.ThemeAccent
 import com.shlok.ezer.contracts.ThemeMode
 import org.junit.Assert.assertEquals

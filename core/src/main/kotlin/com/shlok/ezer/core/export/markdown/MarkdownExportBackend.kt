@@ -98,7 +98,7 @@ class MarkdownExportBackend(private val labels: ExportLabels = ExportLabels.Engl
                 out.appendLine()
             }
         }
-        block.markdown.takeIf { it.isNotBlank() }?.let { out.appendLine(MarkdownText.safeHtml(it)); out.appendLine() }
+        block.markdown.takeIf { it.isNotBlank() }?.let { out.appendLine(MarkdownAnswer.safe(it)); out.appendLine() }
         if (block.toolSteps.isNotEmpty()) {
             out.appendLine("### ${labels.toolSteps}")
             block.toolSteps.forEach { step(out, it) }
@@ -112,7 +112,7 @@ class MarkdownExportBackend(private val labels: ExportLabels = ExportLabels.Engl
     }
 
     private fun step(out: Appendable, step: ToolStep) {
-        val tool = step.tool?.takeIf { it.isNotBlank() }?.let { " ${MarkdownText.codeSpan(it)}" }.orEmpty()
+        val tool = step.tool?.takeIf { it.isNotBlank() }?.let { " ${MarkdownText.codeSpan(oneLine(it))}" }.orEmpty()
         val duration = if (step.durationMs > 0) " (${step.durationMs} ms)" else ""
         val error = if (step.isError) " · ${labels.toolError}" else ""
         out.appendLine("**${labels.step(step.step)}**$tool$duration$error")

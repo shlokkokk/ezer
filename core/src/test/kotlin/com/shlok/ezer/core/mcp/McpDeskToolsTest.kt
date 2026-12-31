@@ -1,11 +1,11 @@
 package com.shlok.ezer.core.mcp
 
-import com.shlok.ezer.core.remote.ClientHolds
-import com.shlok.ezer.core.remote.ConnectionWatch
-import com.shlok.ezer.core.remote.ExternalDesk
-import com.shlok.ezer.core.remote.HttpRequest
-import com.shlok.ezer.core.remote.HttpResponse
-import com.shlok.ezer.core.remote.RemoteOAuth
+import com.shlok.ezer.core.engine.remote.ClientHolds
+import com.shlok.ezer.core.engine.remote.ConnectionWatch
+import com.shlok.ezer.core.engine.remote.ExternalDesk
+import com.shlok.ezer.core.engine.remote.HttpRequest
+import com.shlok.ezer.core.engine.remote.HttpResponse
+import com.shlok.ezer.core.engine.remote.RemoteOAuth
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
@@ -146,11 +146,40 @@ class McpDeskToolsTest {
         f.delete()
     }
 
+    @Test fun aStoppedCallDoesNotShortenTheWaitForGood() {
+        val holds = ClientHolds()
+        holds.gaveUp("mcp:a", 400)
+        assertEquals(300L, holds.holdMs("mcp:a"))
+        holds.waited("mcp:a", 100)
+        assertEquals("An early answer says nothing about longer ones", 300L, holds.holdMs("mcp:a"))
+        var waits = 0
+        while (holds.holdMs("mcp:a") < ClientHolds.START_MS) { holds.waited("mcp:a", holds.holdMs("mcp:a")); waits++ }
+        assertTrue("$waits", waits <= 12)
+    }
+
+    @Test fun aClientThatReallyGivesUpEarlyIsSeldomTested() {
+        val holds = ClientHolds()
+        var cut = 0
+        repeat(200) {
+            val hold = holds.holdMs("mcp:a")
+            if (hold >= 10_000) { cut++; holds.gaveUp("mcp:a", 10_000) } else holds.waited("mcp:a", hold)
+        }
+        assertTrue("$cut", cut <= 6)
+        assertEquals(ClientHolds.START_MS, holds.holdMs("mcp:b"))
+    }
+
+    @Test fun theDeskHearsWhenAClientWaitedItOut() = kotlinx.coroutines.runBlocking {
+        var waited = -1L
+        val told = object : ExternalDesk by desk { override fun waited(caller: ExternalDesk.Caller, ms: Long) { waited = ms } }
+        McpDeskTools(told, watch = ConnectionWatch {}).call("ezer_read", Json.parseToJsonElement("""{"conversation":"c1"}""").jsonObject, "x")
+        assertTrue(waited >= 0)
+    }
+
     @Test fun throughTheDoorTheGrantedClientReachesTheDesk() {
-        val endpoints = com.shlok.ezer.core.remote.RemoteEndpoints(FakeRemoteTasks(), "0.1.test", protocol = McpEndpoint, desk = desk)
+        val endpoints = com.shlok.ezer.core.engine.remote.RemoteEndpoints(FakeRemoteTasks(), "0.1.test", protocol = McpEndpoint, desk = desk)
         val body = """{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"ezer_send","arguments":{"text":"Are you there"}}}"""
         val req = HttpRequest("POST", "/mcp", mapOf("content-type" to "application/json", "accept" to "application/json"), body.toByteArray(),
-            InetAddress.getLoopbackAddress()).ownedBy(com.shlok.ezer.core.remote.RemoteOwnership.NETWORK, RemoteOAuth.ClientRef("abc", "Claude"))
+            InetAddress.getLoopbackAddress()).ownedBy(com.shlok.ezer.core.engine.remote.RemoteOwnership.NETWORK, RemoteOAuth.ClientRef("abc", "Claude"))
         val r = Json.parseToJsonElement(endpoints.handle(req).body.toString(Charsets.UTF_8)).jsonObject["result"]!!.jsonObject
         assertFalse(r["isError"]!!.jsonPrimitive.boolean)
         assertEquals(ExternalDesk.Caller("oauth:abc", "Claude"), desk.sent.single()[0])

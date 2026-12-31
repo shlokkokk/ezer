@@ -1,6 +1,6 @@
 package com.shlok.ezer.cap.sandbox
 
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
+import com.shlok.ezer.core.engine.workspace.FileGate
 import java.io.File
 
 object ProotDevices {
@@ -28,7 +28,7 @@ object ProotDevices {
         DEVICE_BINDS.filter(exists).flatMap { listOf("-b", it) }
 
     
-    fun prepareRootfsDev(rootfs: File, gate: WorkspaceFileGate) {
+    fun prepareRootfsDev(rootfs: File, gate: FileGate) {
         for ((name, target) in DEV_SYMLINKS) gate.symlink(rootfs, "dev/$name", target)
     }
 }

@@ -382,4 +382,18 @@ class HttpMcpEndpointTest {
                 override fun source() = stream
             }).build()
         }.build()
+
+    @Test(timeout = 60_000) fun anAnswerWithoutEndIsRefusedWithAClearError() = runBlocking {
+        server.enqueue(init())
+        server.enqueue(MockResponse().setResponseCode(202))
+        server.enqueue(tools(2, "search"))
+        val endpoint = HttpMcpEndpoint.connect("big", server.url("/mcp").toString(), OkHttpClient(), timeoutSec = 30).getOrThrow()
+        fun answer(size: Int) = json("""{"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"${"a".repeat(size)}"}]}}""")
+        server.enqueue(answer(17 * 1024 * 1024))
+        val tooLarge = endpoint.call("search", buildJsonObject {})
+        assertTrue(tooLarge.isError)
+        assertTrue(tooLarge.text.take(300), "larger than 16 MiB" in tooLarge.text)
+        server.enqueue(answer(8 * 1024 * 1024).setBody("""{"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"${"a".repeat(8 * 1024 * 1024)}"}]}}"""))
+        assertEquals(8 * 1024 * 1024, endpoint.call("search", buildJsonObject {}).text.length)
+    }
 }

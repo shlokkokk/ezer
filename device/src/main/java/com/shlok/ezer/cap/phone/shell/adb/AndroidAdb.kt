@@ -6,12 +6,12 @@ import android.net.ssl.SSLSockets
 import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
-import com.shlok.ezer.core.device.adb.AdbIdentity
-import com.shlok.ezer.core.device.adb.AdbIdentitySource
+import com.shlok.ezer.core.engine.device.AdbKeyIdentity
+import com.shlok.ezer.core.engine.device.AdbIdentityManager
 import com.shlok.ezer.core.device.adb.AdbKeyStore
-import com.shlok.ezer.core.device.adb.AdbTls
+import com.shlok.ezer.core.engine.device.AdbTlsSocket
 import com.shlok.ezer.core.device.adb.KeyingMaterialExporter
-import com.shlok.ezer.core.device.adb.WrappedKeyFile
+import com.shlok.ezer.core.engine.device.WrappedAdbKeyStore
 import java.io.File
 import java.security.KeyStore
 import javax.crypto.KeyGenerator
@@ -28,27 +28,27 @@ object AndroidAdb {
         SSLSockets.exportKeyingMaterial(socket, label, ByteArray(0), length) ?: throw SSLException("keying material export failed")
     }
 
-    @Volatile private var source: AdbIdentitySource? = null
+    @Volatile private var source: AdbIdentityManager? = null
 
     
-    fun identities(context: Context): AdbIdentitySource = source ?: synchronized(this) {
-        source ?: AdbIdentitySource(keyStore(context), { "ezer@${Build.MODEL}" }) { msg, e -> EzerLog.w(TAG, msg, e) }.also { source = it }
+    fun identities(context: Context): AdbIdentityManager = source ?: synchronized(this) {
+        source ?: AdbIdentityManager(keyStore(context), { "ezer@${Build.MODEL}" }, { msg, e -> EzerLog.w(TAG, msg, e) }).also { source = it }
     }
 
     
-    fun identity(context: Context): AdbIdentity = identities(context).forConnect()
+    fun identity(context: Context): AdbKeyIdentity = identities(context).forConnect()
 
     
-    fun pairingIdentity(context: Context): AdbIdentity = identities(context).forPairing()
+    fun pairingIdentity(context: Context): AdbKeyIdentity = identities(context).forPairing()
 
-    fun tls(identity: AdbIdentity) = AdbTls(identity, exporter)
+    fun tls(identity: AdbKeyIdentity) = AdbTlsSocket(identity, exporter)
 
     
     fun forget(context: Context) = identities(context).forget()
 
     
     private fun keyStore(context: Context): AdbKeyStore {
-        val file = WrappedKeyFile(File(context.applicationContext.noBackupFilesDir, "adb/adbkey.bin")) { wrappingKey() }
+        val file = WrappedAdbKeyStore(File(context.applicationContext.noBackupFilesDir, "adb/adbkey.bin")) { wrappingKey() }
         return object : AdbKeyStore by file {
             override fun clear() {
                 file.clear()

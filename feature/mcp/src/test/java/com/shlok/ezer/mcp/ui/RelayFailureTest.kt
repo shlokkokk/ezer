@@ -1,6 +1,6 @@
 package com.shlok.ezer.mcp.ui
 
-import com.shlok.ezer.core.remote.RelayGateway
+import com.shlok.ezer.core.engine.remote.RelayGateway
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.IOException

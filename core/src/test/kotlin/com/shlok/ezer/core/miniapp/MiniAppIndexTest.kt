@@ -1,15 +1,15 @@
 package com.shlok.ezer.core.miniapp
 
-import com.shlok.ezer.core.agent.ContextBuilder
-import com.shlok.ezer.core.agent.ContextKind
+import com.shlok.ezer.core.engine.agent.context.ContextBuilder
+import com.shlok.ezer.core.engine.agent.context.ContextKind
 import com.shlok.ezer.core.model.TokenEstimate
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.random.Random
 
 class MiniAppIndexTest {
     private val day = 24L * 3600 * 1000

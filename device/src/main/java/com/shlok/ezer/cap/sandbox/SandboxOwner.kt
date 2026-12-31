@@ -1,11 +1,11 @@
 package com.shlok.ezer.cap.sandbox
 
 import android.content.Context
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.TreeLock
 
 interface SandboxOwner {
     val sandboxState: SandboxState
-    val sandboxTree: SandboxTree
+    val sandboxTree: TreeLock
 
     companion object {
         fun of(context: Context): SandboxOwner = context.applicationContext as? SandboxOwner

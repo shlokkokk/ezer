@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shlok.ezer.core.model.bench.BenchScore
 import com.shlok.ezer.core.model.bench.BenchTopic
-import com.shlok.ezer.core.model.bench.ModelBench
+import com.shlok.ezer.core.engine.model.ModelBench
 import com.shlok.ezer.i18n.TokenFormat
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.settings.ModelScores
@@ -47,6 +47,7 @@ import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.ProgressLine
 import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.Spinner
+import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 
@@ -80,12 +81,13 @@ internal fun CompareModelsContent(models: List<ComparedModel>, state: ModelScore
         PageIntro(S.settings.compareIntro(count = ModelBench.size))
         if (busy) CompareProgress(state, onStop)
         if (models.isEmpty()) {
-            EmptyNote(S.settings.compareNone)
+            EmptyNote(S.settings.compareNone, icon = EzerIcons.Cube)
             return@PageScaffold
         }
         // The best first, and of two that are equally good the faster one.
         val done = models.filter { it.id in state.scores }.sortedWith(compareByDescending<ComparedModel> { state.scores.getValue(it.id).passed }.thenBy { state.scores.getValue(it.id).ms })
-        if (done.isNotEmpty()) {
+        // While a test runs, the list below shows each result as it comes in.
+        if (done.isNotEmpty() && !busy) {
             GroupLabel(S.settings.compareResults)
             GroupCard {
                 done.forEachIndexed { i, m ->

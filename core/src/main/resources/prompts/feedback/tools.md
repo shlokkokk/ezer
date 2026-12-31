@@ -336,8 +336,11 @@ Share intents through the shell skip the launch checks. Use phone_share_text wit
 ## system_command.use_app_action
 Actions of apps are not run through the shell. Use phone_actions_find and phone_action_run when they are offered, and the app's screen otherwise.
 
+## system_command.use_call
+Calls are not placed through the shell. Use phone_call_dial when it is offered, and phone_open_link with the tel: address otherwise.
+
 ## system_command.refused
-Not run: after the first such hint, shell commands that tap, type, press keys or launch are refused in this task, and text shares and app actions always are. {{use}} Do not rewrite the command another way.
+Not run: after the first such hint, shell commands that tap, type, press keys or launch are refused in this task. Taps and keys are also refused outside this task's display and on a screen with something the user may have to agree to, and calls, text shares and app actions always are. {{use}} Do not rewrite the command another way.
 
 ## system_command.failed_again
 Shell commands have now failed more than once in a row. Stop trying variations: use the dedicated phone tool for the step, or call hand_to_user if none can do it.
@@ -789,6 +792,18 @@ The script's output could not be used: {{detail}}. Nothing was written.
 
 ## miniapp.script_undeclared_write
 The script tried a write it does not declare: {{detail}}.
+
+## miniapp.not_declared
+Not run: {{detail}}. Declare the required capability under uses in app.json.
+
+## miniapp.needs_gesture
+Not run: {{detail}}. Call this action directly from a user tap.
+
+## miniapp.busy
+Not run: {{detail}}. Wait for the running call to finish and try again.
+
+## miniapp.ai_timeout
+Stopped: {{detail}}.
 
 ## miniapp.rejected
 The mini app refused this: {{detail}}.

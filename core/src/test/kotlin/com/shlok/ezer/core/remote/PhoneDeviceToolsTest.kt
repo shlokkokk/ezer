@@ -1,6 +1,7 @@
-package com.shlok.ezer.core.remote
+package com.shlok.ezer.core.engine.remote
 
 import com.shlok.ezer.core.device.*
+import com.shlok.ezer.core.engine.device.PhoneAccessEngine
 import com.shlok.ezer.core.mcp.FakeRemoteTasks
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
@@ -25,7 +26,7 @@ class PhoneDeviceToolsTest {
         override suspend fun probeCredential(kind: CredentialKind) = CredentialProbe(false)
         override suspend fun enter(credential: DeviceCredential): Boolean { writes++; return false }
     }
-    private val tools = PhoneTools(device = DeviceAccess(port, store))
+    private val tools = PhoneTools(device = PhoneAccessEngine(port, store))
 
     @Test fun deviceAccessAddsOnlyThreeCredentialFreeTools() = runTest {
         assertEquals(0, PhoneTools().tools.size)
@@ -50,7 +51,7 @@ class PhoneDeviceToolsTest {
     }
 
     @Test fun deviceRoutesUseTheExistingTokenAndBrowserGuards() {
-        val host = RemoteHost(FakeRemoteTasks(), { "test-token" }, 0, false, "test", device = DeviceAccess(port, store))
+        val host = RemoteHost(FakeRemoteTasks(), { "test-token" }, 0, false, "test", device = PhoneAccessEngine(port, store))
         fun call(token: String?, origin: String? = null): HttpResponse {
             val headers = mutableMapOf("content-type" to "application/json")
             token?.let { headers["authorization"] = "Bearer $it" }
@@ -67,7 +68,7 @@ class PhoneDeviceToolsTest {
     }
 
     @Test fun requestsWithoutDeviceAccessNeverSeeOrReachScreenRoutes() {
-        val endpoints = RemoteEndpoints(FakeRemoteTasks(), "test", device = DeviceAccess(port, store))
+        val endpoints = RemoteEndpoints(FakeRemoteTasks(), "test", device = PhoneAccessEngine(port, store))
         val from = java.net.InetAddress.getByAddress(byteArrayOf(0, 0, 0, 0))
         fun post(path: String, deviceAccess: Boolean) = endpoints.handle(HttpRequest("POST", path,
             mapOf("content-type" to "application/json"), "{}".toByteArray(), from), deviceAccess)

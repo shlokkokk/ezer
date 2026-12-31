@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.cap.mcp
 
+import com.shlok.ezer.core.net.neverSent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -99,16 +100,26 @@ internal suspend fun mcpCallTool(
             put("name", name)
             put("arguments", arguments)
         })
-    }, ::mcpToolResult)
+    }, ::mcpToolResult, MCP_OUTCOME_UNKNOWN)
 }
 
-internal suspend fun mcpRpcResult(request: suspend () -> JsonObject, parse: (JsonObject) -> McpResult): McpResult {
+private const val MCP_OUTCOME_UNKNOWN =
+    ". The answer was lost after the request was sent, so the tool may have run. Check the result before calling it again."
+
+internal const val MCP_MAX_ANSWER_BYTES = 16L * 1024 * 1024
+
+internal suspend fun mcpRpcResult(
+    request: suspend () -> JsonObject,
+    parse: (JsonObject) -> McpResult,
+    ifUnknown: String = "",
+): McpResult {
     val result = try {
         request()
     } catch (e: McpClientException) {
         return McpResult(e.message.orEmpty(), isError = true)
     } catch (e: IOException) {
-        return McpResult("MCP server request failed: ${e.message ?: e.javaClass.simpleName}", isError = true)
+        val note = if (e is McpSessionLostException || neverSent(e)) "" else ifUnknown
+        return McpResult("MCP server request failed: ${e.message ?: e.javaClass.simpleName}$note", isError = true)
     }
     return try {
         parse(result)

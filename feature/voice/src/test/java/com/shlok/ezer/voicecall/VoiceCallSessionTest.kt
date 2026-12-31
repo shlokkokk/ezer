@@ -5,11 +5,11 @@ import com.shlok.ezer.voice.CallRealtimeSession
 import com.shlok.ezer.voice.LiveVoiceEvent
 import com.shlok.ezer.voice.LiveVoiceException
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.frontdesk.DeskLedger
-import com.shlok.ezer.core.frontdesk.DeskToolExecutor
-import com.shlok.ezer.core.frontdesk.DeskTools
-import com.shlok.ezer.core.frontdesk.FrontDesk
-import com.shlok.ezer.core.frontdesk.ReportPolicy
+import com.shlok.ezer.core.engine.frontdesk.DeskLedger
+import com.shlok.ezer.core.engine.frontdesk.DeskToolExecutor
+import com.shlok.ezer.core.engine.frontdesk.DeskTools
+import com.shlok.ezer.core.engine.frontdesk.FrontDesk
+import com.shlok.ezer.core.engine.frontdesk.ReportPolicy
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope

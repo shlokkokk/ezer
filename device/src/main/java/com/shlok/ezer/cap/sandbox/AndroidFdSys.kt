@@ -10,7 +10,7 @@ import com.shlok.ezer.core.workspace.FdSys
 import com.shlok.ezer.core.workspace.FdSysException
 import com.shlok.ezer.core.workspace.OpenFd
 import com.shlok.ezer.core.workspace.OpenHow
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
+import com.shlok.ezer.core.engine.workspace.FileGate
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -18,7 +18,7 @@ import java.nio.channels.FileChannel
 
 object AndroidFdSys : FdSys {
     
-    val gate: WorkspaceFileGate by lazy { WorkspaceFileGate(this) }
+    val gate: FileGate by lazy { FileGate(this) }
 
     private class Fd(val pfd: ParcelFileDescriptor, private val writable: Boolean) : OpenFd {
         private var ch: FileChannel? = null

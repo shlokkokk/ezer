@@ -1,11 +1,11 @@
 package com.shlok.ezer.capsule.region
 
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
+import com.shlok.ezer.core.engine.screen.user.ScreenLine
+import com.shlok.ezer.core.engine.screen.user.UserScreenText
 import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.screen.uistate.VisibleTextLine
 import com.shlok.ezer.core.screen.uistate.normalize
-import com.shlok.ezer.core.screen.user.ScreenLine
-import com.shlok.ezer.core.screen.user.UserScreenText
 import kotlin.math.max
 import kotlin.math.min
 

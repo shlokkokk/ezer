@@ -1,6 +1,5 @@
 package com.shlok.ezer.cap.phone.a11y
 
-import com.shlok.ezer.core.tool.StepTimer
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
@@ -10,54 +9,55 @@ import android.view.Display
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
-import com.shlok.ezer.core.cap.phone.GesturePacing
-import com.shlok.ezer.core.cap.phone.TypingPacing
-import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.screen.uistate.KeyInjectDenied
-import com.shlok.ezer.core.device.shell.KeyInjection
-import com.shlok.ezer.cap.phone.setup.ShellGrantHints
-import com.shlok.ezer.cap.phone.shell.AsciiTextKeys
-import com.shlok.ezer.media.ShareableFile
-import com.shlok.ezer.core.screen.uistate.APP_IN_USE_BY_OTHER_TASK
-import com.shlok.ezer.core.screen.uistate.AppWait
-import com.shlok.ezer.core.screen.uistate.AppCopy
-import com.shlok.ezer.core.screen.uistate.AppProfiles
-import com.shlok.ezer.core.screen.uistate.LaunchChoice
-import com.shlok.ezer.core.screen.uistate.LaunchChooser
-import com.shlok.ezer.core.screen.uistate.OpenedElsewhere
-import com.shlok.ezer.core.screen.uistate.ScreenCheck
-import com.shlok.ezer.core.screen.uistate.ScreenPort
-import com.shlok.ezer.core.screen.uistate.ScreenEvent
-import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
-import com.shlok.ezer.core.screen.uistate.VisibleTextLine
-import com.shlok.ezer.core.screen.uistate.SystemCommandResult
-import com.shlok.ezer.core.screen.uistate.SystemAction
-import com.shlok.ezer.core.screen.uistate.SystemActionResult
-import com.shlok.ezer.core.screen.uistate.WheelOutcome
-import com.shlok.ezer.core.screen.visual.FrameGrid
-import com.shlok.ezer.core.screen.uistate.Verification
 import com.shlok.ezer.cap.phone.display.FrameMath
 import com.shlok.ezer.cap.phone.display.LazyAgentDisplay
+import com.shlok.ezer.cap.phone.setup.ShellGrantHints
+import com.shlok.ezer.cap.phone.shell.AsciiTextKeys
+import com.shlok.ezer.core.engine.phone.TypingPacing
+import com.shlok.ezer.core.engine.device.KeyInjectionDiag
+import com.shlok.ezer.core.engine.phone.GesturePacing
+import com.shlok.ezer.core.engine.screen.LaunchChooser
+import com.shlok.ezer.core.engine.screen.ScreenCheck
+import com.shlok.ezer.core.engine.tool.StepTimer
+import com.shlok.ezer.core.screen.uistate.APP_IN_USE_BY_OTHER_TASK
+import com.shlok.ezer.core.screen.uistate.ActionResult
+import com.shlok.ezer.core.screen.uistate.AppCopy
+import com.shlok.ezer.core.screen.uistate.AppProfiles
+import com.shlok.ezer.core.screen.uistate.AppWait
+import com.shlok.ezer.core.screen.uistate.KeyInjectDenied
+import com.shlok.ezer.core.screen.uistate.LaunchChoice
+import com.shlok.ezer.core.screen.uistate.OpenedElsewhere
+import com.shlok.ezer.core.screen.uistate.ScreenEvent
+import com.shlok.ezer.core.screen.uistate.ScreenPort
+import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
+import com.shlok.ezer.core.screen.uistate.SystemAction
+import com.shlok.ezer.core.screen.uistate.SystemActionResult
+import com.shlok.ezer.core.screen.uistate.SystemCommandResult
+import com.shlok.ezer.core.screen.uistate.Verification
+import com.shlok.ezer.core.screen.uistate.VisibleTextLine
+import com.shlok.ezer.core.screen.uistate.WheelOutcome
+import com.shlok.ezer.core.screen.visual.FrameGrid
+import com.shlok.ezer.media.ShareableFile
 import com.shlok.ezer.shell.IEzerShell
+import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.locks.Lock
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.math.min
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.concurrent.atomic.AtomicLong
-import java.util.concurrent.locks.Lock
-import java.util.concurrent.locks.ReentrantLock
-import kotlin.math.min
 
 class AndroidScreen(
     internal val a11y: ScreenAccessibility,
@@ -227,7 +227,7 @@ class AndroidScreen(
 
     
     internal fun noteKeyFailure() {
-        if (runCatching { shell.keyInjectState() }.getOrNull() == KeyInjection.DENIED) keyDenied = true
+        if (runCatching { shell.keyInjectState() }.getOrNull() == KeyInjectionDiag.DENIED) keyDenied = true
     }
 
     private suspend fun keyed(action: suspend () -> ActionResult): ActionResult {

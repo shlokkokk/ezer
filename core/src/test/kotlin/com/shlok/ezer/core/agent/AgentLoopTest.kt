@@ -1,7 +1,21 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.model.TokenEstimate
-import com.shlok.ezer.core.safety.guard.DIAGNOSTIC_VERBS
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.context.ContextCompressor
+import com.shlok.ezer.core.engine.agent.context.ContextLimits
+import com.shlok.ezer.core.engine.agent.context.HistoryPruner
+import com.shlok.ezer.core.engine.agent.context.SystemPrompt
+import com.shlok.ezer.core.engine.agent.end.StopRules
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.core.engine.agent.model.ModelRouter
+import com.shlok.ezer.core.engine.agent.model.RetryPolicy
+import com.shlok.ezer.core.engine.agent.model.visibleReads
+import com.shlok.ezer.core.engine.agent.progress.NewDataTracker
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.metered
+import com.shlok.ezer.core.engine.run.RunInbox
+import com.shlok.ezer.core.engine.safety.guard.DIAGNOSTIC_VERBS
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
@@ -14,23 +28,22 @@ import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.StreamingChatModel
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.model.Usage
-import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.run.record.RunSink
-import com.shlok.ezer.core.run.RunId
-import com.shlok.ezer.core.run.RunInbox
-import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.model.usage.UsagePurpose
 import com.shlok.ezer.core.model.usage.UsageSource
-import com.shlok.ezer.core.model.usage.metered
+import com.shlok.ezer.core.run.RunId
+import com.shlok.ezer.core.run.RunSpec
+import com.shlok.ezer.core.run.record.RunEvent
+import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
-import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.testing.ScriptedScreen
 import com.shlok.ezer.core.testing.Screen
+import com.shlok.ezer.core.testing.ScriptedScreen
 import com.shlok.ezer.core.testing.button
 import com.shlok.ezer.core.testing.label
+import com.shlok.ezer.core.testing.verb
+import com.shlok.ezer.core.tool.FakeScreen
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -48,8 +61,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.testing.verb
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 class FakeModel(vararg script: Any, private val repeatLast: Boolean = false, contextTokens: Int = 128_000, groundingVerified: Boolean = true) : ChatModel {
     override val capabilities = Capabilities(toolCalls = true, vision = false, contextTokens = contextTokens, reasoning = false, groundingVerified = groundingVerified)

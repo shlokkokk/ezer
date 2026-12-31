@@ -2,8 +2,8 @@ package com.shlok.ezer.calls
 import com.shlok.ezer.voice.*
 
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.frontdesk.DeskToolSet
-import com.shlok.ezer.core.frontdesk.DeskTools
+import com.shlok.ezer.core.engine.frontdesk.DeskToolSet
+import com.shlok.ezer.core.engine.frontdesk.DeskTools
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking

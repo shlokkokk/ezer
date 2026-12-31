@@ -4,7 +4,7 @@ import com.shlok.ezer.diag.EzerLog
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.sandbox.SandboxService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope

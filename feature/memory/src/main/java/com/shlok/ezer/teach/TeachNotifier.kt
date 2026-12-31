@@ -8,7 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
 import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.core.learn.teach.TeachPhase
+import com.shlok.ezer.core.engine.teach.TeachPhase
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.memory
 

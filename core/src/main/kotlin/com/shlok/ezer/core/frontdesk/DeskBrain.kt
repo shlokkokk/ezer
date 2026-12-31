@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.frontdesk
 
-import com.shlok.ezer.core.agent.ContextBuilder
-import com.shlok.ezer.core.agent.ContextKind
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.context.ContextBuilder
+import com.shlok.ezer.core.engine.agent.context.ContextKind
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
@@ -14,6 +14,9 @@ import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.model.takeWhole
 import com.shlok.ezer.core.model.usage.ConversationMeter
 import com.shlok.ezer.core.prompt.Prompts
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.math.ceil
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
@@ -26,9 +29,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
-import kotlin.coroutines.CoroutineContext
-import kotlin.coroutines.EmptyCoroutineContext
-import kotlin.math.ceil
 
 /** What a brain may do during one reply: speak, and call a tool whose result comes back through the session. */
 interface ReplyContext {

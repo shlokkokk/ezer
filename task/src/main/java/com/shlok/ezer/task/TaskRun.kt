@@ -1,13 +1,9 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.contracts.SteerNote
-import com.shlok.ezer.contracts.ScreenControl
-import com.shlok.ezer.diag.EzerLog
 import android.graphics.Bitmap
 import android.os.IBinder
 import android.os.SystemClock
 import android.util.Log
-import com.shlok.ezer.contracts.BrowserLoanAccess
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.phone.display.AgentDisplay
 import com.shlok.ezer.cap.phone.display.PhoneViewport
@@ -16,41 +12,47 @@ import com.shlok.ezer.cap.phone.display.phoneViewport
 import com.shlok.ezer.cap.sandbox.AndroidSandbox
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.sandbox.SandboxState
-import com.shlok.ezer.contracts.WorkspaceKey
+import com.shlok.ezer.contracts.BrowserLoanAccess
 import com.shlok.ezer.contracts.ConversationOps
+import com.shlok.ezer.contracts.ScreenControl
 import com.shlok.ezer.contracts.SharedFile
+import com.shlok.ezer.contracts.SteerNote
+import com.shlok.ezer.contracts.TaskMemoryAccess
+import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.contracts.WorkspaceLookup
 import com.shlok.ezer.core.action.ConfirmChoice
-import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.FailKind
-import com.shlok.ezer.core.agent.JudgedOutcome
-import com.shlok.ezer.core.agent.LearnGate
-import com.shlok.ezer.core.agent.NoticeTurn
-import com.shlok.ezer.core.agent.OutcomeJudge
 import com.shlok.ezer.core.agent.RunOutcome
-import com.shlok.ezer.core.agent.StopSummary
-import com.shlok.ezer.core.agent.TaskStages
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.miniapp.PageValues
-import com.shlok.ezer.core.run.ChildAgentRunner
-import com.shlok.ezer.core.model.ModelSession
-import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.run.record.RunSink
-import com.shlok.ezer.core.run.ResourceScope
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.end.JudgedOutcome
+import com.shlok.ezer.core.engine.agent.end.OutcomeJudge
+import com.shlok.ezer.core.engine.agent.end.StopSummary
+import com.shlok.ezer.core.engine.agent.progress.LearnGate
+import com.shlok.ezer.core.engine.agent.progress.TaskStages
+import com.shlok.ezer.core.engine.agent.talk.NoticeTurn
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.miniapp.PageValues
+import com.shlok.ezer.core.engine.model.ModelSession
+import com.shlok.ezer.core.engine.model.PriceBook
+import com.shlok.ezer.core.engine.model.RunUsageTally
+import com.shlok.ezer.core.engine.run.ChildAgentRunner
+import com.shlok.ezer.core.engine.run.ManualControl
+import com.shlok.ezer.core.engine.run.ResourceScope
+import com.shlok.ezer.core.engine.run.RunInbox
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
-import com.shlok.ezer.core.run.ManualControl
-import com.shlok.ezer.core.run.RunInbox
 import com.shlok.ezer.core.run.RunProvenance
-import com.shlok.ezer.core.model.usage.PriceBook
-import com.shlok.ezer.core.model.usage.RunUsageTally
-import com.shlok.ezer.contracts.TaskMemoryAccess
-import com.shlok.ezer.record.RunHandle
+import com.shlok.ezer.core.run.record.RunEvent
+import com.shlok.ezer.core.run.record.RunSink
+import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.knowledge.FileRouteStore
+import com.shlok.ezer.record.RunHandle
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.ttsModel
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 import com.shlok.ezer.takeover.Takeover
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
@@ -69,8 +71,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.taskEngine
 
 internal fun restorePipSound(takeover: Takeover?, restorePhone: () -> Unit) {
     if (takeover?.unmute() != true) restorePhone()
@@ -239,12 +239,13 @@ class TaskRun(
     @Volatile internal var resultReadyAtMs = 0L
         private set
     internal val conditionCheck get() = triggerActionGoal != null
+    val checksOnly: Boolean get() = conditionCheck
     @Volatile internal var children: ChildAgentRunner? = null
     
     @Volatile internal var mcpConnections: com.shlok.ezer.settings.McpConnections? = null
 
     
-    internal fun mcpEndpoints(): List<com.shlok.ezer.core.cap.mcp.McpConnection> = buildList {
+    internal fun mcpEndpoints(): List<com.shlok.ezer.core.engine.mcpclient.McpConnection> = buildList {
         mcpConnections?.let { addAll(it.connections) }
     }
     
@@ -363,13 +364,13 @@ class TaskRun(
 
     fun cancel() {
         runControl.cancel()
-        if (manualControl.state.value != com.shlok.ezer.core.run.ManualControl.State.Automatic) {
+        if (manualControl.state.value != com.shlok.ezer.core.engine.run.ManualControl.State.Automatic) {
             scope.launch { manualControl.close() }
         }
     }
 
     fun resume() {
-        if (manualControl.state.value == com.shlok.ezer.core.run.ManualControl.State.Manual) {
+        if (manualControl.state.value == com.shlok.ezer.core.engine.run.ManualControl.State.Manual) {
             scope.launch { continueAfterScreenControl() }
             return
         }
@@ -484,7 +485,7 @@ class TaskRun(
     fun addVideo(v: com.shlok.ezer.core.agent.GeneratedVideo) = runState.addVideo(v)
     fun addMiniApp(m: com.shlok.ezer.core.miniapp.MiniAppMark) = runState.addMiniApp(m)
 
-    fun addSaved(s: com.shlok.ezer.core.cap.image.SavedImage) = runState.addSaved(s)
+    fun addSaved(s: com.shlok.ezer.core.media.SavedImage) = runState.addSaved(s)
 
     fun clearTakeoverStage() = runState.clearTakeoverStage()
 
@@ -602,7 +603,7 @@ class TaskRun(
         val snapshot = env.modelSnapshot(service, session, choice, effort).also { modelSnapshot = it }
         val m = assembleModels(snapshot) ?: return TaskState.Failed(S.taskEngine.failNoMainModel, FailKind.Environment)
         val ph = assemblePhone(a)
-        val taskGate = assembleGate(ph)
+        val taskGate = assembleGate(ph, a.side)
         val rec = assembleRecord(a)
         val mem = assembleMemory(m, ph)
         val web = assembleWeb(a, ph)
@@ -653,7 +654,7 @@ class TaskRun(
     internal fun publish(state: TaskState) {
         if (!TaskService.loopMayPublish(state)) return
         val shown = when {
-            state is TaskState.Running && manualControl.state.value in setOf(com.shlok.ezer.core.run.ManualControl.State.Requesting, com.shlok.ezer.core.run.ManualControl.State.Manual) ->
+            state is TaskState.Running && manualControl.state.value in setOf(com.shlok.ezer.core.engine.run.ManualControl.State.Requesting, com.shlok.ezer.core.engine.run.ManualControl.State.Manual) ->
                 TaskState.Held(TaskGate.paused(S.taskEngine.gateUserOnPage))
             state is TaskState.Running && gate?.movedAwayPending == true -> TaskState.Held(TaskGate.paused(TaskGate.MOVED_AWAY))
             state is TaskState.Running && gate?.userOnPagePending == true -> TaskState.Held(TaskGate.paused(TaskGate.USER_ON_PAGE))

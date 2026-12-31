@@ -1,6 +1,6 @@
 package com.shlok.ezer.chat.ui
-import com.shlok.ezer.core.learn.memory.MemoryNote
-import com.shlok.ezer.core.learn.skills.SkillNote
+import com.shlok.ezer.core.engine.memory.MemoryNote
+import com.shlok.ezer.core.engine.skills.SkillNote
 import com.shlok.ezer.contracts.TaskRunNotes
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update

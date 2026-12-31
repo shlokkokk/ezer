@@ -1,24 +1,25 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.model.ModelSwitches
-import com.shlok.ezer.core.model.decision.DecisionModelWithBackups
-import com.shlok.ezer.core.model.decision.NamedDecisionModel
+import com.shlok.ezer.core.engine.model.ModelSwitches
+import com.shlok.ezer.core.engine.model.DecisionModelWithBackups
+import com.shlok.ezer.core.engine.model.NamedDecisionModel
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonArray
 import android.content.Context
 import com.shlok.ezer.core.model.decision.DecisionConfig
 import com.shlok.ezer.core.model.decision.DecisionModel
-import com.shlok.ezer.core.miniapp.PageValues
-import com.shlok.ezer.core.model.KeyPoolManager
+import com.shlok.ezer.core.engine.miniapp.PageValues
+import com.shlok.ezer.core.engine.model.KeyPool
 import com.shlok.ezer.core.model.decision.DecisionProtocol
-import com.shlok.ezer.core.model.decision.GoogleDecisionModel
-import com.shlok.ezer.core.model.decision.SystemOneDecisionModel
+import com.shlok.ezer.core.engine.model.GoogleDecisionModel
+import com.shlok.ezer.core.engine.model.SystemOneDecisionModel
 import com.shlok.ezer.core.model.usage.UsagePurpose
 import com.shlok.ezer.core.model.usage.UsageSink
 import com.shlok.ezer.core.model.usage.UsageSource
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.coroutines.flow.Flow
+import com.shlok.ezer.core.engine.net.NetProxy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -105,7 +106,7 @@ class DecisionSettings(
             AtomicFiles.write(file, cipher.encrypt(bytes), durable = false, temp = tmp)
             mutable.value = next
             mutableBackups.value = backups.map { it.first }
-            KeyPoolManager.shared.register(EXPLICIT_KEY_POOL, KeyPoolManager.shared.parseKeys(key))
+            KeyPool.shared.register(EXPLICIT_KEY_POOL, KeyPool.shared.parseKeys(key))
         } finally { bytes.fill(0); tmp.delete() }
     }
 
@@ -136,7 +137,7 @@ class DecisionSettings(
         require(valid(normalized, resolvedKey)) { "Invalid decision model configuration" }
         val endpoint = normalized.endpoint.trim()
         val model = normalized.model.trim()
-        val explicitKeys = KeyPoolManager.shared.parseKeys(apiKey)
+        val explicitKeys = KeyPool.shared.parseKeys(apiKey)
         val key = explicitKeys.firstOrNull() ?: resolvedKey
         val pool = when {
             explicitKeys.isNotEmpty() -> explicitKeyRotation(explicitKeys, poolId)
@@ -146,13 +147,13 @@ class DecisionSettings(
         return when (protocol) {
             DecisionProtocol.Google -> {
                 val source = UsageSource("google-decision", "Google", model, UsagePurpose.Other)
-                GoogleDecisionModel(endpoint, key, model,
+                GoogleDecisionModel(endpoint, key, model, NetProxy.shared.client(),
                     onUsage = { tokens, attempts -> usage.record(source, tokens, attempts) },
                     keySupplier = pool?.nextKey, keyLedger = pool?.keyLedger)
             }
             DecisionProtocol.SystemOne -> {
                 val source = UsageSource("jev-decision", "Jev", model, UsagePurpose.Other)
-                SystemOneDecisionModel(endpoint, key, model,
+                SystemOneDecisionModel(endpoint, key, model, NetProxy.shared.client(),
                     onUsage = { tokens, attempts -> usage.record(source, tokens, attempts) },
                     keySupplier = pool?.nextKey, keyLedger = pool?.keyLedger)
             }
@@ -161,21 +162,21 @@ class DecisionSettings(
 
     
     private fun explicitKeyRotation(keys: List<String>, poolId: String): ProviderKeyRotation {
-        KeyPoolManager.shared.register(poolId, keys)
+        KeyPool.shared.register(poolId, keys)
         return ProviderKeyRotation(
-            nextKey = { KeyPoolManager.shared.getActiveKey(poolId) ?: keys.first() },
-            keyLedger = KeyPoolManager.shared.ledger(poolId),
+            nextKey = { KeyPool.shared.getActiveKey(poolId) ?: keys.first() },
+            keyLedger = KeyPool.shared.ledger(poolId),
         )
     }
 
     
-    fun explicitKeys(): List<String> = KeyPoolManager.shared.parseKeys(apiKey())
+    fun explicitKeys(): List<String> = KeyPool.shared.parseKeys(apiKey())
 
     
-    val rejectedKeys: Flow<Set<String>> = KeyPoolManager.shared.rejected.map { it[EXPLICIT_KEY_POOL].orEmpty() }
+    val rejectedKeys: Flow<Set<String>> = KeyPool.shared.rejected.map { it[EXPLICIT_KEY_POOL].orEmpty() }
 
     
-    fun reactivateKeys() = KeyPoolManager.shared.reactivate(EXPLICIT_KEY_POOL)
+    fun reactivateKeys() = KeyPool.shared.reactivate(EXPLICIT_KEY_POOL)
 
     private fun JsonObjectBuilder.entry(config: DecisionConfig, key: String) {
         put("enabled", config.enabled)

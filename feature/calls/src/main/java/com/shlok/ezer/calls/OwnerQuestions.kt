@@ -1,7 +1,7 @@
 package com.shlok.ezer.calls
 
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.agent.DeskTurn
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
 import java.util.UUID
 
 class OwnerQuestions(

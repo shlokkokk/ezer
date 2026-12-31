@@ -1,5 +1,6 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.ui.components.fieldName
 import com.shlok.ezer.voice.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -34,7 +35,7 @@ internal fun CallGreetingDialog(config: CallConfig, onDismiss: () -> Unit, onSav
         title = { Text(S.calls.greeting) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                EzerTextField(greeting, { greeting = it }, modifier = Modifier.fillMaxWidth().testTag("call-greeting-input"),
+                EzerTextField(greeting, { greeting = it }, modifier = Modifier.fillMaxWidth().fieldName(S.calls.greeting).testTag("call-greeting-input"),
                     maxLines = 3, enabled = !busy,
                     supportingText = { Text(S.calls.greetingHint) })
                 if (error) Text(S.calls.actionFailed, color = MaterialTheme.colorScheme.error)

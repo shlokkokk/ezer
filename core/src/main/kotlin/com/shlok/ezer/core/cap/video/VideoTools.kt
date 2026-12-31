@@ -1,11 +1,14 @@
 package com.shlok.ezer.core.cap.video
 
 import com.shlok.ezer.core.action.ActionRisk
-import com.shlok.ezer.core.action.Risk as ApprovalRisk
+import com.shlok.ezer.core.media.VideoError
+import com.shlok.ezer.core.media.VideoGenerationRequest
+import com.shlok.ezer.core.model.VideoJobStage
+import com.shlok.ezer.core.model.VideoModelError
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.ArgError
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.ArgError
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.Concurrency
 import com.shlok.ezer.core.tool.Entry
 import com.shlok.ezer.core.tool.Risk
@@ -17,8 +20,6 @@ import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.tool.int
 import com.shlok.ezer.core.tool.okObj
 import com.shlok.ezer.core.tool.str
-import com.shlok.ezer.core.model.VideoJobStage
-import com.shlok.ezer.core.model.VideoModelError
 import com.shlok.ezer.core.workspace.SandboxPaths
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonObject
@@ -26,6 +27,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import com.shlok.ezer.core.action.Risk as ApprovalRisk
 
 internal object VideoFrames : AgentTool {
     override val capability: String get() = VIDEO
@@ -194,10 +196,10 @@ internal object VideoGenerate : AgentTool {
         val durations = caps.durationsFor(resolution)
         val duration = a.int("durationSec", 1, 60) ?: durations.minBy { kotlin.math.abs(it - cap.defaultDuration) }
         if (duration !in durations) throw ArgError("durationSec", "at $resolution choose seconds from ${durations.joinToString()}")
+        val first = a.str("first_frame_path", max = 500)?.let { workspacePath(it) }
         if (!cap.reserve()) {
             return fail("task_video_limit_reached", "This task already used its video allowance (${cap.used()}/${cap.maxPerTask}).")
         }
-        val first = a.str("first_frame_path", max = 500)?.let { workspacePath(it) }
         var submitted = false
         val generated = try {
             port.generate(VideoGenerationRequest(prompt, duration, aspect, resolution, first)) { stage ->

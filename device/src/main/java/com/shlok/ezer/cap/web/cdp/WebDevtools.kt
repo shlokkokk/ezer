@@ -13,12 +13,12 @@ import androidx.webkit.UserAgentMetadata
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
-import com.shlok.ezer.core.cap.web.cdp.CdpDiscovery
-import com.shlok.ezer.core.cap.web.cdp.CdpSession
-import com.shlok.ezer.core.cap.web.cdp.CdpTransport
-import com.shlok.ezer.core.cap.web.cdp.evaluate
-import com.shlok.ezer.core.device.shell.DevtoolsSocket
-import com.shlok.ezer.core.cap.web.WebUrlPolicy
+import com.shlok.ezer.core.engine.web.cdp.CdpDiscovery
+import com.shlok.ezer.core.engine.web.cdp.CdpSession
+import com.shlok.ezer.core.engine.web.cdp.CdpTransport
+import com.shlok.ezer.core.engine.web.cdp.evaluate
+import com.shlok.ezer.core.engine.device.DevtoolsSocketHelper
+import com.shlok.ezer.core.engine.web.WebUrlPolicy
 import android.os.ParcelFileDescriptor
 import com.shlok.ezer.cap.web.WebHost
 import com.shlok.ezer.cap.web.WebTab
@@ -272,7 +272,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
     @Volatile private var appContext: Context? = null
     @Volatile private var debuggingOn = false
 
-    private val socketName: String get() = DevtoolsSocket.name(Process.myPid())
+    private val socketName: String get() = DevtoolsSocketHelper.name(Process.myPid())
 
     @Synchronized
     private fun init(context: Context, st: WebSettings) {

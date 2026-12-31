@@ -2,8 +2,8 @@ package com.shlok.ezer.voice.model.adapters
 
 import android.content.Context
 import com.shlok.ezer.voice.OpenAiCallProtocol
-import com.shlok.ezer.core.model.GeminiTtsModel
-import com.shlok.ezer.core.model.OpenAiSpeechModel
+import com.shlok.ezer.core.engine.model.GeminiTtsModel
+import com.shlok.ezer.core.engine.model.OpenAiSpeechModel
 import com.shlok.ezer.core.model.StreamingTtsModel
 import com.shlok.ezer.core.model.TtsAudioPart
 import com.shlok.ezer.core.model.TtsCapabilities

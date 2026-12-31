@@ -1,9 +1,10 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.ui.components.fieldName
+import com.shlok.ezer.ui.components.EzerSlider
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Slider
 import androidx.compose.foundation.text.KeyboardOptions
 import com.shlok.ezer.ui.components.EzerTextField
 import androidx.compose.material3.TextButton
@@ -189,11 +190,11 @@ fun CallModeScreen(
                 ListRow(null, S.calls.callModeSilence,
                     S.calls.callModeSilenceSub(seconds = silenceSeconds(dragging.roundToInt())), first = true)
                 Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset)) {
-                    Slider(
+                    EzerSlider(
                         value = dragging,
                         onValueChange = { dragging = (it / 250f).roundToInt() * 250f },
-                        onValueChangeFinished = { catalog.setCallStyle(silenceMs = dragging.roundToInt()) },
-                        valueRange = VoiceSelections.MIN_SILENCE_MS.toFloat()..VoiceSelections.MAX_SILENCE_MS.toFloat(),
+                        onDone = { catalog.setCallStyle(silenceMs = dragging.roundToInt()) },
+                        range = VoiceSelections.MIN_SILENCE_MS.toFloat()..VoiceSelections.MAX_SILENCE_MS.toFloat(),
                         modifier = Modifier.testTag("call-silence"),
                     )
                 }
@@ -273,7 +274,7 @@ private fun CustomIdleDialog(initial: Int, onDismiss: () -> Unit, onSave: (Int) 
         text = {
             EzerTextField(
                 text, { text = it.filter(Char::isDigit).take(3) },
-                modifier = Modifier.fillMaxWidth().testTag("call-idle-custom-input"),
+                modifier = Modifier.fillMaxWidth().fieldName(S.calls.callModeIdleDialogTitle).testTag("call-idle-custom-input"),
                 singleLine = true,
                 supportingText = { Text(S.calls.callModeIdleDialogHint) },
                 isError = text.isNotEmpty() && value == null,

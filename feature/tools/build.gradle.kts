@@ -29,6 +29,7 @@ dependencies {
     implementation(libs.commonmark.ext.gfm.tables)
     implementation(libs.commonmark.ext.gfm.strikethrough)
     testImplementation(testFixtures(project(":platform")))
+    testImplementation(testFixtures(project(":design")))
     testImplementation(testFixtures(project(":device")))
     testImplementation(testFixtures(project(":task")))
     testImplementation(libs.okhttp.mockwebserver)

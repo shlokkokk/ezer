@@ -1,26 +1,27 @@
 package com.shlok.ezer.task.ui
 
-import com.shlok.ezer.core.safety.guard.GuardCode
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunMetrics
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.run.record.RunMeter
+import com.shlok.ezer.core.safety.guard.GuardCode
+import com.shlok.ezer.i18n.TaskStatusCopy
+import com.shlok.ezer.i18n.TaskUiCopy
+import com.shlok.ezer.i18n.ToolLabels
 import com.shlok.ezer.record.RunRecordStore
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.task
+import com.shlok.ezer.ui.components.TileTone
+import java.io.File
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import java.io.File
-import com.shlok.ezer.ui.components.TileTone
-import com.shlok.ezer.i18n.TaskUiCopy
-import com.shlok.ezer.i18n.TaskStatusCopy
-import com.shlok.ezer.i18n.ToolLabels
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.data
-import com.shlok.ezer.strings.design
-import com.shlok.ezer.strings.platform
-import com.shlok.ezer.strings.task
 
 enum class TagTone { Ok, Warn, Bad }
 
@@ -114,7 +115,7 @@ class RunTimelineViewModel(
         val ended = events.filterIsInstance<RunEvent.TaskEnded>().lastOrNull()
         val startMs = summary?.startedAtMs ?: events.first().atMs
         val endMs = summary?.endedAtMs ?: ended?.atMs
-        val metrics = RunMetrics.of(events, runId)
+        val metrics = RunMeter.of(events, runId)
         val criteriaEvents = events.filterIsInstance<RunEvent.Criteria>()
         val goals = criteriaEvents.lastOrNull { it.confirmedIds != null }
         val header = TimelineHeader(
@@ -215,7 +216,7 @@ class RunTimelineViewModel(
                 is RunEvent.Confirmation -> tag(
                     when (e.decision) {
                         "approved", "approved_for_task" -> Tag(S.task.tagApproved, TagTone.Ok)
-                        com.shlok.ezer.core.action.PREVIEWED -> Tag(S.task.outcomePreview, TagTone.Warn)
+                        com.shlok.ezer.core.engine.action.PREVIEWED -> Tag(S.task.outcomePreview, TagTone.Warn)
                         "declined", "declined_before" -> Tag(S.task.tagDeclined, TagTone.Bad)
                         else -> Tag(S.task.tagNeedsOk, TagTone.Warn)
                     },
@@ -283,7 +284,7 @@ class RunTimelineViewModel(
             val code = (parsed?.get("error") as? JsonPrimitive)?.contentOrNull
                 ?: ERROR.find(json)?.groupValues?.get(1)
             val message = (parsed?.get("message") as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
-            val reason = ERROR_LABELS[code] ?: message?.let { com.shlok.ezer.core.run.record.Redactor.text(it).takeWhole(240) }
+            val reason = ERROR_LABELS[code] ?: message?.let { com.shlok.ezer.core.engine.run.record.Redactor.text(it).takeWhole(240) }
                 ?: code?.takeIf { it.isNotBlank() }?.take(100)
             return reason?.let { S.task.resultErrorDetail(reason = it) }
         }
@@ -370,6 +371,7 @@ class RunTimelineViewModel(
             "double_click_unsupported" to S.task.errDoubleClick,
             "app_blocked" to S.task.errAppBlocked,
             "app_access_unverified" to S.task.errAppUnverified,
+            "app_access_unreadable" to S.task.errAppUnreadable,
             "app_access_protected" to S.task.errAppProtected,
         )
 

@@ -1,7 +1,7 @@
 package com.shlok.ezer.voice.vendors
 
 import com.shlok.ezer.core.model.ModelError
-import com.shlok.ezer.core.model.Pcm16
+import com.shlok.ezer.core.engine.model.Pcm16
 import com.shlok.ezer.voice.Wav
 import com.shlok.ezer.voice.vendors.VendorHttp.long
 import com.shlok.ezer.voice.vendors.VendorHttp.path

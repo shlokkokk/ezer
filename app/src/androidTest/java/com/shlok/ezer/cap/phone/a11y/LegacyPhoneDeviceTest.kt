@@ -8,7 +8,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.phone.display.AgentDisplay
 import com.shlok.ezer.cap.phone.shell.ShellService
-import com.shlok.ezer.core.device.shell.HelperHandoff
+import com.shlok.ezer.core.engine.device.HandoffProtocol
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.Verification
 import kotlinx.coroutines.flow.filterNotNull
@@ -30,7 +30,7 @@ class LegacyPhoneDeviceTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         val phone = PhoneServices.of(context)
-        val script = File(context.getExternalFilesDir(null), HelperHandoff.USB_SCRIPT)
+        val script = File(context.getExternalFilesDir(null), HandoffProtocol.USB_SCRIPT)
         if (phone.hub.shell.value == null) {
             phone.shellManager.usbScript.refresh()
             assertNotNull("USB helper script", DeviceSupport.pollUntil(5_000) {

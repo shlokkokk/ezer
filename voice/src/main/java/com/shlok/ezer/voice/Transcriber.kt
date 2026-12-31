@@ -1,13 +1,11 @@
 package com.shlok.ezer.voice
 
 import com.shlok.ezer.core.model.ModelError
-import com.shlok.ezer.core.model.ModelHttp
-import com.shlok.ezer.core.model.headerOrReject
+import com.shlok.ezer.core.engine.model.ServiceCalls
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderConfig
 import com.shlok.ezer.voice.model.RetiredVoiceModels
 import com.shlok.ezer.voice.model.VoiceCapability
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -27,9 +25,6 @@ class Transcriber(
     private val http: OkHttpClient,
     private val headers: Map<String, String> = emptyMap(),
 ) {
-    private val json = Json { ignoreUnknownKeys = true }
-
-    
     suspend fun transcribe(
         p: Provider, key: String?, model: String, method: TranscribeMethod, wav: ByteArray, language: String?,
         mime: String = "audio/wav", filename: String = "audio.wav",
@@ -85,24 +80,17 @@ class Transcriber(
                 builder("${base.removeSuffix("/v1beta")}/v1beta/models/$model:generateContent", key, gemini).post(payload.toString().toRequestBody(JSON)).build()
             }
         }
-        val reply = ModelHttp.send(http, request)
-        if (!reply.ok) {
-            throw if (gemini) ModelHttp.geminiError(reply.status, reply.retryAfter, reply.body, model)
-            else ModelHttp.openAiError(reply.status, reply.retryAfter, reply.body, model)
-        }
-        return parse(method, reply.body)
+        return parse(method, ServiceCalls.json(http, request, model, TIMEOUT_SEC, listOfNotNull(key?.takeIf { it.isNotEmpty() })))
     }
 
     private fun builder(url: String, key: String?, gemini: Boolean): Request.Builder = Request.Builder().url(url).apply {
-        headers.forEach { (k, v) -> headerOrReject(k, v) }
+        headers.forEach { (k, v) -> ServiceCalls.header(this, k, v) }
         if (!key.isNullOrEmpty()) {
-            if (gemini) headerOrReject("x-goog-api-key", key) else headerOrReject("Authorization", "Bearer $key")
+            if (gemini) ServiceCalls.header(this, "x-goog-api-key", key) else ServiceCalls.header(this, "Authorization", "Bearer $key")
         }
     }
 
-    private fun parse(method: TranscribeMethod, body: String): String {
-        val root = try { json.parseToJsonElement(body) as? JsonObject } catch (e: Exception) { null }
-            ?: throw ModelError.BadResponse("not json: ${body.take(120)}")
+    private fun parse(method: TranscribeMethod, root: JsonObject): String {
         val text = when (method) {
             TranscribeMethod.AudioTranscriptions -> root.str("text")
             TranscribeMethod.ChatInputAudio, TranscribeMethod.ChatInputAudioUri, TranscribeMethod.ChatInputAudioOnly -> {
@@ -119,7 +107,7 @@ class Transcriber(
                 if (cand == null) null else parts.orEmpty().mapNotNull { (it as? JsonObject)?.str("text") }.joinToString("")
             }
         }
-        return (text ?: throw ModelError.BadResponse("no text field: ${body.take(120)}")).trim()
+        return (text ?: throw ModelError.BadResponse("no text field")).trim()
     }
 
     private fun JsonObject.str(k: String): String? = (this[k] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
@@ -136,6 +124,8 @@ class Transcriber(
     }
 
     companion object {
+        /** Long recordings take a while. */
+        private const val TIMEOUT_SEC = 300
         private val JSON = "application/json".toMediaType()
 
         

@@ -1,21 +1,23 @@
 package com.shlok.ezer.core.miniapp
 
-import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.FakeModel
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.miniapp.MiniAppSamples.LEDGER_HTML
 import com.shlok.ezer.core.miniapp.MiniAppSamples.LEDGER_JSON
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.prompt.Feedback
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.screen.vision.LocScreen
 import com.shlok.ezer.core.testing.answerReply
+import java.io.File
+import java.time.ZoneOffset
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -24,8 +26,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
-import java.time.ZoneOffset
 
 class MiniAppFinishTest {
     @get:Rule val tmp = TemporaryFolder()

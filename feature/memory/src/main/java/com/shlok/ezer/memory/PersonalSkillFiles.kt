@@ -1,15 +1,15 @@
 package com.shlok.ezer.memory
 
-import com.shlok.ezer.core.learn.knowledge.ScriptManifest
-import com.shlok.ezer.core.learn.skills.ImportedSkillNote
-import com.shlok.ezer.core.learn.skills.PersonalSkill
-import com.shlok.ezer.core.learn.skills.PersonalSkills
-import com.shlok.ezer.core.learn.skills.SkillDeps
-import com.shlok.ezer.core.learn.skills.SkillOrigin
-import com.shlok.ezer.core.learn.skills.SkillTree
-import com.shlok.ezer.core.learn.skills.SkillStatus
-import com.shlok.ezer.core.learn.skills.SkillRevision
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.knowledge.ScriptManifest
+import com.shlok.ezer.core.engine.skills.ImportedSkillNote
+import com.shlok.ezer.core.engine.skills.PersonalSkill
+import com.shlok.ezer.core.engine.skills.PersonalSkills
+import com.shlok.ezer.core.engine.skills.SkillDeps
+import com.shlok.ezer.core.engine.skills.SkillOrigin
+import com.shlok.ezer.core.engine.skills.SkillTree
+import com.shlok.ezer.core.engine.skills.SkillStatus
+import com.shlok.ezer.core.engine.skills.SkillRevision
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -295,7 +295,7 @@ class PersonalSkillFiles(dir: File) : PersonalSkills {
             val doomed = archiveDir.listFiles().orEmpty().filter { it.isDirectory && it.name !in keep }
             val live = rows.filter { it.revision in keep }
             if (doomed.isEmpty() && live.size == total) return
-            if (!AtomicFiles.write(journal, live.joinToString("\n", postfix = if (live.isEmpty()) "" else "\n") { it.raw }, durable = false)) return
+            if (!AtomicFiles.write(journal, live.joinToString("\n", postfix = if (live.isEmpty()) "" else "\n") { it.raw }, durable = true)) return
             doomed.forEach { runCatching { it.deleteRecursively() } }
         }
     }
@@ -348,7 +348,7 @@ class PersonalSkillFiles(dir: File) : PersonalSkills {
     }
 
     private fun atomicWrite(f: File, text: String) {
-        AtomicFiles.write(f, text, durable = false)
+        AtomicFiles.write(f, text, durable = true)
     }
 
     private companion object {

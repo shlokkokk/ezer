@@ -30,9 +30,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
-import com.shlok.ezer.core.learn.memory.MemoryKind
-import com.shlok.ezer.core.learn.memory.MemoryStore
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.memory.MemoryKind
+import com.shlok.ezer.core.engine.memory.MemoryStore
 import com.shlok.ezer.memory.MemoryRuntime
 import com.shlok.ezer.ui.components.ActionSheet
 import com.shlok.ezer.ui.components.BarIconButton
@@ -148,7 +148,7 @@ internal fun MemoryEntries(
     val shown = ui.rows.filter { r -> kinds.any { it.first == r.kind } }
     if (showEmpty && shown.isEmpty()) {
         GroupLabel("")
-        EmptyNote(if (ui.query.isBlank()) S.memory.empty else S.memory.notFound)
+        EmptyNote(if (ui.query.isBlank()) S.memory.empty else S.memory.notFound, icon = EzerIcons.Book)
     }
     kinds.forEach { (kind, label) ->
         val rows = shown.filter { it.kind == kind }

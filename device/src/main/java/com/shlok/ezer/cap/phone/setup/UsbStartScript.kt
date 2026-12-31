@@ -5,8 +5,8 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Process
 import com.shlok.ezer.cap.phone.shell.HelperHub
-import com.shlok.ezer.core.device.shell.HelperHandoff
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.device.HandoffProtocol
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,18 +19,18 @@ class UsbStartScript(context: Context, private val hub: HelperHub) {
     private var started = false
 
     
-    private fun file(): File? = app.getExternalFilesDir(null)?.let { File(it, HelperHandoff.USB_SCRIPT) }
+    private fun file(): File? = app.getExternalFilesDir(null)?.let { File(it, HandoffProtocol.USB_SCRIPT) }
 
     
     fun command(): String =
-        HelperHandoff.usbCommand(file()?.absolutePath ?: "/storage/emulated/0/Android/data/${app.packageName}/files/${HelperHandoff.USB_SCRIPT}")
+        HandoffProtocol.usbCommand(file()?.absolutePath ?: "/storage/emulated/0/Android/data/${app.packageName}/files/${HandoffProtocol.USB_SCRIPT}")
 
     
     @Synchronized
     fun start() {
         if (started) return
         started = true
-        scope.launch { HelperHandoff.usbScriptWrites(hub.shell, hub.nonceResets).collect { write(connected = it) } }
+        scope.launch { HandoffProtocol.usbScriptWrites(hub.shell, hub.nonceResets).collect { write(connected = it) } }
     }
 
     
@@ -42,7 +42,7 @@ class UsbStartScript(context: Context, private val hub: HelperHub) {
     private fun write(connected: Boolean) {
         val f = file() ?: return
         val text = runCatching {
-            HelperHandoff.usbFile(
+            HandoffProtocol.usbFile(
                 connected, app.applicationInfo.sourceDir, app.packageName, Process.myUid(), { ownCertPin(app) }, hub::usbNonce, f.absolutePath,
             )
         }.getOrElse {
@@ -62,5 +62,5 @@ class UsbStartScript(context: Context, private val hub: HelperHub) {
 internal fun ownCertPin(context: Context): String {
     val signers = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
         .signingInfo?.apkContentsSigners?.map { it.toByteArray() }
-    return HelperHandoff.certPin(signers) ?: error("cannot read own signing certificate")
+    return HandoffProtocol.certPin(signers) ?: error("cannot read own signing certificate")
 }

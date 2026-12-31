@@ -22,7 +22,15 @@ object RootCommandClass {
     )
 
     
-    private val DUMPSYS_WRITES = setOf("set", "reset", "unplug", "force-idle", "unforce", "enable", "disable", "step", "whitelist", "tempwhitelist", "put", "delete", "clear")
+    private val DUMPSYS_WRITES = setOf("set", "reset", "unplug", "force-idle", "unforce", "enable", "disable", "step", "whitelist", "tempwhitelist", "put", "delete", "clear",
+        "flush", "ban", "unban", "write", "commit", "start", "stop", "kill", "load", "lock", "unlock", "force", "run", "remove", "add", "grant", "revoke", "simulate")
+
+    /** Words after the service name that only choose what is shown. Any other word could be an order to the service. */
+    private val DUMPSYS_WORDS = setOf(
+        "activities", "activity", "services", "service", "broadcasts", "broadcast", "providers", "provider", "processes", "recents", "recent", "top", "intents", "intent",
+        "permissions", "permission", "package", "packages", "windows", "window", "displays", "display", "tokens", "sessions", "policy", "visible", "all", "history", "users",
+        "uids", "containers", "starter", "lastanr", "oom", "settings", "shared-users", "features", "libraries", "verifiers", "preferred", "dexopt", "surfaces", "input", "summary",
+    )
 
     
     private val PM_READ = setOf(
@@ -64,8 +72,8 @@ object RootCommandClass {
         }
         return when (name) {
             in READERS -> true
-            "dumpsys" -> args.none { it in DUMPSYS_WRITES }
-            "date" -> args.none { it.startsWith("-s") || it.startsWith("--set") }
+            "dumpsys" -> dumpsysReadOnly(args)
+            "date" -> dateReadOnly(args)
             "sort" -> args.none { (it.startsWith("-") && !it.startsWith("--") && 'o' in it) || it.startsWith("--output") }
             "uniq" -> args.count { !it.startsWith("-") } <= 1
             "find" -> args.none { it in FIND_WRITES }
@@ -80,6 +88,27 @@ object RootCommandClass {
             "sqlite3" -> sqliteReadOnly(args)
             else -> false
         }
+    }
+
+    private fun dumpsysReadOnly(args: List<String>): Boolean {
+        val own = args.dropWhile { it.startsWith("-") || it.all(Char::isDigit) }
+        // A name with a dot is an app, one with a slash a screen of it.
+        return args.none { a -> a.trimStart('-').split('-', '=').any { it in DUMPSYS_WRITES } || a in DUMPSYS_WRITES } &&
+            own.drop(1).all { a -> a.startsWith("-") || a.all(Char::isDigit) || '.' in a || a.lowercase() in DUMPSYS_WORDS }
+    }
+
+    /** A bare number sets the clock. */
+    private fun dateReadOnly(args: List<String>): Boolean {
+        var i = 0
+        while (i < args.size) {
+            val a = args[i++]
+            when {
+                a.startsWith("+") || a == "-u" || a == "-R" || a.startsWith("-I") -> Unit
+                a == "-d" || a == "-r" || a == "-D" -> i++
+                else -> return false
+            }
+        }
+        return true
     }
 
     private val ASSIGNMENT = Regex("[A-Za-z_][A-Za-z0-9_]*=.*")

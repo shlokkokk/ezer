@@ -1,4 +1,4 @@
-package com.shlok.ezer.core.learn.memory
+package com.shlok.ezer.core.engine.memory
 
 import com.shlok.ezer.core.agent.FakeModel
 import com.shlok.ezer.core.model.ModelError

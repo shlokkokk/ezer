@@ -1,14 +1,14 @@
 package com.shlok.ezer.proactive
 
-import com.shlok.ezer.core.proactive.ContactDrop
-import com.shlok.ezer.core.proactive.ExistingTopic
-import com.shlok.ezer.core.proactive.LearnDrop
-import com.shlok.ezer.core.proactive.LearnResult
-import com.shlok.ezer.core.proactive.LearnTuning
-import com.shlok.ezer.core.proactive.ProactiveCall
-import com.shlok.ezer.core.proactive.NoticeLearn
-import com.shlok.ezer.core.proactive.TopicPool
-import com.shlok.ezer.core.proactive.TriageGate
+import com.shlok.ezer.core.engine.proactive.ContactDrop
+import com.shlok.ezer.core.engine.proactive.ExistingTopic
+import com.shlok.ezer.core.engine.proactive.LearnDrop
+import com.shlok.ezer.core.engine.proactive.LearnResult
+import com.shlok.ezer.core.engine.proactive.LearnTuning
+import com.shlok.ezer.core.engine.proactive.ProactiveCall
+import com.shlok.ezer.core.engine.proactive.NoticeLearn
+import com.shlok.ezer.core.engine.proactive.TopicPool
+import com.shlok.ezer.core.engine.proactive.TriageGate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart

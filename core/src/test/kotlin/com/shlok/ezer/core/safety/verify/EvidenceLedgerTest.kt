@@ -7,7 +7,7 @@ import com.shlok.ezer.core.eval.RunFacts
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.testing.RECORDED_TOOLS
 import kotlinx.coroutines.test.runTest

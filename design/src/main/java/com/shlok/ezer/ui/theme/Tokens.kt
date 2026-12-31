@@ -34,6 +34,9 @@ object EzerType {
     val Micro = TextStyle(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Normal)
     
     val Display = TextStyle(fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)
+
+    /** A time of day as the main thing on a card: thin, and every digit as wide as the next. */
+    val Clock = TextStyle(fontSize = 52.sp, lineHeight = 58.sp, fontWeight = FontWeight.Light, letterSpacing = (-0.02).em, fontFeatureSettings = "tnum")
 }
 
 object EzerSpace {

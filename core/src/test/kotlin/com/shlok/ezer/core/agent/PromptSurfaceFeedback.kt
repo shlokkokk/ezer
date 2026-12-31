@@ -1,33 +1,45 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.safety.guard.GuardCode
-import com.shlok.ezer.core.learn.memory.MemoryItem
-import com.shlok.ezer.core.learn.memory.MemoryPersistence
-import com.shlok.ezer.core.learn.memory.MemoryStore
-import com.shlok.ezer.core.learn.memory.UserUtterances
+import com.shlok.ezer.core.cap.sandbox.FakeSandbox
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.loop.ANSWER_OR_FAILURE
+import com.shlok.ezer.core.engine.agent.loop.Closeout
+import com.shlok.ezer.core.engine.agent.loop.EachLoopDetector
+import com.shlok.ezer.core.engine.agent.loop.NoticePolicy
+import com.shlok.ezer.core.engine.agent.loop.StuckAdvice
+import com.shlok.ezer.core.engine.agent.loop.StuckInput
+import com.shlok.ezer.core.engine.agent.loop.StuckState
+import com.shlok.ezer.core.engine.agent.loop.TurnPolicy
+import com.shlok.ezer.core.engine.agent.loop.TurnSnapshot
+import com.shlok.ezer.core.engine.agent.loop.UserExchange
+import com.shlok.ezer.core.engine.agent.say.ReplyLanguage
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.memory.MemoryItem
+import com.shlok.ezer.core.engine.memory.MemoryPersistence
+import com.shlok.ezer.core.engine.memory.MemoryStore
+import com.shlok.ezer.core.engine.memory.UserUtterances
+import com.shlok.ezer.core.engine.screen.ScreenCheck
+import com.shlok.ezer.core.engine.screen.ScreenDiagnosis
+import com.shlok.ezer.core.engine.screen.ScreenState
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
+import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
-import com.shlok.ezer.core.cap.sandbox.FakeSandbox
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
-import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.screen.uistate.ScreenCheck
-import com.shlok.ezer.core.screen.uistate.ScreenDiagnosis
-import com.shlok.ezer.core.screen.uistate.ScreenPort
-import com.shlok.ezer.core.screen.uistate.ScreenState
-import com.shlok.ezer.core.screen.uistate.Verification
-import com.shlok.ezer.core.testing.PromptSurface
-import com.shlok.ezer.core.prompt.Feedback
-import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.tool.ToolDispatcher
-import com.shlok.ezer.core.tool.execute
-import com.shlok.ezer.core.cap.web.FakeWebPort
-import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.JsonObject
+import com.shlok.ezer.core.engine.prompt.Feedback
+import com.shlok.ezer.core.safety.guard.GuardCode
 import com.shlok.ezer.core.safety.guard.GuardVerdict
 import com.shlok.ezer.core.safety.guard.Severity
+import com.shlok.ezer.core.sandbox.SandboxStatus
+import com.shlok.ezer.core.screen.uistate.ActionResult
+import com.shlok.ezer.core.screen.uistate.ScreenPort
+import com.shlok.ezer.core.screen.uistate.Verification
+import com.shlok.ezer.core.testing.PromptSurface
+import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.Verb
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.tool.execute
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonObject
 
 internal object PromptSurfaceFeedback {
     private fun call(name: String, args: String = "{}") = Part.ToolCall("c1", name, args)
@@ -105,7 +117,7 @@ internal object PromptSurfaceFeedback {
         add("capture without devtools", onWeb, "web_capture")
         add("wait without devtools", onWeb, "web_wait_for", """{"condition":"network_idle"}""")
         web.devtools = true
-        web.waitOutcome = com.shlok.ezer.core.cap.web.WaitOutcome(false, 5000, web.url)
+        web.waitOutcome = com.shlok.ezer.core.engine.web.WaitOutcome(false, 5000, web.url)
         add("wait not met", onWeb, "web_wait_for", """{"condition":"text_present","value":"x"}""")
         add("capture unknown id", onWeb, "web_capture", """{"id":"r9"}""")
         add("upload outside", onWeb, "web_upload", """{"ref":"@e1","snapshotId":"w1","paths":["/sdcard/a.jpg"]}""")
@@ -126,8 +138,8 @@ internal object PromptSurfaceFeedback {
         }, clock = { 1L }, ids = { "m" })
         val withMem = toolDispatcher(FakeScreen(), memory = mem, utterances = UserUtterances().apply { add("Check my orders") })
         add("memory quote not from user", withMem, "memory_save", """{"kind":"fact","content":"x","quote":"Other words"}""")
-        val withSkills = toolDispatcher(FakeScreen(), skills = com.shlok.ezer.core.learn.knowledge.GuideCatalog.loadBundled(), utterances = UserUtterances().apply { add("Create a skill for me") },
-            personalSkills = com.shlok.ezer.core.learn.skills.InMemoryPersonalSkills())
+        val withSkills = toolDispatcher(FakeScreen(), skills = com.shlok.ezer.core.engine.knowledge.GuideCatalog.loadBundled(), utterances = UserUtterances().apply { add("Create a skill for me") },
+            personalSkills = com.shlok.ezer.core.engine.skills.InMemoryPersonalSkills())
         add("skill save missing section", withSkills, "skill_save",
             """{"markdown":"---\nname: order-coffee\ndisplay: Order coffee\ndescription: Use when ordering coffee\n---\n## Entry point\nOpen the app","quote":"Create a skill for me"}""")
 

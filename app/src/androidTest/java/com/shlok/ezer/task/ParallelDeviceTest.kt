@@ -1,21 +1,22 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.cap.phone.shell.AudioMuteLedger
-import com.shlok.ezer.DeviceTaskState
 import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.provider.AlarmClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.shlok.ezer.DeviceTaskState
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport.SETTINGS
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport.pollUntil
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport.sh
-import com.shlok.ezer.core.agent.SpeedFlags
+import com.shlok.ezer.cap.phone.shell.AudioMuteLedger
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.shell.IEzerShell
+import java.io.File
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -28,7 +29,6 @@ import org.junit.Before
 import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class ParallelDeviceTest {

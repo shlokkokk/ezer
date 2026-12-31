@@ -32,6 +32,8 @@ dependencies {
     implementation(libs.commons.compress)
     implementation(libs.snakeyaml.engine)
     implementation(libs.jsoup)
+    implementation(libs.commonmark)
+    implementation(libs.commonmark.ext.gfm.tables)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.conscrypt.openjdk.uber)
@@ -101,6 +103,7 @@ val repoTestClasses = listOf(
     "**/core/DocsConsistencyTest*",
     "**/core/RepoRulesTest*",
     "**/core/RepoSourcesTest*",
+    "**/core/DurableSavesTest*",
     "**/core/FileLengthTest*",
     "**/core/SingleStoreTest*",
     "**/core/TypeScaleTest*",

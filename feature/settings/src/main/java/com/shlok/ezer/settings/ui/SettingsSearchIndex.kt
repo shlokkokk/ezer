@@ -82,6 +82,7 @@ internal object SettingsSearchIndex {
         ),
         pageItem(SettingsPage.PhoneOps, SettingsFocusKey.SHIZUKU, S.settings::phoneShizukuGroup, listOf(PHONE, S.settings::phoneConnection), SettingsRequirement.Recovery),
         pageItem(SettingsPage.PhoneOps, SettingsFocusKey.SPLASH_SKIP, S.settings::splashSkip, listOf(PHONE)),
+        pageItem(SettingsPage.PhoneOps, SettingsFocusKey.PHONE_CONTROL_PAUSED, S.settings::phoneControlPause, listOf(PHONE)),
         pageItem(SettingsPage.PhoneOps, SettingsFocusKey.LOCK_SCREEN_TASKS, S.design::deviceLocalTitle, listOf(PHONE, S.design::plansScreenOffTitle)),
         pageItem(SettingsPage.PhoneOps, SettingsFocusKey.LOCK_SCREEN_CREDENTIAL, S.design::deviceAccessCredential, listOf(PHONE, S.design::plansScreenOffTitle)),
         pageItem(SettingsPage.Safety, SettingsFocusKey.APPROVAL, S.platform::approvalTitle, listOf(SAFETY)),

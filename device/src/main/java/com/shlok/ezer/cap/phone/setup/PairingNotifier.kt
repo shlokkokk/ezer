@@ -15,7 +15,7 @@ import com.shlok.ezer.core.device.shell.BuiltinShellFix
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.core.device.shell.PairingChannelHealth
 import com.shlok.ezer.core.device.shell.PairingDiscovery
-import com.shlok.ezer.core.device.shell.PhoneSetupFlow
+import com.shlok.ezer.core.engine.device.SetupFlowModel
 import com.shlok.ezer.cap.phone.shell.SystemIntents
 
 sealed interface PairingNotice {
@@ -68,7 +68,7 @@ sealed interface PairingNotice {
             submitted: Boolean,
         ): Pair<PairingNotice?, Boolean> =
             if (submitted) Working to false
-            else of(PhoneSetupFlow.effectiveStatus(status, repairing), discovery) to (status == BuiltinShellStatus.Running && !repairing)
+            else of(SetupFlowModel.effectiveStatus(status, repairing), discovery) to (status == BuiltinShellStatus.Running && !repairing)
     }
 }
 

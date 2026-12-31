@@ -21,8 +21,8 @@ import com.shlok.ezer.cap.phone.shell.ShellService.Companion.TASK_INFO
 import com.shlok.ezer.cap.phone.shell.ShellService.Companion.VIRTUAL_KEYBOARD
 import com.shlok.ezer.cap.phone.shell.ShellService.Companion.injectMode
 import com.shlok.ezer.cap.phone.shell.ShellService.Companion.sendPair
-import com.shlok.ezer.core.device.shell.KeyInjection
-import com.shlok.ezer.core.screen.uistate.PressKeys
+import com.shlok.ezer.core.engine.device.KeyInjectionDiag
+import com.shlok.ezer.core.engine.screen.PressKeys
 
 internal inline fun ShellService.injectPair(down: InputEvent, up: InputEvent, displayId: Int, fallback: () -> Boolean): Boolean =
     sendPair({ inject(down, displayId) }, { inject(up, displayId) }, fallback)
@@ -45,11 +45,11 @@ internal fun ShellService.inject(event: InputEvent, displayId: Int, waitForFinis
 }
 
 internal fun ShellService.keyInjected(event: InputEvent) {
-    if (event is KeyEvent) keyInjectResult = KeyInjection.OK
+    if (event is KeyEvent) keyInjectResult = KeyInjectionDiag.OK
 }
 
 internal fun ShellService.keyRefused(event: InputEvent, t: Throwable) {
-    if (event is KeyEvent && ShellService.deniedByPermission(t)) keyInjectResult = KeyInjection.DENIED
+    if (event is KeyEvent && ShellService.deniedByPermission(t)) keyInjectResult = KeyInjectionDiag.DENIED
 }
 
 @SuppressLint("PrivateApi")
@@ -104,10 +104,10 @@ internal fun ShellService.sendKey(displayId: Int, keyCode: Int): Boolean {
 internal fun ShellService.inputKeyevent(displayId: Int, keyCode: Int): Boolean {
     val (code, output) = sh("input", "-d", "$displayId", "keyevent", "$keyCode")
     if (output.contains("SecurityException") || output.contains("INJECT_EVENTS")) {
-        keyInjectResult = KeyInjection.DENIED
+        keyInjectResult = KeyInjectionDiag.DENIED
         return false
     }
-    if (code == 0) keyInjectResult = KeyInjection.OK
+    if (code == 0) keyInjectResult = KeyInjectionDiag.OK
     return code == 0
 }
 

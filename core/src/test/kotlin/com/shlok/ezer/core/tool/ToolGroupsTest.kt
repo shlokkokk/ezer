@@ -1,20 +1,20 @@
 package com.shlok.ezer.core.tool
 
-import com.shlok.ezer.core.agent.AgentLoop
-import com.shlok.ezer.core.agent.SystemPrompt
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
-import com.shlok.ezer.core.cap.web.FakeWebPort
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.context.SystemPrompt
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.ToolSpec
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.prompt.Prompts
 import com.shlok.ezer.core.run.Attendance
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.RunSpec
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.testing.fakeModel
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.jsonPrimitive
@@ -33,7 +33,7 @@ class ToolGroupsTest {
     
     private val chatOnly = listOf(
         "wait", "ask_user", "request_confirmation", "ask_for_list", "end_not_done",
-        "phone_system_command", "phone_list_apps", "phone_launch_app", "phone_take_user_app", "phone_set_alarm", "phone_set_timer", "phone_add_calendar_event",
+        "phone_system_command", "phone_list_apps", "phone_launch_app", "phone_take_user_app", "phone_set_alarm", "phone_set_timer", "phone_show_alarms", "phone_add_calendar_event",
         "phone_calendar_bulk_insert", "web_navigate", "web_read_page", "run_command",
     )
 
@@ -43,7 +43,7 @@ class ToolGroupsTest {
         assertEquals(emptySet<String>(), d.expanded)
         val now = d.offeredNow().associateBy { it.name }
         val full = d.definitions().associateBy { it.name }
-        for (e in listOf("phone_launch_app", "phone_list_apps", "phone_set_alarm", "phone_set_timer", "phone_add_calendar_event", "phone_calendar_bulk_insert", "web_navigate", "web_read_page", "run_command")) {
+        for (e in listOf("phone_launch_app", "phone_list_apps", "phone_set_alarm", "phone_set_timer", "phone_show_alarms", "phone_add_calendar_event", "phone_calendar_bulk_insert", "web_navigate", "web_read_page", "run_command")) {
             assertEquals(Prompts.entry(e), now.getValue(e).description)
             assertEquals(full.getValue(e).parametersJsonSchema, now.getValue(e).parametersJsonSchema)
             assertTrue(e, now.getValue(e).description.length < full.getValue(e).description.length)
@@ -139,7 +139,7 @@ class ToolGroupsTest {
     @Test fun preloadRules() {
         assertEquals(listOf("phone", "web"), all().preload("Look once more", listOf("web", "phone")))
         assertEquals(listOf("sandbox"), all().preload("Sum it up\nAttachment: /workspace/inbox/a.pdf (12 KB)", emptyList()))
-        val page = com.shlok.ezer.core.agent.AttachedPage.compose(com.shlok.ezer.core.agent.AttachedPage.Page("https://shop.example.com/", "Shop"), "Pick one")
+        val page = com.shlok.ezer.core.engine.agent.talk.AttachedPage.compose(com.shlok.ezer.core.engine.agent.talk.AttachedPage.Page("https://shop.example.com/", "Shop"), "Pick one")
         assertEquals(listOf("web"), all().preload(page, emptyList()))
         val none = toolDispatcher(FakeScreen(), sandbox = FakeSandbox(SandboxStatus.Unsupported("x86")), workspace = { "w" })
         assertEquals(emptyList<String>(), none.preload("Attachment: /workspace/inbox/a.pdf", listOf("sandbox")))

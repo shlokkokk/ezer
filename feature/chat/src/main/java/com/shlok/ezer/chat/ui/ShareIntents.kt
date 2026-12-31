@@ -1,6 +1,6 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.core.engine.miniapp.PageValues
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager

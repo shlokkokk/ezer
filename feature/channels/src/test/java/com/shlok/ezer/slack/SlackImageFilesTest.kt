@@ -2,10 +2,10 @@ package com.shlok.ezer.slack
 
 import com.shlok.ezer.cap.sandbox.JVM_GATE
 import com.shlok.ezer.channel.PreparedInboundImage
-import com.shlok.ezer.core.cap.slack.SlackFile
-import com.shlok.ezer.core.cap.slack.SlackMessage
+import com.shlok.ezer.core.engine.channels.SlackFile
+import com.shlok.ezer.core.engine.channels.SlackMessage
 import com.shlok.ezer.core.run.ChannelPeer
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.TreeLock
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
@@ -34,7 +34,7 @@ class SlackImageFilesTest {
         val downloads = mapOf("https://files.test/anim" to gif, "https://files.test/img" to sixMiBJpeg)
         val prepared = mutableListOf<String>()
         val images = StoredSlackImages(
-            staging, { workspace }, JVM_GATE, SandboxTree(), { _, url, _ -> downloads.getValue(url) }, { limit }, { true }, { null },
+            staging, { workspace }, JVM_GATE, TreeLock(), { _, url, _ -> downloads.getValue(url) }, { limit }, { true }, { null },
             prepare = { bytes, extension ->
                 prepared.add("${bytes.size}:$extension")
                 if (extension == "gif") PreparedInboundImage(firstFrame, "png") else PreparedInboundImage(smallPng, "jpg")
@@ -65,7 +65,7 @@ class SlackImageFilesTest {
         val downloads = mapOf("https://files.test/one" to first, "https://files.test/two" to second)
         val longName = "a".repeat(80) + ".png"
         val images = StoredSlackImages(
-            staging, { workspace }, JVM_GATE, SandboxTree(), { _, url, _ -> downloads.getValue(url) }, { limit }, { true }, { null },
+            staging, { workspace }, JVM_GATE, TreeLock(), { _, url, _ -> downloads.getValue(url) }, { limit }, { true }, { null },
             prepare = { bytes, _ -> PreparedInboundImage(bytes, "png") },
         )
         val saved = images.saveIncoming(
@@ -99,7 +99,7 @@ class SlackImageFilesTest {
         val second = bytes(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A) + ByteArray(128) { 2.toByte() }
         val downloads = mapOf("https://files.test/one" to first, "https://files.test/two" to second)
         val images = StoredSlackImages(
-            staging, { workspace }, JVM_GATE, SandboxTree(), { _, url, _ -> downloads.getValue(url) }, { limit }, { true }, { null },
+            staging, { workspace }, JVM_GATE, TreeLock(), { _, url, _ -> downloads.getValue(url) }, { limit }, { true }, { null },
             prepare = { bytes, _ -> PreparedInboundImage(bytes, "png") },
         )
         val saved = images.saveIncoming(
@@ -130,7 +130,7 @@ class SlackImageFilesTest {
         val downloads = mapOf("https://files.test/long" to content)
         val longId = "F".repeat(250)
         val images = StoredSlackImages(
-            staging, { workspace }, JVM_GATE, SandboxTree(), { _, url, _ -> downloads.getValue(url) }, { limit }, { true }, { null },
+            staging, { workspace }, JVM_GATE, TreeLock(), { _, url, _ -> downloads.getValue(url) }, { limit }, { true }, { null },
             prepare = { bytes, _ -> PreparedInboundImage(bytes, "png") },
         )
         val saved = images.saveIncoming(
@@ -149,7 +149,7 @@ class SlackImageFilesTest {
         val staging = tmp.newFolder()
         val downloads = mapOf("https://files.test/ok" to smallPng, "https://files.test/bad" to gif)
         val images = StoredSlackImages(
-            staging, { workspace }, JVM_GATE, SandboxTree(), { _, url, _ -> downloads.getValue(url) }, { limit }, { true }, { null },
+            staging, { workspace }, JVM_GATE, TreeLock(), { _, url, _ -> downloads.getValue(url) }, { limit }, { true }, { null },
             prepare = { bytes, extension ->
                 if (extension == "gif") throw IOException("Cannot decode image")
                 PreparedInboundImage(bytes, extension)

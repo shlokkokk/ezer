@@ -1,7 +1,8 @@
 package com.shlok.ezer.cap.web
 
-import com.shlok.ezer.core.cap.web.WebUrlPolicy
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.web.WebUrlPolicy
+import com.shlok.ezer.core.engine.workspace.DamagedFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -130,7 +131,7 @@ class SiteRegistry(private val dir: File, private val clock: () -> Long = System
     private fun save() {
         dir.mkdirs()
         if (corrupt) {
-            AtomicFiles.quarantine(file, AtomicFiles.Quarantine.RenameCorrupt, now = clock(), dedupe = false)
+            DamagedFiles.quarantine(file, DamagedFiles.Quarantine.RenameCorrupt, now = clock(), dedupe = false)
             corrupt = false
         }
         val json = JsonArray(sites.values.map {

@@ -11,23 +11,26 @@ import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.EnglishUi
-import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.workspace.DeviceFileSearchQuery
-import com.shlok.ezer.core.cap.sandbox.FolderFiles
-import com.shlok.ezer.task.AndroidDeviceFiles
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.cap.phone.PhoneServices
+import com.shlok.ezer.contracts.WorkspaceKey
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.run.*
-import com.shlok.ezer.runAction
+import com.shlok.ezer.core.sandbox.FolderFiles
+import com.shlok.ezer.core.sandbox.SandboxStatus
+import com.shlok.ezer.core.screen.uistate.ScreenPort
+import com.shlok.ezer.core.workspace.DeviceFileSearchQuery
 import com.shlok.ezer.core.workspace.SandboxError
 import com.shlok.ezer.files.ui.DeviceDirectoriesScreen
 import com.shlok.ezer.files.ui.FolderGrantPicker
+import com.shlok.ezer.runAction
 import com.shlok.ezer.settings.DeviceDirectoryStore
+import com.shlok.ezer.task.AndroidDeviceFiles
 import com.shlok.ezer.task.DeviceImportStore
 import com.shlok.ezer.task.DeviceWorkspaceImports
-import com.shlok.ezer.cap.phone.PhoneServices
-import com.shlok.ezer.contracts.WorkspaceKey
+import java.io.File
+import java.io.FilterInputStream
+import java.lang.reflect.Proxy
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
@@ -37,9 +40,6 @@ import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
-import java.io.FilterInputStream
-import java.lang.reflect.Proxy
 
 /** Real system picker + persisted SAF grant. Only uses a dedicated folder created by the test runner. */
 @RunWith(AndroidJUnit4::class)

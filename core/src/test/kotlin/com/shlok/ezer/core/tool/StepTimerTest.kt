@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.tool
 
+import com.shlok.ezer.core.engine.tool.StepTimer
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals

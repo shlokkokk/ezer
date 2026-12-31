@@ -1,7 +1,7 @@
 package com.shlok.ezer.frontdesk
 
-import com.shlok.ezer.core.remote.ExternalDesk
-import com.shlok.ezer.core.remote.Handovers
+import com.shlok.ezer.core.engine.remote.ExternalDesk
+import com.shlok.ezer.core.engine.remote.Handovers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -45,6 +45,12 @@ class TakeoverTest {
         while (!h.held("c")) delay(10)
         taking.cancelAndJoin()
         assertFalse(h.held("c"))
+    }
+
+    @Test fun theWaitStaysBelowWhatTheClientWasFoundToTake() {
+        assertEquals(3_750L, Takeover.waitMs(3_750))
+        assertEquals(20_000L, Takeover.waitMs(20_000))
+        assertEquals("A user who pressed stop does not make it impossible", 3_000L, Takeover.waitMs(300))
     }
 
     @Test fun theUserWhoWritesOnThePhoneMeanwhileWins() = runBlocking {

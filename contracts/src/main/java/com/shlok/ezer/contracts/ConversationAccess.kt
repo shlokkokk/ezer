@@ -2,10 +2,10 @@ package com.shlok.ezer.contracts
 
 import android.content.Context
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.model.ConversationMeter
+import com.shlok.ezer.core.engine.screen.user.UserScreenSource
 import com.shlok.ezer.core.model.ChatModel
-import com.shlok.ezer.core.model.usage.ConversationMeter
-import com.shlok.ezer.core.screen.user.UserScreenSource
-import com.shlok.ezer.core.workspace.GatedFile
+import com.shlok.ezer.core.engine.workspace.CheckedFile
 
 data class ConversationBrief(
     val id: String,
@@ -53,7 +53,7 @@ interface ConversationOps : ConversationAccess {
     /** One readable line for a stored title, which can hold attachment, page or screen markers. */
     fun plainTitle(title: String): String
     fun userScreenSource(conversationId: String): UserScreenSource
-    suspend fun keepSharedFile(conversationId: String, file: GatedFile, name: String): SharedAttachment
+    suspend fun keepSharedFile(conversationId: String, file: CheckedFile, name: String): SharedAttachment
 
     interface Owner {
         val conversationAccess: ConversationOps

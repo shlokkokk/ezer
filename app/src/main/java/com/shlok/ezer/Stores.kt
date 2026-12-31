@@ -8,8 +8,8 @@ import com.shlok.ezer.chat.ProjectEnvStore
 import com.shlok.ezer.chat.ProjectStore
 import com.shlok.ezer.chat.SharedDraftStore
 import com.shlok.ezer.chat.WorkspaceResolver
-import com.shlok.ezer.core.model.usage.UsageLedger
-import com.shlok.ezer.core.run.Outbox
+import com.shlok.ezer.core.engine.model.UsageLedger
+import com.shlok.ezer.core.engine.run.Outbox
 import com.shlok.ezer.core.run.RunStore
 import com.shlok.ezer.knowledge.FileRouteStore
 import com.shlok.ezer.memory.MemoryRuntime
@@ -27,7 +27,7 @@ import com.shlok.ezer.task.FileChildRunStore
 import com.shlok.ezer.task.FileFollowUpQueueStore
 import com.shlok.ezer.task.FileOutboxStore
 import com.shlok.ezer.task.FileRunStateStore
-import com.shlok.ezer.core.remote.Handovers
+import com.shlok.ezer.core.engine.remote.Handovers
 import com.shlok.ezer.task.FollowUpQueue
 import com.shlok.ezer.task.RunRecovery
 import com.shlok.ezer.voice.SpeechSettings

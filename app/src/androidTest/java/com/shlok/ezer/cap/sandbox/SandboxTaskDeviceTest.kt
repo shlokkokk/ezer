@@ -10,7 +10,7 @@ import com.shlok.ezer.cap.phone.a11y.DeviceSupport.sh
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.task.ScriptedModel
 import com.shlok.ezer.task.TaskService
 import kotlinx.coroutines.CoroutineScope

@@ -1,26 +1,31 @@
-package com.shlok.ezer.core.cap.mcp
+package com.shlok.ezer.core.engine.mcpclient
 
 import com.shlok.ezer.core.action.ActionRisk
-import com.shlok.ezer.core.action.ConfirmDecision
-import com.shlok.ezer.core.action.Decision
-import com.shlok.ezer.core.action.Origin
-import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.cap.mcp.MCP_TOOL_NAME_MAX
+import com.shlok.ezer.core.cap.mcp.assembleMcpTool
+import com.shlok.ezer.core.cap.mcp.mcpSafe
+import com.shlok.ezer.core.cap.mcp.mcpToolName
+import com.shlok.ezer.core.cap.mcp.mcpToolNames
+import com.shlok.ezer.core.engine.action.ConfirmDecision
+import com.shlok.ezer.core.engine.action.Decision
+import com.shlok.ezer.core.engine.action.Origin
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.screen.observation.Trust
-import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.run.Attendance
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.RunSpec
+import com.shlok.ezer.core.run.record.RunEvent
+import com.shlok.ezer.core.run.record.RunSink
+import com.shlok.ezer.core.screen.observation.Trust
 import com.shlok.ezer.core.testing.fakeModel
 import com.shlok.ezer.core.tool.ActionPass
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.tool.ToolDispatcher
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
@@ -248,8 +253,17 @@ class McpClientTest {
     }
 
     @Test fun oneToolAssemblyFailureBecomesDiagnosableToolError() = runBlocking {
-        val endpoint = FakeEndpoint()
-        val descriptor = endpoint.offered.single()
+        val endpoint = object : com.shlok.ezer.core.cap.mcp.McpEndpoint {
+            override val serverId = "demo"
+            override fun tools() = emptyList<com.shlok.ezer.core.cap.mcp.McpToolDescriptor>()
+            override suspend fun call(name: String, arguments: JsonObject) = com.shlok.ezer.core.cap.mcp.McpResult("unused")
+        }
+        val descriptor = com.shlok.ezer.core.cap.mcp.McpToolDescriptor(
+            "search",
+            "Search",
+            buildJsonObject { put("type", "object") },
+            com.shlok.ezer.core.cap.mcp.McpAnnotations(readOnlyHint = true),
+        )
         val assembled = assembleMcpTool("mcp:demo", endpoint, descriptor, "mcp_demo__search") {
             throw IllegalStateException("schema adapter exploded")
         }
@@ -363,7 +377,7 @@ class McpClientTest {
     }
 
     @Test fun audioAndResourceLinkContentGetPlaceholdersLikeImages() {
-        fun only(item: String) = mcpToolResult(Json.parseToJsonElement("""{"content":[$item]}""").jsonObject)
+        fun only(item: String) = ServerSays.toolResult(Json.parseToJsonElement("""{"content":[$item]}""").jsonObject)
         val audio = only("""{"type":"audio","data":"AAAA","mimeType":"audio/wav"}""")
         assertFalse(audio.isError)
         assertEquals("[audio: audio/wav, attachment 1]", audio.text)
@@ -378,7 +392,7 @@ class McpClientTest {
         val png = byteArrayOf(0x89.toByte(), 'P'.code.toByte(), 'N'.code.toByte(), 'G'.code.toByte())
         val b64 = java.util.Base64.getEncoder().encodeToString(png)
         val endpoint = FakeEndpoint().apply {
-            result = mcpToolResult(Json.parseToJsonElement("""{"content":[
+            result = ServerSays.toolResult(Json.parseToJsonElement("""{"content":[
                 {"type":"text","text":"chart"},
                 {"type":"image","data":"$b64","mimeType":"image/png"},
                 {"type":"audio","data":"AAAA","mimeType":"audio/wav"},
@@ -411,7 +425,7 @@ class McpClientTest {
         val png = byteArrayOf(0x89.toByte(), 'P'.code.toByte(), 'N'.code.toByte(), 'G'.code.toByte())
         val b64 = java.util.Base64.getEncoder().encodeToString(png)
         val endpoint = FakeEndpoint().apply {
-            result = mcpToolResult(Json.parseToJsonElement("""{"content":[
+            result = ServerSays.toolResult(Json.parseToJsonElement("""{"content":[
                 {"type":"image","data":"$b64","mimeType":"image/png; charset=binary"}
             ]}""").jsonObject)
         }
@@ -427,7 +441,7 @@ class McpClientTest {
         val jpg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE0.toByte())
         val b64 = java.util.Base64.getEncoder().encodeToString(jpg)
         val endpoint = FakeEndpoint().apply {
-            result = mcpToolResult(Json.parseToJsonElement("""{"content":[
+            result = ServerSays.toolResult(Json.parseToJsonElement("""{"content":[
                 {"type":"resource","resource":{"uri":"file:///b.jpg","mimeType":"Image/JPEG; name=b.jpg","blob":"$b64"}},
                 {"type":"resource","resource":{"uri":"file:///b.ogg","mimeType":"audio/ogg; codecs=opus","blob":"AAAA"}}
             ]}""").jsonObject)
@@ -440,18 +454,18 @@ class McpClientTest {
     }
 
     @Test fun resourceAndPromptBinaryBecomeAttachments() {
-        val resource = mcpResourceResult(Json.parseToJsonElement(
+        val resource = ServerSays.resourceResult(Json.parseToJsonElement(
             """{"contents":[{"uri":"file:///a.png","mimeType":"image/png","blob":"AAAA"}]}""").jsonObject)
         assertEquals("[image: image/png, attachment 1]", resource.text)
         assertEquals("image", resource.attachments.single().kind)
-        val prompt = mcpPromptResult(Json.parseToJsonElement(
+        val prompt = ServerSays.promptResult(Json.parseToJsonElement(
             """{"messages":[{"role":"user","content":{"type":"image","data":"AAAA","mimeType":"image/jpeg"}}]}""").jsonObject)
         assertEquals("user: [image: image/jpeg, attachment 1]", prompt.text)
         assertEquals(1, prompt.attachments.size)
     }
 
     @Test fun placeholderOnlyContentStillCarriesStructuredContent() {
-        fun result(items: String) = mcpToolResult(Json.parseToJsonElement(
+        fun result(items: String) = ServerSays.toolResult(Json.parseToJsonElement(
             """{"content":[$items],"structuredContent":{"k":1}}""").jsonObject).text
         assertEquals("[audio: audio/wav, attachment 1]\n{\"k\":1}", result("""{"type":"audio","data":"AAAA","mimeType":"audio/wav"}"""))
         assertEquals("[resource_link: file:///r.txt]\n{\"k\":1}", result("""{"type":"resource_link","uri":"file:///r.txt","name":"r.txt"}"""))
@@ -465,7 +479,7 @@ class McpClientTest {
                 McpAnnotations(openWorldHint = true)))
         }
         val tools = toolDispatcher(FakeScreen(), mcpServers = listOf(McpConnection(endpoint)))
-        val decision = ConfirmDecision(tools, null, provenance = RunProvenance(RunOrigin.Trigger, Attendance.Unattended))
+        val decision = ConfirmDecision(tools, null, run = RunProvenance(RunOrigin.Trigger, Attendance.Unattended))
             .judge("mcp_demo__send", buildJsonObject {}, Origin.Model(1))
         assertEquals(Decision.Clear, decision)
         assertEquals(0, endpoint.calls)

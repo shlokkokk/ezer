@@ -2,10 +2,10 @@ package com.shlok.ezer.telegram
 
 import com.shlok.ezer.channel.PendingChannelMessage
 import com.shlok.ezer.channel.ChannelGroups
-import com.shlok.ezer.core.cap.telegram.TelegramAccount
-import com.shlok.ezer.core.cap.telegram.TelegramUpdate
+import com.shlok.ezer.core.engine.channels.TelegramAccount
+import com.shlok.ezer.core.engine.channels.TelegramUpdate
 import com.shlok.ezer.core.run.ChannelPeer
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.settings.KeyCipher
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json

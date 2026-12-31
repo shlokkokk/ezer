@@ -2,11 +2,11 @@ package com.shlok.ezer.discord
 
 import com.shlok.ezer.cap.sandbox.JVM_GATE
 import com.shlok.ezer.channel.PreparedInboundImage
-import com.shlok.ezer.core.cap.discord.DiscordAttachment
-import com.shlok.ezer.core.cap.discord.DiscordMessage
-import com.shlok.ezer.core.cap.discord.DiscordUser
+import com.shlok.ezer.core.engine.channels.DiscordAttachment
+import com.shlok.ezer.core.engine.channels.DiscordMessage
+import com.shlok.ezer.core.engine.channels.DiscordUser
 import com.shlok.ezer.core.run.ChannelPeer
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.TreeLock
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
@@ -35,7 +35,7 @@ class DiscordImageFilesTest {
         val downloads = mapOf("https://cdn.test/anim.gif" to gif, "https://cdn.test/IMG.jpg" to sixMiBJpeg)
         val prepared = mutableListOf<String>()
         val images = StoredDiscordImages(
-            staging, { workspace }, JVM_GATE, SandboxTree(), { url, _ -> downloads.getValue(url) }, { limit }, { true }, { null },
+            staging, { workspace }, JVM_GATE, TreeLock(), { url, _ -> downloads.getValue(url) }, { limit }, { true }, { null },
             prepare = { bytes, extension ->
                 prepared.add("${bytes.size}:$extension")
                 if (extension == "gif") PreparedInboundImage(firstFrame, "png") else PreparedInboundImage(smallPng, "jpg")
@@ -67,7 +67,7 @@ class DiscordImageFilesTest {
         val second = bytes(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A) + ByteArray(128) { 2.toByte() }
         val downloads = mapOf("https://cdn.test/one" to first, "https://cdn.test/two" to second)
         val images = StoredDiscordImages(
-            staging, { workspace }, JVM_GATE, SandboxTree(), { url, _ -> downloads.getValue(url) }, { limit }, { true }, { null },
+            staging, { workspace }, JVM_GATE, TreeLock(), { url, _ -> downloads.getValue(url) }, { limit }, { true }, { null },
             prepare = { bytes, _ -> PreparedInboundImage(bytes, "png") },
         )
         val saved = images.saveIncoming(
@@ -99,7 +99,7 @@ class DiscordImageFilesTest {
             listOf(DiscordAttachment("1", "image.png", url = "https://cdn.test/one", contentType = "image/png")),
         )
         val images = StoredDiscordImages(
-            staging, { workspace }, JVM_GATE, SandboxTree(), { _, _ -> content }, { limit }, { true }, { null },
+            staging, { workspace }, JVM_GATE, TreeLock(), { _, _ -> content }, { limit }, { true }, { null },
             prepare = { bytes, _ -> PreparedInboundImage(bytes, "png") },
         )
         val saved = images.saveIncoming(message, peer, limit)
@@ -115,7 +115,7 @@ class DiscordImageFilesTest {
         val downloads = mapOf("https://cdn.test/photo" to gif)
         var asked = ""
         val images = StoredDiscordImages(
-            tmp.newFolder(), { workspace }, JVM_GATE, SandboxTree(), { url, _ -> downloads.getValue(url) }, { limit }, { true }, { null },
+            tmp.newFolder(), { workspace }, JVM_GATE, TreeLock(), { url, _ -> downloads.getValue(url) }, { limit }, { true }, { null },
             prepare = { bytes, extension -> asked = extension; PreparedInboundImage(firstFrame, "jpg") },
         )
         val saved = images.saveIncoming(message(DiscordAttachment("1", "photo.GIF", url = "https://cdn.test/photo")), peer, limit)
@@ -128,7 +128,7 @@ class DiscordImageFilesTest {
         val staging = tmp.newFolder()
         val downloads = mapOf("https://cdn.test/ok.png" to smallPng, "https://cdn.test/bad.gif" to gif)
         val images = StoredDiscordImages(
-            staging, { workspace }, JVM_GATE, SandboxTree(), { url, _ -> downloads.getValue(url) }, { limit }, { true }, { null },
+            staging, { workspace }, JVM_GATE, TreeLock(), { url, _ -> downloads.getValue(url) }, { limit }, { true }, { null },
             prepare = { bytes, extension ->
                 if (extension == "gif") throw IOException("Cannot decode image")
                 PreparedInboundImage(bytes, extension)

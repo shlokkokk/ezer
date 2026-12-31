@@ -1,24 +1,24 @@
 package com.shlok.ezer.frontdesk
 
-import com.shlok.ezer.diag.EzerLog
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.chat.ConversationStore
-import com.shlok.ezer.core.agent.DeskTurn
-import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.frontdesk.ActionKind
-import com.shlok.ezer.core.frontdesk.DeskEvent
-import com.shlok.ezer.core.frontdesk.DeskReport
-import com.shlok.ezer.core.frontdesk.DeskSink
-import com.shlok.ezer.core.frontdesk.ReportPolicy
-import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.chat.DeskReports
+import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
+import com.shlok.ezer.core.engine.frontdesk.ActionKind
+import com.shlok.ezer.core.engine.frontdesk.DeskEvent
+import com.shlok.ezer.core.engine.frontdesk.DeskReport
+import com.shlok.ezer.core.engine.frontdesk.DeskSink
+import com.shlok.ezer.core.engine.frontdesk.ReportPolicy
+import com.shlok.ezer.design.R as DesignR
+import com.shlok.ezer.diag.EzerLog
+import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.ui.MarkdownModel
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.util.UUID
 
 data class DeskNotice(val conversationId: String, val title: String, val text: String, val needsYou: Boolean)
 

@@ -1,5 +1,19 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.core.engine.agent.model.FailoverPolicy
+import com.shlok.ezer.core.engine.agent.model.GroupPool
+import com.shlok.ezer.core.engine.agent.model.GroupWeights
+import com.shlok.ezer.core.engine.agent.model.MemberHealth
+import com.shlok.ezer.core.engine.agent.model.ModelCaller
+import com.shlok.ezer.core.engine.agent.model.ModelHealthRegistry
+import com.shlok.ezer.core.engine.agent.model.ModelRetry
+import com.shlok.ezer.core.engine.agent.model.PoolMember
+import com.shlok.ezer.core.engine.agent.model.RetryPolicy
+import com.shlok.ezer.core.engine.agent.model.StickyTable
+import com.shlok.ezer.core.engine.agent.model.stripForeignPrivate
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.net.RateLimits
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.GroupMember
@@ -15,10 +29,8 @@ import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.model.Usage
-import com.shlok.ezer.core.net.RateLimitGovernor
 import com.shlok.ezer.core.testing.FakeChatModel
 import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.assembly.toolDispatcher
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -269,7 +281,7 @@ class ModelCallerGroupTest {
 
     @Test
     fun rateLimitedMemberIsRetriedOnceBeforeTheNextMember() = runTest {
-        RateLimitGovernor.reset()
+        ModelRetry.limits = RateLimits()
         var aCalls = 0
         val a = object : ChatModel {
             override val name = "group-rate-limit-a"
@@ -294,7 +306,7 @@ class ModelCallerGroupTest {
             assertEquals(2, aCalls)
             assertEquals(1, b.requests.size)
         } finally {
-            RateLimitGovernor.reset()
+            ModelRetry.limits = RateLimits()
         }
     }
 
@@ -313,7 +325,7 @@ class ModelCallerGroupTest {
 
     @Test
     fun longRetryAfterSwitchesToTheNextMemberWithoutWaiting() = runTest {
-        RateLimitGovernor.reset()
+        ModelRetry.limits = RateLimits()
         val a = RateLimitedModel("group-long-wait-a", 30_000L)
         var bFirstAskedAt: Long? = null
         val b = RateLimitedModel("group-long-wait-b", 30_000L) { if (bFirstAskedAt == null) bFirstAskedAt = currentTime }
@@ -331,7 +343,7 @@ class ModelCallerGroupTest {
         } catch (e: ModelError) {
             thrown = e
         } finally {
-            RateLimitGovernor.reset()
+            ModelRetry.limits = RateLimits()
         }
         assertTrue(thrown is ModelError.RateLimited)
         assertEquals(1, a.calls)
@@ -341,7 +353,7 @@ class ModelCallerGroupTest {
 
     @Test
     fun lastMemberWithLongRetryAfterHandsOverToTheFallback() = runTest {
-        RateLimitGovernor.reset()
+        ModelRetry.limits = RateLimits()
         val a = RateLimitedModel("group-long-wait-chain-a", 30_000L)
         val b = RateLimitedModel("group-long-wait-chain-b", 30_000L)
         val backup = answering("group-long-wait-chain-backup", "from backup")
@@ -361,13 +373,13 @@ class ModelCallerGroupTest {
             assertEquals(1, backup.requests.size)
             assertEquals(0L, currentTime)
         } finally {
-            RateLimitGovernor.reset()
+            ModelRetry.limits = RateLimits()
         }
     }
 
     @Test
     fun soleMemberWithLongRetryAfterHandsOverToTheFallback() = runTest {
-        RateLimitGovernor.reset()
+        ModelRetry.limits = RateLimits()
         val a = RateLimitedModel("group-long-wait-sole-a", 30_000L)
         val backup = answering("group-long-wait-sole-backup", "from backup")
         val pool = GroupPool(
@@ -384,7 +396,7 @@ class ModelCallerGroupTest {
             assertEquals(1, backup.requests.size)
             assertEquals(0L, currentTime)
         } finally {
-            RateLimitGovernor.reset()
+            ModelRetry.limits = RateLimits()
         }
     }
 

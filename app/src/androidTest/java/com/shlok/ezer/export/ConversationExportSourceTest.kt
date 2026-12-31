@@ -6,7 +6,7 @@ import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.export.ExportContent
-import com.shlok.ezer.core.export.ExportDocumentBuilder
+import com.shlok.ezer.core.engine.export.ExportDocumentBuilder
 import com.shlok.ezer.core.export.ExportIds
 import com.shlok.ezer.core.export.ExportLabels
 import com.shlok.ezer.core.export.ExportSelection

@@ -3,7 +3,7 @@ package com.shlok.ezer.channel
 import android.content.Context
 import com.shlok.ezer.core.action.ConfirmChoice
 import com.shlok.ezer.core.run.Channel
-import com.shlok.ezer.core.run.ChannelGateway
+import com.shlok.ezer.core.engine.run.ChannelGateway
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.OwnerIdentity
 import com.shlok.ezer.core.run.RunId

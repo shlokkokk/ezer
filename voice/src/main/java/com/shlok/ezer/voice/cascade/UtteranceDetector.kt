@@ -1,6 +1,6 @@
 package com.shlok.ezer.voice.cascade
 
-import com.shlok.ezer.core.model.Pcm16
+import com.shlok.ezer.core.engine.model.Pcm16
 
 /**
  * Cuts a stream of 16 kHz mono frames into utterances by loudness: an adaptive noise floor, a short run of loud

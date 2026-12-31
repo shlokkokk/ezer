@@ -1,14 +1,14 @@
 package com.shlok.ezer.chat
 
-import com.shlok.ezer.diag.EzerLog
 import android.content.Context
 import android.widget.Toast
-import com.shlok.ezer.core.screen.user.CapturedScreen
-import com.shlok.ezer.core.screen.user.UserScreenMessage
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
+import com.shlok.ezer.core.engine.screen.user.CapturedScreen
+import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
+import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.data
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 object UserScreenSend {
     private const val TAG = "EzerUserScreenSend"

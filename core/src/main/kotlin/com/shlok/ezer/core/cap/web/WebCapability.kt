@@ -1,26 +1,26 @@
 package com.shlok.ezer.core.cap.web
 
-import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.CapabilityKey
 import com.shlok.ezer.core.capability.CapabilityStatus
 import com.shlok.ezer.core.capability.PromptEnv
-import com.shlok.ezer.core.screen.uistate.Surface
-import com.shlok.ezer.core.screen.observation.Look
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
+import com.shlok.ezer.core.engine.screen.IdleScroll
+import com.shlok.ezer.core.engine.screen.PlacePace
 import com.shlok.ezer.core.net.UrlHost
 import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.screen.observation.Look
+import com.shlok.ezer.core.screen.uistate.ActionResult
+import com.shlok.ezer.core.screen.uistate.DwellStop
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
-import com.shlok.ezer.core.screen.uistate.ActionResult
+import com.shlok.ezer.core.screen.uistate.Surface
+import com.shlok.ezer.core.screen.uistate.sessions
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.ArgError
+import com.shlok.ezer.core.engine.tool.ArgError
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.workspace.WorkspacePathCheck
 import kotlinx.coroutines.CancellationException
-import com.shlok.ezer.core.screen.uistate.sessions
-import com.shlok.ezer.core.screen.uistate.DwellStop
-import com.shlok.ezer.core.screen.uistate.IdleScroll
-import com.shlok.ezer.core.screen.uistate.PlacePace
 
 private const val EVIDENCE_PAGE_CHARS = 3000
 private val HOST_RE = Regex("^[a-z0-9-]+(\\.[a-z0-9-]+)+$")

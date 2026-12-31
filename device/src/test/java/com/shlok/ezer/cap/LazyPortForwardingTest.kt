@@ -2,7 +2,7 @@ package com.shlok.ezer.cap
 
 import com.shlok.ezer.cap.phone.a11y.LazyPhoneScreen
 import com.shlok.ezer.cap.web.LazyWebPort
-import com.shlok.ezer.core.cap.web.WebPort
+import com.shlok.ezer.core.engine.web.WebPort
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import org.junit.Assert.assertTrue
 import org.junit.Test

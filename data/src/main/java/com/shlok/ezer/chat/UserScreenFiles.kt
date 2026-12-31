@@ -1,14 +1,14 @@
 package com.shlok.ezer.chat
 
 import android.content.Context
-import com.shlok.ezer.core.screen.user.CapturedScreen
-import com.shlok.ezer.core.screen.user.UserScreen
-import com.shlok.ezer.core.screen.user.UserScreenJson
-import com.shlok.ezer.core.screen.user.UserScreenSource
+import com.shlok.ezer.contracts.WorkspaceFiles
+import com.shlok.ezer.core.engine.screen.user.CapturedScreen
+import com.shlok.ezer.core.engine.screen.user.UserScreen
+import com.shlok.ezer.core.engine.screen.user.UserScreenJson
+import com.shlok.ezer.core.engine.screen.user.UserScreenSource
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.util.UUID
-import com.shlok.ezer.contracts.WorkspaceFiles
 
 class UserScreenFiles(private val files: WorkspaceFiles) {
     

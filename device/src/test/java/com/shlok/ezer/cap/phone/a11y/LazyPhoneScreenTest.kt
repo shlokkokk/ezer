@@ -4,12 +4,12 @@ import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.SystemAction
 import com.shlok.ezer.core.screen.uistate.SystemActionResult
+import java.lang.reflect.Proxy
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.lang.reflect.Proxy
 
 class LazyPhoneScreenTest {
     private var attempts = 0
@@ -28,7 +28,7 @@ class LazyPhoneScreenTest {
 
     @Test fun blockedAppDoesNotConnectHelper() = runTest {
         val lazy = LazyPhoneScreen(1080, 2400, listApps = { emptyList() }) { attempts++; real }
-        val guarded = com.shlok.ezer.core.screen.uistate.AppAccessScreenPort(lazy,
+        val guarded = com.shlok.ezer.core.engine.screen.access.AppAccessScreenPort(lazy,
             com.shlok.ezer.core.device.access.AppAccessPolicy {
                 com.shlok.ezer.core.device.access.AppAccessState(blocked = setOf("bank"))
             }, packages = { emptyList() })

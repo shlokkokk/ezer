@@ -10,7 +10,7 @@ import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.search.WebSearch
 import com.shlok.ezer.core.search.WebSearchResult
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.Concurrency
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext

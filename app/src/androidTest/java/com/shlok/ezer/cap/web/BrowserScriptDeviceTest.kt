@@ -1,7 +1,5 @@
 package com.shlok.ezer.cap.web
 
-import com.shlok.ezer.runAction
-import com.shlok.ezer.core.safety.guard.OperationGuards
 import android.net.LocalSocket
 import android.net.LocalSocketAddress
 import android.os.Process
@@ -11,22 +9,29 @@ import android.webkit.WebView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.webkit.WebViewAssetLoader
-import com.shlok.ezer.core.action.ActionExecutor
-import com.shlok.ezer.core.action.ActionRecorder
-import com.shlok.ezer.core.action.Origin
-import com.shlok.ezer.core.action.execution
-import com.shlok.ezer.core.cap.web.cdp.CdpDiscovery
-import com.shlok.ezer.core.cap.web.cdp.CdpSession
-import com.shlok.ezer.core.cap.web.cdp.CdpStream
-import com.shlok.ezer.core.cap.web.cdp.CdpTransport
-import com.shlok.ezer.core.cap.web.cdp.evaluate
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
+import com.shlok.ezer.cap.phone.PhoneServices
+import com.shlok.ezer.cap.web.cdp.WebDevtools
+import com.shlok.ezer.core.engine.action.ActionExecutor
+import com.shlok.ezer.core.engine.action.ActionRecorder
+import com.shlok.ezer.core.engine.action.Origin
+import com.shlok.ezer.core.engine.action.execution
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
+import com.shlok.ezer.core.engine.web.SCRIPT_MAX_ACTIONS
+import com.shlok.ezer.core.engine.web.cdp.CdpDiscovery
+import com.shlok.ezer.core.engine.web.cdp.CdpSession
+import com.shlok.ezer.core.engine.web.cdp.CdpStream
+import com.shlok.ezer.core.engine.web.cdp.CdpTransport
+import com.shlok.ezer.core.engine.web.cdp.evaluate
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
-import com.shlok.ezer.core.cap.web.SCRIPT_MAX_ACTIONS
-import com.shlok.ezer.core.tool.ToolDispatcher
-import com.shlok.ezer.cap.web.cdp.WebDevtools
+import com.shlok.ezer.runAction
+import java.util.Collections
+import java.util.UUID
+import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -44,11 +49,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.util.Collections
-import java.util.UUID
-import kotlin.coroutines.resume
-import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.cap.phone.PhoneServices
 
 @RunWith(AndroidJUnit4::class)
 class BrowserScriptDeviceTest {

@@ -1,18 +1,19 @@
 package com.shlok.ezer.core.run
 
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
-import com.shlok.ezer.core.action.ActionExecutor
-import com.shlok.ezer.core.action.ActionOutcome
-import com.shlok.ezer.core.action.ActionRecorder
-import com.shlok.ezer.core.action.Origin
-import com.shlok.ezer.core.action.OutwardPacing
-import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.screen.uistate.DwellInterrupted
-import com.shlok.ezer.core.cap.web.PageDwell
-import com.shlok.ezer.core.cap.web.PagePacing
-import com.shlok.ezer.core.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.action.ActionExecutor
+import com.shlok.ezer.core.engine.action.ActionOutcome
+import com.shlok.ezer.core.engine.action.ActionRecorder
+import com.shlok.ezer.core.engine.action.Origin
+import com.shlok.ezer.core.engine.action.OutwardPacing
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.run.RunInbox
+import com.shlok.ezer.core.engine.run.SKIPPED_FOR_NEW_MESSAGE
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.web.PageDwell
+import com.shlok.ezer.core.engine.web.PagePacing
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
@@ -23,13 +24,15 @@ import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
-import com.shlok.ezer.core.testing.answerReply
-import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.tool.execute
 import com.shlok.ezer.core.screen.uistate.ActionResult
+import com.shlok.ezer.core.screen.uistate.DwellInterrupted
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
+import com.shlok.ezer.core.testing.answerReply
+import com.shlok.ezer.core.tool.FakeScreen
+import com.shlok.ezer.core.tool.execute
+import kotlin.random.Random
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
@@ -47,7 +50,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.random.Random
 
 class SteerInterruptTest {
     private fun spec() = RunSpec(RunId("r1"), "Look", "thread-1")

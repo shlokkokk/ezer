@@ -1,14 +1,14 @@
 package com.shlok.ezer.core.general
 
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.ArgError
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.ArgError
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.ToolDef
 import com.shlok.ezer.core.tool.argStr
 import com.shlok.ezer.core.tool.str
 import kotlinx.serialization.json.JsonObject
-import com.shlok.ezer.core.screen.uistate.focus
+import com.shlok.ezer.core.engine.screen.session.focus
 
 private const val SURFACE = "surface"
 

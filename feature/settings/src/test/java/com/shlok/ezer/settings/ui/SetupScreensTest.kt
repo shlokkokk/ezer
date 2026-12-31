@@ -2,7 +2,7 @@ package com.shlok.ezer.settings.ui
 
 import com.shlok.ezer.core.device.shell.BuiltinShellFailure
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
-import com.shlok.ezer.core.device.shell.PhoneSetupFlow
+import com.shlok.ezer.core.engine.device.SetupFlowModel
 import com.shlok.ezer.core.device.shell.SetupInputs
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -11,7 +11,7 @@ class SetupScreensTest {
     private val a11yOff = SetupInputs(false, false, BuiltinShellStatus.NotPaired, accessibility = false, accessibilityFirst = true, accessibilityConfirmationPending = true)
     private val a11yOn = a11yOff.copy(accessibility = true)
     private fun pick(i: SetupInputs, auto: Boolean = true, assisting: Boolean = false) =
-        SetupScreens.pick(PhoneSetupFlow.view(i), i.wirelessMissing, auto, assisting)
+        SetupScreens.pick(SetupFlowModel.view(i), i.wirelessMissing, auto, assisting)
 
     @Test fun startsWithTurningOnAccessibility() = assertEquals(SetupScreen.Start, pick(a11yOff))
 

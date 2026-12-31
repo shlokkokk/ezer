@@ -2,17 +2,17 @@ package com.shlok.ezer.cap.web
 
 import com.shlok.ezer.diag.EzerLog
 import android.util.Log
-import com.shlok.ezer.core.cap.web.cdp.CdpSession
+import com.shlok.ezer.core.engine.web.cdp.CdpSession
 import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.screen.uistate.ElementLocator
+import com.shlok.ezer.core.engine.screen.ElementLocator
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
-import com.shlok.ezer.core.cap.web.ElementProbe
-import com.shlok.ezer.core.cap.web.PageTree
+import com.shlok.ezer.core.engine.web.ElementProbe
+import com.shlok.ezer.core.engine.web.PageTree
 import com.shlok.ezer.core.screen.uistate.WebInfo
 import com.shlok.ezer.core.screen.uistate.PageDialog
-import com.shlok.ezer.core.cap.web.DIALOG_OPEN
-import com.shlok.ezer.core.cap.web.WebUrlPolicy
+import com.shlok.ezer.core.engine.web.DIALOG_OPEN
+import com.shlok.ezer.core.engine.web.WebUrlPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay

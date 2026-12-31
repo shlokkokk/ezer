@@ -1,11 +1,11 @@
 package com.shlok.ezer.core.run.record
 
 import com.shlok.ezer.core.action.ApprovalMode
-import com.shlok.ezer.core.action.ApprovalPolicy
 import com.shlok.ezer.core.action.ApprovalSettings
-import com.shlok.ezer.core.action.PREVIEWED
-import com.shlok.ezer.core.action.TaskApproval
-import com.shlok.ezer.core.assembly.knownTools
+import com.shlok.ezer.core.engine.action.ApprovalPolicy
+import com.shlok.ezer.core.engine.action.PREVIEWED
+import com.shlok.ezer.core.engine.action.TaskApproval
+import com.shlok.ezer.core.engine.assembly.knownTools
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunProvenance
 import org.junit.Assert.assertEquals

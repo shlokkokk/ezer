@@ -144,7 +144,7 @@ internal class LinkAndSystemActions(private val screen: AndroidScreen) {
     
     private fun allowedLinkHandler(action: String?, uri: String?): String? {
         val access = screen.appAccess.current()
-        if (access.blocked.isEmpty()) return null
+        if (!access.limits) return null
         val intent = Intent(action ?: Intent.ACTION_VIEW).apply {
             uri?.let { data = android.net.Uri.parse(it) }
             addCategory(Intent.CATEGORY_DEFAULT)
@@ -159,7 +159,7 @@ internal class LinkAndSystemActions(private val screen: AndroidScreen) {
 
     
     private fun <T> permitted(access: AppAccessState, handlers: List<T>, pkg: (T) -> String): List<T> {
-        if (access.blocked.isEmpty()) return handlers
+        if (!access.limits) return handlers
         val allowed = handlers.filter { access.denial(pkg(it)) == null }
         if (handlers.isNotEmpty() && allowed.isEmpty()) access.denial(pkg(handlers.first()))?.let { throw it }
         return allowed

@@ -1,27 +1,31 @@
 package com.shlok.ezer.core.learn.replay
 
-import com.shlok.ezer.core.tool.execute
-import com.shlok.ezer.core.safety.guard.OperationGuards
-import com.shlok.ezer.core.action.ActionExecutor
-import com.shlok.ezer.core.action.ActionRecorder
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
-import com.shlok.ezer.core.safety.gate.TargetAppRestoreFailed
-import com.shlok.ezer.core.learn.knowledge.Link
+import com.shlok.ezer.core.engine.replay.ReplayOutcome
+import com.shlok.ezer.core.engine.replay.RouteChoice
+
+import com.shlok.ezer.core.engine.replay.Replayer
+import com.shlok.ezer.core.engine.action.ActionExecutor
+import com.shlok.ezer.core.engine.action.ActionRecorder
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.knowledge.Link
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
+import com.shlok.ezer.core.safety.gate.TargetAppRestoreFailed
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.screen.uistate.Verification
 import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.tool.ToolDispatcher
+import com.shlok.ezer.core.tool.execute
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 internal fun ui(ref: String, role: String, name: String, b: List<Int>, rid: String? = null, clickable: Boolean = true, editable: Boolean = false) =
     UiElement(ref, role, name, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, b, rid, clickable, editable, false)
@@ -266,20 +270,20 @@ class ReplayerTest {
 
     @Test fun manualTakeoverIsBlockedNotACrash() = kotlinx.coroutines.runBlocking {
         val s = Notes.screen().apply { page = "home"; pkg = "com.notes" }
-        val control = com.shlok.ezer.core.run.ManualControl()
+        val control = com.shlok.ezer.core.engine.run.ManualControl()
         var reads = 0
         val taken = object : ScreenPort by s {
             override suspend fun snapshot(): ScreenSnapshot = s.snapshot().also {
                 if (++reads == 1) {
                     kotlin.concurrent.thread { kotlinx.coroutines.runBlocking { control.begin(); control.end() } }
-                    while (control.state.value == com.shlok.ezer.core.run.ManualControl.State.Automatic) Thread.sleep(5)
+                    while (control.state.value == com.shlok.ezer.core.engine.run.ManualControl.State.Automatic) Thread.sleep(5)
                 }
             }
         }
         val d = toolDispatcher(taken).also { it.captureTargets = true; it.manualControl = control }
         val out = replayerOn(d, Events()).run(RouteChoice(Notes.route(listOf(Notes.steps[1])), emptyList())) as ReplayOutcome.Diverged
         assertEquals(0, out.done)
-        assertEquals(com.shlok.ezer.core.run.ManualControl.CHANGED, out.error)
+        assertEquals(com.shlok.ezer.core.engine.run.ManualControl.CHANGED, out.error)
         assertTrue(out.blocked)
         assertTrue(s.taps.isEmpty())
     }

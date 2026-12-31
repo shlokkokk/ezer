@@ -3,10 +3,10 @@ package com.shlok.ezer.voicecall
 import com.shlok.ezer.voice.CallRealtimeSession
 import com.shlok.ezer.voice.LiveVoiceEvent
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.frontdesk.DeskReport
-import com.shlok.ezer.core.frontdesk.DeskSink
-import com.shlok.ezer.core.frontdesk.DeskTaskPort
-import com.shlok.ezer.core.frontdesk.DispatchOutcome
+import com.shlok.ezer.core.engine.frontdesk.DeskReport
+import com.shlok.ezer.core.engine.frontdesk.DeskSink
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPort
+import com.shlok.ezer.core.engine.frontdesk.DispatchOutcome
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

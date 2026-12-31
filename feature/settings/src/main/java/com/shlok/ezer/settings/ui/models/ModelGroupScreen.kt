@@ -112,7 +112,7 @@ fun ModelGroupsScreen(
         PageIntro(ModelsCopy.groupLead)
         if (ui.groups.isEmpty()) {
             GroupCard(note = ModelsCopy.groupFooter) {
-                EmptyNote(ModelsCopy.groupEmpty, Modifier.testTag("groups-empty"))
+                EmptyNote(ModelsCopy.groupEmpty, Modifier.testTag("groups-empty"), icon = EzerIcons.Copy)
                 Hairline(start = 16.dp)
                 ListRow(
                     EzerIcons.Plus, ModelsCopy.NEW_GROUP, first = true,

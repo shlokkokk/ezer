@@ -1,5 +1,6 @@
 package com.shlok.ezer.task.ui
 
+import com.shlok.ezer.ui.components.EzerSlider
 import com.shlok.ezer.ui.components.popsIn
 import com.shlok.ezer.ui.components.PopupLeaves
 import android.graphics.BitmapFactory
@@ -120,9 +121,8 @@ fun TaskPlaybackScreen(vm: TaskReportViewModel, initialScreenshotId: Int?, onBac
                             Text("${current + 1} / ${frames.size}", style = EzerType.Hint, color = c.ink2)
                         }
                         val progressLabel = S.task.playbackProgress
-                        Slider(current.toFloat(), { seek(it.toInt()) }, valueRange = 0f..frames.lastIndex.coerceAtLeast(1).toFloat(), enabled = frames.size > 1,
-                            modifier = Modifier.fillMaxWidth().height(28.dp).semantics { contentDescription = progressLabel },
-                            colors = SliderDefaults.colors(activeTrackColor = c.accent, inactiveTrackColor = c.fill, thumbColor = c.accent))
+                        EzerSlider(current.toFloat(), { seek(it.toInt()) }, range = 0f..frames.lastIndex.coerceAtLeast(1).toFloat(), enabled = frames.size > 1,
+                            modifier = Modifier.fillMaxWidth().semantics { contentDescription = progressLabel })
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             TextButton({ seek(current - 1) }, enabled = current > 0, modifier = Modifier.weight(1f), contentPadding = PaddingValues(2.dp)) {
                                 Text(S.task.playbackPrevious, style = EzerType.Caption, maxLines = 1)

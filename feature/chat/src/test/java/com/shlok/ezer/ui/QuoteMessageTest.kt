@@ -1,14 +1,14 @@
 package com.shlok.ezer.ui
 
-import com.shlok.ezer.core.agent.QuoteMessage
+import com.shlok.ezer.chat.ui.AttachmentMessage
+import com.shlok.ezer.chat.ui.ChatCopy
+import com.shlok.ezer.chat.ui.ChatViewModel
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
+import com.shlok.ezer.i18n.ScreenCopy
 import com.shlok.ezer.strings.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
-import com.shlok.ezer.chat.ui.AttachmentMessage
-import com.shlok.ezer.chat.ui.ChatCopy
-import com.shlok.ezer.chat.ui.ChatViewModel
-import com.shlok.ezer.i18n.ScreenCopy
 
 class QuoteMessageTest {
     @get:Rule val texts = EnglishStrings()

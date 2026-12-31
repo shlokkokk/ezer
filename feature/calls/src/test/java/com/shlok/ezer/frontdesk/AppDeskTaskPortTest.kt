@@ -5,7 +5,7 @@ import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.GateReason
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.frontdesk.DispatchOutcome
+import com.shlok.ezer.core.engine.frontdesk.DispatchOutcome
 import com.shlok.ezer.task.TaskCapacity
 import com.shlok.ezer.task.TaskCenterState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -66,7 +66,7 @@ class AppDeskTaskPortTest {
         runs.value = listOf(a, b)
         runCurrent()
         store.append(stopped, Turn("an earlier turn", "earlier briefing", "cancelled", runId = "r0"))
-        store.append(stopped, Turn("compare prices", com.shlok.ezer.core.agent.Conversation.CANCELLED_OUTCOME, "cancelled", runId = "r1"))
+        store.append(stopped, Turn("compare prices", com.shlok.ezer.core.engine.agent.context.Conversation.CANCELLED_OUTCOME, "cancelled", runId = "r1"))
         store.append(failed, Turn("book tickets", "no network\nalready signed in", "failed", runId = "r2"))
         closing.value = setOf(stopped)
         a.flow.value = TaskState.Cancelled
@@ -79,7 +79,7 @@ class AppDeskTaskPortTest {
         closing.value = emptySet()
         assertEquals("found results 3 house,prices not compared yet", note.await())
         assertEquals("already signed in", port.closingNote(failed, TaskState.Failed("no network", FailKind.Environment)))
-        store.updateTurn(stopped, "r1") { it.copy(outcome = com.shlok.ezer.core.agent.Conversation.CANCELLED_OUTCOME) }
+        store.updateTurn(stopped, "r1") { it.copy(outcome = com.shlok.ezer.core.engine.agent.context.Conversation.CANCELLED_OUTCOME) }
         assertNull(port.closingNote(stopped, TaskState.Cancelled))
     }
 

@@ -8,7 +8,7 @@ import android.os.LocaleList
 import com.shlok.ezer.core.translate.EnglishLine
 import com.shlok.ezer.core.translate.LanguagePack
 import com.shlok.ezer.core.translate.PackCheck
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.strings.Strings
 import com.shlok.ezer.strings.StringsSnapshot

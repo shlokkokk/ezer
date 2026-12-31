@@ -1,32 +1,31 @@
 package com.shlok.ezer.mcp
 
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.core.mcp.McpEndpoint
-import com.shlok.ezer.core.mcp.McpRpc
+import com.shlok.ezer.core.engine.mcp.McpServer
 import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.shlok.ezer.contracts.ExternalDeskOwner
 import com.shlok.ezer.contracts.MiniAppsAccess
-import com.shlok.ezer.core.remote.RemoteAccess
-import com.shlok.ezer.core.remote.RemoteActivity
-import com.shlok.ezer.core.remote.RemoteHost
-import com.shlok.ezer.core.remote.RemoteEndpoints
-import com.shlok.ezer.core.remote.RemoteTaskLog
-import com.shlok.ezer.core.remote.RelayClient
-import com.shlok.ezer.core.remote.RelayGateway
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.remote.RemoteAccess
+import com.shlok.ezer.core.engine.remote.RemoteActivity
+import com.shlok.ezer.core.engine.remote.RemoteHost
+import com.shlok.ezer.core.engine.remote.RemoteEndpoints
+import com.shlok.ezer.core.engine.remote.RemoteTaskLog
+import com.shlok.ezer.core.engine.remote.RelayClient
+import com.shlok.ezer.core.engine.remote.RelayGateway
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.settings.RelaySettings
 import com.shlok.ezer.settings.TailscaleSettings
-import com.shlok.ezer.core.remote.TailscaleNode
+import com.shlok.ezer.core.engine.remote.TailscaleNode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import com.shlok.ezer.core.mcp.McpUsb
-import com.shlok.ezer.core.device.shell.HelperHandoff
+import com.shlok.ezer.core.engine.mcp.UsbConnection
+import com.shlok.ezer.core.engine.device.HandoffProtocol
 import com.shlok.ezer.device.AndroidDeviceAccess
-import com.shlok.ezer.core.remote.RemoteTasks
-import com.shlok.ezer.core.remote.RunExportSource
+import com.shlok.ezer.core.engine.remote.RemoteTasks
+import com.shlok.ezer.core.engine.remote.RunExportSource
 import com.shlok.ezer.task.RemoteRunExport
 import com.shlok.ezer.task.RemoteTaskHub
 import com.shlok.ezer.settings.McpSettings
@@ -48,9 +47,9 @@ class McpRuntime(
     private val context: Context, val settings: McpSettings, val usb: McpUsbSettings, private val tasks: RemoteTasks,
     val device: AndroidDeviceAccess,
     val relaySettings: RelaySettings,
-    private val history: com.shlok.ezer.core.remote.RemoteHistory? = null,
+    private val history: com.shlok.ezer.core.engine.remote.RemoteHistory? = null,
     calls: com.shlok.ezer.core.calls.PhoneCallPort? = null,
-    companion: com.shlok.ezer.core.remote.RemoteCompanion? = null,
+    companion: com.shlok.ezer.core.engine.remote.RemoteCompanion? = null,
     oauthStore: com.shlok.ezer.settings.RelayOAuthStore? = null,
     val tailscaleSettings: TailscaleSettings = TailscaleSettings(File(context.filesDir, "settings")),
 ) {
@@ -62,9 +61,10 @@ class McpRuntime(
     
     val taskLog = RemoteTaskLog(File(context.filesDir, RemoteTaskLog.FILE))
     
-    val tokenClients = com.shlok.ezer.core.remote.TokenClients(
+    val tokenClients = com.shlok.ezer.core.engine.remote.TokenClients(
         load = { File(context.filesDir, TOKEN_CLIENTS_FILE).takeIf { it.isFile }?.readText() },
-        save = { text -> com.shlok.ezer.core.workspace.AtomicFiles.write(File(context.filesDir, TOKEN_CLIENTS_FILE), text.toByteArray(), durable = false) })
+        save = { text -> com.shlok.ezer.core.engine.workspace.FileSaver.write(File(context.filesDir, TOKEN_CLIENTS_FILE), text.toByteArray(), durable = false) })
+    private val mcpServer = McpServer(onProblem = { EzerLog.w(TAG, "MCP error", it) })
     private val endpoints = RemoteEndpoints(tasks, com.shlok.ezer.platform.AppInfo.of(context).versionName, device = device.access, history = history, records = records, calls = calls, companion = companion,
         log = taskLog, tokenClients = tokenClients,
         miniapps = {
@@ -74,15 +74,15 @@ class McpRuntime(
         miniappInstall = { content ->
             MiniAppsAccess.of(context).install(content, com.shlok.ezer.core.miniapp.AppOrigin.Imported)
         },
-        protocol = McpEndpoint,
+        protocol = mcpServer,
         desk = ExternalDeskOwner.of(context, tasks.fileAccess?.uploads))
     
-    val oauth = com.shlok.ezer.core.remote.RemoteOAuth(
+    val oauth = com.shlok.ezer.core.engine.remote.RemoteOAuth(
         issuer = { publicBase() },
-        resourcePath = McpEndpoint.path,
+        resourcePath = mcpServer.path,
         load = { runCatching { oauthStore?.load() }.onFailure { EzerLog.w("McpRuntime", "oauth store unreadable", it) }.getOrNull() },
         save = { text -> oauthStore?.save(text) })
-    private val relayAccess = RemoteAccess(token = { if (relaySettings.config.value.enabled) settings.token() else null }, oauth = oauth, protocol = McpEndpoint,
+    private val relayAccess = RemoteAccess(token = { if (relaySettings.config.value.enabled) settings.token() else null }, oauth = oauth, protocol = mcpServer,
         grants = { t -> if (relaySettings.config.value.enabled) tokenClients.grantFor(t) else null })
     private val relay = RelayClient(CoroutineScope(SupervisorJob() + Dispatchers.IO), { req ->
         oauth.handle(req) ?: relayAccess.handle(req) { endpoints.handle(it) }
@@ -90,7 +90,7 @@ class McpRuntime(
     private val relayNetwork = RelayNetwork(context, relay::networkChanged)
     val relayState get() = relay.state
 
-    private val tailscaleAccess = RemoteAccess(token = { if (tailscaleOn) settings.token() else null }, oauth = oauth, protocol = McpEndpoint,
+    private val tailscaleAccess = RemoteAccess(token = { if (tailscaleOn) settings.token() else null }, oauth = oauth, protocol = mcpServer,
         grants = { t -> if (tailscaleOn) tokenClients.grantFor(t) else null })
     
     val tailscale: TailscaleNode? = File(context.applicationInfo.nativeLibraryDir, TailscaleNode.BINARY).takeIf { it.isFile }?.let { bin ->
@@ -227,7 +227,7 @@ class McpRuntime(
         val network = want == McpModes.Listen.PrivateNetworks
         val h = RemoteHost(tasks, { if (settings.enabled.value) settings.token() else null }, settings.port, allowAllInterfaces = network,
             serverVersion = com.shlok.ezer.platform.AppInfo.of(context).versionName, onError = { EzerLog.w(TAG, "computer access server error", it) },
-            loopbackToken = usb::token, device = device.access, protocol = McpEndpoint, endpoints = endpoints, grants = tokenClients::grantFor)
+            loopbackToken = usb::token, device = device.access, protocol = mcpServer, endpoints = endpoints, grants = tokenClients::grantFor)
         return try {
             h.start()
             host = h
@@ -259,11 +259,11 @@ class McpRuntime(
     
     fun writeUsbScript() {
         val dir = context.getExternalFilesDir(null) ?: return
-        val f = File(dir, McpUsb.SCRIPT)
-        val text = McpUsb.script(
+        val f = File(dir, UsbConnection.SCRIPT)
+        val text = UsbConnection.script(
             scriptPath = shortPath(f.absolutePath),
-            helperScript = File(dir, HelperHandoff.USB_SCRIPT).absolutePath,
-            infoPath = File(dir, McpUsb.INFO_FILE).absolutePath,
+            helperScript = File(dir, HandoffProtocol.USB_SCRIPT).absolutePath,
+            infoPath = File(dir, UsbConnection.INFO_FILE).absolutePath,
             component = "${context.packageName}/${McpService::class.java.name}",
             onAction = McpModes.ACTION_USB_ON, offAction = McpModes.ACTION_USB_OFF, port = settings.port,
         )
@@ -273,8 +273,8 @@ class McpRuntime(
 
     
     fun usbCommand(): String {
-        val path = context.getExternalFilesDir(null)?.let { File(it, McpUsb.SCRIPT).absolutePath }
-            ?: "/storage/emulated/0/Android/data/${context.packageName}/files/${McpUsb.SCRIPT}"
+        val path = context.getExternalFilesDir(null)?.let { File(it, UsbConnection.SCRIPT).absolutePath }
+            ?: "/storage/emulated/0/Android/data/${context.packageName}/files/${UsbConnection.SCRIPT}"
         return "adb shell sh " + shortPath(path)
     }
 
@@ -285,9 +285,9 @@ class McpRuntime(
     fun removeTokenClient(id: String) {
         val c = tokenClients.clients.value.firstOrNull { it.id == id } ?: return
         when (c.kind) {
-            com.shlok.ezer.core.remote.TokenKind.Shared -> { settings.regenerate(); tokenClients.clearShared() }
-            com.shlok.ezer.core.remote.TokenKind.Own -> tokenClients.remove(id)
-            com.shlok.ezer.core.remote.TokenKind.Usb -> Unit
+            com.shlok.ezer.core.engine.remote.TokenKind.Shared -> { settings.regenerate(); tokenClients.clearShared(); mcpServer.forget(com.shlok.ezer.core.engine.remote.RemoteOwnership.NETWORK) }
+            com.shlok.ezer.core.engine.remote.TokenKind.Own -> { tokenClients.remove(id); mcpServer.forget(id) }
+            com.shlok.ezer.core.engine.remote.TokenKind.Usb -> Unit
         }
     }
 
@@ -303,7 +303,7 @@ class McpRuntime(
         private const val TOKEN_CLIENTS_FILE = "token-clients.json"
 
         
-        private fun shortPath(path: String) = HelperHandoff.usbScriptCommand(path).removePrefix("adb shell sh ")
+        private fun shortPath(path: String) = HandoffProtocol.usbScriptCommand(path).removePrefix("adb shell sh ")
 
         
         fun addresses(): List<String> = runCatching {
@@ -316,7 +316,7 @@ class McpRuntime(
                 .distinct()
         }.getOrDefault(emptyList())
 
-        fun url(address: String, port: Int) = "http://$address:$port${McpRpc.PATH}"
+        fun url(address: String, port: Int) = "http://$address:$port${McpServer.PATH}"
 
         
         fun clientConfig(url: String, token: String): String = """

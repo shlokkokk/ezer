@@ -6,9 +6,9 @@ import android.view.WindowManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.webkit.WebViewAssetLoader
-import com.shlok.ezer.core.cap.web.cdp.CdpSession
-import com.shlok.ezer.core.cap.web.cdp.dispatchMouseEvent
-import com.shlok.ezer.core.cap.web.cdp.evaluate
+import com.shlok.ezer.core.engine.web.cdp.CdpSession
+import com.shlok.ezer.core.engine.web.cdp.dispatchMouseEvent
+import com.shlok.ezer.core.engine.web.cdp.evaluate
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.web.cdp.WebDevtools

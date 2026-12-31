@@ -6,7 +6,7 @@ import com.shlok.ezer.core.calls.CALL_TASK_FIELD
 import com.shlok.ezer.core.calls.MAX_CALL_ID_LENGTH
 import com.shlok.ezer.core.calls.parsePhoneCallTask
 import com.shlok.ezer.core.calls.phoneCallTaskSchema
-import com.shlok.ezer.core.tool.ArgError
+import com.shlok.ezer.core.engine.tool.ArgError
 import kotlinx.serialization.json.*
 
 /** These tools cannot turn on automatic answering or set credentials: opt-in stays on the phone. */

@@ -1,10 +1,10 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.core.model.chatgpt.signInWithChatGpt
-import com.shlok.ezer.core.model.ApiKeyText
+import com.shlok.ezer.core.engine.model.signInWithChatGpt
+import com.shlok.ezer.core.engine.model.KeyText
 import com.shlok.ezer.core.model.ModelGroup
 import com.shlok.ezer.core.model.ModelRole
-import com.shlok.ezer.core.net.LocalHosts
+import com.shlok.ezer.core.engine.net.LocalHosts
 import com.shlok.ezer.settings.ModelOption
 import com.shlok.ezer.settings.ModelOptions
 import com.shlok.ezer.settings.Provider
@@ -78,7 +78,7 @@ data class AddForm(
     val baseUrl: String,
     val apiKey: String,
     
-    val keyNotice: ApiKeyText.Notice = ApiKeyText.Notice.None,
+    val keyNotice: KeyText.Notice = KeyText.Notice.None,
     val test: ListState = ListState.Idle,
     val model: String = "",
     val noList: Boolean = false,
@@ -122,7 +122,7 @@ data class AddForm(
     val keyRequired: Boolean get() = !isSelfHosted && !(isCustom && kind == ProviderConfig.Kind.OpenAiCompat)
 
     
-    val keyRejected: Boolean get() = keyNotice == ApiKeyText.Notice.IllegalCharacters
+    val keyRejected: Boolean get() = keyNotice == KeyText.Notice.IllegalCharacters
 
     val canTest: Boolean get() =
         urlProblem == null && !keyRejected && (!keyRequired || apiKey.isNotBlank()) && test != ListState.Running && (!noList || model.isNotBlank())

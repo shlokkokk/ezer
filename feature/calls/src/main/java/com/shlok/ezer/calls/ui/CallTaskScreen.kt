@@ -1,5 +1,6 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.ui.components.fieldBox
 import com.shlok.ezer.ui.components.nameWhenEmpty
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -248,11 +249,9 @@ internal fun CallTaskScreen(
             }
         }
         if (dialPadOpen) {
-            Hairline()
             CallDialPad(editable, canDelete = draft.numberInput.selection.max > 0,
                 onKey = draft::pressDialKey, onBackspace = draft::pressDialBackspace)
         }
-        Hairline()
         CallFieldRow(EzerIcons.Doc, draft.goal, { draft.goal = it }, S.calls.taskGoalExample,
             editable, "call-task-goal", minLines = if (draft.goal.isEmpty()) 2 else 1, maxLines = 6,
             error = if (goalLength > maxGoal) S.calls.taskLimit(length = goalLength, most = maxGoal) else null)
@@ -282,8 +281,7 @@ internal fun CallTaskScreen(
             if (filledExtras > 0) RowValue("$filledExtras/3")
             if (!anyExtra) CallExpandIcon(showExtras)
         }
-        if (showExtras) {
-            Hairline()
+        Unfold(showExtras) {
             CallQuestionsField(
                 questions = savedQuestions,
                 pending = pendingQuestion,
@@ -292,12 +290,10 @@ internal fun CallTaskScreen(
                 enabled = editable,
                 error = if (badQuestions) S.calls.taskQuestionsLimit(most = CallTaskBrief.MAX_QUESTIONS, mostCharacters = CallTaskBrief.MAX_QUESTION_CHARS) else null,
             )
-            Hairline()
             CallFieldRow(EzerIcons.Message, draft.context, { draft.context = it }, S.calls.taskContext,
                 editable, "call-task-context", minLines = 1, maxLines = 5,
                 error = if (contextLength > CallTaskBrief.MAX_CONTEXT_CHARS)
                     S.calls.taskLimit(length = contextLength, most = CallTaskBrief.MAX_CONTEXT_CHARS) else null)
-            Hairline()
             CallFieldRow(EzerIcons.Key, draft.constraints, { draft.constraints = it }, S.calls.taskConstraints,
                 editable, "call-task-constraints", minLines = 1, maxLines = 5,
                 error = if (constraintsLength > CallTaskBrief.MAX_CONSTRAINT_CHARS)
@@ -524,8 +520,8 @@ private fun CallFieldRowFrame(
     val c = EzerTheme.colors
     val compact = single && error == null && note == null
     Row(
-        Modifier.fillMaxWidth().heightIn(min = EzerSize.RowMin)
-            .padding(start = 16.dp, end = if (trailing != null) 4.dp else 16.dp, top = if (compact) 0.dp else 12.dp,
+        Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 5.dp).fieldBox().heightIn(min = EzerSize.RowMin)
+            .padding(start = 12.dp, end = if (trailing != null) 4.dp else 12.dp, top = if (compact) 0.dp else 12.dp,
                 bottom = if (compact) 0.dp else 12.dp),
         verticalAlignment = if (compact) Alignment.CenterVertically else Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(14.dp),

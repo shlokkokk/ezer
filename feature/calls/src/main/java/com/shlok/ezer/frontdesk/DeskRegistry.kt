@@ -1,5 +1,6 @@
 package com.shlok.ezer.frontdesk
 
+import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.chat.AndroidBranchWorkspace
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.RetryAttachmentStatus
@@ -8,19 +9,23 @@ import com.shlok.ezer.contracts.TaskMemoryAccess
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.contracts.VoiceDeskAccess
 import com.shlok.ezer.contracts.WorkspaceLookup
-import com.shlok.ezer.core.frontdesk.DeskBackground
-import com.shlok.ezer.core.frontdesk.DeskLedger
-import com.shlok.ezer.core.frontdesk.DeskSink
-import com.shlok.ezer.core.frontdesk.DeskTaskEntry
-import com.shlok.ezer.core.frontdesk.DeskTaskPort
-import com.shlok.ezer.core.frontdesk.DeskToolExecutor
-import com.shlok.ezer.core.frontdesk.DeskWords
-import com.shlok.ezer.core.frontdesk.FrontDesk
-import com.shlok.ezer.core.frontdesk.ReportPolicy
-import com.shlok.ezer.core.frontdesk.deskBackground
+import com.shlok.ezer.core.engine.frontdesk.DeskBackground
+import com.shlok.ezer.core.engine.frontdesk.DeskLedger
+import com.shlok.ezer.core.engine.frontdesk.DeskSink
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskEntry
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPort
+import com.shlok.ezer.core.engine.frontdesk.DeskToolExecutor
+import com.shlok.ezer.core.engine.frontdesk.DeskWords
+import com.shlok.ezer.core.engine.frontdesk.FrontDesk
+import com.shlok.ezer.core.engine.frontdesk.ReportPolicy
+import com.shlok.ezer.core.engine.frontdesk.deskBackground
 import com.shlok.ezer.contracts.SteerNote
 import com.shlok.ezer.contracts.SteerState
+import com.shlok.ezer.core.engine.frontdesk.DeskSchedule
+import com.shlok.ezer.core.engine.frontdesk.atMoment
+import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.task.TaskCenterState
+import com.shlok.ezer.task.TriggerRuntime
 import com.shlok.ezer.task.TaskRun
 import com.shlok.ezer.task.TaskService
 import kotlinx.coroutines.CoroutineScope
@@ -51,6 +56,8 @@ class DeskRegistry(
     private val memory: suspend (String) -> String?,
     
     private val miniApps: suspend (String) -> String? = { null },
+    /** Adds what only this moment knows: the time and the schedules that are set. */
+    private val moment: (conversationId: String, DeskBackground) -> DeskBackground = { _, background -> background },
     private val clock: () -> Long = System::currentTimeMillis,
     context: CoroutineContext = Dispatchers.Default,
 ) : VoiceDeskAccess {
@@ -78,6 +85,17 @@ class DeskRegistry(
             { TaskMemoryAccess.of(app).store().let { it.reloadIfNeeded(); it.items.value } },
         )::recall,
         miniApps = { said -> withContext(Dispatchers.IO) { MiniAppsAccess.of(app).deskIndex(said) } },
+        moment = { conversationId, background ->
+            background.atMoment(System::currentTimeMillis, pause = { FeatureFlags.get(app).phonePause() }) {
+                withContext(Dispatchers.IO) { TriggerRuntime.list(app) }.map { plan ->
+                    DeskSchedule(
+                        title = plan.reminderText ?: PageValues.plain(plan.goal), nextAtMs = plan.nextAtMs, on = plan.enabled,
+                        repeats = plan.intervalMs != null || plan.calendarTime != null || plan.calendarTimes.isNotEmpty(),
+                        here = plan.threadId == conversationId,
+                    )
+                }
+            }
+        },
     )
 
     private val root = SupervisorJob()
@@ -105,7 +123,7 @@ class DeskRegistry(
 
     
     override fun background(conversationId: String): DeskBackground =
-        deskBackground({ desk(conversationId).active.value }, memory, miniApps)
+        moment(conversationId, deskBackground({ desk(conversationId).active.value }, memory, miniApps))
 
     
     fun reportsEnding(runKey: String, end: TaskState): Boolean {

@@ -1,8 +1,8 @@
 package com.shlok.ezer.settings
 
 import android.content.Context
-import com.shlok.ezer.core.cap.mcp.McpCatalog
-import com.shlok.ezer.core.cap.mcp.McpCatalogParser
+import com.shlok.ezer.core.engine.mcpclient.McpCatalog
+import com.shlok.ezer.core.engine.mcpclient.McpCatalogParser
 
 object McpCatalogAssets {
     const val ASSET_PATH = "mcp/catalog.json"

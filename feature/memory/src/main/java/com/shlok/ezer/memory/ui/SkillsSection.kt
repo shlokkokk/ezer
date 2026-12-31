@@ -1,5 +1,6 @@
 package com.shlok.ezer.memory.ui
 
+import com.shlok.ezer.ui.components.fieldName
 import com.shlok.ezer.ui.components.rememberLeave
 import com.shlok.ezer.ui.components.named
 import com.shlok.ezer.ui.components.Question
@@ -25,9 +26,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.core.learn.knowledge.FrontMatter
-import com.shlok.ezer.core.learn.skills.SkillImport
-import com.shlok.ezer.core.learn.skills.SkillMeta
+import com.shlok.ezer.core.engine.knowledge.FrontMatter
+import com.shlok.ezer.core.engine.skills.SkillImport
+import com.shlok.ezer.core.engine.skills.SkillMeta
 import com.shlok.ezer.chat.AttachFilesProvider
 import com.shlok.ezer.memory.SkillImportFlow
 import androidx.compose.runtime.rememberCoroutineScope
@@ -78,7 +79,7 @@ internal fun SkillsSection(
     }
     GroupLabel(S.memory.skillsMine)
     GroupCard {
-        if (ui.installed.isEmpty()) EmptyNote(S.memory.skillsEmpty)
+        if (ui.installed.isEmpty()) EmptyNote(S.memory.skillsEmpty, icon = EzerIcons.Book)
         ui.installed.forEachIndexed { i, s ->
             val state = when { s.suspended -> S.memory.skillsSuspended; s.trial -> S.memory.skillsTrial; else -> null }
             val detail = listOfNotNull(S.memory.skillsUserCreated.takeIf { s.userCreated },
@@ -147,7 +148,7 @@ internal fun SkillsSection(
             text = {
                 KeyboardDismissArea {
                     Column {
-                        EzerTextField(text, { text = it; problem = null }, Modifier.fillMaxWidth().heightIn(min = 240.dp).keepsKeyboard().testTag("skill-edit-full"))
+                        EzerTextField(text, { text = it; problem = null }, Modifier.fillMaxWidth().heightIn(min = 240.dp).keepsKeyboard().fieldName(S.memory.skillsEditFull).testTag("skill-edit-full"))
                         problem?.let { Text(it, Modifier.padding(top = 6.dp), style = EzerType.Hint, color = EzerTheme.colors.bad) }
                     }
                 }

@@ -1,15 +1,15 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.safety.verify.AnswerSource
-import com.shlok.ezer.core.safety.verify.AnswerSources
+import com.shlok.ezer.core.engine.safety.verify.AnswerSources
 import com.shlok.ezer.core.safety.verify.Criteria
-import com.shlok.ezer.core.safety.verify.Grounding
+import com.shlok.ezer.core.engine.safety.verify.Grounding
 import com.shlok.ezer.core.safety.verify.Verdict
 import com.shlok.ezer.core.safety.verify.Verification
-import com.shlok.ezer.core.safety.verify.Verifier
+import com.shlok.ezer.core.engine.safety.verify.Verifier
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject

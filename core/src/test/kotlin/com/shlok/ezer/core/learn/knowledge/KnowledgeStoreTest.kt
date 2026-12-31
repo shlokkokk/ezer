@@ -119,7 +119,7 @@ class KnowledgeStoreTest {
     }
 
     @Test fun bundledProfilesKeepTheirLinks() {
-        bundled.forEach { e -> e.links.forEach { assertNull(com.shlok.ezer.core.tool.LinkPolicy.check(null, it.uri, it.packageName)) } }
+        bundled.forEach { e -> e.links.forEach { assertNull(com.shlok.ezer.core.engine.tool.LinkRules.check(null, it.uri, it.packageName)) } }
     }
 
     @Test fun domainMatchesRespectWordBoundaries() {

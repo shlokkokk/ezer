@@ -50,6 +50,8 @@ internal object TurnPolicy {
         Notice(Feedback["leaked_call_source"], Feedback.format("leaked_call_nudge", "tool" to tool))
 
     
+    fun nothingDone(): Notice = Notice(Feedback["nothing_done_source"], Feedback["nothing_done_nudge"])
+
     fun followUp(what: String): Notice = Notice(Feedback["followup_source"], Feedback.format("followup_nudge", "what" to what))
 
     

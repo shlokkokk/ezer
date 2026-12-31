@@ -1,8 +1,12 @@
 package com.shlok.ezer.core.run
 
-import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.FakeModel
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.run.RunEventBus
+import com.shlok.ezer.core.engine.run.RunInbox
+import com.shlok.ezer.core.engine.run.start
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
@@ -14,19 +18,18 @@ import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.assembly.toolDispatcher
-import kotlinx.coroutines.runBlocking
+import java.time.ZoneId
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.yield
-import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.ZoneId
 
 class RunContractTest {
     private fun spec() = RunSpec(RunId("r1"), "Look", "thread-1")

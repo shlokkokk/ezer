@@ -4,9 +4,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport.SETTINGS
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport.TEST_PACKAGE
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport.pollUntil
+import com.shlok.ezer.core.engine.screen.ScreenState
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
-import com.shlok.ezer.core.screen.uistate.ScreenState
 import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.screen.uistate.Verification
 import kotlinx.coroutines.runBlocking

@@ -1,13 +1,14 @@
 package com.shlok.ezer.core.cap.phone
 
+import com.shlok.ezer.core.engine.phone.GesturePacing
 import com.shlok.ezer.core.screen.uistate.DOUBLE_TAP_GAP_MS
+import kotlin.math.abs
+import kotlin.math.hypot
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.math.abs
-import kotlin.math.hypot
-import kotlin.random.Random
 
 class GesturePacingTest {
     private val lim = GesturePacing.Limits()

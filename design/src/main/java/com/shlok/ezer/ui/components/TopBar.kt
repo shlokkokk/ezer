@@ -98,7 +98,11 @@ fun TopBar(
             ) {
                 // With large text a page name needs a second line; nothing else on a low window says where the user is.
                 val lines = if (subtitle.isNullOrEmpty() && LocalDensity.current.fontScale > 1.3f) 2 else 1
-                Text(title, style = EzerType.Title, color = c.ink, maxLines = lines, overflow = TextOverflow.Ellipsis)
+                val spot = remember(title) { PageFlight.Spot() }
+                Text(
+                    title, if (collapse == null) Modifier.fliesToTitle(title, spot) else Modifier, onTextLayout = { spot.text = it },
+                    style = EzerType.Title, color = c.ink, maxLines = lines, overflow = TextOverflow.Ellipsis,
+                )
                 if (!subtitle.isNullOrEmpty()) {
                     Text(
                         subtitle, style = EzerType.Hint, fontWeight = FontWeight.Medium,

@@ -1,14 +1,14 @@
 package com.shlok.ezer.cap.web
 
-import com.shlok.ezer.core.cap.web.cdp.input
-import com.shlok.ezer.core.cap.web.cdp.insertText
-import com.shlok.ezer.core.cap.web.cdp.typeText
+import com.shlok.ezer.core.engine.web.cdp.input
+import com.shlok.ezer.core.engine.web.cdp.insertText
+import com.shlok.ezer.core.engine.web.cdp.typeText
 import com.shlok.ezer.core.screen.uistate.DOUBLE_TAP_GAP_MS
-import com.shlok.ezer.core.cap.web.cdp.pressCombo
+import com.shlok.ezer.core.engine.web.cdp.pressCombo
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.Verification
-import com.shlok.ezer.core.cap.web.TabChanges
-import com.shlok.ezer.core.cap.web.WebUrlPolicy
+import com.shlok.ezer.core.engine.web.TabChanges
+import com.shlok.ezer.core.engine.web.WebUrlPolicy
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.JsonPrimitive
 import com.shlok.ezer.cap.web.WebScreen.Focus

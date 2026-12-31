@@ -87,6 +87,7 @@ object Licenses {
         Entry(S.about.licensesNameVoicePack(model = "Whisper"), "MIT", S.about.licensesNoteVoicePack(copyright = "Copyright (c) 2022 OpenAI. https://github.com/openai/whisper")),
         Entry(S.about.licensesNameTailscale, "BSD-3-Clause", S.about.licensesNoteTailscale(copyright = "v1.106.4. Copyright (c) 2020 Tailscale Inc & contributors. https://github.com/tailscale/tailscale")),
         Entry("models.dev", "MIT", S.about.licensesNoteModelsDev(copyright = "Copyright (c) 2025 models.dev. https://models.dev")),
+        Entry("Lobe Icons", "MIT", S.about.licensesNoteLobeIcons(copyright = "Copyright (c) 2023 LobeHub. https://github.com/lobehub/lobe-icons")),
     )
 }
 

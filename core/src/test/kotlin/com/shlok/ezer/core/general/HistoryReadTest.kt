@@ -1,17 +1,17 @@
 package com.shlok.ezer.core.general
 
-import com.shlok.ezer.core.screen.observation.Untrusted
-import com.shlok.ezer.core.agent.NoticeTurn
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.talk.NoticeTurn
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.screen.observation.ObsKind
-import com.shlok.ezer.core.screen.observation.Trust
+import com.shlok.ezer.core.run.RunId
+import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunRecords
 import com.shlok.ezer.core.run.record.RunSummary
-import com.shlok.ezer.core.run.RunId
-import com.shlok.ezer.core.run.RunSpec
+import com.shlok.ezer.core.screen.observation.ObsKind
+import com.shlok.ezer.core.screen.observation.Trust
+import com.shlok.ezer.core.screen.observation.Untrusted
 import com.shlok.ezer.core.tool.ActionPass
 import com.shlok.ezer.core.tool.FakeScreen
 import kotlinx.coroutines.runBlocking
@@ -176,7 +176,7 @@ class HistoryReadTest {
             val result = runBlocking { dispatcher.execute(Part.ToolCall("h", HISTORY_READ, args), ActionPass()) }
             assertTrue(args, secret in result.content.toString())
             val emitted = mutableListOf<RunEvent>()
-            val recorder = com.shlok.ezer.core.action.ActionRecorder(object : com.shlok.ezer.core.run.record.RunSink {
+            val recorder = com.shlok.ezer.core.engine.action.ActionRecorder(object : com.shlok.ezer.core.run.record.RunSink {
                 override fun event(e: RunEvent) { emitted += e }
             })
             recorder.result(1, HISTORY_READ, com.shlok.ezer.core.tool.Verb.HistoryRead, result.content, JsonObject(emptyMap()), null, null, 0, "model", "h")
@@ -184,7 +184,7 @@ class HistoryReadTest {
             val encoded = RunEvent.encode(event)
             assertFalse(args, secret in encoded)
             assertFalse(args, "Max" in encoded)
-            val exported = com.shlok.ezer.core.remote.RunRecordExport.redact(kotlinx.serialization.json.Json.parseToJsonElement(encoded)).toString()
+            val exported = com.shlok.ezer.core.engine.remote.RunRecordExport.redact(kotlinx.serialization.json.Json.parseToJsonElement(encoded)).toString()
             assertFalse(args, secret in exported)
             val recorded = kotlinx.serialization.json.Json.parseToJsonElement(event.resultJson) as JsonObject
             if (args == "{}") {
@@ -198,7 +198,7 @@ class HistoryReadTest {
             }
         }
         val plain = runBlocking { dispatcher.execute(Part.ToolCall("h", HISTORY_READ, """{"turn":2}"""), ActionPass()) }
-        val kept = com.shlok.ezer.core.run.record.Redactor.result(com.shlok.ezer.core.tool.Verb.HistoryRead, plain.content)
+        val kept = com.shlok.ezer.core.engine.run.record.Redactor.result(com.shlok.ezer.core.tool.Verb.HistoryRead, plain.content)
         assertEquals(JsonPrimitive("Not found"), kept["outcome"])
     }
 

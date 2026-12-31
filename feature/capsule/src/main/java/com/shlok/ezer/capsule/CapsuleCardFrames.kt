@@ -54,7 +54,7 @@ import com.shlok.ezer.task.ConfirmationCopy
 import com.shlok.ezer.task.jumpTarget
 import com.shlok.ezer.i18n.ScreenCopy
 import com.shlok.ezer.settings.RecommendedTask
-import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.core.engine.model.takeWhole
 import com.shlok.ezer.settings.TaskTemplate
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.EzerButton

@@ -1,5 +1,7 @@
 package com.shlok.ezer.ui.components
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.Orientation
@@ -61,6 +63,9 @@ internal class RowSwitch {
 /** Null where a switch has to be its own target: outside a row, or in a row that opens something. */
 internal val LocalRowSwitch = compositionLocalOf<RowSwitch?> { null }
 
+/** What a switch that is its own target in a row is about, for a screen reader. */
+internal val LocalRowTitle = compositionLocalOf { "" }
+
 private val TrackWidth = 44.dp
 private val TrackHeight = 26.dp
 private val ThumbInset = 2.dp
@@ -114,8 +119,9 @@ fun EzerSwitch(
     val track by animateColorAsState(if (checked) c.accent else off, EzerMotion.quick(reduce), label = "switch-track")
     val thumb = if (checked) c.onAccent else c.thumb
     val shadow = c.floatShadow
+    val about = LocalRowTitle.current
     Box(
-        (if (row == null) modifier else Modifier)
+        (if (row != null) Modifier else if (about.isEmpty()) modifier else modifier.semantics { contentDescription = about })
             .then(
                 if (onCheckedChange != null && row == null) Modifier.minimumInteractiveComponentSize()
                     .toggleable(checked, interaction, indication = null, enabled, Role.Switch) { toggle(it) }

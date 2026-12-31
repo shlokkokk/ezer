@@ -1,27 +1,27 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.core.model.takeWhole
 import com.shlok.ezer.contracts.ConversationAccess
-import com.shlok.ezer.core.agent.StopSummary
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.run.record.RunRecords
+import com.shlok.ezer.core.engine.agent.end.StopSummary
+import com.shlok.ezer.core.engine.model.takeWhole
+import com.shlok.ezer.core.engine.run.Outbox
 import com.shlok.ezer.core.run.Channel
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.DeliveryState
-import com.shlok.ezer.core.run.Outbox
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunPhase
 import com.shlok.ezer.core.run.RunStore
 import com.shlok.ezer.core.run.StoredRun
+import com.shlok.ezer.core.run.record.RunRecords
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.util.concurrent.atomic.AtomicBoolean
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.taskEngine
 
 interface TriggerOutcomes {
     fun interrupted(key: String, reason: String)

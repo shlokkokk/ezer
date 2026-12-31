@@ -1,16 +1,16 @@
 package com.shlok.ezer.core.prompt
 
-import com.shlok.ezer.core.assembly.allTools
-import com.shlok.ezer.core.assembly.knownToolNames
-import com.shlok.ezer.core.assembly.knownTools
-import com.shlok.ezer.core.assembly.legacyNames
-import com.shlok.ezer.core.learn.knowledge.KnowledgeIndex
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.assembly.everyTool
+import com.shlok.ezer.core.engine.assembly.knownToolNames
+import com.shlok.ezer.core.engine.assembly.knownTools
+import com.shlok.ezer.core.engine.assembly.legacyNames
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.knowledge.KnowledgeIndex
+import com.shlok.ezer.core.tool.Verb
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import com.shlok.ezer.core.tool.Verb
 import org.junit.Test
-import java.io.File
 
 class ToolNamesInTextTest {
     private val roots = listOf("src/main/resources/knowledge", "src/main/resources/skills", "src/main/resources/prompts").map(::File)
@@ -41,7 +41,7 @@ class ToolNamesInTextTest {
     private fun commandMentions(resources: File): List<String> {
         val runnable = GuideCatalog.loadBundled().runnableScripts()
         val byFileName = runnable.map { it.substringAfterLast('/') }.toSet()
-        val allowed = known + allTools().flatMap { it.def.props.keys } + KnowledgeIndex.KEYS
+        val allowed = known + everyTool().flatMap { it.def.props.keys } + KnowledgeIndex.KEYS
         val bad = mutableListOf<String>()
         for (dir in listOf("knowledge", "skills")) for (f in File(resources, dir).walkTopDown().filter { it.isFile && it.extension == "md" }) {
             val rel = f.relativeTo(resources).invariantSeparatorsPath

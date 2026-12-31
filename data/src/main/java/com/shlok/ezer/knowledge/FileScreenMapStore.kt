@@ -1,8 +1,8 @@
 package com.shlok.ezer.knowledge
 
-import com.shlok.ezer.core.screen.map.ScreenGraph
-import com.shlok.ezer.core.screen.map.ScreenGraphCodec
-import com.shlok.ezer.core.screen.map.ScreenMapStore
+import com.shlok.ezer.core.engine.screen.map.ScreenGraph
+import com.shlok.ezer.core.engine.screen.map.ScreenGraphCodec
+import com.shlok.ezer.core.engine.screen.map.ScreenMapStore
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption

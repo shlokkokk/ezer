@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.model.TokenEstimate
+import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part
@@ -9,9 +9,9 @@ import com.shlok.ezer.core.model.Role
 @kotlinx.serialization.Serializable
 data class Turn(
     val userText: String, val outcome: String = "", val status: String, val note: String? = null, val runId: String? = null,
-    val memoryNotes: List<com.shlok.ezer.core.learn.memory.MemoryNote> = emptyList(),
+    val memoryNotes: List<com.shlok.ezer.core.engine.memory.MemoryNote> = emptyList(),
     val usedMemory: List<String> = emptyList(),
-    val skillNotes: List<com.shlok.ezer.core.learn.skills.SkillNote> = emptyList(),
+    val skillNotes: List<com.shlok.ezer.core.engine.skills.SkillNote> = emptyList(),
     val unconfirmed: List<String> = emptyList(),
     val result: String? = null,
     

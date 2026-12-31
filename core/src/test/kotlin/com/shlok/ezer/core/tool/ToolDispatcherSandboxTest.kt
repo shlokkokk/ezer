@@ -1,11 +1,20 @@
 package com.shlok.ezer.core.tool
 
-import com.shlok.ezer.core.screen.observation.ObsKind
-import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.cap.sandbox.CommandResult
+import com.shlok.ezer.core.engine.tool.Args
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
-import com.shlok.ezer.core.learn.knowledge.ScriptEntry
+import com.shlok.ezer.core.cap.sandbox.SandboxTools
+import com.shlok.ezer.core.cap.sandbox.SearchLimits
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.knowledge.ScriptEntry
+import com.shlok.ezer.core.model.Part
+import com.shlok.ezer.core.sandbox.CommandResult
+import com.shlok.ezer.core.sandbox.SandboxStatus
+import com.shlok.ezer.core.screen.observation.ObsKind
+import com.shlok.ezer.core.screen.vision.JvmTestImageOps
+import com.shlok.ezer.core.screen.vision.VisionService
+import com.shlok.ezer.core.screen.vision.says
+import java.io.File
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -23,13 +32,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
-import com.shlok.ezer.core.cap.sandbox.SandboxTools
-import com.shlok.ezer.core.cap.sandbox.SearchLimits
-import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.screen.vision.JvmTestImageOps
-import com.shlok.ezer.core.screen.vision.VisionService
-import com.shlok.ezer.core.screen.vision.says
 
 private var seq = 0
 private fun call(name: String, args: JsonObject) = Part.ToolCall("c${++seq}", name, args.toString())
@@ -141,9 +143,9 @@ class ToolDispatcherSandboxTest {
     }
 
     @Test fun personalSkillViewWithSandboxReady() = runTest {
-        val catalog = com.shlok.ezer.core.learn.knowledge.GuideCatalog.withPersonal(
-            com.shlok.ezer.core.learn.knowledge.GuideCatalog.loadBundled(),
-            com.shlok.ezer.core.learn.skills.InMemoryPersonalSkills(com.shlok.ezer.core.learn.skills.personalSkill("my-trip")),
+        val catalog = com.shlok.ezer.core.engine.knowledge.GuideCatalog.withPersonal(
+            com.shlok.ezer.core.engine.knowledge.GuideCatalog.loadBundled(),
+            com.shlok.ezer.core.engine.skills.InMemoryPersonalSkills(com.shlok.ezer.core.engine.skills.personalSkill("my-trip")),
         )
         val d = toolDispatcher(FakeScreen(), false, catalog, sandbox = sb, workspace = { "conv1" })
         val r = d.execute(call("skill_read", buildJsonObject { put("name", "my-trip") })).content
@@ -280,7 +282,10 @@ class ToolDispatcherSandboxTest {
 
     @Test fun viewImageRoutesToTheVisionModel() = runTest {
         File(ws, "note.png").writeBytes(byteArrayOf(-119, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0))
-        val vision = VisionService(says("The image says \"Booked\""), JvmTestImageOps)
+        val ops = object : com.shlok.ezer.core.screen.vision.ImageOps by JvmTestImageOps {
+            override fun toJpeg(img: ByteArray, maxSide: Int, quality: Int): ByteArray = JvmTestImageOps.encode(4, 4) { _, _ -> 1 }
+        }
+        val vision = VisionService(says("The image says \"Booked\""), ops)
         val d = toolDispatcher(FakeScreen(), false, vision = vision, sandbox = sb, workspace = { "conv1" })
         assertTrue(d.definitions().any { it.name == "view_image" })
         assertTrue(dispatcher().definitions().none { it.name == "view_image" })

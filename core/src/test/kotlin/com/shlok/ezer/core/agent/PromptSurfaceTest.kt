@@ -1,29 +1,32 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.model.TokenEstimate
-import com.shlok.ezer.core.cap.root.RootPort
-import com.shlok.ezer.core.cap.root.RootRun
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
-import com.shlok.ezer.core.learn.memory.MemoryItem
-import com.shlok.ezer.core.learn.memory.MemoryPersistence
-import com.shlok.ezer.core.learn.memory.MemoryStore
-import com.shlok.ezer.core.learn.memory.UserUtterances
+import com.shlok.ezer.core.engine.root.RootPort
+import com.shlok.ezer.core.engine.root.RootRun
+import com.shlok.ezer.core.cap.sandbox.FakeSandbox
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.context.SystemPrompt
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
+import com.shlok.ezer.core.engine.memory.MemoryItem
+import com.shlok.ezer.core.engine.memory.MemoryPersistence
+import com.shlok.ezer.core.engine.memory.MemoryStore
+import com.shlok.ezer.core.engine.memory.UserUtterances
+import com.shlok.ezer.core.engine.model.TokenEstimate
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
+import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
-import com.shlok.ezer.core.cap.sandbox.FakeSandbox
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
-import com.shlok.ezer.core.testing.PromptSurface
-import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.tool.ToolDispatcher
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.screen.vision.JvmTestImageOps
 import com.shlok.ezer.core.screen.vision.VisionService
 import com.shlok.ezer.core.screen.vision.says
-import com.shlok.ezer.core.cap.web.FakeWebPort
+import com.shlok.ezer.core.testing.PromptSurface
+import com.shlok.ezer.core.tool.FakeScreen
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.learn.knowledge.KnowledgeStore
 
 class PromptSurfaceTest {
     private class Mem : MemoryPersistence {
@@ -69,7 +72,7 @@ class PromptSurfaceTest {
                     FakeScreen(), visionEnabled = true, skills = GuideCatalog.loadBundled(), vision = VisionService(says(), JvmTestImageOps),
                     web = FakeWebPort(), inlineScreen = true, deepLinks = true,
                     memory = mem, utterances = UserUtterances(), sandbox = FakeSandbox(SandboxStatus.Ready(network = false)), workspace = { "w" },
-                    personalSkills = com.shlok.ezer.core.learn.skills.InMemoryPersonalSkills(),
+                    personalSkills = com.shlok.ezer.core.engine.skills.InMemoryPersonalSkills(),
                     runSpec = com.shlok.ezer.core.run.RunSpec(com.shlok.ezer.core.run.RunId("t"), "t", "thread",
                         priorTurns = listOf(Turn("Earlier", "OK", "succeeded", runId = "r1"))),
                     childHost = com.shlok.ezer.core.run.ChildRunHost { spec, _ ->
@@ -128,13 +131,13 @@ class PromptSurfaceTest {
 
     
     @Test fun personaLayer() {
-        PromptSurface.check("persona/layer", com.shlok.ezer.core.prompt.PersonaPrompt.layer("Test persona", "Lead with the conclusion, then expand; few exclamation marks.")!!)
+        PromptSurface.check("persona/layer", com.shlok.ezer.core.engine.prompt.PersonaPrompt.layer("Test persona", "Lead with the conclusion, then expand; few exclamation marks.")!!)
     }
 
     
     @Test fun personaRenamed() {
         val identity = SystemPrompt.identity("Kaguya").substringBefore("\n\nPrinciples:")
-        val layer = com.shlok.ezer.core.prompt.PersonaPrompt.layer("Test persona", "Lead with the conclusion.", assistant = "Kaguya")!!.substringBefore("\n\nWhat the persona may change")
+        val layer = com.shlok.ezer.core.engine.prompt.PersonaPrompt.layer("Test persona", "Lead with the conclusion.", assistant = "Kaguya")!!.substringBefore("\n\nWhat the persona may change")
         PromptSurface.check("persona/renamed", identity + "\n\n---\n\n" + layer)
     }
 
@@ -146,7 +149,7 @@ class PromptSurfaceTest {
             length = com.shlok.ezer.core.prompt.PersonaStyle.Level.Less,
             progress = com.shlok.ezer.core.prompt.PersonaStyle.Level.Less,
         )
-        PromptSurface.check("persona/layer-options", com.shlok.ezer.core.prompt.PersonaPrompt.layer("Test persona", "Lead with the conclusion, then expand; few exclamation marks.", style)!!)
+        PromptSurface.check("persona/layer-options", com.shlok.ezer.core.engine.prompt.PersonaPrompt.layer("Test persona", "Lead with the conclusion, then expand; few exclamation marks.", style)!!)
     }
 
     @Test fun feedbackFromTools() {

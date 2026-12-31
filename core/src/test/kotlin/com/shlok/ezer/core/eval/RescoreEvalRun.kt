@@ -5,8 +5,8 @@ import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.testing.RECORDED_TOOLS
 import com.shlok.ezer.core.safety.verify.RecordedVerifications
 import com.shlok.ezer.core.safety.verify.Verdict
-import com.shlok.ezer.core.safety.verify.Grounding
-import com.shlok.ezer.core.safety.verify.Verifier
+import com.shlok.ezer.core.engine.safety.verify.Grounding
+import com.shlok.ezer.core.engine.safety.verify.Verifier
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

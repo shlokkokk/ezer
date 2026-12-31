@@ -6,7 +6,7 @@ import com.shlok.ezer.contracts.AppScopeOwner
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.bench.BenchScore
-import com.shlok.ezer.core.model.bench.ModelBench
+import com.shlok.ezer.core.engine.model.ModelBench
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

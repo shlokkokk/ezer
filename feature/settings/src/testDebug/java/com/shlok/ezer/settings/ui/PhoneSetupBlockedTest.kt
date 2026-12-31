@@ -11,7 +11,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
-import com.shlok.ezer.core.device.shell.PhoneSetupFlow
+import com.shlok.ezer.core.engine.device.SetupFlowModel
 import com.shlok.ezer.core.device.shell.SetupInputs
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.settings
@@ -37,7 +37,7 @@ class PhoneSetupBlockedTest {
     fun theWayOutIsShownOnlyOnceAndroidHasRefused() {
         val taps = mutableListOf<String>()
         var blocked by mutableStateOf(false)
-        val view = PhoneSetupFlow.view(
+        val view = SetupFlowModel.view(
             SetupInputs(false, false, BuiltinShellStatus.NotPaired, accessibility = false, accessibilityFirst = true,
                 accessibilityConfirmationPending = true, restrictedSettings = true),
         )

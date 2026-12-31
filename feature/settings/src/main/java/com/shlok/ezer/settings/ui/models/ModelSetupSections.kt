@@ -1,47 +1,47 @@
 package com.shlok.ezer.settings.ui.models
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shlok.ezer.core.model.ModelRole
-import com.shlok.ezer.settings.ModelContextSettings
 import com.shlok.ezer.settings.RoleChoice
-import com.shlok.ezer.settings.VoiceChoice
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
+import com.shlok.ezer.ui.components.DrawnCheck
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
-import com.shlok.ezer.ui.components.Hairline
 import com.shlok.ezer.ui.components.GroupLabel
+import com.shlok.ezer.ui.components.Link
 import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.theme.EzerIcons
-import com.shlok.ezer.ui.components.Link
+import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.design
-import com.shlok.ezer.strings.settings
 
 @Composable
 internal fun ProvidersSection(ui: ModelSetupUi, actions: ModelSetupActions) {
     val c = EzerTheme.colors
     if (ui.providers.isEmpty()) {
-        actions.directory?.let { VendorDirectoryContent(AddedVendors(ui.providers, null, null), VendorFilter.Chat, it) }
+        actions.directory?.let { VendorDirectoryContent(AddedVendors(ui.providers, null, null), VendorFilter.Chat, it, firstVisit = true) }
         return
     }
     GroupCard {
@@ -70,6 +70,24 @@ internal fun ProbeNote(ui: ModelSetupUi, actions: ModelSetupActions) {
     ui.probeNote?.let { FooterNote(it, Modifier.testTag("setup-probe-note"), color = c.warn) }
     if (ui.pickToProbe != null && !ui.roles.hasMain) {
         Link(ModelSetupCopy.PICK_MAIN, { actions.pickRole(ModelRole.Main) }, Modifier.padding(start = 8.dp, bottom = 8.dp).testTag("setup-pick-main"))
+    }
+}
+
+/** Says that the hard part is over, with the model that was picked. */
+@Composable
+internal fun ReadyCard(ui: ModelSetupUi) {
+    val model = ui.configFor(ModelRole.Main)?.model ?: return
+    val c = EzerTheme.colors
+    Row(
+        Modifier.fillMaxWidth().padding(bottom = 16.dp).background(c.ink, EzerShapes.Card).padding(horizontal = EzerTheme.rowInset, vertical = 20.dp)
+            .semantics(mergeDescendants = true) {}.testTag("setup-model-ready"),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        DrawnCheck(c.surface, Modifier.size(28.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(S.settings.modelSetupReady, style = EzerType.BodyStrong, color = c.surface)
+            Text(S.settings.vendorSavedMain(model = model), style = EzerType.Caption, color = c.surface.copy(alpha = 0.78f))
+        }
     }
 }
 

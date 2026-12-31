@@ -3,8 +3,8 @@ package com.shlok.ezer.core.general
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.prompt.Prompts
-import com.shlok.ezer.core.tool.ArgError
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.ArgError
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.CONFIRM_ACTIONS
 import com.shlok.ezer.core.tool.CONFIRM_FIELD_MAX
 import com.shlok.ezer.core.tool.HINT_PAYMENT_TAKEOVER
@@ -19,10 +19,10 @@ import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.tool.okObj
 import com.shlok.ezer.core.tool.str
 import kotlinx.serialization.json.put
-import com.shlok.ezer.core.screen.uistate.confirmTarget
-import com.shlok.ezer.core.screen.uistate.focus
-import com.shlok.ezer.core.screen.uistate.lastSnapshot
-import com.shlok.ezer.core.screen.uistate.session
+import com.shlok.ezer.core.engine.screen.session.confirmTarget
+import com.shlok.ezer.core.engine.screen.session.focus
+import com.shlok.ezer.core.engine.screen.session.lastSnapshot
+import com.shlok.ezer.core.engine.screen.session.session
 
 internal object RequestConfirmation : SurfaceAware {
     override val verb = Verb.RequestConfirmation

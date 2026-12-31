@@ -1,12 +1,12 @@
 package com.shlok.ezer.calls
-import com.shlok.ezer.voice.*
 
-import com.shlok.ezer.core.assembly.DeskToolIndex
-import com.shlok.ezer.core.frontdesk.DeskPersona
-import com.shlok.ezer.core.frontdesk.DeskPrompt
-import com.shlok.ezer.core.frontdesk.DeskToolSet
-import com.shlok.ezer.core.frontdesk.DeskTools
-import com.shlok.ezer.core.prompt.PersonaPrompt
+import com.shlok.ezer.core.engine.assembly.DeskToolIndex
+import com.shlok.ezer.core.engine.frontdesk.DeskPersona
+import com.shlok.ezer.core.engine.frontdesk.DeskPrompt
+import com.shlok.ezer.core.engine.frontdesk.DeskToolSet
+import com.shlok.ezer.core.engine.frontdesk.DeskTools
+import com.shlok.ezer.core.engine.prompt.PersonaPrompt
+import com.shlok.ezer.voice.*
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.toList

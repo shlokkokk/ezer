@@ -1,12 +1,12 @@
 package com.shlok.ezer.core.cap.web.cdp
 
+import com.shlok.ezer.core.engine.screen.Pace
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
-import com.shlok.ezer.core.screen.uistate.Pace
 import kotlin.random.Random
 
 class InputPacing(private val random: Random?, val limits: Limits = Limits()) {

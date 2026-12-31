@@ -1,5 +1,6 @@
 package com.shlok.ezer.capsule.region
 
+import com.shlok.ezer.ui.components.EzerSlider
 import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.snap
@@ -34,7 +35,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -466,7 +466,7 @@ private fun CropEditor(
         )
         Column(Modifier.align(Alignment.BottomCenter).padding(start = 8.dp, end = 8.dp, bottom = insetBottom + 12.dp)) {
             if (flow.tool == RegionTool.Mosaic) {
-                Slider(
+                EzerSlider(
                     value = flow.brush,
                     onValueChange = { onFlow(drawn.flow.setBrush(it)) },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).testTag("region-brush"),

@@ -1,5 +1,7 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
@@ -21,7 +23,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 private var seq = 0
 private fun call(name: String, args: String = "{}") = Part.ToolCall("i${++seq}", name, args)
@@ -62,7 +63,7 @@ class AgentLoopInputTest {
         assertEquals(TaskState.WaitingInput("Send it to which Wei Zhang?", listOf("Wei Zhang from work", "Wei Zhang from school")), l.state.value)
         assertTrue(l.answerInput("The first one"))
         com.shlok.ezer.core.testing.assertAnswered(DONE, run.await())
-        val nudge = com.shlok.ezer.core.agent.ContextBuilder.bodyOf(m.requests[2].last()).orEmpty()
+        val nudge = com.shlok.ezer.core.engine.agent.context.ContextBuilder.bodyOf(m.requests[2].last()).orEmpty()
         assertTrue(nudge, "Send it to which Wei Zhang?" in nudge && "Carry it out" in nudge)
         assertEquals(3, m.requests.size)
         val r = m.resultFor(c)

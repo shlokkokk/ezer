@@ -4,12 +4,12 @@ import android.os.SystemClock
 import android.util.Base64
 import com.shlok.ezer.cap.drainBounded
 import com.shlok.ezer.cap.onDaemonThread
-import com.shlok.ezer.core.safety.gate.RootCommandClass
-import com.shlok.ezer.core.cap.root.RootPort
-import com.shlok.ezer.core.cap.root.RootRun
-import com.shlok.ezer.core.device.shell.RootCommandSession
+import com.shlok.ezer.core.engine.safety.gate.RootCommandClass
+import com.shlok.ezer.core.engine.root.RootPort
+import com.shlok.ezer.core.engine.root.RootRun
+import com.shlok.ezer.core.engine.device.RootCommandScript
 import com.shlok.ezer.core.device.shell.SuAnswer
-import com.shlok.ezer.core.device.shell.SuProbe
+import com.shlok.ezer.core.engine.device.SuProbeHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
 import java.io.InputStream
@@ -25,7 +25,7 @@ class RootCommands(
         if (!allowed()) return@runInterruptible RootRun.Denied
         val su = su() ?: return@runInterruptible RootRun.Unavailable.also { refused(null) }
         val started = SystemClock.elapsedRealtime()
-        val p = runCatching { ProcessBuilder(SuProbe.rootArgs(su, script(command))).start() }
+        val p = runCatching { ProcessBuilder(SuProbeHelper.rootArgs(su, script(command))).start() }
             .getOrElse { return@runInterruptible RootRun.Denied.also { refused(SuAnswer.Denied) } }
         val out = onDaemonThread(THREAD) { drain(p.inputStream) }
         val err = onDaemonThread(THREAD) { drain(p.errorStream) }
@@ -74,7 +74,7 @@ class RootCommands(
             "export PATH=${RootCommandClass.SYSTEM_COMMAND_PATH}; "
         } else ""
         return path + "echo $MARK; c=\"\$(echo $b64 | base64 -d)\"; " +
-            RootCommandSession.androidScript
+            RootCommandScript.androidScript
     }
 
     private fun awaitOutput(output: CompletableFuture<Pair<String, Long>>): Pair<String, Long> = try {

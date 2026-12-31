@@ -1,5 +1,8 @@
 package com.shlok.ezer.ui.components
 
+import androidx.compose.ui.Modifier
+import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,8 +20,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35])
 class PulseAndRollTest {
     @get:Rule val compose = createComposeRule()
@@ -47,6 +52,29 @@ class PulseAndRollTest {
         Snapshot.sendApplyNotifications()
         compose.waitForIdle()
         compose.onNodeWithText("20001").assertExists()
+    }
+
+    @Test
+    fun whatStandsNextToTheNumberStaysWhereItIs() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            EzerTheme(dark = false) {
+                Row {
+                    RollingText("$number", number, EzerType.Clock, Color.Black, Modifier.alignByBaseline())
+                    Text("PM", Modifier.alignByBaseline(), style = EzerType.Body)
+                }
+            }
+        }
+        compose.mainClock.advanceTimeBy(1_000)
+        fun top() = compose.onNodeWithText("PM").fetchSemanticsNode().positionInRoot.y
+        val before = top()
+        assertTrue("on the line of the number, not at its top: $before", before > 0f)
+        compose.runOnUiThread { number = 2_000 }
+        Snapshot.sendApplyNotifications()
+        repeat(20) {
+            compose.mainClock.advanceTimeByFrame()
+            assertEquals(before, top())
+        }
     }
 
     @Test

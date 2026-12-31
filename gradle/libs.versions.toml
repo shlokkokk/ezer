@@ -12,6 +12,8 @@ glance = "1.2.0"
 leakcanary = "2.14"
 robolectric = "4.18.1"
 robolectricSdk35 = "15-robolectric-14663667-2-i7"
+robolectricSdk29 = "10-robolectric-5803371-i7"
+robolectricSdk37 = "17-robolectric-16653203-i7"
 roborazzi = "1.82.0"
 androidxCore = "1.19.0"
 junit = "4.13.2"
@@ -55,6 +57,8 @@ leakcanary-watcher-androidx = { module = "com.squareup.leakcanary:leakcanary-obj
 shark-android = { module = "com.squareup.leakcanary:shark-android", version.ref = "leakcanary" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 robolectric-sdk35 = { module = "org.robolectric:android-all-instrumented", version.ref = "robolectricSdk35" }
+robolectric-sdk29 = { module = "org.robolectric:android-all-instrumented", version.ref = "robolectricSdk29" }
+robolectric-sdk37 = { module = "org.robolectric:android-all-instrumented", version.ref = "robolectricSdk37" }
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
 androidx-glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }

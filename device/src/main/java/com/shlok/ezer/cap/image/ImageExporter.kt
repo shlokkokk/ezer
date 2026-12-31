@@ -7,7 +7,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
-import com.shlok.ezer.core.cap.image.SavedImage
+import com.shlok.ezer.core.media.SavedImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive

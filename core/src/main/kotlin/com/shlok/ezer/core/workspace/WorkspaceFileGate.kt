@@ -10,6 +10,8 @@ import java.nio.channels.Channels
 import java.util.UUID
 
 class WorkspaceFileGate(private val sys: FdSys) {
+    constructor(present: com.shlok.ezer.core.engine.workspace.FileGate) : this(present.sys)
+
 
     
     fun openRead(root: File, rel: String, under: String? = null): GatedFile = open(root, rel, under, OpenHow.READ, createDirs = false)
@@ -67,6 +69,8 @@ class WorkspaceFileGate(private val sys: FdSys) {
                     val buf = ByteBuffer.wrap(bytes)
                     while (buf.hasRemaining()) it.channel().write(buf)
                     sys.chmod(it, mode)
+                    // Before the rename: otherwise a power cut can leave an empty file under the real name.
+                    it.channel().force(true)
                 }
                 sys.rename(dir, tmp, segs.last())
             } catch (e: Exception) {

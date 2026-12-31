@@ -2,15 +2,16 @@ package com.shlok.ezer.voicecall.ui
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -18,6 +19,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.shlok.ezer.contracts.VoiceDeskAccess
+import com.shlok.ezer.core.agent.Turn as ChatTurn
+import com.shlok.ezer.core.engine.assembly.DeskToolIndex
+import com.shlok.ezer.core.engine.frontdesk.DeskPersona
+import com.shlok.ezer.core.engine.frontdesk.DeskPrompt
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase
+import com.shlok.ezer.core.engine.frontdesk.DeskToolSet
+import com.shlok.ezer.core.engine.frontdesk.DeskTools
+import com.shlok.ezer.core.engine.frontdesk.LlmBrain
+import com.shlok.ezer.core.engine.frontdesk.opening
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.voice
 import com.shlok.ezer.ui.components.appDetailsIntent
 import com.shlok.ezer.voice.CallRealtimeSession
 import com.shlok.ezer.voice.CallVoiceProfile
@@ -26,16 +39,6 @@ import com.shlok.ezer.voice.LiveVoiceClient
 import com.shlok.ezer.voice.LiveVoiceConfig
 import com.shlok.ezer.voice.LiveVoiceCredentials
 import com.shlok.ezer.voice.LiveVoiceException
-import com.shlok.ezer.core.agent.Turn as ChatTurn
-import com.shlok.ezer.core.assembly.DeskToolIndex
-import com.shlok.ezer.core.frontdesk.DeskPersona
-import com.shlok.ezer.core.frontdesk.DeskPrompt
-import com.shlok.ezer.core.frontdesk.DeskTaskPhase
-import com.shlok.ezer.core.frontdesk.DeskToolSet
-import com.shlok.ezer.core.frontdesk.DeskTools
-import com.shlok.ezer.core.frontdesk.LlmBrain
-import com.shlok.ezer.core.frontdesk.opening
-import com.shlok.ezer.contracts.VoiceDeskAccess
 import com.shlok.ezer.voice.cascade.CallUse
 import com.shlok.ezer.voice.cascade.CascadeEngine
 import com.shlok.ezer.voice.model.CallEngine
@@ -43,26 +46,25 @@ import com.shlok.ezer.voice.model.VoiceModelEnvironment
 import com.shlok.ezer.voice.model.VoiceModelError
 import com.shlok.ezer.voice.ui.MicDenial
 import com.shlok.ezer.voicecall.AndroidVoiceCallAudio
-import com.shlok.ezer.voicecall.EndReason
-import com.shlok.ezer.voicecall.VoiceCallAudioRoute
-import com.shlok.ezer.voicecall.VoiceCallFeed
 import com.shlok.ezer.voicecall.ECHO_WINDOW_CAPACITY_CHARS
+import com.shlok.ezer.voicecall.EndReason
 import com.shlok.ezer.voicecall.RingBuffer
-import com.shlok.ezer.voicecall.VoiceCallRequest
+import com.shlok.ezer.voicecall.VOICECALL_IDLE_CUE
+import com.shlok.ezer.voicecall.VoiceCallAudioRoute
+import com.shlok.ezer.voicecall.VoiceCallConversation
+import com.shlok.ezer.voicecall.VoiceCallFeed
 import com.shlok.ezer.voicecall.VoiceCallLine
 import com.shlok.ezer.voicecall.VoiceCallModel
+import com.shlok.ezer.voicecall.VoiceCallRequest
 import com.shlok.ezer.voicecall.VoiceCallSession
-import com.shlok.ezer.voicecall.VOICECALL_IDLE_CUE
 import com.shlok.ezer.voicecall.VoiceCallState
+import com.shlok.ezer.voicecall.VoiceCallTaskLink
 import com.shlok.ezer.voicecall.VoiceCallTranscript
 import com.shlok.ezer.voicecall.VoiceDeskBridge
 import com.shlok.ezer.voicecall.deskReportSpeech
 import com.shlok.ezer.voicecall.typedDeskResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
-import android.graphics.Bitmap
-import com.shlok.ezer.voicecall.VoiceCallTaskLink
-import com.shlok.ezer.voicecall.VoiceCallConversation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -73,8 +75,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.voice
 
 @Stable
 class VoiceCallHolder(
@@ -446,7 +446,7 @@ class VoiceCallDeps(
     
     val frames: (String) -> StateFlow<Bitmap?>? = { null },
     
-    val meter: (String) -> com.shlok.ezer.core.model.usage.ConversationMeter? = { null },
+    val meter: (String) -> com.shlok.ezer.core.engine.model.ConversationMeter? = { null },
 )
 
 @Composable

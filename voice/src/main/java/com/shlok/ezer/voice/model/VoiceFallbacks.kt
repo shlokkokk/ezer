@@ -1,9 +1,9 @@
 package com.shlok.ezer.voice.model
 
-import com.shlok.ezer.voice.model.adapters.callProtocol
-import com.shlok.ezer.core.agent.FailoverPolicy
+import com.shlok.ezer.core.engine.agent.model.FailoverPolicy
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.settings.movedFallbacks
+import com.shlok.ezer.voice.model.adapters.callProtocol
 import kotlinx.coroutines.CancellationException
 
 object VoiceFallbacks {

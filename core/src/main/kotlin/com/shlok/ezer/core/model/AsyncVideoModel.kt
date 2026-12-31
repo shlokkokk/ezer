@@ -60,7 +60,20 @@ abstract class AsyncVideoModel(
         onProgress(VideoJobStage.Submitted)
         val url = withTimeoutOrNull(timeoutMs) { poll(jobId, key, onProgress) }
             ?: throw VideoModelError.Timeout("video job did not finish within ${timeoutMs / 60_000} minutes")
-        return VideoOutput(url = resolve(url, key), jobId = jobId, durationMs = request.durationSec * 1000L)
+        return VideoOutput(url = link(url, key), jobId = jobId, durationMs = request.durationSec * 1000L)
+    }
+
+    /** The video is made and paid for, so a short network problem must not lose its link. */
+    private suspend fun link(done: String, key: String): String {
+        var errors = 0
+        while (true) {
+            try {
+                return resolve(done, key)
+            } catch (e: ModelError) {
+                if (!e.transient() || ++errors > MAX_POLL_ERRORS) throw e
+            }
+            delay(pollMs)
+        }
     }
 
     private suspend fun submit(request: VideoRequest): Pair<String, String> {

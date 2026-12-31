@@ -25,7 +25,8 @@ internal suspend fun <T> Call.awaitBody(timeoutSec: Int? = null, read: (Response
                 }
                 val result = try {
                     response.use(read)
-                } catch (e: Exception) {
+                } catch (e: Throwable) {
+                    // Errors too: thrown here they would end the app, and the caller would wait forever.
                     if (continuation.isActive) continuation.resumeWithException(e)
                     return
                 }

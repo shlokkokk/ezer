@@ -200,8 +200,8 @@ drawer_delete_running:
   text: "Its running task will be stopped."
 drawer_delete_schedules:
   text: "{schedules, plural, one {# scheduled task in this chat will be kept.} other {# scheduled tasks in this chat will be kept.}}"
-drawer_delete_children:
-  text: "{count, plural, one {# chat it opened to work on tasks will be kept and will show up in the sidebar.} other {# chats it opened to work on tasks will be kept and will show up in the sidebar.}}"
+drawer_delete_task_chats:
+  text: "{count, plural, one {# task done here is deleted too, with its steps and files.} other {# tasks done here are deleted too, with their steps and files.}}"
 drawer_select:
   text: "Select"
 drawer_select_all:
@@ -218,7 +218,7 @@ drawer_delete_many_running:
 drawer_delete_many_schedules:
   text: "{schedules, plural, one {# scheduled task in them will be kept.} other {# scheduled tasks in them will be kept.}}"
 drawer_delete_many_children:
-  text: "{count, plural, one {# chat they opened to work on tasks will be kept and will show up in the sidebar.} other {# chats they opened to work on tasks will be kept and will show up in the sidebar.}}"
+  text: "{count, plural, one {# task done for these chats belongs to another project and stays there.} other {# tasks done for these chats belong to another project and stay there.}}"
 drawer_delete_progress:
   text: "{total, plural, one {Deleting # chat…} other {Deleting # chats…}}"
 drawer_delete_done:
@@ -297,8 +297,8 @@ drawer_search_clear:
 drawer_search_truncated:
   text: "Showing the first {count} results"
   args: { count: number }
-source_label:
-  text: "Source"
+source_note:
+  text: "What the task saw before it answered. Tap a picture to look closer."
 attach_add:
   text: "Add attachment"
 attach_blocked_running:
@@ -356,8 +356,6 @@ source_none:
   text: "No source was saved for this answer"
 source_image:
   text: "Source screen"
-zoom_in:
-  text: "Zoom in"
 message_actions:
   text: "Message options"
 quote:
@@ -436,7 +434,7 @@ conversation_tokens_partial:
 current_model:
   text: "Current model"
 usage_view_details:
-  text: "View token usage"
+  text: "Usage of all chats"
 follow_up_edit:
   text: "Edit"
 follow_up_cancel:
@@ -565,7 +563,7 @@ desk_tool_cancelled:
   text: "Cancelled “{title}”"
   args: { title: text }
 desk_reply_failed:
-  text: "Couldn’t reply just now. Say it again?"
+  text: "Couldn’t reply just now."
 desk_reply_failed_why:
   text: "Couldn’t reply. {reason}"
   args: { reason: text }
@@ -721,7 +719,7 @@ to_computer_copy:
 to_computer_copied:
   text: "Copied"
 to_computer_note:
-  text: "{assistant} stops working on this chat as soon as your computer takes over, so the two never work against each other. Write here at any time to take it back. No computer connected yet? Settings › Connections › Use from other AIs shows how."
+  text: "{assistant} stops here while your computer works on this chat. Write here to take it back. No computer yet? See Settings › Connections › Use from other AIs."
 on_computer:
   text: "{name} is working on this on your computer"
   args: { name: text }
@@ -734,7 +732,7 @@ export_conversation:
 file_library_search:
   text: "Search file names"
 file_library_all:
-  text: "All conversations"
+  text: "All chats"
 file_library_current:
   text: "Current conversation"
 file_library_sources:
@@ -819,7 +817,7 @@ file_library_open_in_chat:
 file_library_open_failed:
   text: "Could not open this conversation"
 file_library_type_all:
-  text: "All file types"
+  text: "All types"
 file_library_type_image:
   text: "Images"
 file_library_type_pdf:
@@ -876,19 +874,17 @@ usage_allowance_unavailable:
   text: "Temporarily unavailable"
 usage_allowance_self_hosted:
   text: "Self-hosted connection"
-usage_allowance_unsupported:
-  text: "Allowance lookup unavailable for this connection"
 usage_title:
-  text: "Conversation usage and context"
+  text: "This chat's usage"
 cache_rate:
-  text: "Input cache hit rate"
+  text: "Reused from before"
 cache_coverage:
   text: "{cached} cached out of {total} input tokens with cache reports"
   args: { cached: text, total: text }
 request_context:
-  text: "Latest main model request"
-no_context:
-  text: "No context breakdown recorded yet."
+  text: "What the last request was made of"
+usage_nothing_yet:
+  text: "Nothing used yet. Tokens show up here once {assistant} has answered."
 request_size:
   text: "{model} · Step {step} · Estimated {tokens} / {most} tokens"
   args: { model: text, step: number, tokens: text, most: text }

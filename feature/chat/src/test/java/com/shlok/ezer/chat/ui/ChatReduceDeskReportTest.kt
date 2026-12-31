@@ -1,16 +1,16 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.core.agent.DeskTurn
+import com.shlok.ezer.chat.ChatReduce
+import com.shlok.ezer.chat.DeskReports
+import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.core.agent.GeneratedPhoto
 import com.shlok.ezer.core.agent.GeneratedVideo
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
 import com.shlok.ezer.core.miniapp.MiniAppMark
-import com.shlok.ezer.chat.DeskReports
-import com.shlok.ezer.chat.ExchangeStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.chat.ChatReduce
 
 class ChatReduceDeskReportTest {
     @Test fun deskReportRowRendersAsAReply() {

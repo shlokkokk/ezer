@@ -7,11 +7,11 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.EzerApp
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.remote.RemoteSteer
-import com.shlok.ezer.core.remote.RemoteOwnership
-import com.shlok.ezer.core.remote.RemoteTask
-import com.shlok.ezer.core.remote.RemoteTaskError
-import com.shlok.ezer.core.remote.RemoteTaskService
+import com.shlok.ezer.core.engine.remote.RemoteSteer
+import com.shlok.ezer.core.engine.remote.RemoteOwnership
+import com.shlok.ezer.core.engine.remote.RemoteTask
+import com.shlok.ezer.core.engine.remote.RemoteTaskError
+import com.shlok.ezer.core.engine.remote.RemoteTaskService
 import com.shlok.ezer.mcp.McpServerState
 import com.shlok.ezer.settings.McpUsbSettings
 import com.shlok.ezer.ui.MainActivity

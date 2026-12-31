@@ -48,8 +48,8 @@ import com.shlok.ezer.contracts.TaskControl
 import com.shlok.ezer.contracts.TaskMemoryAccess
 import com.shlok.ezer.contracts.TaskVoiceAccess
 import com.shlok.ezer.contracts.WorkspaceFiles
-import com.shlok.ezer.core.remote.RemoteRunningView
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.remote.RemoteRunningView
+import com.shlok.ezer.core.engine.workspace.TreeLock
 import com.shlok.ezer.device.AndroidDeviceAccess
 import com.shlok.ezer.device.DeviceProfiles
 import com.shlok.ezer.diag.EzerLog
@@ -153,7 +153,7 @@ internal object ServiceModule {
         ConversationAccessAdapter(conversations, app, screens)
     @Provides @Singleton fun workspaceFiles(app: Application): WorkspaceFiles =
         SandboxWorkspaceFiles(SandboxDirs(app), WorkspaceResolver.resolver(app))
-    @Provides @Singleton fun sandboxTree(): SandboxTree = SandboxTree()
+    @Provides @Singleton fun sandboxTree(): TreeLock = TreeLock()
     @Provides @Singleton fun sandboxState(app: Application): SandboxState = SandboxState(app)
     @Provides @Singleton fun terminals(app: Application, conversations: ConversationStore, projects: ProjectStore): TerminalHub =
         TerminalHub(app, conversations, projects)
@@ -255,7 +255,7 @@ interface AppServices {
     fun projectDeleter(): ProjectDeleter
     fun conversationAccess(): ConversationOps
     fun workspaceFiles(): WorkspaceFiles
-    fun sandboxTree(): SandboxTree
+    fun sandboxTree(): TreeLock
     fun sandboxState(): SandboxState
     fun terminals(): TerminalHub
     fun providers(): ProviderStore

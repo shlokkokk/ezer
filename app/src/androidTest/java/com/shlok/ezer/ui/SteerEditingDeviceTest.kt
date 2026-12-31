@@ -19,13 +19,16 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.EnglishUi
 import com.shlok.ezer.EzerApp
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport.pollUntil
-import com.shlok.ezer.core.agent.QuoteMessage
+import com.shlok.ezer.chat.ui.draft
+import com.shlok.ezer.contracts.SteerState
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.ToolSpec
+import com.shlok.ezer.settings.ui.models.edit
+import com.shlok.ezer.settings.ui.models.use
 import com.shlok.ezer.task.ScriptedModel
-import com.shlok.ezer.contracts.SteerState
 import com.shlok.ezer.task.TaskEnvironment
 import com.shlok.ezer.task.TaskService
 import java.io.File
@@ -41,9 +44,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import com.shlok.ezer.chat.ui.draft
-import com.shlok.ezer.settings.ui.models.edit
-import com.shlok.ezer.settings.ui.models.use
 
 @RunWith(AndroidJUnit4::class)
 class SteerEditingDeviceTest {
@@ -158,7 +158,7 @@ class SteerEditingDeviceTest {
 
     @Test fun remoteSteersOfferNoWithdrawOrEdit() {
         val started = app.remoteTasks.start("Please check today’s material", conversation)
-        val task = (started as com.shlok.ezer.core.remote.StartOutcome.Started).task
+        val task = (started as com.shlok.ezer.core.engine.remote.StartOutcome.Started).task
         script.awaitCall()
         val id = checkNotNull(app.remoteTasks.steer(task.id, "Request added from the computer"))
         compose.waitUntil(5_000) { vm.ui.value.exchanges.lastOrNull()?.steers?.any { it.id == id && it.state == SteerState.Received } == true }

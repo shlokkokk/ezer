@@ -1,5 +1,9 @@
 package com.shlok.ezer.core.tool
 
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.screen.ScreenDiagnosis
+import com.shlok.ezer.core.engine.screen.session.interfaces
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.screen.vision.FRAME_A
 import com.shlok.ezer.core.screen.vision.FRAME_B
@@ -18,9 +22,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.screen.uistate.interfaces
-import com.shlok.ezer.core.screen.uistate.ScreenDiagnosis
 
 class ToolDispatcherVisionTest {
     private var seq = 0
@@ -82,7 +83,7 @@ class ToolDispatcherVisionTest {
         assertEquals(found.toString(), "true", found.s("unverified"))
         val r = d.tapRef(found.s("ref") to found.s("snapshotId"))
         assertEquals(r.toString(), "true", r.s("unverifiedPoint"))
-        assertTrue(r.s("hint"), com.shlok.ezer.core.prompt.Feedback["located.unverified"] in r.s("hint"))
+        assertTrue(r.s("hint"), com.shlok.ezer.core.engine.prompt.Feedback["located.unverified"] in r.s("hint"))
         assertEquals(1, s.taps.size)
     }
 

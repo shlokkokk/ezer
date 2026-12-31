@@ -5,10 +5,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import androidx.core.content.ContextCompat
-import java.util.concurrent.CopyOnWriteArrayList
-import com.shlok.ezer.shell.ShellProbeActivity
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport
-import com.shlok.ezer.core.tool.LinkPolicy
+import com.shlok.ezer.core.engine.tool.LinkRules
+import com.shlok.ezer.shell.ShellProbeActivity
+import java.util.concurrent.CopyOnWriteArrayList
 
 data class ProbeEvent(
     val kind: String,
@@ -69,7 +69,7 @@ class ShellProbe(private val context: Context) : AutoCloseable {
 
         
         val REFUSED_LINKS: List<String> get() =
-            LinkPolicy.BLOCKED_SCHEMES.sorted().map { "$it:ezer-refused" } + "https://example.com/"
+            LinkRules.BLOCKED_SCHEMES.sorted().map { "$it:ezer-refused" } + "https://example.com/"
 
         const val RESUMED = ShellProbeActivity.RESUMED
         const val FOCUSED = ShellProbeActivity.FOCUSED

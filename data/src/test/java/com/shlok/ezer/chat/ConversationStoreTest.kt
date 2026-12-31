@@ -4,7 +4,7 @@ import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.model.Usage
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.core.run.record.RunMetrics
-import com.shlok.ezer.core.run.record.RunMetricsStore
+import com.shlok.ezer.core.engine.run.record.RunMetricsStore
 import com.shlok.ezer.core.model.usage.ConversationUsage
 import com.shlok.ezer.core.model.usage.RequestComposition
 import com.shlok.ezer.core.agent.Turn
@@ -561,8 +561,8 @@ class ConversationStoreTest {
     @Test fun memoryNotesStoredWithoutContentAndStripped() {
         val dir = tmp.newFolder()
         val store = ConversationStore(dir)
-        val note = com.shlok.ezer.core.learn.memory.MemoryNote(com.shlok.ezer.core.learn.memory.NoteKind.added, "m1", "t1", null)
-        val other = com.shlok.ezer.core.learn.memory.MemoryNote(com.shlok.ezer.core.learn.memory.NoteKind.pending, "m2", "t2", "m2")
+        val note = com.shlok.ezer.core.engine.memory.MemoryNote(com.shlok.ezer.core.engine.memory.NoteKind.added, "m1", "t1", null)
+        val other = com.shlok.ezer.core.engine.memory.MemoryNote(com.shlok.ezer.core.engine.memory.NoteKind.pending, "m2", "t2", "m2")
         store.append("c1", Turn("order takeout", "ok", "succeeded", runId = "r1"))
         store.updateTurn("c1", "r1") { it.copy(memoryNotes = listOf(note, other), usedMemory = listOf("m1", "m3")) }
         val raw = java.io.File(dir, "c1.json").readText()
@@ -594,7 +594,7 @@ class ConversationStoreTest {
         val store = ConversationStore(dir)
         val f = SharedFile("table.csv", 10, "Download/Ezer/table.csv", "content://media/external/downloads/8")
         store.append("c1", Turn("export", "ready", "succeeded", runId = "r1"), listOf(f))
-        val note = com.shlok.ezer.core.learn.memory.MemoryNote(com.shlok.ezer.core.learn.memory.NoteKind.added, "m1", "t1", null)
+        val note = com.shlok.ezer.core.engine.memory.MemoryNote(com.shlok.ezer.core.engine.memory.NoteKind.added, "m1", "t1", null)
         store.updateTurn("c1", "r1") { it.copy(memoryNotes = listOf(note)) }
         store.stripMemory(null)
         val r = ConversationStore(dir).records("c1").single()

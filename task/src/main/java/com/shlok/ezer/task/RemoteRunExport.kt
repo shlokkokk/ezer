@@ -1,10 +1,10 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.core.remote.RunExportLookup
-import com.shlok.ezer.core.remote.RunExportRecord
-import com.shlok.ezer.core.remote.RunExportSource
-import com.shlok.ezer.core.remote.RunRecordExport
-import com.shlok.ezer.core.remote.RemoteTask
+import com.shlok.ezer.core.engine.remote.RunExportLookup
+import com.shlok.ezer.core.engine.remote.RunExportRecord
+import com.shlok.ezer.core.engine.remote.RunExportSource
+import com.shlok.ezer.core.engine.remote.RunRecordExport
+import com.shlok.ezer.core.engine.remote.RemoteTask
 import com.shlok.ezer.record.RunRecordStore
 
 interface RemoteRunIndex {

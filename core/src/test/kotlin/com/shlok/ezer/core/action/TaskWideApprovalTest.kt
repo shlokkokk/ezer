@@ -1,14 +1,15 @@
 package com.shlok.ezer.core.action
 
-import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.FakeModel
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.cap.image.ImagePort
-import com.shlok.ezer.core.cap.image.SavedImage
-import com.shlok.ezer.core.cap.image.StoredImage
-import com.shlok.ezer.core.cap.phonedata.PhoneDataPort
+import com.shlok.ezer.core.engine.phonedata.PhoneDataPort
 import com.shlok.ezer.core.cap.phonedata.PhoneDataWrite
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.media.ImagePort
+import com.shlok.ezer.core.media.SavedImage
+import com.shlok.ezer.core.media.StoredImage
 import com.shlok.ezer.core.model.GeneratedImage
 import com.shlok.ezer.core.model.ImageCapabilities
 import com.shlok.ezer.core.model.ImageReference
@@ -17,7 +18,6 @@ import com.shlok.ezer.core.model.ImageResponse
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.screen.vision.LocScreen

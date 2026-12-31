@@ -138,6 +138,26 @@ class HtmlExportBackendTest {
         }
     }
 
+    @Test fun noSpellingOfAScriptLinkGetsThrough() = runBlocking {
+        val addresses = listOf(
+            "JaVaScRiPt:alert(1)", "<javascript:alert(1)>", "< javascript:alert(1)>", "javascript&colon;alert(1)", "java&Tab;script:alert(1)", "&#106;avascript:alert(1)",
+            "&#1;javascript:alert(1)", "javascript\\:alert(1)", "java&NewLine;script:alert(1)", "vbscript:x", "DATA:text/html;base64,PHN2Zz4=", "data:image/svg+xml,x",
+        )
+        val answers = addresses.flatMap { listOf("[x]($it)", "![x]($it)", "[x][1]\n\n[1]: $it") } +
+            listOf("<javascript:alert(1)>", "`<script>x</script>``", "\\`<script>x</script>`", "- item\n\n  ```\n  code\n<script>x</script>", "| a | b |\n|---|---|\n| `<script>x</script> | ` |")
+        for (answer in answers) {
+            val root = kotlin.io.path.createTempDirectory().toFile()
+            try {
+                val block = ExportBlock.Answer(ExportIds.answer(0), answer, AnswerOutcome.Succeeded, null, null, emptyList(), emptyList())
+                HtmlExportBackend().render(ExportDocument(ExportMeta("c", "t", 1L, "test", "en"), listOf(block), emptyList()), Reader, DirectoryExportSink(root)) {}
+                val html = File(root, "document.html").readText()
+                assertFalse("$answer\n$html", Regex("<script|(?:href|src)=\"(?!https?:|\")", RegexOption.IGNORE_CASE).containsMatchIn(html))
+            } finally {
+                root.deleteRecursively()
+            }
+        }
+    }
+
     private object Reader : ExportAssetReader {
         override suspend fun open(asset: ExportAsset): InputStream = ByteArrayInputStream(ByteArray(0))
     }

@@ -54,14 +54,14 @@ fun FullPage(content: @Composable () -> Unit) {
 
 /**
  * Lets a dialog or sheet leave smoothly. A page closes one by not drawing it any more, which leaves nothing to animate, so
- * the window itself does it. Goes inside the content of the dialog.
+ * the window itself does it. Goes inside the content of the dialog. With [still] the content does all of it.
  */
 @Composable
-fun PopupLeaves(sheet: Boolean = false) {
+fun PopupLeaves(sheet: Boolean = false, still: Boolean = false) {
     val reduce = EzerTheme.reduceMotion
     val window = (LocalView.current.parent as? DialogWindowProvider)?.window ?: return
     SideEffect {
-        window.setWindowAnimations(if (reduce) 0 else if (sheet) R.style.EzerSheetWindow else R.style.EzerDialogWindow)
+        window.setWindowAnimations(if (reduce || still) 0 else if (sheet) R.style.EzerSheetWindow else R.style.EzerDialogWindow)
     }
     if (EzerLog.detailed) DisposableEffect(window) {
         TapRecorder.watch(window)

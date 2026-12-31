@@ -5,7 +5,7 @@ import com.shlok.ezer.cap.sandbox.AndroidSandbox
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.contracts.WorkspaceKey
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.miniapp.MiniAppHost
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.ChatModel
@@ -13,8 +13,8 @@ import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
-import com.shlok.ezer.core.prompt.Prompts
-import com.shlok.ezer.core.workspace.SandboxPaths
+import com.shlok.ezer.core.engine.prompt.Prompts
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.modelFor
 import com.shlok.ezer.settings.readTimeoutMsFor

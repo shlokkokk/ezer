@@ -4,8 +4,8 @@ import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ListedModel
 import com.shlok.ezer.core.model.ModelListResult
 import com.shlok.ezer.core.model.ModelRole
-import com.shlok.ezer.core.model.oauth.AccountSession
-import com.shlok.ezer.core.model.oauth.XaiAuth
+import com.shlok.ezer.core.engine.model.AccountSession
+import com.shlok.ezer.core.engine.model.XaiAuth
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

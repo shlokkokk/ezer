@@ -1,12 +1,12 @@
 package com.shlok.ezer.knowledge
 
-import com.shlok.ezer.core.learn.knowledge.AppKnowledgeDraft
-import com.shlok.ezer.core.learn.knowledge.AppKnowledgeDraftStore
-import com.shlok.ezer.core.learn.knowledge.AppKnowledgeStage
-import com.shlok.ezer.core.learn.knowledge.AppKnowledgeTrial
-import com.shlok.ezer.core.learn.knowledge.LearnedNote
-import com.shlok.ezer.core.learn.knowledge.FrontMatter
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.knowledge.AppKnowledgeDraft
+import com.shlok.ezer.core.engine.knowledge.AppKnowledgeDraftStore
+import com.shlok.ezer.core.engine.knowledge.AppKnowledgeStage
+import com.shlok.ezer.core.engine.knowledge.AppKnowledgeTrial
+import com.shlok.ezer.core.engine.knowledge.LearnedNote
+import com.shlok.ezer.core.engine.knowledge.FrontMatter
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.util.UUID

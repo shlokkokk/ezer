@@ -1,18 +1,18 @@
 package com.shlok.ezer.capsule
 
-import org.junit.Rule
-import com.shlok.ezer.strings.EnglishStrings
-import com.shlok.ezer.core.agent.DeskTurn
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ExchangeStatus
+import com.shlok.ezer.contracts.SteerNote
+import com.shlok.ezer.contracts.SteerState
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.agent.talk.DeskTurn
 import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.contracts.SteerNote
-import com.shlok.ezer.contracts.SteerState
-import com.shlok.ezer.chat.Exchange
-import com.shlok.ezer.chat.ExchangeStatus
+import com.shlok.ezer.strings.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 class CapsuleThreadTest {

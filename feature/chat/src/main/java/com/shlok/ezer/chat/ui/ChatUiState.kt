@@ -1,16 +1,17 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.chat.SharedDraft
-import com.shlok.ezer.contracts.AttachmentFailure
+import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
-import com.shlok.ezer.core.agent.QuoteMessage
-import com.shlok.ezer.core.agent.NoticeTurn
+import com.shlok.ezer.chat.SharedDraft
+import com.shlok.ezer.contracts.AttachmentFailure
+import com.shlok.ezer.contracts.QueuedFollowUp
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.NoticeTurn
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
+import com.shlok.ezer.core.engine.screen.user.UserScreenMessage
 import com.shlok.ezer.settings.Problem
 import com.shlok.ezer.takeover.Takeover
-import com.shlok.ezer.contracts.QueuedFollowUp
-import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.core.screen.user.UserScreenMessage
 
 val Exchange.recordedRun: String? get() = runId?.takeUnless { it.startsWith(NoticeTurn.RUN_PREFIX) || it.startsWith(DeskChatOps.RUN_PREFIX) }
 
@@ -31,6 +32,13 @@ data class PendingAttachment(
     val workspaceConversationId: String? = null,
     val workspacePath: String? = null,
 )
+
+/** The task stands still until the user answers, allows or does something. */
+internal val TaskState.waitsForUser: Boolean get() = when (this) {
+    is TaskState.WaitingInput, is TaskState.WaitingConfirmation, is TaskState.WaitingTakeover -> true
+    is TaskState.Held -> reason.needsYou
+    else -> false
+}
 
 enum class PipMode { Running, NeedsYou, Done }
 
@@ -65,7 +73,7 @@ data class ChatUi(
     
     val queued: List<QueuedFollowUp> = emptyList(),
     
-    val deskTasks: List<com.shlok.ezer.core.frontdesk.DeskTaskView> = emptyList(),
+    val deskTasks: List<com.shlok.ezer.core.engine.frontdesk.DeskTaskView> = emptyList(),
     val takeoverStage: Takeover.Stage = Takeover.Stage.None,
     
     val attachEnabled: Boolean = false,

@@ -58,8 +58,8 @@ import com.shlok.ezer.chat.ui.AttachTray
 import com.shlok.ezer.chat.ui.ChatViewModel
 import com.shlok.ezer.core.workspace.DeviceFileEntry
 import com.shlok.ezer.core.workspace.DeviceFileSearchQuery
-import com.shlok.ezer.core.cap.devicefiles.DeviceFilesPort
-import com.shlok.ezer.core.cap.sandbox.FolderFiles
+import com.shlok.ezer.core.workspace.DeviceFilesPort
+import com.shlok.ezer.core.sandbox.FolderFiles
 import com.shlok.ezer.settings.DeviceDirectoryStore
 import com.shlok.ezer.task.AndroidDeviceFiles
 import com.shlok.ezer.task.DeviceImportRecord

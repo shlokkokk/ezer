@@ -5,19 +5,18 @@ import android.media.MediaMetadataRetriever
 import android.webkit.MimeTypeMap
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.contracts.WorkspaceKey
-import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.contracts.WorkspaceLookup
-import com.shlok.ezer.core.cap.video.VideoTake
-import com.shlok.ezer.core.cap.video.VideoError
-import com.shlok.ezer.core.cap.video.VideoGenerationPort
-import com.shlok.ezer.core.cap.video.VideoGenerationRequest
+import com.shlok.ezer.core.media.VideoTake
+import com.shlok.ezer.core.media.VideoError
+import com.shlok.ezer.core.media.VideoGenerationPort
+import com.shlok.ezer.core.media.VideoGenerationRequest
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.VideoCapabilities
 import com.shlok.ezer.core.model.VideoJobStage
 import com.shlok.ezer.core.model.VideoModel
 import com.shlok.ezer.core.model.VideoModelError
 import com.shlok.ezer.core.model.VideoRequest
-import com.shlok.ezer.core.workspace.SandboxPaths
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
@@ -59,7 +58,7 @@ class AndroidVideoGenerationPort(
             if (bytes != null) withContext(Dispatchers.IO) { cache.writeBytes(bytes) }
             else download(output.url ?: throw VideoModelError.BadResponse("no video bytes or url"), cache)
             val info = withContext(Dispatchers.IO) { probe(cache) }
-            val path = store(cache, baseName(request.prompt))
+            val path = store(cache, MadeFileName.of(request.name, request.prompt, "mp4"))
             onGenerated(
                 com.shlok.ezer.core.agent.GeneratedVideo(
                     path, info.durationMs, info.width, info.height, request.prompt, System.currentTimeMillis(),
@@ -166,10 +165,6 @@ class AndroidVideoGenerationPort(
         }
     }
 
-    private fun baseName(prompt: String): String {
-        val safe = AttachmentRules.safeName(prompt.lineSequence().firstOrNull().orEmpty().take(24)).ifBlank { "video" }
-        return if (safe.substringAfterLast('.', "").isEmpty()) "$safe.mp4" else safe
-    }
 
     private fun imageMime(path: String): String =
         MimeTypeMap.getSingleton().getMimeTypeFromExtension(path.substringAfterLast('.', "").lowercase())

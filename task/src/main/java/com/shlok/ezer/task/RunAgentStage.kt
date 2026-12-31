@@ -1,30 +1,30 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
-import com.shlok.ezer.core.agent.RetryingChatModel
-import com.shlok.ezer.diag.EzerLog
 import android.content.Context
 import android.os.Build
 import android.util.Log
 import android.view.Display
-import com.shlok.ezer.contracts.ChannelTaskAccess
 import com.shlok.ezer.cap.web.LazyWebPort
 import com.shlok.ezer.cap.web.WebHandover
 import com.shlok.ezer.cap.web.WebSites
-import com.shlok.ezer.core.agent.AgentLoop
-import com.shlok.ezer.core.agent.ModelRouter
+import com.shlok.ezer.contracts.ChannelTaskAccess
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.cap.web.WEB
-import com.shlok.ezer.core.learn.knowledge.ChannelFacts
-import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.learn.replay.RouteMatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.model.ModelRouter
+import com.shlok.ezer.core.engine.agent.model.RetryingChatModel
+import com.shlok.ezer.core.engine.knowledge.ChannelFacts
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.web.WEB
+import com.shlok.ezer.core.engine.replay.RouteMatcher
 import com.shlok.ezer.core.run.RunInput
 import com.shlok.ezer.core.run.RunOrigin
+import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.tool.HandBack
-import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.core.tool.HandoverActivity
+import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.platform.AppLabels
+import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.takeover.HandoverActivityCounter
 import com.shlok.ezer.takeover.Takeover
 import com.shlok.ezer.takeover.TakeoverPort
@@ -109,7 +109,7 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
         deskWords = withContext(Dispatchers.IO) {
             val store = com.shlok.ezer.contracts.ConversationOps.of(service)
             store.deskParent(conversationId)?.let { parent ->
-                store.turns(parent).filterNot(com.shlok.ezer.core.agent.NoticeTurn::isNotice).map { it.userText }
+                store.turns(parent).filterNot(com.shlok.ezer.core.engine.agent.talk.NoticeTurn::isNotice).map { it.userText }
             }.orEmpty()
         },
         miniapps = miniAppIndex,
@@ -225,7 +225,7 @@ internal suspend fun TaskRun.assembleTakeover(a: RunAssembly, agent: AgentLoop, 
     side.launch {
         agent.state.collect {
             if (it == TaskState.Idle) return@collect
-            if (it is TaskState.Running && it.preview != null && (gate?.movedAwayPending == true || gate?.userOnPagePending == true || manualControl.state.value != com.shlok.ezer.core.run.ManualControl.State.Automatic)) return@collect
+            if (it is TaskState.Running && it.preview != null && (gate?.movedAwayPending == true || gate?.userOnPagePending == true || manualControl.state.value != com.shlok.ezer.core.engine.run.ManualControl.State.Automatic)) return@collect
             val previous = runState._state.value as? TaskState.Running
             if (it is TaskState.Running && previous != null && previous.preview != it.preview &&
                 previous.copy(preview = it.preview) == it) {

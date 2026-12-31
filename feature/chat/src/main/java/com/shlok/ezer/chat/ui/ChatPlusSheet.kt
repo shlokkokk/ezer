@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.components.SheetHandleHeight
 import com.shlok.ezer.ui.theme.EzerMotion
 import com.shlok.ezer.ui.components.EzerSheet
 import androidx.compose.animation.animateContentSize
@@ -48,19 +49,21 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material3.Icon
 import androidx.compose.ui.platform.testTag
-import com.shlok.ezer.core.learn.knowledge.FrontMatter
-import com.shlok.ezer.core.learn.skills.SkillStatus
+import com.shlok.ezer.core.engine.knowledge.FrontMatter
+import com.shlok.ezer.core.engine.skills.SkillStatus
 import com.shlok.ezer.settings.RecommendedTask
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.DirectionalIcon
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.EzerCard
+import com.shlok.ezer.ui.components.ValueTone
+import com.shlok.ezer.ui.components.RowValue
+import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
@@ -77,7 +80,6 @@ internal data class PlusSkill(val name: String, val display: String, val descrip
 
 private enum class PlusView { Main, Photos, Skills, Tasks }
 
-private val PlusHandleHeight = 22.dp
 private val PlusInset = 12.dp
 
 internal fun readClipboardText(context: Context): String? {
@@ -125,11 +127,10 @@ internal fun ChatPlusSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = c.bg,
-        dragHandle = { PlusHandle() },
         scrimColor = Color.Black.copy(alpha = 0.28f),
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val body = (maxHeight * 0.82f - PlusHandleHeight).coerceAtLeast(0.dp)
+            val body = (maxHeight * 0.82f - SheetHandleHeight).coerceAtLeast(0.dp)
             val main = view == PlusView.Main
             Column(
                 Modifier.fillMaxWidth()
@@ -164,56 +165,53 @@ internal fun ChatPlusSheet(
                         EzerCard {
                             var first = true
                             if (mainModel.available) {
-                                PlusRow(
+                                ListRow(
                                     EzerIcons.Cube, S.chat.modelSwitch, null, first = true,
-                                    onClick = onMainModel, tag = "plus-model",
+                                    onClick = onMainModel, modifier = Modifier.testTag("plus-model"),
                                     trailing = {
                                         val current = when {
                                             mainModel.override == null && !mainModel.fallback ->
                                                 S.chat.modelChipFollow + (mainModel.label?.let { " · $it" } ?: "")
                                             else -> mainModel.label.orEmpty()
                                         }
-                                        Text(current, Modifier.widthIn(max = 160.dp), style = EzerType.Caption,
-                                            color = if (mainModel.fallback) c.warn else c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        RowValue(current, if (mainModel.fallback) ValueTone.Warn else ValueTone.Plain)
                                         RowChevron()
                                     },
                                 )
                                 first = false
                                 if (mainModel.efforts.isNotEmpty() || mainModel.effort != null) {
-                                    PlusRow(
+                                    ListRow(
                                         EzerIcons.Leaf, S.chat.thinkingSwitch, null,
-                                        onClick = onThinking, tag = "plus-thinking",
+                                        onClick = onThinking, modifier = Modifier.testTag("plus-thinking"),
                                         trailing = {
-                                            Text(thinkingLevelText(mainModel), Modifier.widthIn(max = 160.dp), style = EzerType.Caption,
-                                                color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            RowValue(thinkingLevelText(mainModel))
                                             RowChevron()
                                         },
                                     )
                                 }
                             }
                             if (approval.available) {
-                                PlusRow(
-                                    EzerIcons.Shield, S.platform.approvalTitle, null, first = first, onClick = onApproval, tag = "plus-approval",
+                                ListRow(
+                                    EzerIcons.Shield, S.platform.approvalTitle, null, first = first, onClick = onApproval, modifier = Modifier.testTag("plus-approval"),
                                     trailing = {
-                                        Text(approvalText(approval), Modifier.widthIn(max = 160.dp), style = EzerType.Caption,
-                                            color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        RowValue(approvalText(approval))
                                         RowChevron()
                                     },
                                 )
                                 first = false
                             }
                             onTeach?.let { teach ->
-                                PlusRow(EzerIcons.Hand, S.design.teachMenu, S.chat.plusSubTeach, first = first, onClick = teach, tag = "plus-teach")
+                                ListRow(EzerIcons.Hand, S.design.teachMenu, S.chat.plusSubTeach, first = first, onClick = teach, modifier = Modifier.testTag("plus-teach"))
                                 first = false
                             }
-                            PlusRow(EzerIcons.Book, S.design.memorySkills, null, first = first, onClick = { view = PlusView.Skills }, tag = "plus-skills", trailing = { RowChevron() })
-                            PlusRow(
+                            ListRow(EzerIcons.Book, S.design.memorySkills, null, first = first, onClick = { view = PlusView.Skills }, modifier = Modifier.testTag("plus-skills"), trailing = { RowChevron() })
+                            ListRow(
                                 EzerIcons.Star, S.design.recommendationsTitle, null,
-                                onClick = { view = PlusView.Tasks }, tag = "plus-reuse",
+                                onClick = { view = PlusView.Tasks }, modifier = Modifier.testTag("plus-reuse"),
                                 trailing = { RowChevron() },
                             )
                             attach.deviceFiles?.takeIf { canAttach }?.let { open ->
-                                PlusRow(EzerIcons.Folder, S.chat.deviceBrowserTitle, null, onClick = open, trailing = { RowChevron() })
+                                ListRow(EzerIcons.Folder, S.chat.deviceBrowserTitle, null, onClick = open, trailing = { RowChevron() })
                             }
                         }
                         Spacer(Modifier.height(16.dp))
@@ -243,43 +241,23 @@ internal fun ChatPlusSheet(
     }
 }
 
+/** A skill or a saved task: its own words can be long, so two lines of them are enough. */
 @Composable
-private fun PlusHandle() {
-    Box(Modifier.fillMaxWidth().height(PlusHandleHeight), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(width = 36.dp, height = 5.dp).background(EzerTheme.colors.ink3.copy(alpha = 0.35f), CircleShape))
-    }
-}
-
-@Composable
-private fun PlusRow(
-    icon: ImageVector,
-    title: String,
-    subtitle: String?,
-    first: Boolean = false,
-    onClick: () -> Unit,
-    tag: String? = null,
-    trailing: (@Composable RowScope.() -> Unit)? = null,
-) {
+private fun PickRow(icon: ImageVector, title: String, text: String?, first: Boolean, onClick: () -> Unit) {
     val c = EzerTheme.colors
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 54.dp).then(if (tag != null) Modifier.testTag(tag) else Modifier)
-            .then(if (first) Modifier else Modifier.drawBehind {
-                val x = 50.dp.toPx()
-                drawLine(c.hair, Offset(x, 0f), Offset(size.width, 0f), strokeWidth = 0.5.dp.toPx())
-            })
+        Modifier.fillMaxWidth().heightIn(min = EzerTheme.dims.rowMin)
+            .then(if (first) Modifier else Modifier.drawBehind { drawLine(c.hair, Offset(50.dp.toPx(), 0f), Offset(size.width, 0f), strokeWidth = 0.5.dp.toPx()) })
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(start = 16.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
+            .padding(horizontal = EzerTheme.rowInset, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(icon, null, Modifier.size(22.dp), tint = c.ink2)
         Column(Modifier.weight(1f)) {
-            Text(title, style = EzerType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (!subtitle.isNullOrEmpty()) {
-                Text(subtitle, style = EzerType.Caption, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
+            Text(title, style = EzerType.Body, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (!text.isNullOrEmpty()) Text(text, style = EzerType.Caption, color = c.ink3, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        trailing?.invoke(this)
     }
 }
 
@@ -416,7 +394,7 @@ private fun PlusSkillsPage(skills: List<PlusSkill>?, onPick: (PlusSkill) -> Unit
             )
             else -> EzerCard {
                 skills.forEachIndexed { i, skill ->
-                    PlusRow(EzerIcons.Book, skill.display, skill.description, first = i == 0, onClick = { onPick(skill) })
+                    PickRow(EzerIcons.Book, skill.display, skill.description, first = i == 0, onClick = { onPick(skill) })
                 }
             }
         }
@@ -442,7 +420,7 @@ private fun PlusReusePage(
         } else {
             EzerCard {
                 tasks.forEachIndexed { i, task ->
-                    PlusRow(EzerIcons.Star, task.title, com.shlok.ezer.i18n.TaskUiCopy.promptPreview(task.prompt), first = i == 0, onClick = { onPick(task) })
+                    PickRow(EzerIcons.Star, task.title, com.shlok.ezer.i18n.TaskUiCopy.promptPreview(task.prompt), first = i == 0, onClick = { onPick(task) })
                 }
             }
         }

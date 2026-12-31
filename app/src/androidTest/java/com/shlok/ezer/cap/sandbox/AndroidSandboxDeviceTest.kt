@@ -2,8 +2,8 @@ package com.shlok.ezer.cap.sandbox
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.shlok.ezer.core.cap.sandbox.CommandResult
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.CommandResult
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

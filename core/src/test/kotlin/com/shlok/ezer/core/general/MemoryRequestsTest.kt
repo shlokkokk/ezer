@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.general
 
-import com.shlok.ezer.core.learn.memory.UserUtterances
+import com.shlok.ezer.core.engine.memory.UserUtterances
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

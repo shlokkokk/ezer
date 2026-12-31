@@ -38,14 +38,15 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.chat.ExchangeStatus
-import com.shlok.ezer.core.frontdesk.DeskTaskPhase
-import com.shlok.ezer.core.frontdesk.DeskTaskView
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskView
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.settings.RecommendedTask
 import com.shlok.ezer.settings.TaskTemplate
 import com.shlok.ezer.settings.RecommendedTaskStore
 import com.shlok.ezer.ui.components.PageBackground
 import com.shlok.ezer.ui.components.ScrollToBottomButton
+import com.shlok.ezer.ui.components.fadeBehindButton
 import com.shlok.ezer.ui.components.scrollListToBottom
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerMotion
@@ -54,7 +55,7 @@ import com.shlok.ezer.voice.HoldToTalk
 import com.shlok.ezer.voice.VoiceSource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import com.shlok.ezer.core.model.ModelSwitch
+import com.shlok.ezer.core.engine.model.ModelSwitch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -76,7 +77,6 @@ fun ChatScreen(
     webOpen: StateFlow<Boolean>,
     
     pipInput: StateFlow<com.shlok.ezer.cap.phone.display.PipInput?> = MutableStateFlow(null),
-    
     screens: StateFlow<Set<String>> = MutableStateFlow(emptySet()),
     
     pipSoundOn: StateFlow<Boolean> = MutableStateFlow(false),
@@ -108,7 +108,7 @@ fun ChatScreen(
     
     onVoiceCall: (() -> Unit)? = null,
     
-    openDeskRun: (taskId: String, phase: com.shlok.ezer.core.frontdesk.DeskTaskPhase) -> Unit = { _, _ -> },
+    openDeskRun: (taskId: String, phase: com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase) -> Unit = { _, _ -> },
     
     openCallSettings: () -> Unit = {},
     switches: StateFlow<Map<String, List<ModelSwitch>>> = MutableStateFlow(emptyMap()),
@@ -381,12 +381,14 @@ fun ChatScreen(
     PageBackground {
         CompositionLocalProvider(
             LocalMessageMenu provides menuHost,
-            LocalResendEditedTurn provides { idx -> if (vm.editableTurn("u$idx") != null) confirmResendTurn = idx },
+            LocalResendEditedTurn provides { idx ->
+                if (vm.editableTurn("u$idx") != null) { if (leavesNothing(ui.exchanges, idx)) vm.resendEditedTurn(idx, check) else confirmResendTurn = idx }
+            },
         ) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val sides = pageSides(maxWidth)
                 LazyColumn(
-                    Modifier.fillMaxSize().testTag("chat-list").behindMenu(menuOpen) { lift.value }.voiceDim(voiceHolding, reduceMotion),
+                    Modifier.fillMaxSize().testTag("chat-list").fadeBehindButton(showScrollToBottom, composerHeight, reduceMotion).behindMenu(menuOpen) { lift.value }.voiceDim(voiceHolding, reduceMotion),
                     state = listState,
                     contentPadding = with(density) {
                         PaddingValues(
@@ -407,7 +409,7 @@ fun ChatScreen(
                             i, ex, ui.conversationId, ui.takeoverStage, vm, reduceMotion, openRun, kept,
                             highlightKey = highlightKey,
                             gapAbove = turnGapAbove(ui.exchanges, i),
-                            deskCards = desk.at(i),
+                            deskCards = desk.at(i), last = i == ui.exchanges.lastIndex,
                             onTaskDetail = openDeskTask,
                             taskTitle = if (ex.deskReply == null) directTitle(ui.exchanges, i, conversationTitle) else "",
                             via = viaShown(ui.exchanges, i),
@@ -438,7 +440,7 @@ fun ChatScreen(
             menuOpen = menuOpen,
             liftProgress = { lift.value },
             showMenuButton = !adaptive.hasNavigation || screenDocked,
-            othersRunning = others.isNotEmpty(),
+            othersRunning = others.isNotEmpty(), othersWaiting = vm.anotherChatWaits(ui.conversationId),
             title = conversationTitle?.takeIf { it.isNotBlank() && !emptyConversation },
             currentProject = currentProject,
             canExport = ui.conversationId != null && ui.exchanges.isNotEmpty(),

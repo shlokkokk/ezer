@@ -67,9 +67,9 @@ class TaskReportExportTest {
 
     
     @Test fun exportedGoalDropsPageValueMarks() {
-        val asked = report.copy(header = report.header.copy(goal = "check up " + com.shlok.ezer.core.miniapp.PageValues.mark("milk")))
+        val asked = report.copy(header = report.header.copy(goal = "check up " + com.shlok.ezer.core.engine.miniapp.PageValues.mark("milk")))
         val md = TaskReportExport.markdown(asked)
         assertTrue(md.startsWith("# check up milk\n"))
-        assertFalse(md.any { it == com.shlok.ezer.core.miniapp.PageValues.OPEN || it == com.shlok.ezer.core.miniapp.PageValues.CLOSE })
+        assertFalse(md.any { it == com.shlok.ezer.core.engine.miniapp.PageValues.OPEN || it == com.shlok.ezer.core.engine.miniapp.PageValues.CLOSE })
     }
 }

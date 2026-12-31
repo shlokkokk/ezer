@@ -1,7 +1,7 @@
 package com.shlok.ezer.settings
 
 import com.shlok.ezer.core.model.ImageCapabilities
-import com.shlok.ezer.core.model.KeyPoolManager
+import com.shlok.ezer.core.engine.model.KeyPool
 import com.shlok.ezer.core.model.ListedModel
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.TtsCapabilities
@@ -55,7 +55,7 @@ class KeyPoolSingleKeyTest {
         models: List<ListedModel> = emptyList(),
     ): Provider {
         val p = s.connect(name, kind, baseUrl, keys, models)
-        KeyPoolManager.shared.reset(p.id)
+        KeyPool.shared.reset(p.id)
         return p
     }
 
@@ -72,7 +72,7 @@ class KeyPoolSingleKeyTest {
         pool.keyLedger.rejected("k1", null, 401)
         pool.keyLedger.rejected("k2", 60_000L, 429)
         assertEquals("k3", pool.nextKey())
-        assertEquals(setOf("k3"), (1..4).mapNotNull { KeyPoolManager.shared.getActiveKey(p.id) }.toSet())
+        assertEquals(setOf("k3"), (1..4).mapNotNull { KeyPool.shared.getActiveKey(p.id) }.toSet())
     }
 
     @Test fun keyRotationIsNullWithoutAStoredKey() {
@@ -141,7 +141,7 @@ class KeyPoolSingleKeyTest {
             val sent = (1..2).map { server.takeRequest(2, TimeUnit.SECONDS)!!.getHeader("x-goog-api-key") }
             assertTrue("the whole joined string showed up in the request header:$sent", sent.all { it == "gk1" || it == "gk2" })
             assertEquals("both requests used the same:$sent", 2, sent.distinct().size)
-            assertEquals(1, (1..4).mapNotNull { KeyPoolManager.shared.getActiveKey(p.id) }.toSet().size)
+            assertEquals(1, (1..4).mapNotNull { KeyPool.shared.getActiveKey(p.id) }.toSet().size)
         } finally { server.shutdown() }
     }
 

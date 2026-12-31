@@ -1,5 +1,7 @@
 package com.shlok.ezer.core.run.record
 
+import com.shlok.ezer.core.engine.run.record.RunMeter
+import com.shlok.ezer.core.engine.run.record.RunMetricsStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -33,7 +35,7 @@ class RunMetricsTest {
             reply(7_000, 3, null, latency = 1_500, repliedAt = 7_000, input = 3_000, output = 200, cached = 2_500),
             RunEvent.TaskEnded(10_000, "succeeded", "Sunny"),
         )
-        val m = RunMetrics.of(events, "r1")!!
+        val m = RunMeter.of(events, "r1")!!
         assertEquals("r1", m.runId)
         assertEquals("Check the weather", m.goal)
         assertEquals(1_000L, m.startedAtMs)
@@ -60,7 +62,7 @@ class RunMetricsTest {
     }
 
     @Test fun retryWaitsAreKeptOutOfModelTimeAndLandInOther() {
-        val m = RunMetrics.of(listOf(
+        val m = RunMeter.of(listOf(
             started(0),
             reply(5_000, 1, null, latency = 1_000, retry = 3_000, repliedAt = 5_000),
             RunEvent.TaskEnded(5_000, "succeeded", "x"),
@@ -71,7 +73,7 @@ class RunMetricsTest {
     }
 
     @Test fun repliesWithoutUsageAreCountedButAddNoTokens() {
-        val m = RunMetrics.of(listOf(
+        val m = RunMeter.of(listOf(
             started(0),
             reply(1_000, 1, "phone_observe", input = null, output = null, cached = null),
             reply(2_000, 2, null, input = 500, output = 20, cached = null),
@@ -85,7 +87,7 @@ class RunMetricsTest {
     }
 
     @Test fun failedRunKeepsItsKindAndIsNotASuccess() {
-        val m = RunMetrics.of(listOf(started(0), RunEvent.TaskEnded(800, "failed", "Model error", kind = "model")))!!
+        val m = RunMeter.of(listOf(started(0), RunEvent.TaskEnded(800, "failed", "Model error", kind = "model")))!!
         assertEquals("failed", m.outcome)
         assertEquals("model", m.failKind)
         assertFalse(m.succeeded)
@@ -93,14 +95,14 @@ class RunMetricsTest {
     }
 
     @Test fun cancelledRunIsNotASuccess() {
-        val m = RunMetrics.of(listOf(started(0), reply(400, 1, "phone_observe"), RunEvent.TaskEnded(900, "cancelled", "Cancelled")))!!
+        val m = RunMeter.of(listOf(started(0), reply(400, 1, "phone_observe"), RunEvent.TaskEnded(900, "cancelled", "Cancelled")))!!
         assertEquals("cancelled", m.outcome)
         assertFalse(m.succeeded)
         assertEquals(900L, m.totalMs)
     }
 
     @Test fun unfinishedRunRunsToItsLastEvent() {
-        val m = RunMetrics.of(listOf(started(0), reply(400, 1, "phone_observe"), result(1_200, 1, "phone_observe", 300, "c1")))!!
+        val m = RunMeter.of(listOf(started(0), reply(400, 1, "phone_observe"), result(1_200, 1, "phone_observe", 300, "c1")))!!
         assertFalse(m.ended)
         assertEquals(RunMetrics.UNFINISHED, m.outcome)
         assertEquals(1_200L, m.totalMs)
@@ -108,15 +110,15 @@ class RunMetricsTest {
 
     @Test fun unverifiedCountsAsSuccessUnlessJudgedOtherwise() {
         val base = listOf(started(0), reply(100, 1, null), RunEvent.TaskEnded(100, "unverified", "x"))
-        assertTrue(RunMetrics.of(base)!!.succeeded)
-        val partial = RunMetrics.of(base + RunEvent.OutcomeJudged(200, "partial"))!!
+        assertTrue(RunMeter.of(base)!!.succeeded)
+        val partial = RunMeter.of(base + RunEvent.OutcomeJudged(200, "partial"))!!
         assertEquals("partial", partial.judged)
         assertFalse(partial.succeeded)
-        assertTrue(RunMetrics.of(base + RunEvent.OutcomeJudged(200, "done"))!!.succeeded)
+        assertTrue(RunMeter.of(base + RunEvent.OutcomeJudged(200, "done"))!!.succeeded)
     }
 
     @Test fun firstFeedbackSkipsRejectedLightRepliesAndUsesReplyArrival() {
-        val m = RunMetrics.of(listOf(
+        val m = RunMeter.of(listOf(
             started(1_000),
             reply(1_500, 1, "phone_tap", role = "light_rejected"),
             result(4_000, 1, "phone_observe", 500, "c1"),
@@ -130,12 +132,12 @@ class RunMetricsTest {
     }
 
     @Test fun oldRecordsWithoutArrivalTimeUseTheReplyTime() {
-        val m = RunMetrics.of(listOf(started(0), reply(2_500, 1, null), RunEvent.TaskEnded(2_500, "succeeded", "x")))!!
+        val m = RunMeter.of(listOf(started(0), reply(2_500, 1, null), RunEvent.TaskEnded(2_500, "succeeded", "x")))!!
         assertEquals(2_500L, m.firstFeedbackMs)
     }
 
     @Test fun replayedStepIsFeedbackWithoutAnyModelCall() {
-        val m = RunMetrics.of(listOf(
+        val m = RunMeter.of(listOf(
             started(0),
             result(900, 0, "phone_launch_app", 600, "r1", source = "replay"),
             activity(900, 0, "act", "phone_launch_app", "r1", source = "replay"),
@@ -148,7 +150,7 @@ class RunMetricsTest {
 
     
     @Test fun batchSplitsItsInnerStepsWithoutDoubleCounting() {
-        val m = RunMetrics.of(listOf(
+        val m = RunMeter.of(listOf(
             started(0),
             result(100, 2, "phone_observe", 200, "b.1", source = "batch"),
             activity(100, 2, "observe", "phone_observe", "b.1", source = "batch"),
@@ -165,7 +167,7 @@ class RunMetricsTest {
 
     
     @Test fun batchConditionWaitsAreWaitingNotActing() {
-        val m = RunMetrics.of(listOf(
+        val m = RunMeter.of(listOf(
             started(0),
             result(500, 2, "phone_tap", 500, "b.1", source = "batch"),
             activity(500, 2, "act", "phone_tap", "b.1", source = "batch"),
@@ -179,7 +181,7 @@ class RunMetricsTest {
     }
 
     @Test fun scriptReadsInsideAnActionAreCountedAsReads() {
-        val m = RunMetrics.of(listOf(
+        val m = RunMeter.of(listOf(
             started(0),
             result(300, 1, "web_read", 300, "s1", source = "script"),
             activity(300, 1, "observe", "web_read", "s1", source = "script"),
@@ -192,7 +194,7 @@ class RunMetricsTest {
     }
 
     @Test fun pacedDwellCountsAsWaitNotAction() {
-        val m = RunMetrics.of(listOf(
+        val m = RunMeter.of(listOf(
             started(0),
             result(5_000, 1, "web_tap", 5_000, "c1", wait = 4_000),
             activity(5_000, 1, "act", "web_tap", "c1"),
@@ -203,14 +205,14 @@ class RunMetricsTest {
     }
 
     @Test fun controlCallsAreNeitherReadsNorActions() {
-        val m = RunMetrics.of(listOf(started(0), result(2_000, 1, "wait", 2_000, "c1"), RunEvent.TaskEnded(2_000, "succeeded", "x")))!!
+        val m = RunMeter.of(listOf(started(0), result(2_000, 1, "wait", 2_000, "c1"), RunEvent.TaskEnded(2_000, "succeeded", "x")))!!
         assertEquals(0L, m.observeMs)
         assertEquals(0L, m.actMs)
         assertEquals(2_000L, m.otherMs)
     }
 
     @Test fun allRequestsComeFromTheTallyEvent() {
-        val m = RunMetrics.of(listOf(
+        val m = RunMeter.of(listOf(
             started(0), reply(100, 1, null), RunEvent.TaskEnded(100, "succeeded", "x"),
             RunEvent.ModelCalls(120, calls = 3, unreported = 1, inputTokens = 900, outputTokens = 30, cachedTokens = 0,
                 httpCalls = 4, httpUnreported = 2),
@@ -223,8 +225,8 @@ class RunMetricsTest {
     }
 
     @Test fun noStartEventMeansNoMetrics() {
-        assertNull(RunMetrics.of(listOf(reply(100, 1, null))))
-        assertNull(RunMetrics.of(emptyList()))
+        assertNull(RunMeter.of(listOf(reply(100, 1, null))))
+        assertNull(RunMeter.of(emptyList()))
     }
 
     @Test fun builderFedOneByOneMatchesThePureFunction() {
@@ -233,13 +235,13 @@ class RunMetricsTest {
             result(800, 1, "phone_observe", 200, "c1"), activity(800, 1, "observe", "phone_observe", "c1"),
             RunEvent.TaskEnded(1_000, "succeeded", "x"),
         )
-        val b = RunMetrics.Builder("r")
+        val b = RunMeter("r")
         events.forEach(b::add)
-        assertEquals(RunMetrics.of(events, "r"), b.build())
+        assertEquals(RunMeter.of(events, "r"), b.metrics())
     }
 
     @Test fun survivesAJsonRoundTrip() {
-        val m = RunMetrics.of(listOf(started(0), reply(800, 1, null, repliedAt = 700), RunEvent.TaskEnded(1_000, "failed", "x", "guard")), "r")!!
+        val m = RunMeter.of(listOf(started(0), reply(800, 1, null, repliedAt = 700), RunEvent.TaskEnded(1_000, "failed", "x", "guard")), "r")!!
         val back = RunMetricsStore.JSON.decodeFromString(RunMetrics.serializer(), RunMetricsStore.JSON.encodeToString(RunMetrics.serializer(), m))
         assertEquals(m, back)
     }
@@ -270,7 +272,7 @@ class RunMetricsTest {
             result(3_500, 3, "phone_observe", 200, "c3"),
             RunEvent.TaskEnded(4_000, "succeeded", "ok"),
         )
-        val m = RunMetrics.of(events)!!
+        val m = RunMeter.of(events)!!
         assertEquals(700L, m.settleMs)
         assertEquals(500L, m.typeMs)
         assertEquals(800L, m.paceMs)

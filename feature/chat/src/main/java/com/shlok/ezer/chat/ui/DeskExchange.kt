@@ -1,6 +1,6 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.core.frontdesk.DeskTaskPhase
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,13 +29,17 @@ import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.launch
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.data
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.ui.components.ButtonKind
+import com.shlok.ezer.ui.components.ButtonSize
+import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.strings.chat
 
 internal fun LazyListScope.deskExchange(
     index: Int, ex: Exchange, conversationId: String?, reduceMotion: Boolean, highlightKey: String?,
     gapAbove: androidx.compose.ui.unit.Dp, vm: ChatViewModel,
-    cards: List<com.shlok.ezer.core.frontdesk.DeskTaskView> = emptyList(), onTaskDetail: (String) -> Unit = {},
-    via: String? = null,
+    cards: List<com.shlok.ezer.core.engine.frontdesk.DeskTaskView> = emptyList(), onTaskDetail: (String) -> Unit = {},
+    via: String? = null, last: Boolean = false,
 ) {
     if (ex.goal.isNotEmpty()) item("u$index") {
         JumpHighlight(highlightKey == "u$index", reduceMotion) {
@@ -44,7 +48,9 @@ internal fun LazyListScope.deskExchange(
         }
     }
     item("r$index") {
-        JumpHighlight(highlightKey == "r$index", reduceMotion) { DeskReply(ex, "r$index", conversationId, reduceMotion, gapAbove) }
+        JumpHighlight(highlightKey == "r$index", reduceMotion) {
+            DeskReply(ex, "r$index", conversationId, reduceMotion, gapAbove, again = index.takeIf { last })
+        }
     }
     deskTaskCards(cards, highlightKey, reduceMotion, vm, onTaskDetail)
     val owner = ex.deskRef ?: conversationId
@@ -61,7 +67,7 @@ internal fun LazyListScope.deskExchange(
 }
 
 @Composable
-private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduceMotion: Boolean, gapAbove: androidx.compose.ui.unit.Dp) {
+private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduceMotion: Boolean, gapAbove: androidx.compose.ui.unit.Dp, again: Int?) {
     if (!deskReplyShown(ex)) return
     val c = EzerTheme.colors
     val text = ex.deskReply.orEmpty()
@@ -88,10 +94,18 @@ private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduce
             }
         }
         (ex.status as? ExchangeStatus.Failed)?.let { failed ->
-            Text(tapPaths(replyFailedLine(failed.reason)), Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink3)
+            Text(tapPaths(replyFailedLine(failed.reason)), Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink2)
+            val resend = LocalResendEditedTurn.current
+            if (again != null && resend != null && ex.goal.isNotEmpty() && failed.reason != S.chat.notSaved) {
+                EzerButton(S.design.retry, { resend(again) }, Modifier.padding(top = 10.dp).testTag("reply-again"), kind = ButtonKind.Tonal, size = ButtonSize.Small)
+            }
         }
     }
 }
+
+/** Sending the message at [index] again would lose no answer and no task, so there is nothing to ask about. */
+internal fun leavesNothing(exchanges: List<Exchange>, index: Int): Boolean = index >= 0 && index == exchanges.lastIndex &&
+    exchanges[index].let { it.status is ExchangeStatus.Failed && it.deskReply.isNullOrBlank() && it.deskTasks.isEmpty() }
 
 /** What went wrong and what helps. A message that was answered but not saved is not called unanswered. */
 internal fun replyFailedLine(reason: String): String = when {
@@ -115,7 +129,7 @@ internal val Exchange.deskVideos: List<com.shlok.ezer.core.agent.GeneratedVideo>
 private fun <T> notInReply(items: List<T>, reply: String?, path: (T) -> String): List<T> {
     if (items.isEmpty() || reply.isNullOrBlank()) return items
     val refs = com.shlok.ezer.ui.MarkdownModel.workspaceRefs(reply)
-        .mapNotNull { com.shlok.ezer.core.workspace.SandboxPaths.normalize(it) }.toSet()
+        .mapNotNull { com.shlok.ezer.core.engine.workspace.WorkspacePaths.normalize(it) }.toSet()
     if (refs.isEmpty()) return items
-    return items.filterNot { (com.shlok.ezer.core.workspace.SandboxPaths.normalize(path(it)) ?: path(it)) in refs }
+    return items.filterNot { (com.shlok.ezer.core.engine.workspace.WorkspacePaths.normalize(path(it)) ?: path(it)) in refs }
 }

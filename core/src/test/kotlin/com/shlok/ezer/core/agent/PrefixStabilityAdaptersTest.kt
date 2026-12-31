@@ -1,21 +1,27 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.model.TokenEstimate
-import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.cap.sandbox.CommandResult
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
-import com.shlok.ezer.core.model.AnthropicModel
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.context.ContextCompressor
+import com.shlok.ezer.core.engine.agent.context.HistoryPruner
+import com.shlok.ezer.core.engine.agent.context.SystemPrompt
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.model.AnthropicModel
+import com.shlok.ezer.core.engine.model.GeminiModel
+import com.shlok.ezer.core.engine.model.OpenAiCompatModel
+import com.shlok.ezer.core.engine.model.ResponsesModel
+import com.shlok.ezer.core.engine.model.TokenEstimate
 import com.shlok.ezer.core.model.BearerToken
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
-import com.shlok.ezer.core.model.GeminiModel
-import com.shlok.ezer.core.model.OpenAiCompatModel
 import com.shlok.ezer.core.model.PromptCaching
-import com.shlok.ezer.core.model.ResponsesModel
+import com.shlok.ezer.core.sandbox.CommandResult
+import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.testing.Screen
 import com.shlok.ezer.core.testing.ScriptedScreen
 import com.shlok.ezer.core.testing.label
-import com.shlok.ezer.core.screen.uistate.ScreenPort
+import java.time.ZoneOffset
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -36,8 +42,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.ZoneOffset
-import java.util.concurrent.CopyOnWriteArrayList
 
 class PrefixStabilityAdaptersTest {
     private val servers = mutableListOf<MockWebServer>()
@@ -149,7 +153,7 @@ class PrefixStabilityAdaptersTest {
         )
         override val keys = setOf("messages", "tools")
         override val replay = null
-        override val compactions = listOf(10, 18, 27)
+        override val compactions = listOf(9, 18, 27)
         override fun zone0(body: JsonObject) = strip(body["messages"]!!.jsonArray.first()).toString() + body["tools"]
         override fun messages(body: JsonObject) = body["messages"]!!.jsonArray.drop(1).map { plain(strip(it).jsonObject).toString() }
         override fun tools(body: JsonObject) =

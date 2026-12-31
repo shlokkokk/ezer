@@ -68,7 +68,7 @@ people_forget_yes:
 appaccess_intro:
   text: "Choose which apps {assistant} can open and operate."
 appaccess_unavailable:
-  text: "App access settings can’t be read, so every app is allowed for now. Reset to set them up again."
+  text: "The list of apps you blocked can’t be read. To keep those apps safe, {assistant} opens no app and reads no notifications until you reset it."
 appaccess_reset:
   text: "Reset app access"
 appaccess_search:
@@ -91,7 +91,7 @@ appaccess_empty_search:
 appaccess_clear_search:
   text: "Clear search"
 appaccess_empty_apps:
-  text: "No launchable apps found"
+  text: "No apps found on this phone"
 appaccess_all_apps:
   text: "All apps"
 appaccess_blocked_count:
@@ -149,7 +149,7 @@ jev_test:
 jev_test_note:
   text: "Sends only a fixed greeting, not your conversations, screens or memories."
 jev_details:
-  text: "The Google preset uses the Gemini Developer API (generativelanguage.googleapis.com) with model gemini-decision-1; up to 1,000 questions, 256K context. The API key is stored encrypted on this phone. Main, vision and light models are still set up separately and aren’t affected here."
+  text: "Google preset: Gemini Developer API with gemini-decision-1. The key is stored encrypted on this phone. Your main, vision and light models are not affected."
 jev_test_success:
   text: "Connection works; the synthetic choice was correct."
 jev_test_failed:
@@ -230,7 +230,7 @@ models_main_add_first:
 models_main_pick:
   text: "Tap to choose one"
 models_same_as_main:
-  text: "Same as main model"
+  text: "Same as main"
 models_main_not_picked:
   text: "Main model not chosen yet"
 models_off_note:
@@ -712,11 +712,11 @@ video_test_note:
 video_choice_stale:
   text: "The service you chose before can no longer generate videos (it was removed or its address changed). Pick one below; until then Ezer won’t generate videos."
 provider_nickname_label:
-  text: "Account nickname"
+  text: "Nickname"
 provider_rename_title:
   text: "Rename account"
 provider_nickname_hint:
-  text: "Optional, e.g. Work or Personal"
+  text: "Optional, e.g. Work"
 provider_edit_url_title:
   text: "Edit base URL"
 provider_url_edit_hint:
@@ -857,6 +857,20 @@ phone_shizuku_get:
   text: "Get Shizuku"
 phone_shizuku_step_start:
   text: "Start Shizuku"
+phone_shizuku_start_for_me:
+  text: "Ezer can start it now. No second pairing."
+phone_shizuku_set_up_for_me:
+  text: "Ezer connects phone control first, then starts Shizuku."
+phone_shizuku_starting:
+  text: "Starting Shizuku…"
+phone_shizuku_start_failed:
+  text: "Shizuku did not start. Try again, or start it yourself."
+phone_shizuku_start_action:
+  text: "Start Shizuku"
+phone_shizuku_set_up_action:
+  text: "Set it up for me"
+phone_shizuku_by_hand:
+  text: "Do it myself"
 phone_shizuku_start_wireless:
   text: "1. Stay on Wi-Fi. In Android’s Developer options, turn on Wireless debugging."
 phone_shizuku_start_pair:
@@ -948,6 +962,20 @@ phone_running_title:
   text: "Setting up"
 phone_running_stop:
   text: "Stop, I’ll do it myself"
+phone_set_up_action:
+  text: "Set it up"
+phone_step_of:
+  text: "Step {step} of {all}"
+  args: { step: number, all: number }
+phone_look_for:
+  text: "In Android’s settings, look for {name}"
+  args: { name: text }
+phone_look_build:
+  text: "Build number"
+phone_look_seven_times:
+  text: "Tap 7 times"
+phone_look_pair:
+  text: "Pair device with pairing code"
 phone_run_dev:
   text: "Developer options"
 phone_run_usb:
@@ -985,7 +1013,7 @@ permissions:
 permissions_row_sub:
   text: "What Android lets Ezer do"
 perm_intro:
-  text: "System permissions Ezer keeps using. While the built-in helper is connected, Ezer turns on what it can by itself."
+  text: "System permissions Ezer keeps using. While phone control is on, Ezer turns on what it needs by itself. One you turn off stays off."
 perm_group_work:
   text: "Ezer needs these to work"
 perm_group_features:
@@ -1021,7 +1049,10 @@ perm_unused_foot:
 perm_all_on:
   text: "All on"
 perm_missing:
-  text: "{count, plural, one {# to fix} other {# to fix}}"
+  text: "{count, plural, one {# is off} other {# are off}}"
+perm_one_off:
+  text: "{name}: off"
+  args: { name: text }
 plugins_count:
   text: "{count, plural, one {# plugin} other {# plugins}}"
 env_vars_add:
@@ -1059,7 +1090,7 @@ sandbox_network_sub:
 sandbox_reset_title:
   text: "Reset the environment?"
 sandbox_reset_body:
-  text: "Deletes the environment Ezer uses for files and scripts, plus the files created in each chat (including ones you attached), then sets it up again automatically. Chats and settings aren’t affected."
+  text: "Deletes the environment for files and scripts and the files in every chat, also those you attached. Then sets it up again. Chats and settings stay."
   critical: true
 sandbox_broken:
   text: "Setup didn’t finish: {reason}"
@@ -1202,7 +1233,7 @@ pace_follow_global_now:
 net_proxy:
   text: "Network proxy"
 net_proxy_hint:
-  text: "Used for Ezer’s model requests (chat, model lists, account sign-in), in-app update downloads, the in-app browser, and commands in Files & computing environment while network access is on there. Addresses on this phone or your local network (localhost, 192.168.x.x, 10.x.x.x, names ending in .local) always connect directly, so local models keep working. It may include user:password@, stored encrypted on this phone. Leave empty for a direct connection."
+  text: "For model requests, sign-in, app updates, the in-app browser and commands in the sandbox. Addresses on this phone or your home network always connect directly. It may include user:password@, stored encrypted. Leave empty for a direct connection."
 net_proxy_summary:
   text: "Model requests, updates, the in-app browser and file-environment commands go through this proxy."
 net_proxy_invalid:
@@ -1376,7 +1407,9 @@ sandbox_aliases:
 model_setup_title:
   text: "Set up a model"
 model_setup_lead:
-  text: "{assistant} thinks with your own model service. Connect a provider first; once it's connected, the main model is picked for you."
+  text: "{assistant} needs an AI model to think with. One is enough to start."
+model_setup_ready:
+  text: "Ready to go"
 model_setup_onboarding_note:
   text: "Only the main model is required; the vision model can wait."
 model_kind:
@@ -1388,11 +1421,13 @@ model_provider_name:
 model_provider_name_hint:
   text: "Optional, defaults to the host"
 model_key_hint:
-  text: "Paste the key from your provider"
+  text: "Paste your key"
 model_key_optional:
   text: "Optional for local services"
 model_key_pool_hint:
-  text: "Paste your API key\nSeveral keys: one per line, or with commas between them"
+  text: "Paste your API key"
+model_key_several:
+  text: "Several keys? One per line, or commas between them."
 model_key_clear:
   text: "Clear"
 model_key_invisible_removed:
@@ -1463,9 +1498,9 @@ model_manual_name:
 model_no_catalog_note:
   text: "This provider returned no models. Enter a model ID, choose “Don’t test, save anyway”, then set its role in the provider details."
 model_manual_on:
-  text: "Enter a model name yourself"
-model_manual_off:
-  text: "Don’t enter a model name"
+  text: "My model is not in the list"
+model_manual_sub:
+  text: "Type its name yourself"
 model_manual_catalog_note:
   text: "Enter the model ID from the provider’s documentation. After saving, choose its role in the provider details."
 model_save_untested:
@@ -1623,6 +1658,23 @@ view:
   text: "View"
 banner_paused:
   text: "Phone control paused"
+phone_control_pause:
+  text: "Pause phone control"
+phone_control_pause_sub:
+  text: "{assistant} can open apps and tap for you"
+phone_control_on:
+  text: "Phone control is on"
+phone_control_pause_hour:
+  text: "Pause 1 hour"
+phone_control_pause_open:
+  text: "Pause for now"
+phone_control_paused_until:
+  text: "Turns on again at {time}"
+  args: { time: text }
+phone_control_paused_detail:
+  text: "Chat, web and sandbox tasks still work while paused"
+phone_control_resume:
+  text: "Turn on now"
 banner_failed:
   text: "Phone control has a problem"
 fix_it:
@@ -1665,13 +1717,13 @@ explain_too_old_body:
 explain_a11y_off:
   text: "Turn on the accessibility service"
 explain_a11y_off_body:
-  text: "Ezer uses the accessibility service to read and control its own virtual screen. Find Ezer under Accessibility in system settings (on some phones it’s under “Downloaded apps” or “Installed services”) and turn it on."
+  text: "Ezer reads and controls its own screen with it. Find Ezer under Accessibility (sometimes inside “Downloaded apps” or “Installed services”) and turn it on."
 explain_a11y_not_running_body:
-  text: "System settings show Ezer’s accessibility service as on, but it isn’t actually running (this often happens after Ezer is force-stopped). Turn Ezer off in accessibility settings, then on again."
+  text: "The switch is on, but the service isn’t running. This happens after Ezer is force-stopped. Turn it off and on again."
 explain_a11y_restricted_off_body:
-  text: "If Android blocks you from turning on Ezer, open Ezer’s app info and choose “Allow restricted settings” from the menu if that option is available. Then return to Accessibility and turn on Ezer."
+  text: "If Android blocks the switch, open Ezer’s app info and choose “Allow restricted settings”, if that option is available. Then turn on Ezer under Accessibility."
 explain_a11y_restricted_body:
-  text: "Android may block accessibility for apps installed outside an app store until restricted settings are allowed. Open Ezer’s app info, open its menu, and choose “Allow restricted settings” if it is available. Then turn Ezer off and on again under Accessibility."
+  text: "Android can block this for apps from outside a store. Open Ezer’s app info, tap its menu and choose “Allow restricted settings”. Then turn Ezer off and on again under Accessibility."
 explain_no_model:
   text: "Add a model"
 explain_no_model_body:
@@ -1679,7 +1731,7 @@ explain_no_model_body:
 explain_focus:
   text: "Android 14 or later recommended"
 explain_focus_body:
-  text: "On Android 12–13, background work may affect focus on your screen: when Ezer opens an app or scrolls on the virtual screen, the field you’re typing in may briefly lose focus and need another tap. From Android 14 the virtual screen has its own focus. This phone runs Android {androidRelease}; tasks still work normally."
+  text: "On Android {androidRelease}, the field you’re typing in may lose focus for a moment while Ezer opens an app. Tap it again. Tasks work normally, and Android 14 no longer does this."
   args: { androidRelease: text }
 explain_notif_body:
   text: "Once allowed, task progress and “Needs you” alerts show in the shade and on the lock screen. Ezer works without them, you just won’t see these alerts."
@@ -1872,7 +1924,7 @@ vendor_filter_all:
 vendor_filter_voice:
   text: "Voice"
 vendor_can:
-  text: "Can do: {abilities}"
+  text: "{abilities}"
   args: { abilities: text }
 vendor_device:
   text: "This phone · free"
@@ -1885,8 +1937,14 @@ vendor_separate:
   args: { abilities: text }
 vendor_signin:
   text: "Sign in with an account"
+vendor_signin_sub:
+  text: "A plan or balance you already pay for. No key needed."
 vendor_local:
   text: "Local models"
+vendor_local_sub:
+  text: "Run on your own computer with Ollama or LM Studio"
+vendor_with_key:
+  text: "Or use an API key"
 vendor_custom:
   text: "Custom endpoint"
 vendor_custom_sub:
@@ -2065,7 +2123,7 @@ sign_out_yes:
 appaccess_reset_title:
   text: "Reset app access?"
 appaccess_reset_body:
-  text: "Every app you blocked will be allowed again, and saved screen sharing permissions will be removed."
+  text: "Every app you blocked will be allowed again, and saved screen sharing permissions will be removed. Then block the ones you want again."
   critical: true
 pack_delete_body_used:
   text: "This translation will be removed from this phone and Ezer switches to English. Translating again costs model use."

@@ -18,6 +18,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.font.FontWeight
@@ -142,7 +143,11 @@ fun EzerTheme(
         LocalEzerDims provides rememberDims(),
     ) {
         MaterialTheme(colorScheme = materialColors, typography = EzerTypography) {
-            CompositionLocalProvider(LocalContentColor provides colors.ink, content = content)
+            CompositionLocalProvider(
+                LocalContentColor provides colors.ink,
+                LocalIndication provides remember(colors.ink, reduceMotion) { TouchLight(colors.ink, reduceMotion) },
+                content = content,
+            )
         }
     }
 }
@@ -165,16 +170,23 @@ internal val EzerTypography = Typography(
     labelSmall = EzerType.Micro,
 )
 
-private fun scheme(c: EzerColors): ColorScheme {
+/** Material fills every role left out here with its own purple; `MaterialColorsTest` finds one that is missing. */
+internal fun scheme(c: EzerColors): ColorScheme {
     val base = if (c.isDark) darkColorScheme() else lightColorScheme()
     return base.copy(
         primary = c.ink, onPrimary = c.surface, primaryContainer = c.fill, onPrimaryContainer = c.ink,
-        secondary = c.ink, onSecondary = c.surface,
+        secondary = c.ink, onSecondary = c.surface, secondaryContainer = c.fill, onSecondaryContainer = c.ink,
+        tertiary = c.ink, onTertiary = c.surface, tertiaryContainer = c.fill, onTertiaryContainer = c.ink,
+        inversePrimary = c.surface, inverseSurface = c.ink, inverseOnSurface = c.surface,
         background = c.bg, onBackground = c.ink,
         surface = c.surface, onSurface = c.ink, surfaceVariant = c.fill, onSurfaceVariant = c.ink2,
         surfaceContainerLowest = c.surface, surfaceContainerLow = c.surface, surfaceContainer = c.surface,
         surfaceContainerHigh = c.surface, surfaceContainerHighest = c.surface, surfaceTint = c.surface,
         outline = c.ink3, outlineVariant = c.hair,
-        error = c.bad, onError = c.onSolid,
+        surfaceBright = c.surface, surfaceDim = c.fill,
+        primaryFixed = c.fill, primaryFixedDim = c.fill, onPrimaryFixed = c.ink, onPrimaryFixedVariant = c.ink2,
+        secondaryFixed = c.fill, secondaryFixedDim = c.fill, onSecondaryFixed = c.ink, onSecondaryFixedVariant = c.ink2,
+        tertiaryFixed = c.fill, tertiaryFixedDim = c.fill, onTertiaryFixed = c.ink, onTertiaryFixedVariant = c.ink2,
+        error = c.bad, onError = c.onSolid, errorContainer = c.badSoft, onErrorContainer = c.bad,
     )
 }

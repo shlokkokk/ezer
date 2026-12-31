@@ -2,14 +2,14 @@ package com.shlok.ezer.channel
 
 import android.content.Context
 import com.shlok.ezer.contracts.AppScopeOwner
-import com.shlok.ezer.core.cap.channel.ChannelOwnerPort
+import com.shlok.ezer.core.engine.channels.ChannelOwnerPort
 import com.shlok.ezer.task.OutboxOwner
-import com.shlok.ezer.core.cap.channel.ChannelOwnerResult
+import com.shlok.ezer.core.engine.channels.ChannelOwnerResult
 import com.shlok.ezer.core.run.Channel
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.DeliveryState
-import com.shlok.ezer.core.run.Outbox
+import com.shlok.ezer.core.engine.run.Outbox
 import kotlinx.coroutines.launch
 import java.security.MessageDigest
 

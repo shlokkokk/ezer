@@ -18,10 +18,10 @@ import com.shlok.ezer.cap.phone.setup.PairingChannel
 import com.shlok.ezer.cap.phone.shell.ShellService
 import com.shlok.ezer.cap.phone.shell.adb.AndroidAdb
 import com.shlok.ezer.cap.sandbox.SandboxState
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.model.ModelRole
-import com.shlok.ezer.core.device.shell.KeyInjection
-import com.shlok.ezer.core.device.shell.PermissionCommands
+import com.shlok.ezer.core.engine.device.KeyInjectionDiag
+import com.shlok.ezer.core.engine.device.CommandQuoting
 import com.shlok.ezer.core.device.shell.SetupInputs
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.settings.SystemStatus
@@ -65,11 +65,11 @@ internal object DiagnosticsCollector {
                 appsAfterTask = com.shlok.ezer.task.AppsAfterTaskEnd.lastLine,
                 helperLaunchStage = phone.shellManager.lastHelperLaunchStage,
                 helperHandoffRejection = phone.hub.lastHandoffRejection,
-                keyInjection = KeyInjection.diagnostics(phone.hub.shell.value?.let { runCatching { it.keyInjectState() }.getOrNull() }),
+                keyInjection = KeyInjectionDiag.diagnostics(phone.hub.shell.value?.let { runCatching { it.keyInjectState() }.getOrNull() }),
             ),
             recovery = DiagnosticsSnapshot.Recovery(
                 consent = phone.recoverySettings.consent.value,
-                writeSecureSettings = app.checkSelfPermission(PermissionCommands.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED,
+                writeSecureSettings = app.checkSelfPermission(CommandQuoting.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED,
                 ignoringBatteryOptimizations = runCatching {
                     app.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(app.packageName)
                 }.getOrNull(),

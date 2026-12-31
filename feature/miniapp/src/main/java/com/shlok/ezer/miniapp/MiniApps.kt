@@ -1,28 +1,29 @@
 package com.shlok.ezer.miniapp
 
-import com.shlok.ezer.diag.EzerLog
 import android.content.Context
 import android.util.Log
-import com.shlok.ezer.core.agent.ContextBuilder
+import com.shlok.ezer.contracts.CapsulePins
+import com.shlok.ezer.contracts.TaskMemoryAccess
+import com.shlok.ezer.core.engine.agent.context.ContextBuilder
+import com.shlok.ezer.core.engine.miniapp.DeskApps
+import com.shlok.ezer.core.engine.miniapp.LocalMiniAppPort
+import com.shlok.ezer.core.engine.miniapp.MiniAppIndex
+import com.shlok.ezer.core.engine.miniapp.MiniAppSaver
+import com.shlok.ezer.core.engine.miniapp.MiniAppStore
+import com.shlok.ezer.core.engine.miniapp.SqlDbChecks
+import com.shlok.ezer.core.engine.miniapp.Suggestions
 import com.shlok.ezer.core.miniapp.AppOrigin
 import com.shlok.ezer.core.miniapp.ColType
 import com.shlok.ezer.core.miniapp.ColumnDecl
-import com.shlok.ezer.core.miniapp.DeskApps
 import com.shlok.ezer.core.miniapp.FileChange
-import com.shlok.ezer.core.miniapp.LocalMiniAppPort
 import com.shlok.ezer.core.miniapp.MiniAppEntry
-import com.shlok.ezer.core.miniapp.MiniAppIndex
 import com.shlok.ezer.core.miniapp.MiniAppJson
 import com.shlok.ezer.core.miniapp.MiniAppManifest
 import com.shlok.ezer.core.miniapp.MiniAppMark
 import com.shlok.ezer.core.miniapp.MiniAppPort
-import com.shlok.ezer.core.miniapp.MiniAppSaver
-import com.shlok.ezer.core.miniapp.MiniAppStore
 import com.shlok.ezer.core.miniapp.RollbackResult
 import com.shlok.ezer.core.miniapp.SaveOutcome
 import com.shlok.ezer.core.miniapp.SaveRequest
-import com.shlok.ezer.core.miniapp.SqlDbChecks
-import com.shlok.ezer.core.miniapp.Suggestions
 import com.shlok.ezer.core.miniapp.TableDecl
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Message
@@ -30,10 +31,12 @@ import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.run.RunOrigin
-import com.shlok.ezer.contracts.CapsulePins
-import com.shlok.ezer.contracts.TaskMemoryAccess
+import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.modelFor
+import java.io.File
+import java.time.ZoneId
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,9 +52,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import java.io.File
-import java.time.ZoneId
-import java.util.UUID
 
 class MiniApps private constructor(context: Context) {
     private val app = context.applicationContext
@@ -90,7 +90,7 @@ class MiniApps private constructor(context: Context) {
 
     
     fun feedRunTitle(appId: String, goal: String): String? =
-        com.shlok.ezer.core.miniapp.Feeds.runTitle(appId, runCatching { store.manifest(appId) }.getOrNull(), goal)
+        com.shlok.ezer.core.engine.miniapp.Feeds.runTitle(appId, runCatching { store.manifest(appId) }.getOrNull(), goal)
 
     
     fun conversationFor(appId: String): String? {

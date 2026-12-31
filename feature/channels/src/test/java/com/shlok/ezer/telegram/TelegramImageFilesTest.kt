@@ -3,7 +3,7 @@ package com.shlok.ezer.telegram
 import com.shlok.ezer.cap.sandbox.JVM_GATE
 import com.shlok.ezer.channel.PreparedInboundImage
 import com.shlok.ezer.core.run.ChannelPeer
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.TreeLock
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
@@ -32,7 +32,7 @@ class TelegramImageFilesTest {
         val downloads = mapOf("big" to sixMiBJpeg, "anim" to gif)
         val prepared = mutableListOf<String>()
         val files = StoredTelegramImages(
-            staging, { _, id -> downloads.getValue(id) }, { workspace }, JVM_GATE, SandboxTree(), { true }, { null },
+            staging, { _, id -> downloads.getValue(id) }, { workspace }, JVM_GATE, TreeLock(), { true }, { null },
             prepare = { bytes, extension ->
                 prepared.add("${bytes.size}:$extension")
                 if (extension == "gif") PreparedInboundImage(firstFrame, "jpg") else PreparedInboundImage(smallPng, "png")
@@ -55,7 +55,7 @@ class TelegramImageFilesTest {
         val staging = tmp.newFolder()
         val downloads = mapOf("ok" to smallPng, "bad" to gif)
         val files = StoredTelegramImages(
-            staging, { _, id -> downloads.getValue(id) }, { workspace }, JVM_GATE, SandboxTree(), { true }, { null },
+            staging, { _, id -> downloads.getValue(id) }, { workspace }, JVM_GATE, TreeLock(), { true }, { null },
             prepare = { bytes, extension ->
                 if (extension == "gif") throw IOException("Cannot decode image")
                 PreparedInboundImage(bytes, extension)

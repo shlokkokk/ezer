@@ -3,7 +3,7 @@ package com.shlok.ezer.voice.ondevice
 import android.content.Context
 import android.net.ConnectivityManager
 import com.shlok.ezer.download.FileIntegrity
-import com.shlok.ezer.core.net.NetProxy
+import com.shlok.ezer.core.engine.net.NetProxy
 import com.shlok.ezer.download.DownloadFile
 import com.shlok.ezer.download.DownloadProgress
 import com.shlok.ezer.download.DownloadUrls

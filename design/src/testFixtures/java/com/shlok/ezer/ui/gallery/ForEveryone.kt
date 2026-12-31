@@ -29,7 +29,7 @@ import org.junit.Assert.assertTrue
 fun SemanticsNodeInteractionsProvider.assertForEveryone(vararg mayBeCut: String) {
     val taps = onAllNodes(hasClickAction()).fetchSemanticsNodes()
     assertTrue("nothing to tap", taps.isNotEmpty())
-    assertEquals("a screen reader has nothing to say", emptyList<String>(), taps.filter { it.words().isBlank() }.map { "${it.boundsInRoot} ${it.config.getOrNull(SemanticsProperties.TestTag)}" })
+    assertEquals("a screen reader has nothing to say", emptyList<String>(), taps.filter { it.words().isBlank() && !it.isLinkInText() }.map { "${it.boundsInRoot} ${it.config.getOrNull(SemanticsProperties.TestTag)}" })
     val texts = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true).fetchSemanticsNodes()
     assertEquals("cut off", emptyList<String>(), texts.filter { it.isCut() }.map { it.words() }.filter { it !in mayBeCut })
 }
@@ -61,3 +61,6 @@ fun ComposeContentTestRule.checkForEveryone(pages: Map<String, @Composable () ->
     }
     assertEquals(emptyList<String>(), bad)
 }
+
+/** A link inside a sentence is a node without words of its own: a screen reader reads the sentence and offers its links. */
+private fun SemanticsNode.isLinkInText(): Boolean = SemanticsProperties.LinkTestMarker in config

@@ -1,24 +1,24 @@
 package com.shlok.ezer.core.tool
 
-import com.shlok.ezer.core.assembly.knownTools
-import com.shlok.ezer.core.assembly.legacyNames
-import com.shlok.ezer.core.assembly.recordedTools
-import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.cap.web.FakeWebPort
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
-import com.shlok.ezer.core.learn.memory.MemoryContext
-import com.shlok.ezer.core.learn.memory.MemoryItem
-import com.shlok.ezer.core.learn.memory.MemoryKind
-import com.shlok.ezer.core.learn.memory.MemorySource
-import com.shlok.ezer.core.learn.memory.MemoryStatus
-import com.shlok.ezer.core.model.Part
+import com.shlok.ezer.core.engine.assembly.knownTools
+import com.shlok.ezer.core.engine.assembly.legacyNames
+import com.shlok.ezer.core.engine.assembly.recordedTools
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.memory.MemoryContext
+import com.shlok.ezer.core.engine.memory.MemoryItem
+import com.shlok.ezer.core.engine.memory.MemoryKind
+import com.shlok.ezer.core.engine.memory.MemorySource
+import com.shlok.ezer.core.engine.memory.MemoryStatus
+import com.shlok.ezer.core.engine.skills.InMemoryPersonalSkills
+import com.shlok.ezer.core.engine.skills.PersonalSkill
+import com.shlok.ezer.core.engine.skills.SkillStatus
+import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.learn.replay.Anchors
 import com.shlok.ezer.core.learn.replay.Route
 import com.shlok.ezer.core.learn.replay.RouteStep
-import com.shlok.ezer.core.learn.replay.withCurrentToolNames
-import com.shlok.ezer.core.learn.skills.InMemoryPersonalSkills
-import com.shlok.ezer.core.learn.skills.PersonalSkill
-import com.shlok.ezer.core.learn.skills.SkillStatus
+import com.shlok.ezer.core.engine.replay.withPresentNames
+import com.shlok.ezer.core.model.Part
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
@@ -76,7 +76,7 @@ class LegacyNamesTest {
         val r = Route("r", "t", 0, listOf("com.a"), emptyMap(), listOf(
             RouteStep("launch_app", "{}", null, none, none), RouteStep("tap", "{}", null, none, none), RouteStep("phone_back", "{}", null, none, none),
         ), lastUsedMs = 1)
-        assertEquals(listOf("phone_launch_app", "phone_tap", "phone_back"), r.withCurrentToolNames(legacyNames(), knownTools()).steps.map { it.tool })
+        assertEquals(listOf("phone_launch_app", "phone_tap", "phone_back"), r.withPresentNames(legacyNames(), knownTools()).steps.map { it.tool })
     }
 
     @Test fun personalSkillsAndProceduresAreRewrittenWhenLoaded() {
@@ -127,7 +127,7 @@ class LegacyNamesTest {
     }
 
     @Test fun recordedOldNamesResolve() {
-        val tools = com.shlok.ezer.core.assembly.recordedTools()
+        val tools = com.shlok.ezer.core.engine.assembly.recordedTools()
         assertEquals(Verb.EndNotDone, tools.verb("report_failure"))
         assertEquals(Verb.ListElements, tools.verb("phone_dump_elements"))
         assertEquals(Verb.ListElements, tools.verb("dump_elements"))

@@ -2,7 +2,8 @@ package com.shlok.ezer.chat
 
 import android.content.Context
 import com.shlok.ezer.contracts.WorkspaceKey
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.DamagedFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -89,7 +90,7 @@ class ProjectStore(
     private fun save(list: List<Project>) {
         dir.mkdirs()
         val text = json.encodeToString(ProjectFile(projects = list))
-        AtomicFiles.write(file, text, durable = false, move = AtomicFiles.Move.AtomicThenRename, fallback = AtomicFiles.Fallback.WriteDirect)
+        AtomicFiles.write(file, text, durable = true, move = AtomicFiles.Move.AtomicThenRename, fallback = AtomicFiles.Fallback.WriteDirect)
         _projects.value = list
     }
 
@@ -101,7 +102,7 @@ class ProjectStore(
                 .filter { isValidId(it.id) && it.name.isNotBlank() }
                 .distinctBy { it.id }
         }.getOrElse {
-            runCatching { AtomicFiles.quarantine(file, AtomicFiles.Quarantine.RenameBad, now = clock(), dedupe = false) }
+            runCatching { DamagedFiles.quarantine(file, DamagedFiles.Quarantine.RenameBad, now = clock(), dedupe = false) }
             emptyList()
         }
     }

@@ -4,7 +4,7 @@ import com.shlok.ezer.cap.sandbox.JVM_GATE
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.sandbox.SandboxWorkspaceFiles
 import com.shlok.ezer.contracts.WorkspaceKey
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.TreeLock
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -155,7 +155,7 @@ class ConversationBrancherTest {
     }
 
     @Test fun sharedProjectBranchSkipsSelfCopyAndCopiesAcrossWorkspaces() = runBlocking {
-        val dirs = SandboxDirs(tmp.newFolder("sandbox"), tmp.newFolder("tmp"), tmp.newFolder("lib"), JVM_GATE, SandboxTree())
+        val dirs = SandboxDirs(tmp.newFolder("sandbox"), tmp.newFolder("tmp"), tmp.newFolder("lib"), JVM_GATE, TreeLock())
         val sharedKey = WorkspaceKey.Project("proj-shared")
         val sharedDir = dirs.workspace(sharedKey)
         File(sharedDir, "inbox").mkdirs()
@@ -172,7 +172,7 @@ class ConversationBrancherTest {
     }
 
     @Test fun branchCopiesGeneratedImagesWhenSourceHasNoGeneratedAudio() = runBlocking {
-        val dirs = SandboxDirs(tmp.newFolder("sandbox-images"), tmp.newFolder("tmp-images"), tmp.newFolder("lib-images"), JVM_GATE, SandboxTree())
+        val dirs = SandboxDirs(tmp.newFolder("sandbox-images"), tmp.newFolder("tmp-images"), tmp.newFolder("lib-images"), JVM_GATE, TreeLock())
         val source = dirs.workspace(WorkspaceKey.Conversation("src"))
         File(source, "inbox").mkdirs()
         File(source, "inbox/doc.txt").writeText("D")
@@ -187,7 +187,7 @@ class ConversationBrancherTest {
     }
 
     @Test fun branchCopiesGeneratedImagesWhenSourceHasNoInbox() = runBlocking {
-        val dirs = SandboxDirs(tmp.newFolder("sandbox-no-inbox"), tmp.newFolder("tmp-no-inbox"), tmp.newFolder("lib-no-inbox"), JVM_GATE, SandboxTree())
+        val dirs = SandboxDirs(tmp.newFolder("sandbox-no-inbox"), tmp.newFolder("tmp-no-inbox"), tmp.newFolder("lib-no-inbox"), JVM_GATE, TreeLock())
         val source = dirs.workspace(WorkspaceKey.Conversation("src"))
         File(source, "out/images").mkdirs()
         File(source, "out/images/cat.png").writeText("IMG")
@@ -200,7 +200,7 @@ class ConversationBrancherTest {
     }
 
     @Test fun branchCopiesGeneratedVideoWhenSourceHasNoGeneratedImages() = runBlocking {
-        val dirs = SandboxDirs(tmp.newFolder("sandbox-video"), tmp.newFolder("tmp-video"), tmp.newFolder("lib-video"), JVM_GATE, SandboxTree())
+        val dirs = SandboxDirs(tmp.newFolder("sandbox-video"), tmp.newFolder("tmp-video"), tmp.newFolder("lib-video"), JVM_GATE, TreeLock())
         val source = dirs.workspace(WorkspaceKey.Conversation("src"))
         File(source, "out/audio").mkdirs()
         File(source, "out/audio/line.wav").writeText("AUD")
@@ -215,7 +215,7 @@ class ConversationBrancherTest {
     }
 
     @Test fun branchCountsInboxAndEveryGeneratedTree() = runBlocking {
-        val dirs = SandboxDirs(tmp.newFolder("sandbox-all"), tmp.newFolder("tmp-all"), tmp.newFolder("lib-all"), JVM_GATE, SandboxTree())
+        val dirs = SandboxDirs(tmp.newFolder("sandbox-all"), tmp.newFolder("tmp-all"), tmp.newFolder("lib-all"), JVM_GATE, TreeLock())
         val source = dirs.workspace(WorkspaceKey.Conversation("src"))
         for ((dir, name) in listOf("inbox" to "doc.txt", "out/audio" to "line.wav", "out/images" to "cat.png", "out/video" to "clip.mp4")) {
             File(source, dir).mkdirs()
@@ -230,7 +230,7 @@ class ConversationBrancherTest {
     }
 
     @Test fun branchKeepsOtherTreesWhenOneTreeIsOverTheLimit() = runBlocking {
-        val dirs = SandboxDirs(tmp.newFolder("sandbox-limit"), tmp.newFolder("tmp-limit"), tmp.newFolder("lib-limit"), JVM_GATE, SandboxTree())
+        val dirs = SandboxDirs(tmp.newFolder("sandbox-limit"), tmp.newFolder("tmp-limit"), tmp.newFolder("lib-limit"), JVM_GATE, TreeLock())
         val source = dirs.workspace(WorkspaceKey.Conversation("src"))
         File(source, "inbox").mkdirs()
         File(source, "inbox/doc.txt").writeText("D")
@@ -258,7 +258,7 @@ class ConversationBrancherTest {
 
     @Test fun sharedProjectRetryChecksExistingFilesWithoutCopying() = runBlocking {
         assumeTrue("JVM gate requires Unix file attributes", tmp.root.toPath().fileSystem.supportedFileAttributeViews().contains("unix"))
-        val dirs = SandboxDirs(tmp.newFolder("sandbox-retry"), tmp.newFolder("tmp-retry"), tmp.newFolder("lib-retry"), JVM_GATE, SandboxTree())
+        val dirs = SandboxDirs(tmp.newFolder("sandbox-retry"), tmp.newFolder("tmp-retry"), tmp.newFolder("lib-retry"), JVM_GATE, TreeLock())
         val sharedKey = WorkspaceKey.Project("proj-shared")
         val sharedDir = dirs.workspace(sharedKey)
         File(sharedDir, "inbox").mkdirs()

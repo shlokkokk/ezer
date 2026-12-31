@@ -1,10 +1,16 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.learn.knowledge.KnowledgeEntry
-import com.shlok.ezer.core.learn.knowledge.KnowledgeStore
-import com.shlok.ezer.core.learn.knowledge.Link
-import com.shlok.ezer.core.learn.knowledge.Surface
-import com.shlok.ezer.core.learn.knowledge.UNAVAILABLE_TOOLS_NOTE
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.context.ContextBuilder
+import com.shlok.ezer.core.engine.agent.context.ContextCompressor
+import com.shlok.ezer.core.engine.agent.context.ContextKind
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
+import com.shlok.ezer.core.engine.knowledge.KnowledgeStore
+import com.shlok.ezer.core.engine.knowledge.Link
+import com.shlok.ezer.core.engine.knowledge.Surface
+import com.shlok.ezer.core.engine.knowledge.UNAVAILABLE_TOOLS_NOTE
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.screen.uistate.ScreenPort
@@ -14,7 +20,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 private class PkgScreen(private val pkgs: List<String?>) : ScreenPort by FakeScreen() {
     private var i = 0

@@ -1,5 +1,10 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.ui.components.fieldName
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import com.shlok.ezer.core.engine.model.takeWhole
+import com.shlok.ezer.calls.persona.PersonaDefaults
 import com.shlok.ezer.ui.components.ErrorNote
 import com.shlok.ezer.ui.components.rememberLeave
 import com.shlok.ezer.strings.platform
@@ -21,12 +26,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -120,7 +123,7 @@ internal fun CallPersonaScreen(store: CallPersonaStore, onBack: () -> Unit) {
                 modifier = Modifier.testTag("call-persona-none"))
             cfg.personas.forEach { card ->
                 key(card.id) {
-                    val who = card.who.replace('\n', ' ').let { if (it.length > 32) it.take(32) + "…" else it }
+                    val who = card.who.forOwner(cfg.ownerName).replace('\n', ' ').substringBefore(". ").let { if (it.length > 60) it.takeWhole(60) + "…" else it }
                     RadioRow(card.name, selected = cfg.enabled && card.id == cfg.card.id, enabled = editable, subtitle = who,
                         onClick = { run { store.update { it.copy(enabled = true, activeId = card.id) } } },
                         modifier = Modifier.testTag("call-persona-card-${card.id}")) {
@@ -278,7 +281,7 @@ private fun OwnerNameEditor(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(S.calls.callPersonaOwnerNameNote, style = EzerType.Hint, color = c.ink3)
                 EzerTextField(name, { name = it.take(CallPersonaStore.MAX_NAME_CHARS); onChange() },
-                    Modifier.testTag("call-persona-owner-name-field"), enabled = !saving, singleLine = true)
+                    Modifier.fieldName(S.calls.callPersonaOwnerName).testTag("call-persona-owner-name-field"), enabled = !saving, singleLine = true)
                 saveError?.let { Text(it, style = EzerType.Hint, color = c.bad) }
             }
         },
@@ -290,3 +293,8 @@ private fun OwnerNameEditor(
         dismissButton = { TextButton(leave, enabled = !saving) { Text(S.design.cancel) } },
     )
 }
+
+/** A persona's text the way a person reads it: with the name, or "you" while there is none yet. */
+private fun String.forOwner(name: String): String =
+    if (name.isNotBlank()) replace(PersonaDefaults.OWNER, name.trim())
+    else replace("${PersonaDefaults.OWNER}'s", S.calls.callPersonaYour).replace(PersonaDefaults.OWNER, S.calls.callPersonaYou)

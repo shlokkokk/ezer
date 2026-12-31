@@ -1,8 +1,9 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.agent.ReplyLanguage.CHINESE
-import com.shlok.ezer.core.agent.ReplyLanguage.JAPANESE
-import com.shlok.ezer.core.agent.ReplyLanguage.Mismatch
+import com.shlok.ezer.core.engine.agent.say.ReplyLanguage
+import com.shlok.ezer.core.engine.agent.say.ReplyLanguage.CHINESE
+import com.shlok.ezer.core.engine.agent.say.ReplyLanguage.JAPANESE
+import com.shlok.ezer.core.engine.agent.say.ReplyLanguage.Mismatch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

@@ -1,17 +1,18 @@
 package com.shlok.ezer.core.action
 
-import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.FakeModel
-import com.shlok.ezer.core.agent.SpeedFlags
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
-import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
+import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.screen.uistate.ActionResult
@@ -30,7 +31,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 private fun el(ref: String, role: String, name: String, b: List<Int>, editable: Boolean = false, secret: Boolean = false) =
     UiElement(ref, role, name, 0, 0, b, null, !editable, editable, false, secret = secret)
@@ -69,15 +69,18 @@ private class Chat(var app: String = "com.chat", var web: WebInfo? = null, var p
     val typed = mutableListOf<String>()
     var opened = mutableListOf<String>()
     private var reads = 0
+    val next get() = reads + 1
     private fun read(id: String) = ScreenSnapshot(id, app, page, 1080, 2400, web = web)
     override suspend fun snapshot(): ScreenSnapshot = read("s${++reads}")
-    override suspend fun peek(): ScreenSnapshot = read("p$reads")
+    var stuck = false
+    override suspend fun peek(): ScreenSnapshot { if (stuck) kotlinx.coroutines.awaitCancellation(); return read("p$reads") }
     override suspend fun screenshotPng(): ByteArray? = null
     override suspend fun tapRef(ref: String, snapshotId: String): ActionResult { taps += ref; return ActionResult.Ok(changed = true) }
     override suspend fun tapXY(x: Int, y: Int): ActionResult { taps += "$x,$y"; return ActionResult.Ok(changed = true) }
     override suspend fun typeText(ref: String?, snapshotId: String?, text: String): ActionResult { typed += text; return ActionResult.Ok(changed = true) }
     override suspend fun clearText(ref: String?, snapshotId: String?) = ActionResult.Ok()
     override suspend fun scroll(ref: String?, snapshotId: String?, down: Boolean) = ActionResult.Ok()
+    override suspend fun gesture(paths: List<List<Pair<Int, Int>>>, durationMs: Long): ActionResult { taps += "gesture"; return ActionResult.Ok(changed = true) }
     override suspend fun swipe(x1: Int, y1: Int, x2: Int, y2: Int, durationMs: Long) = ActionResult.Ok()
     override suspend fun back() = ActionResult.Ok()
     override suspend fun pressKey(keyCode: Int) = ActionResult.Ok()
@@ -99,7 +102,7 @@ private val FINISH get() = com.shlok.ezer.core.testing.answerReply("Done")
 private fun tap(ref: String) = tools(call("phone_tap", """{"ref":"$ref","snapshotId":"s1"}"""))
 private fun type(ref: String, text: String) = tools(call("phone_type_text", """{"text":"$text","ref":"$ref","snapshotId":"s1"}"""))
 private val ASK_ORDER get() =
-    tools(call("request_confirmation", """{"action":"order","target":"Headphone store","content":"A pair of headphones","amount":"¥25","app":"com.chat"}"""))
+    tools(call("request_confirmation", """{"action":"order","target":"Headphone store","content":"A pair of headphones","amount":"$25","app":"com.chat"}"""))
 private val GIVE_UP get() = tools(call("end_not_done", """{"message":"Not done"}"""))
 
 private fun FakeModel.result(i: Int): JsonObject =
@@ -201,6 +204,24 @@ class PaymentOnlyAskTest {
         assertTrue(r.s("message"), "hand_to_user" in r.s("message"))
     }
 
+    @Test fun aFingerPathOnAPayButtonIsJudgedLikeATap() = runTest {
+        for (mode in listOf(ApprovalMode.Preview, ApprovalMode.Ask, ApprovalMode.Balanced, ApprovalMode.Autonomous)) {
+            val s = Chat(page = checkoutPage)
+            val m = FakeModel(OBSERVE, tools(call("phone_gesture", """{"paths":[[[200,950],[201,950]]],"durationMs":60}""")), GIVE_UP)
+            loop(m, s, Settable(mode), timeout = 1_000).run("t")
+            assertTrue("$mode", s.taps.isEmpty())
+        }
+    }
+
+    @Test fun aPinchOnAPageWithAPayButtonGoesThrough() = runTest {
+        for (mode in listOf(ApprovalMode.Ask, ApprovalMode.Balanced)) {
+            val s = Chat(page = checkoutPage)
+            val m = FakeModel(OBSERVE, tools(call("phone_gesture", """{"paths":[[[400,500],[200,500]],[[600,500],[800,500]]]}""")), FINISH)
+            loop(m, s, Settable(mode)).run("t")
+            assertEquals("$mode", listOf("gesture"), s.taps)
+        }
+    }
+
     @Test fun anApprovedOrderRunsOnceOnlyAndTheCardHasOneChoice() = runTest {
         val s = Chat(page = checkoutPage)
         val m = FakeModel(OBSERVE, ASK_ORDER, tap("@e3"), tap("@e3"), GIVE_UP)
@@ -261,6 +282,17 @@ class PaymentOnlyAskTest {
         loop(m, s, sink = sink, timeout = 60_000).run("t")
         assertEquals("confirmation_declined", m.result(2).s("error"))
         assertEquals(listOf(null, "timed_out"), sink.all.filterIsInstance<RunEvent.Confirmation>().map { it.decision })
+    }
+
+    @Test fun aScreenThatDoesNotAnswerHoldsNothingAndAllowsNothing() = runTest {
+        val shop = Chat(page = checkoutPage).apply { stuck = true }
+        for (ref in listOf("@e3", "@e4")) {
+            val m = FakeModel(OBSERVE, tools(call("phone_tap", """{"ref":"$ref","snapshotId":"s${shop.next}"}""")), GIVE_UP)
+            loop(m, shop).run("t")
+            assertTrue(shop.taps.toString(), shop.taps.isEmpty())
+            assertEquals("confirmation_required", m.result(2).s("error"))
+        }
+        assertTrue("The task ended by itself", testScheduler.currentTime < 10 * 60_000)
     }
 
     @Test fun ezerNeverOperatesItself() = runTest {

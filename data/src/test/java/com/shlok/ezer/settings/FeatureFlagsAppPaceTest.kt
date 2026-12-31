@@ -1,7 +1,7 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.cap.phone.OperatingPace
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.phone.OperatingPace
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

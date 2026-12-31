@@ -245,6 +245,11 @@ object PhoneSetupFlow {
         }
 
     
+    /**
+     * Shizuku is another way in. That it does not run says nothing about pairing, and it is only looked at while the phone
+     * is not paired, so the steps go on with pairing instead of calling it done.
+     */
     fun effectiveStatus(status: BuiltinShellStatus, repair: Boolean): BuiltinShellStatus =
-        if (repair && status !is BuiltinShellStatus.Connecting) BuiltinShellStatus.NotPaired else status
+        if ((repair && status !is BuiltinShellStatus.Connecting) || (status is BuiltinShellStatus.Failed && status.reason.shizukuOnly))
+            BuiltinShellStatus.NotPaired else status
 }

@@ -25,5 +25,7 @@ dependencies {
     testFixturesImplementation(libs.compose.material3)
     testFixturesImplementation(libs.compose.ui.test.junit4)
     testFixturesImplementation(libs.junit)
+    testFixturesImplementation(libs.roborazzi)
+    testFixturesImplementation(libs.roborazzi.compose)
     testImplementation(testFixtures(project(":platform")))
 }

@@ -15,20 +15,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.core.agent.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.design
 
 internal val webPageLabel: String get() = S.design.browserAskWeb
 
 @Composable
 internal fun SentPage(page: AttachedPage.Page, maxWidth: androidx.compose.ui.unit.Dp) {
     val c = EzerTheme.colors
-    val host = com.shlok.ezer.core.cap.web.WebUrlPolicy.host(page.url) ?: page.url
+    val host = com.shlok.ezer.core.engine.web.WebUrlPolicy.host(page.url) ?: page.url
     Column(
         Modifier.padding(bottom = 4.dp).widthIn(max = maxWidth).background(c.ink.copy(alpha = 0.05f), EzerShapes.Chip)
             .padding(horizontal = 10.dp, vertical = 6.dp).testTag("sent-page"),

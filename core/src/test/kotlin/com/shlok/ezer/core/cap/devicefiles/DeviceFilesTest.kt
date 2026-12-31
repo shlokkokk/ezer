@@ -1,17 +1,18 @@
 package com.shlok.ezer.core.cap.devicefiles
 
-import com.shlok.ezer.core.workspace.DeviceFileEntry
-import com.shlok.ezer.core.workspace.DeviceFilePage
-import com.shlok.ezer.core.workspace.DeviceFileImport
-import com.shlok.ezer.core.workspace.DeviceFileSearchQuery
-import com.shlok.ezer.core.workspace.DeviceFileSearchResult
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.run.*
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.tool.ActionPass
 import com.shlok.ezer.core.tool.FakeScreen
+import com.shlok.ezer.core.workspace.DeviceFileEntry
+import com.shlok.ezer.core.workspace.DeviceFileImport
+import com.shlok.ezer.core.workspace.DeviceFilePage
+import com.shlok.ezer.core.workspace.DeviceFileSearchQuery
+import com.shlok.ezer.core.workspace.DeviceFileSearchResult
+import com.shlok.ezer.core.workspace.DeviceFilesPort
 import com.shlok.ezer.core.workspace.SandboxError
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.jsonArray
@@ -61,7 +62,7 @@ class DeviceFilesTest {
         assertTrue("list_device_files" in names(spec(attendance = Attendance.Unattended)))
         assertFalse("list_device_files" in names(spec(RunOrigin.Mcp)))
         assertFalse("list_device_files" in names(spec(RunOrigin.Channel, groupChat = true)))
-        val child = toolDispatcher(FakeScreen(), web = com.shlok.ezer.core.cap.web.FakeWebPort(), deviceFiles = port, runSpec = spec(RunOrigin.Child))
+        val child = toolDispatcher(FakeScreen(), web = com.shlok.ezer.core.engine.web.FakeWebPort(), deviceFiles = port, runSpec = spec(RunOrigin.Child))
         assertFalse(child.definitions().any { it.name == "list_device_files" })
     }
 

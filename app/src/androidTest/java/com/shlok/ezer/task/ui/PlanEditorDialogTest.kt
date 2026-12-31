@@ -32,10 +32,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.EnglishUi
 import com.shlok.ezer.core.trigger.TriggerDefinition
-import com.shlok.ezer.core.trigger.DEEPSEEK_OFF_PEAK_WINDOWS
+import com.shlok.ezer.core.engine.trigger.DEEPSEEK_OFF_PEAK_WINDOWS
 import com.shlok.ezer.core.trigger.ExecutionWindow
-import com.shlok.ezer.core.trigger.toPlanDraft
-import com.shlok.ezer.core.trigger.newPlanDraft
+import com.shlok.ezer.core.engine.trigger.toPlanDraft
+import com.shlok.ezer.core.engine.trigger.newPlanDraft
 import com.shlok.ezer.i18n.uiLocale
 import kotlin.system.measureTimeMillis
 import com.shlok.ezer.core.trigger.TriggerWindowState
@@ -80,7 +80,7 @@ class PlanEditorDialogTest {
         compose.onNodeWithTag("plan-time-ok").performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag("plan-editor-clock-add").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag("plan-time-ok").performSemanticsAction(SemanticsActions.OnClick)
-        compose.onNodeWithTag("plan-editor-next").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("plan-editor-next").assertIsDisplayed()
         compose.waitForIdle()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val image = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
@@ -103,7 +103,7 @@ class PlanEditorDialogTest {
         compose.onNodeWithTag("plan-editor-interval").performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag("plan-editor-interval-minutes").performScrollTo().performTextClearance()
         compose.onNodeWithTag("plan-editor-interval-minutes").performTextInput("90")
-        compose.onNodeWithTag("plan-editor-next").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("plan-editor-next").assertIsDisplayed()
         compose.onNodeWithTag("plan-editor-save").performSemanticsAction(SemanticsActions.OnClick)
 
         val plan = saved.single()
@@ -204,7 +204,7 @@ class PlanEditorDialogTest {
             }
         }
         compose.onNodeWithTag("plan-editor-save").performSemanticsAction(SemanticsActions.OnClick)
-        compose.onNodeWithTag("plan-editor-error").performScrollTo().assertExists()
+        compose.onNodeWithTag("plan-editor-error").assertIsDisplayed()
         assertTrue(saved.isEmpty())
 
         compose.onNodeWithTag("plan-editor-use-tomorrow").performScrollTo().performClick()

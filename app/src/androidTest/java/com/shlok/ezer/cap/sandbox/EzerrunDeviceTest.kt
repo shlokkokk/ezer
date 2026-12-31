@@ -75,7 +75,7 @@ class EzerrunDeviceTest {
             }
             val launcherPid = File("/proc").listFiles().orEmpty().mapNotNull { it.name.toIntOrNull() }.single {
                 val args = cmdline(it)
-                args.firstOrNull()?.endsWith("__KEEP_LIBEZERRUN_SO__") == true && script in args
+                args.firstOrNull()?.endsWith("libezerrun.so") == true && script in args
             }
             Os.kill(launcherPid, OsConstants.SIGKILL)
             assertEquals("leftover sleep processes", emptyList<Int>(), awaitGone(marker, 3_000))
@@ -121,7 +121,7 @@ class EzerrunDeviceTest {
 
     @Test
     fun selfTestReportsSeccomp() {
-        val r = run(listOf(SandboxSmokeTest.lib("__KEEP_LIBEZERRUN_SO__"), "--self-test"))
+        val r = run(listOf(SandboxSmokeTest.lib("libezerrun.so"), "--self-test"))
         assertEquals(r.output, 0, r.exitCode)
         assertEquals(listOf("ezerrun ok", "seccomp ok", "pty ok"), r.output.trim().lines())
     }
@@ -136,7 +136,7 @@ class EzerrunDeviceTest {
     private data class Result(val exitCode: Int, val output: String, val elapsedMs: Long)
 
     private fun launcher(vararg options: String): List<String> =
-        listOf(SandboxSmokeTest.lib("__KEEP_LIBEZERRUN_SO__")) + options + "--"
+        listOf(SandboxSmokeTest.lib("libezerrun.so")) + options + "--"
 
     private fun proot(vararg command: String, extraBinds: List<String> = emptyList()): List<String> =
         listOf(

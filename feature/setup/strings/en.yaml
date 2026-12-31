@@ -2,18 +2,30 @@ welcome_title:
   text: "Hi, I’m {assistant}"
 welcome_lead:
   text: "Tell me what you need. I do it in the background while you keep using your phone."
-welcome_ask_app:
-  text: "Find the cheapest train to Pune on Friday"
-welcome_ask_app_how:
-  text: "Looks it up in your apps, on a screen you don’t see"
-welcome_ask_file:
-  text: "Put the numbers from this PDF in a table"
-welcome_ask_file_how:
-  text: "Reads files and makes new ones"
-welcome_ask_plan:
-  text: "Every morning at 8, tell me what’s in my calendar"
-welcome_ask_plan_how:
-  text: "Runs by itself at the time you say"
+welcome_ask:
+  text: "Book a table and tell my friends"
+welcome_does_calendar:
+  text: "Finds a free evening in your calendar"
+welcome_does_table:
+  text: "Books the table"
+welcome_does_friends:
+  text: "Tells your friends"
+welcome_done:
+  text: "All done, while you kept using your phone"
+welcome_scene_time:
+  text: "8:00 PM"
+welcome_scene_table:
+  text: "Table for 4"
+welcome_scene_book:
+  text: "Book"
+welcome_scene_booked:
+  text: "Booked"
+welcome_scene_invite:
+  text: "Dinner on Friday?"
+welcome_scene_yes:
+  text: "I’m in!"
+welcome_scene_yes_too:
+  text: "See you there"
 welcome_next:
   text: "Two things to set up"
 welcome_step_model:

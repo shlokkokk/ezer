@@ -1,20 +1,24 @@
 package com.shlok.ezer.core.action
 
-import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.cap.web.FakeWebPort
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
-import com.shlok.ezer.core.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.action.ActionExecutor
+import com.shlok.ezer.core.engine.action.ActionOutcome
+import com.shlok.ezer.core.engine.action.ActionRecorder
+import com.shlok.ezer.core.engine.action.Origin
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.safety.gate.IrrevAction
-import com.shlok.ezer.core.testing.button
-import com.shlok.ezer.core.testing.field
-import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.tool.execute
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.PageDialog
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
+import com.shlok.ezer.core.testing.button
+import com.shlok.ezer.core.testing.field
+import com.shlok.ezer.core.tool.FakeScreen
+import com.shlok.ezer.core.tool.execute
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -42,7 +46,7 @@ private class Shop : ScreenPort by FakeScreen() {
 class DescribedActionsTest {
     private val sink = object : RunSink { override fun event(e: com.shlok.ezer.core.run.record.RunEvent) {} }
 
-    private fun executor(tools: com.shlok.ezer.core.tool.ToolDispatcher) =
+    private fun executor(tools: com.shlok.ezer.core.engine.tool.ToolDispatcher) =
         ActionExecutor(tools, OperationGuards(), ConfirmationGate(), gate = {}, recorder = ActionRecorder(sink))
 
     private suspend fun run(e: ActionExecutor, tool: String, args: String): ActionOutcome = e.run(Part.ToolCall("c", tool, args), Origin.Model(1))

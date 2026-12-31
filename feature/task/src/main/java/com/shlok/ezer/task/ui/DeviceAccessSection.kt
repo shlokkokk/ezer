@@ -1,5 +1,6 @@
 package com.shlok.ezer.task.ui
 
+import com.shlok.ezer.core.engine.device.PhoneAccessEngine
 import com.shlok.ezer.ui.components.rememberAsk
 import com.shlok.ezer.ui.components.Question
 import android.app.KeyguardManager
@@ -189,7 +190,7 @@ fun DeviceAccessSection(settings: DeviceAccessSettings, unlockSupported: Boolean
                         val k = kind; val v = value
                         change({ settings.setCredential(k, v) }, ::closeEditor)
                     },
-                    enabled = !busy && value == repeat && DeviceCredential.valid(kind, value.toCharArray()),
+                    enabled = !busy && value == repeat && PhoneAccessEngine.isValidCredential(kind, value.toCharArray()),
                 ) { Text(S.design.save, maxLines = 1) }
             },
             dismissButton = {

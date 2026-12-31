@@ -1,18 +1,18 @@
 package com.shlok.ezer.settings
 
 import com.shlok.ezer.core.model.KeyLedger
-import com.shlok.ezer.core.model.KeyPoolManager
+import com.shlok.ezer.core.engine.model.KeyPool
 import kotlinx.coroutines.flow.StateFlow
 
 fun ProviderStore.providerKeys(providerId: String): List<String> {
     val raw = providerKey(providerId) ?: return emptyList()
-    return KeyPoolManager.shared.parseKeys(raw)
+    return KeyPool.shared.parseKeys(raw)
 }
 
 fun ProviderStore.addProviderKey(providerId: String, newKey: String) {
     synchronized(this) {
         val current = providerKeys(providerId)
-        val added = KeyPoolManager.shared.parseKeys(newKey)
+        val added = KeyPool.shared.parseKeys(newKey)
         val combined = (current + added).distinct()
         setKey(providerId, combined.joinToString(", "))
     }
@@ -28,15 +28,15 @@ fun ProviderStore.removeProviderKey(providerId: String, keyToRemove: String) {
 
 fun ProviderStore.activeApiKey(providerId: String): String? {
     val raw = providerKey(providerId) ?: return null
-    KeyPoolManager.shared.register(providerId, raw)
-    return KeyPoolManager.shared.getActiveKey(providerId) ?: providerKeys(providerId).firstOrNull()
+    KeyPool.shared.register(providerId, raw)
+    return KeyPool.shared.getActiveKey(providerId) ?: providerKeys(providerId).firstOrNull()
 }
 
 fun ProviderStore.keyRotation(providerId: String): ProviderKeyRotation? {
     if (providerKey(providerId) == null) return null
     return ProviderKeyRotation(
         nextKey = { activeApiKey(providerId) },
-        keyLedger = KeyPoolManager.shared.ledger(providerId),
+        keyLedger = KeyPool.shared.ledger(providerId),
     )
 }
 
@@ -64,16 +64,16 @@ internal fun ProviderStore.matchesAllowanceConnection(provider: Provider, revisi
 
 fun ProviderStore.hasKey(providerId: String): Boolean = synchronized(this) { providerId in keys }
 
-val ProviderStore.rejectedProviderKeys: StateFlow<Map<String, Set<String>>> get() = KeyPoolManager.shared.rejected
+val ProviderStore.rejectedProviderKeys: StateFlow<Map<String, Set<String>>> get() = KeyPool.shared.rejected
 
-fun ProviderStore.reactivateProviderKeys(providerId: String) = KeyPoolManager.shared.reactivate(providerId)
+fun ProviderStore.reactivateProviderKeys(providerId: String) = KeyPool.shared.reactivate(providerId)
 
 internal fun ProviderStore.setKey(providerId: String, apiKey: String) {
     keys = if (apiKey.isEmpty()) keys - providerId else keys + (providerId to encode(cipher.encrypt(apiKey.toByteArray())))
     writeAtomically(keyFile, keysJson())
     val revisions = _providerKeyRevisions.value
     _providerKeyRevisions.value = revisions + (providerId to ((revisions[providerId] ?: 0L) + 1))
-    KeyPoolManager.shared.register(providerId, apiKey)
+    KeyPool.shared.register(providerId, apiKey)
 }
 
 fun ProviderStore.updateProviderKey(providerId: String, apiKey: String) {

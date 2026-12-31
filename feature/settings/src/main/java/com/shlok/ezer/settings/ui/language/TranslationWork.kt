@@ -6,7 +6,7 @@ import android.os.SystemClock
 import android.content.Context
 import com.shlok.ezer.contracts.AppScopeOwner
 import com.shlok.ezer.core.model.ChatModel
-import com.shlok.ezer.core.model.ModelSession
+import com.shlok.ezer.core.engine.model.ModelSession
 import com.shlok.ezer.core.translate.LanguagePack
 import com.shlok.ezer.core.translate.Translator
 import com.shlok.ezer.diag.EzerLog

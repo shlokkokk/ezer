@@ -2,19 +2,11 @@ package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.action.ConfirmChoice
 import com.shlok.ezer.core.action.Refusals
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
-import com.shlok.ezer.core.safety.gate.DeclareResult
-import com.shlok.ezer.core.safety.gate.TargetAppRestoreFailed
+import com.shlok.ezer.core.engine.memory.UserUtterances
+import com.shlok.ezer.core.engine.run.record.Redactor
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.general.RequestConfirmation
-import com.shlok.ezer.core.learn.memory.UserUtterances
 import com.shlok.ezer.core.prompt.Feedback
-import com.shlok.ezer.core.run.record.Redactor
-import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.tool.HandBack
-import com.shlok.ezer.core.tool.HandBackOutcome
-import com.shlok.ezer.core.tool.Outcome
-import com.shlok.ezer.core.tool.ToolDispatcher
-import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.run.Attendance
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.DeliveryState
@@ -22,11 +14,19 @@ import com.shlok.ezer.core.run.Interaction
 import com.shlok.ezer.core.run.LocalInteraction
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunProvenance
+import com.shlok.ezer.core.run.record.RunEvent
+import com.shlok.ezer.core.safety.gate.DeclareResult
+import com.shlok.ezer.core.safety.gate.TargetAppRestoreFailed
+import com.shlok.ezer.core.tool.HandBack
+import com.shlok.ezer.core.tool.HandBackOutcome
+import com.shlok.ezer.core.tool.Outcome
+import com.shlok.ezer.core.tool.ToolDispatcher
+import com.shlok.ezer.core.tool.ToolExecution
+import java.util.UUID
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import java.util.UUID
 
 internal class UserExchange(
     private val tools: ToolDispatcher,
@@ -116,7 +116,7 @@ internal class UserExchange(
         } finally {
             inputReply = null
             resolve(ask)
-        }.also { if (it == null) emit(RunEvent.State(now(), "no_answer", detail(prompt))) else utterances()?.add(UserWords.said(com.shlok.ezer.core.screen.user.UserScreenMessage.parse(it).words, tools)) }?.let { answerText(it) }
+        }.also { if (it == null) emit(RunEvent.State(now(), "no_answer", detail(prompt))) else utterances()?.add(UserWords.said(com.shlok.ezer.core.engine.screen.user.UserScreenMessage.parse(it).words, tools)) }?.let { answerText(it) }
     }
 
     suspend fun input(o: Outcome.Input, running: TaskState): ToolExecution {
@@ -203,14 +203,14 @@ internal class UserExchange(
             DeclareResult.Pending -> Unit
         }
         if (o.payment && (provenance.origin != RunOrigin.Ui || provenance.attendance == Attendance.Unattended)) {
-            g.decide(ConfirmChoice.Deny, step)
+            g.decide(ConfirmChoice.Deny, step, answered = false)
             emit(event("declined_remote"))
             return error("confirmation_declined", CONFIRMATION_DECLINED, recoverable = false)
         }
         val reachable = provenance.ownerTask &&
             if (provenance.origin == RunOrigin.Ui) provenance.attendance != Attendance.Unattended else interaction.remote
         if (!reachable) {
-            g.decide(ConfirmChoice.Deny, step)
+            g.decide(ConfirmChoice.Deny, step, answered = false)
             emit(event("unreachable"))
             return ToolExecution(Refusals.unavailable())
         }
@@ -226,7 +226,7 @@ internal class UserExchange(
             else if (timeout == null) pending.await() else withTimeoutOrNull(timeout) { pending.await() }
         } finally { confirmationReply = null; resolve(ask) }
         val choice = answer ?: ConfirmChoice.Deny
-        g.decide(choice, step)
+        g.decide(choice, step, answered = answer != null)
         setState(running)
         emit(event(when {
             answer == null -> "timed_out"
@@ -238,7 +238,7 @@ internal class UserExchange(
         else error("confirmation_declined", CONFIRMATION_DECLINED, recoverable = false)
     }
 
-    private fun detail(s: String) = RunEvent.clip(Redactor.text(s))
+    private fun detail(s: String) = RunEvent.clip(Redactor.text(tools.secrets.hide(s)))
 
     companion object {
         val INPUT_TIMEOUT_MESSAGE: String get() = Feedback["no_answer_message"]

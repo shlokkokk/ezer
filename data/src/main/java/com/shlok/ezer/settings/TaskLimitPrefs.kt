@@ -2,7 +2,7 @@ package com.shlok.ezer.settings
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.shlok.ezer.core.model.usage.TaskLimit
+import com.shlok.ezer.core.engine.model.TaskLimit
 import kotlinx.coroutines.flow.Flow
 
 /** How many tokens one task may use. Null is no limit. */

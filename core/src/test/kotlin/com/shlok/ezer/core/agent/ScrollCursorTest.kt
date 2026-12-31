@@ -1,5 +1,7 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.engine.agent.batch.EachCursor
+import com.shlok.ezer.core.engine.agent.batch.ScrollCursor
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject

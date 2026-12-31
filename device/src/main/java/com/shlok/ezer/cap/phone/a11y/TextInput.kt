@@ -1,6 +1,5 @@
 package com.shlok.ezer.cap.phone.a11y
 
-import com.shlok.ezer.core.tool.StepTimer
 import android.content.res.Resources
 import android.graphics.Rect
 import android.os.SystemClock
@@ -8,19 +7,20 @@ import android.view.KeyEvent
 import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
-import com.shlok.ezer.core.cap.phone.GesturePacing
-import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.core.screen.uistate.Verification
-import com.shlok.ezer.core.screen.uistate.TextField
-import com.shlok.ezer.core.screen.uistate.typeAndVerify
-import com.shlok.ezer.core.screen.uistate.UnseenField
-import com.shlok.ezer.core.screen.uistate.normalize
 import com.shlok.ezer.cap.phone.shell.AsciiTextKeys
+import com.shlok.ezer.core.engine.phone.GesturePacing
+import com.shlok.ezer.core.engine.screen.UnseenField
+import com.shlok.ezer.core.engine.tool.StepTimer
+import com.shlok.ezer.core.screen.uistate.ActionResult
+import com.shlok.ezer.core.engine.screen.TextField
+import com.shlok.ezer.core.screen.uistate.Verification
+import com.shlok.ezer.core.screen.uistate.normalize
+import com.shlok.ezer.core.engine.screen.typeAndVerify
+import kotlin.math.min
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
-import kotlin.math.min
 
 internal class TextInput(private val screen: AndroidScreen) {
 

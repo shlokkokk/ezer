@@ -1,15 +1,19 @@
 package com.shlok.ezer.core.screen.uistate
 
-import com.shlok.ezer.core.net.UrlHost
-import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.engine.tool.Glance
+import com.shlok.ezer.core.engine.screen.visual.Shots
 import com.shlok.ezer.core.learn.replay.Anchors
 import com.shlok.ezer.core.learn.replay.Selector
+import com.shlok.ezer.core.net.UrlHost
+import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.screen.vision.LocateResult
+import com.shlok.ezer.core.screen.vision.Locator
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.LOCATED_REF
+import com.shlok.ezer.core.engine.tool.LOCATED_REF
 import com.shlok.ezer.core.tool.SurfaceLayer
+import com.shlok.ezer.core.tool.ToolConfig
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.ToolDispatcher
-import com.shlok.ezer.core.tool.ToolConfig
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.ToolIndex
 import com.shlok.ezer.core.tool.Until
@@ -19,10 +23,8 @@ import com.shlok.ezer.core.tool.argStr
 import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.tool.failCode
 import com.shlok.ezer.core.tool.writesScreen
-import com.shlok.ezer.core.screen.visual.Shots
-import com.shlok.ezer.core.screen.vision.LocateResult
-import com.shlok.ezer.core.screen.vision.Locator
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -41,6 +43,9 @@ const val DESCRIBED_ELEMENT = "element"
 const val DESCRIBED_ROLE = "role"
 
 private val DESCRIBED_CONFLICTS = listOf("ref", "snapshotId", "x", "y")
+
+/** A screen that does not answer must not hold the task. The last known one is judged then. */
+private const val LOOK_MS = 20_000L
 
 private const val DIALOG_OPEN_CODE = "dialog_open"
 
@@ -279,7 +284,7 @@ internal class Interfaces(
         val verb = tool?.verb
         val checked = gateView.gateArgs(session, verb, args)
         return ActionTarget(checked, gateView.snapshotFor(session, checked), gateView.visionSourced(session, verb, args),
-            gateView.confirmedSeen(session, verb, args), snapshotAgeMs(args.argStr("snapshotId")), ::peek)
+            gateView.confirmedSeen(session, verb, args), snapshotAgeMs(args.argStr("snapshotId"))) { withTimeoutOrNull(LOOK_MS) { peek() } }
     }
 
     
@@ -319,7 +324,7 @@ internal class Interfaces(
     override suspend fun imageNow(): Pair<ByteArray, Int>? = session.currentFrame()
 
     
-    override suspend fun viewNow(): ToolDispatcher.Glance? = session.currentView()
+    override suspend fun viewNow(): Glance? = session.currentView()
 
     
     override fun setVisible(ids: Set<String>) { sessions.values.forEach { it.visible = ids } }

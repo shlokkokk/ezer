@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.general
 
-import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.learn.memory.TaskMemory
-import com.shlok.ezer.core.learn.memory.TaskMemoryPersistence
-import com.shlok.ezer.core.learn.memory.TaskMemoryStep
-import com.shlok.ezer.core.learn.memory.TaskMemoryStore
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.memory.TaskMemory
+import com.shlok.ezer.core.engine.memory.TaskMemoryPersistence
+import com.shlok.ezer.core.engine.memory.TaskMemoryStep
+import com.shlok.ezer.core.engine.memory.TaskMemoryStore
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.tool.ActionPass
 import com.shlok.ezer.core.tool.FakeScreen

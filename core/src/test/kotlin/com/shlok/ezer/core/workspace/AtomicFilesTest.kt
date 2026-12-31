@@ -17,6 +17,9 @@ import java.io.IOException
 import java.nio.file.Files
 import java.text.SimpleDateFormat
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 class AtomicFilesTest {
     private lateinit var root: File
@@ -183,6 +186,97 @@ class AtomicFilesTest {
 
     @Test fun moveBrokenThrowsWhenSourceIsMissing() {
         assertThrows(IOException::class.java) { AtomicFiles.quarantine(File(root, "gone.bin"), Quarantine.MoveBroken, now = 1) }
+    }
+
+    @Test fun deleteAndRetryKeepsTheOldFileWhenTheNewOneCannotMoveIn() {
+        val target = File(root, "k.json").apply { writeText("old") }
+        val temp = onOtherDisk()
+        try {
+            assertFalse(AtomicFiles.write(target, "new", durable = false, move = Move.Rename, fallback = Fallback.DeleteAndRetry, temp = temp))
+            assertEquals("old", target.readText())
+            assertEquals("new", temp.readText())
+            assertEquals(listOf("k.json"), root.list()!!.toList())
+        } finally {
+            temp.delete()
+        }
+    }
+
+    @Test fun writeDirectSavesFromATempOnAnotherDisk() {
+        val target = File(root, "w.json").apply { writeText("old") }
+        val temp = onOtherDisk()
+        assertTrue(AtomicFiles.write(target, "new", durable = false, move = Move.Rename, fallback = Fallback.WriteDirect, temp = temp))
+        assertEquals("new", target.readText())
+        assertFalse(temp.exists())
+    }
+
+    @Test fun deleteAndRetryPutsALinkBackAsALink() {
+        val real = File(root, "real").apply { mkdir(); File(this, "inside").writeText("keep") }
+        val target = File(root, "l.json").also { Files.createSymbolicLink(it.toPath(), real.toPath()) }
+        val temp = onOtherDisk()
+        try {
+            assertFalse(AtomicFiles.write(target, "new", durable = false, move = Move.Rename, fallback = Fallback.DeleteAndRetry, temp = temp))
+            assertTrue(Files.isSymbolicLink(target.toPath()))
+            assertEquals("keep", File(real, "inside").readText())
+        } finally {
+            temp.delete()
+        }
+    }
+
+    @Test fun deleteAndRetryClearsTheOldFileLeftByACrash() {
+        val target = File(root, "c.json")
+        val left = File(root, "c.json.old.tmp").apply { writeText("older") }
+        assertTrue(AtomicFiles.write(target, "new", durable = false, move = Move.Rename, fallback = Fallback.DeleteAndRetry))
+        assertEquals("new", target.readText())
+        assertFalse(left.exists())
+    }
+
+    @Test fun manyWritersOfOneFileEachSaveOneWholeContent() {
+        val target = File(root, "shared.json")
+        // The same file under another spelling, as with /data/data and /data/user/0.
+        val alias = File(root, "alias").also { Files.createSymbolicLink(it.toPath(), root.toPath()) }
+        val contents = (0 until 8).map { i -> ByteArray(20_000 * (i + 1)) { i.toByte() } }
+        val variants = listOf(Move.Atomic to Fallback.None, Move.Rename to Fallback.DeleteAndRetry, Move.AtomicThenRename to Fallback.WriteDirect)
+        inParallel(8) { i ->
+            val (move, fallback) = variants[i % variants.size]
+            repeat(100) { n ->
+                assertTrue(AtomicFiles.write(if (i % 2 == 0) target else File(alias, "shared.json"), contents[i], durable = n % 25 == 0, move = move, fallback = fallback))
+                val seen = target.readBytes()
+                assertTrue("mixed content of ${seen.size} bytes", contents.any { it.contentEquals(seen) })
+            }
+        }
+        assertFalse(AtomicFiles.tempFor(target).exists())
+        assertEquals(0, AtomicFiles.lockCount())
+        assertTrue(alias.delete())
+    }
+
+    @Test fun manyFilesLeaveNoLocksBehind() {
+        inParallel(8) { i ->
+            repeat(200) { n ->
+                val target = File(root, "f-${(i + n) % 20}.json")
+                AtomicFiles.write(target, "v", durable = false, move = Move.Rename)
+                assertThrows(IOException::class.java) { AtomicFiles.write(File(root, "none/f-$n"), "v", durable = false) }
+            }
+        }
+        assertEquals(0, AtomicFiles.lockCount())
+    }
+
+    private fun inParallel(threads: Int, block: (Int) -> Unit) {
+        val pool = Executors.newFixedThreadPool(threads)
+        try {
+            val start = CountDownLatch(1)
+            val jobs = (0 until threads).map { i -> pool.submit { start.await(); block(i) } }
+            start.countDown()
+            jobs.forEach { it.get(60, TimeUnit.SECONDS) }
+        } finally {
+            pool.shutdownNow()
+        }
+    }
+
+    /** A temp file that cannot be renamed into [root], because it is on another file system. */
+    private fun onOtherDisk(): File {
+        val shm = File("/dev/shm")
+        assumeTrue(shm.isDirectory && shm.canWrite() && Files.getFileStore(shm.toPath()) != Files.getFileStore(root.toPath()))
+        return File.createTempFile("atomic-files", ".tmp", shm)
     }
 
     private fun nonEmptyDir(name: String): File =

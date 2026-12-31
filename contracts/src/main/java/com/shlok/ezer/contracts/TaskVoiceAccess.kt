@@ -1,8 +1,8 @@
 package com.shlok.ezer.contracts
 
 import android.content.Context
-import com.shlok.ezer.core.model.ModelSwitches
-import com.shlok.ezer.core.cap.transcribe.TranscribePort
+import com.shlok.ezer.core.engine.model.ModelSwitches
+import com.shlok.ezer.core.media.TranscribePort
 import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.TtsModel
 

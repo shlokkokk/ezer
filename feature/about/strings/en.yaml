@@ -60,7 +60,7 @@ guide:
   text: "Guide"
   note: "Link to the user guide"
 data_note:
-  text: "Ezer has no servers of its own; what you send goes only to the model provider you set up"
+  text: "Ezer has no servers of its own; what you send goes only to the services you set up"
 license_link:
   text: "Apache-2.0 license"
 author:
@@ -266,6 +266,9 @@ licenses_note_voice_pack:
   args: { copyright: text }
 licenses_note_models_dev:
   text: "The built-in model facts (context, vision, tool calls, reasoning) are generated from its data. {copyright}"
+  args: { copyright: text }
+licenses_note_lobe_icons:
+  text: "Logos of AI services. The logos belong to their owners. {copyright}"
   args: { copyright: text }
 update_download_size:
   text: "Download update · {size}"

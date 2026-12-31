@@ -8,7 +8,7 @@ import com.shlok.ezer.core.model.ModelHttp
 import com.shlok.ezer.core.model.Usage
 import com.shlok.ezer.core.model.headerOrReject
 import com.shlok.ezer.core.model.withKeyRotationOnFailure
-import com.shlok.ezer.core.net.NetProxy
+import com.shlok.ezer.core.engine.net.NetProxy
 import com.shlok.ezer.core.model.usage.RunUsageTally
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext

@@ -6,7 +6,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import com.shlok.ezer.cap.phone.a11y.AndroidScreen.Companion.WEB_VIEW
 import com.shlok.ezer.cap.phone.a11y.AndroidScreen.EventClock
-import com.shlok.ezer.core.cap.phone.GesturePacing
+import com.shlok.ezer.core.engine.phone.GesturePacing
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 

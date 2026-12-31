@@ -5,9 +5,9 @@ import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.prompt.Prompts
-import com.shlok.ezer.core.tool.ArgError
-import com.shlok.ezer.core.tool.Args
-import com.shlok.ezer.core.tool.EvidenceLog
+import com.shlok.ezer.core.engine.tool.ArgError
+import com.shlok.ezer.core.engine.tool.Args
+import com.shlok.ezer.core.engine.tool.EvidenceLog
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.ToolDef
@@ -48,13 +48,13 @@ internal object ListApps : PhoneTool {
             put("apps", JsonArray(apps.flatMap { (p, l) ->
                 listOf(buildJsonObject {
                     put("package", p); put("label", l)
-                    if (p in access.blocked) put("blocked", true)
+                    if (access.isBlocked(p)) put("blocked", true)
                     if (p in access.shareAllowed) put("screenShareAllowed", true)
                 }) +
                     copies[p].orEmpty().map { c ->
                         buildJsonObject {
                             put("package", p); put("label", c.label(l)); put("user", c.userId)
-                            if (p in access.blocked) put("blocked", true)
+                            if (access.isBlocked(p)) put("blocked", true)
                             if (p in access.shareAllowed) put("screenShareAllowed", true)
                         }
                     }

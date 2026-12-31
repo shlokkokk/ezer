@@ -1,7 +1,7 @@
 package com.shlok.ezer.ui
 
-import com.shlok.ezer.core.learn.teach.TeachPhase
-import com.shlok.ezer.core.learn.teach.TeachSession
+import com.shlok.ezer.core.engine.teach.TeachPhase
+import com.shlok.ezer.core.engine.teach.TeachSession
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

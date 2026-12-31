@@ -7,13 +7,13 @@ import android.webkit.MimeTypeMap
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.contracts.WorkspaceLookup
-import com.shlok.ezer.core.cap.video.SavedVideo
-import com.shlok.ezer.core.cap.video.VideoError
-import com.shlok.ezer.core.cap.video.VideoFrame
-import com.shlok.ezer.core.cap.video.VideoInfo
-import com.shlok.ezer.core.cap.video.VideoPort
-import com.shlok.ezer.core.workspace.SandboxPaths
-import com.shlok.ezer.core.workspace.GatedFile
+import com.shlok.ezer.core.media.SavedVideo
+import com.shlok.ezer.core.media.VideoError
+import com.shlok.ezer.core.media.VideoFrame
+import com.shlok.ezer.core.media.VideoInfo
+import com.shlok.ezer.core.media.VideoPort
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
+import com.shlok.ezer.core.engine.workspace.CheckedFile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -64,7 +64,7 @@ class AndroidVideoPort(
     }
 
     
-    private suspend fun <T> probe(path: String, block: (GatedFile, MediaMetadataRetriever) -> T): T {
+    private suspend fun <T> probe(path: String, block: (CheckedFile, MediaMetadataRetriever) -> T): T {
         val rel = relative(path) ?: throw VideoError.Unsupported("the path must be under ${SandboxPaths.WORKSPACE}")
         return dirs.tree.shared {
             withContext(Dispatchers.IO) {

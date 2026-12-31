@@ -1,6 +1,6 @@
 package com.shlok.ezer.diag
 
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.engine.run.record.Redactor
 
 /** Redacts IPs, ports, emails, and key/token pairs before writing logs or diagnostics. */
 object LogRedaction {

@@ -117,7 +117,7 @@ class FakeAdbd(
                     val dest = m.data.toString(Charsets.UTF_8)
                     check(dest.endsWith("\u0000"))
                     val cmd = dest.removeSuffix("\u0000").removePrefix("exec:")
-                    if (!dest.startsWith("exec:") || cmd !in setOf("cat", "big") && !cmd.startsWith("echo ")) {
+                    if (!dest.startsWith("exec:") || cmd !in setOf("cat", "big", "endless") && !cmd.startsWith("echo ")) {
                         send(AdbMessage(AdbMessage.CLSE, 0, m.arg0)); continue
                     }
                     val st = Stream(nextId++, m.arg0, cmd)
@@ -125,11 +125,16 @@ class FakeAdbd(
                     send(AdbMessage(AdbMessage.OKAY, st.local, st.remote))
                     when {
                         cmd.startsWith("echo ") -> { st.pending += (cmd.removePrefix("echo ") + "\n").toByteArray(); st.closeWhenDrained = true }
+                        cmd == "endless" -> st.pending += "still busy\n".toByteArray()
                         cmd == "big" -> { repeat(3) { i -> st.pending += ByteArray(maxData) { (i + 1).toByte() } }; st.closeWhenDrained = true }
                     }
                     pump(st)
                 }
-                AdbMessage.OKAY -> streams[m.arg1]?.let { it.awaitingAck = false; pump(it) }
+                AdbMessage.OKAY -> streams[m.arg1]?.let {
+                    it.awaitingAck = false
+                    if (it.service == "endless") { Thread.sleep(5); it.pending += "more\n".toByteArray() }
+                    pump(it)
+                }
                 AdbMessage.WRTE -> streams[m.arg1]?.let { st ->
                     send(AdbMessage(AdbMessage.OKAY, st.local, st.remote))
                     if (st.service == "cat") { st.pending += m.data; pump(st) }
@@ -293,6 +298,49 @@ class AdbConnectionTest {
         val port = ServerSocket(0).use { it.localPort }
         val e = assertThrows(AdbConnectionException::class.java) { AdbConnection.open("127.0.0.1", port, tls, 2000) }
         assertEquals(AdbConnectionException.Reason.CONNECT_FAILED, e.reason)
+    }
+
+    /** A program that has nothing to do with adb: it reads the first bytes and then does [answer]. */
+    private fun foreignProgram(answer: (Socket) -> Unit) = ServerSocket(0, 4, InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1))).also { server ->
+        thread(isDaemon = true) {
+            runCatching { while (true) { val s = server.accept(); s.getInputStream().read(ByteArray(24)); answer(s) } }
+        }
+    }
+
+    @Test
+    fun aForeignProgramOnTheSavedPortDoesNotKeepFromTheRightOne() = kotlinx.coroutines.runBlocking {
+        val answers = mapOf<String, (Socket) -> Unit>(
+            "http" to { it.getOutputStream().write("HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n".toByteArray()) },
+            "cut off" to { it.getOutputStream().write(ByteArray(7)); it.close() },
+            "reset" to { it.setSoLinger(true, 0); it.close() },
+            "silent" to {},
+        )
+        for ((name, answer) in answers) foreignProgram(answer).use { foreign ->
+            val e = assertThrows(name, AdbConnectionException::class.java) { AdbConnection.open("127.0.0.1", foreign.localPort, tls, 1000) }
+            assertEquals(name, AdbConnectionException.Reason.PROTOCOL, e.reason)
+            FakeAdbd(listOf(TestTls.client)).use { d ->
+                var saved = foreign.localPort
+                val cache = object : PortCache { override fun load() = saved; override fun save(port: Int) { saved = port } }
+                AdbConnectPort({ d.port }, { _, _ -> emptyList() }, cache).connect { host, port -> AdbConnection.open(host, port, tls, 1000) }.use {
+                    assertEquals(name, "hi\n", it.exec("echo hi").readText())
+                }
+                assertEquals(name, d.port, saved)
+            }
+        }
+    }
+
+    @Test(timeout = 20_000)
+    fun aCommandThatNeverEndsIsGivenUp() {
+        FakeAdbd(listOf(TestTls.client)).use { d ->
+            AdbConnection.open("127.0.0.1", d.port, tls).use { c ->
+                // One is silent, one writes without end.
+                listOf("cat", "endless").forEach { command ->
+                    val e = assertThrows(IOException::class.java) { c.exec(command).readText(limitMs = 300) }
+                    assertEquals("the command did not end in time", e.message)
+                }
+                assertEquals("still usable\n", c.exec("echo still usable").readText())
+            }
+        }
     }
 
     @Test

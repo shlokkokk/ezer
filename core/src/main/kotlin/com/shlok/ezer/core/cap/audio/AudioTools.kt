@@ -9,8 +9,8 @@ import com.shlok.ezer.core.model.TtsRequest
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.tool.AgentTool
-import com.shlok.ezer.core.tool.ArgError
-import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.engine.tool.ArgError
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.tool.Entry
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext
@@ -56,6 +56,7 @@ internal object AudioGenerate : AgentTool {
         val format = (a.str("format") ?: "wav").lowercase()
         if (format !in port.capabilities.formats) throw ArgError("format", "this voice model does not produce $format")
         val speed = a.number("speed")?.let { if (it in 0.25..4.0) it.toFloat() else throw ArgError("speed", "must be between 0.25 and 4.0") }
+        val name = a.str("name", min = 0, max = 120)?.takeIf { it.isNotBlank() }
         val response = try {
             port.synthesize(TtsRequest(text, a.str("voice"), speed, format))
         } catch (e: CancellationException) {
@@ -64,7 +65,7 @@ internal object AudioGenerate : AgentTool {
             return failure(e)
         }
         val stored = try {
-            port.store(response, a.str("name", max = 120), text)
+            port.store(response, name, text)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {

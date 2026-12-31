@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.cap.phone
 
-import com.shlok.ezer.core.screen.uistate.Pace
+import com.shlok.ezer.core.engine.screen.IdleScroll
+import com.shlok.ezer.core.engine.screen.Pace
 import kotlin.random.Random
-import com.shlok.ezer.core.screen.uistate.IdleScroll
 
 class AppPacing(
     private val random: Random?,

@@ -1,14 +1,14 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.core.agent.AttachedPage
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ExchangeStatus
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
+import com.shlok.ezer.ui.components.Page
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.ui.components.Page
-import com.shlok.ezer.chat.ExchangeStatus
-import com.shlok.ezer.chat.Exchange
 
 class ChatBranchTest {
     private fun exchange(status: ExchangeStatus) = Exchange("ask", emptyList(), status, live = false)
@@ -91,7 +91,7 @@ class ChatBranchTest {
         assertEquals("", retryText("[[screen:s1]]"))
         val page = AttachedPage.compose(AttachedPage.Page("https://a.example/", "page no.", "selected words"), "edit this for me")
         assertEquals("edit this for me", retryText(page))
-        assertEquals("check up milk", retryText("check up " + com.shlok.ezer.core.miniapp.PageValues.mark("milk")))
+        assertEquals("check up milk", retryText("check up " + com.shlok.ezer.core.engine.miniapp.PageValues.mark("milk")))
         assertFalse(needsReattach(page))
         assertTrue(needsReattach("[[screen:s1]]\ntake a look for me"))
         assertTrue(needsReattach("look at this\nAttachment:/workspace/inbox/a.pdf(1 KB)"))
@@ -100,15 +100,15 @@ class ChatBranchTest {
 
     @Test fun editableMessagePartsRoundTripsMetadataWhenEditingWordsAndQuote() {
         val page = AttachedPage.Page("https://example.com/doc", "Docs", "selected")
-        val quote = com.shlok.ezer.core.agent.QuoteMessage.Quote(
-            com.shlok.ezer.core.agent.QuoteMessage.From.Ezer,
+        val quote = com.shlok.ezer.core.engine.agent.talk.QuoteMessage.Quote(
+            com.shlok.ezer.core.engine.agent.talk.QuoteMessage.From.Ezer,
             "earlier answer",
         )
-        val inner = com.shlok.ezer.core.agent.AttachmentLines.compose(
-            com.shlok.ezer.core.screen.user.UserScreenMessage.compose("s1", "old question"),
+        val inner = com.shlok.ezer.core.engine.agent.talk.AttachmentLines.compose(
+            com.shlok.ezer.core.engine.screen.user.UserScreenMessage.compose("s1", "old question"),
             listOf("/workspace/inbox/a.pdf" to "2 KB"),
         )
-        val raw = AttachedPage.compose(page, com.shlok.ezer.core.agent.QuoteMessage.compose(quote, inner))
+        val raw = AttachedPage.compose(page, com.shlok.ezer.core.engine.agent.talk.QuoteMessage.compose(quote, inner))
 
         val parts = EditableMessageParts.parse(raw)
         assertEquals(page, parts.page)

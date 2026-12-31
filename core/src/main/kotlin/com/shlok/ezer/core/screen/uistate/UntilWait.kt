@@ -2,7 +2,7 @@ package com.shlok.ezer.core.screen.uistate
 
 import com.shlok.ezer.core.tool.Until
 import com.shlok.ezer.core.tool.UntilOutcome
-import com.shlok.ezer.core.run.waitOrSteer
+import com.shlok.ezer.core.engine.run.waitOrSteer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 

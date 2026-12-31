@@ -2,7 +2,7 @@ package com.shlok.ezer.task
 
 import com.shlok.ezer.contracts.SteerNote
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.core.engine.miniapp.PageValues
 import android.content.Context
 import android.database.sqlite.SQLiteException
 import com.shlok.ezer.contracts.SharedFile
@@ -10,18 +10,18 @@ import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.mcp.McpTaskHost
 import com.shlok.ezer.core.mcp.McpTaskLink
-import com.shlok.ezer.core.remote.RemoteSteer
-import com.shlok.ezer.core.remote.RemoteTask
-import com.shlok.ezer.core.remote.RemoteTaskError
-import com.shlok.ezer.core.remote.RemoteTaskFiles
-import com.shlok.ezer.core.remote.RemoteTaskPage
-import com.shlok.ezer.core.remote.RemoteTaskService
-import com.shlok.ezer.core.remote.RemoteTasks
-import com.shlok.ezer.core.remote.RunRecordExport
-import com.shlok.ezer.core.remote.StartOutcome
+import com.shlok.ezer.core.engine.remote.RemoteSteer
+import com.shlok.ezer.core.engine.remote.RemoteTask
+import com.shlok.ezer.core.engine.remote.RemoteTaskError
+import com.shlok.ezer.core.engine.remote.RemoteTaskFiles
+import com.shlok.ezer.core.engine.remote.RemoteTaskPage
+import com.shlok.ezer.core.engine.remote.RemoteTaskService
+import com.shlok.ezer.core.engine.remote.RemoteTasks
+import com.shlok.ezer.core.engine.remote.RunRecordExport
+import com.shlok.ezer.core.engine.remote.StartOutcome
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.Attendance
-import com.shlok.ezer.core.run.RunEventBus
+import com.shlok.ezer.core.engine.run.RunEventBus
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunSpec

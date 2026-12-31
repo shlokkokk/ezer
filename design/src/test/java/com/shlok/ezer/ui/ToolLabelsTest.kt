@@ -1,10 +1,10 @@
 package com.shlok.ezer.ui
 
-import com.shlok.ezer.i18n.ToolLabels
-import com.shlok.ezer.core.assembly.knownTools
+import com.shlok.ezer.core.engine.assembly.knownTools
 import com.shlok.ezer.core.tool.ToolIndex
 import com.shlok.ezer.core.tool.ToolInfo
 import com.shlok.ezer.core.tool.Verb
+import com.shlok.ezer.i18n.ToolLabels
 import com.shlok.ezer.strings.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

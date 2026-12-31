@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.engine.agent.batch.EachRunner
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive

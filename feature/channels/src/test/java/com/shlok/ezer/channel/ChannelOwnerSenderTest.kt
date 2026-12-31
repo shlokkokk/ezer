@@ -1,11 +1,11 @@
 package com.shlok.ezer.channel
 
-import com.shlok.ezer.core.cap.channel.ChannelOwnerResult
+import com.shlok.ezer.core.engine.channels.ChannelOwnerResult
 import com.shlok.ezer.core.run.Channel
 import com.shlok.ezer.core.run.ChannelInputSink
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
-import com.shlok.ezer.core.run.Outbox
+import com.shlok.ezer.core.engine.run.Outbox
 import com.shlok.ezer.core.run.SendOutcome
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

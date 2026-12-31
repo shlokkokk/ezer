@@ -2,11 +2,11 @@ package com.shlok.ezer.task
 
 import com.shlok.ezer.core.agent.GateReason
 import com.shlok.ezer.core.agent.RunProgress
-import com.shlok.ezer.core.agent.TaskStage
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.engine.agent.progress.TaskStage
+import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
-import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.strings.EnglishStrings
 import org.junit.Assert.*
 import org.junit.Rule
@@ -34,6 +34,13 @@ class TaskChipLabelTest {
         assertEquals("Preparing", taskChip(RunOrigin.Ui, running.copy(step = 0)))
         assertEquals("Running", taskChip(RunOrigin.Ui, running))
         assertEquals("Thinking", chipDetail(running))
+    }
+
+    @Test fun aTaskOfOneStageIsNotCounted() {
+        val only = TaskStage(1, 1, "buy", "Rail · buy tickets")
+        assertEquals("buy", taskChip(RunOrigin.Ui, running, only))
+        assertEquals("Running", taskChip(RunOrigin.Ui, running, only.copy(label = "")))
+        assertEquals("Rail · buy tickets", chipDetail(running, only))
     }
 
     @Test fun personalDetailsNeverBecomeWaitingLabels() {

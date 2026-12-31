@@ -1,11 +1,12 @@
 package com.shlok.ezer.core.cap.web
 
-import com.shlok.ezer.core.tool.execute
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.screen.ScreenDiagnosis
+import com.shlok.ezer.core.engine.screen.ScreenFacts
+import com.shlok.ezer.core.engine.screen.ScreenState
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.screen.uistate.ScreenDiagnosis
-import com.shlok.ezer.core.screen.uistate.ScreenFacts
-import com.shlok.ezer.core.screen.uistate.ScreenState
 import com.shlok.ezer.core.tool.FakeScreen
+import com.shlok.ezer.core.tool.execute
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
@@ -13,7 +14,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 class WebBarrierTest {
     private fun facts(
@@ -112,7 +112,11 @@ class WebBarrierTest {
     }
 
     @Test fun checkScreenHintsSwitchingRoute() = runTest {
-        val web = FakeWebPort().apply { check = WebBarrier.classify(facts(listOf("Please open in your browser"))) }
+        val web = com.shlok.ezer.core.engine.web.FakeWebPort().apply {
+            check = com.shlok.ezer.core.engine.web.WebBarrier.classify(
+                facts(listOf("Please open in your browser")).run { com.shlok.ezer.core.engine.web.WebFacts(base, httpStatus, frameUrls, host) },
+            )
+        }
         val t = toolDispatcher(FakeScreen(), web = web)
         t.execute(Part.ToolCall("c1", "web_navigate", """{"url":"https://shop.example.com/"}"""))
         val r = t.execute(Part.ToolCall("c2", "web_diagnose", "{}")).content

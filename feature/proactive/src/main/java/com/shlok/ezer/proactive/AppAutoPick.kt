@@ -1,7 +1,7 @@
 package com.shlok.ezer.proactive
 
 import android.app.Notification
-import com.shlok.ezer.core.proactive.NoticeFilter
+import com.shlok.ezer.core.engine.proactive.NoticeFilter
 
 internal object AppAutoPick {
     

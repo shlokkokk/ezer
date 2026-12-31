@@ -1,10 +1,10 @@
 package com.shlok.ezer.cap.sandbox
 
 import androidx.annotation.VisibleForTesting
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
-import com.shlok.ezer.core.cap.sandbox.RootfsExtractor
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.sandbox.ImageUnpacker
 import com.shlok.ezer.core.workspace.SandboxError
-import com.shlok.ezer.core.workspace.SandboxPaths
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -37,7 +37,7 @@ object SkillsSync {
             if (!proceed()) return@withContext
             if (onDisk(dirs)?.let(::hashOf) == hashOf(files)) return@withContext
             val staging = File(dirs.root, "skills.new")
-            RootfsExtractor.deleteTree(staging)
+            ImageUnpacker.deleteTree(staging)
             staging.mkdirs()
             for ((rel, bytes) in files) {
                 val f = SandboxPaths.resolveHost(staging, rel) ?: continue

@@ -6,9 +6,9 @@ import com.shlok.ezer.core.agent.GeneratedPhoto
 import com.shlok.ezer.core.agent.GeneratedVideo
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.miniapp.MiniAppMark
-import com.shlok.ezer.core.frontdesk.ActionKind
-import com.shlok.ezer.core.frontdesk.DeskEvent
-import com.shlok.ezer.core.frontdesk.DeskReport
+import com.shlok.ezer.core.engine.frontdesk.ActionKind
+import com.shlok.ezer.core.engine.frontdesk.DeskEvent
+import com.shlok.ezer.core.engine.frontdesk.DeskReport
 import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.chat.DeskReports
 import kotlinx.coroutines.runBlocking

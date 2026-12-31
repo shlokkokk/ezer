@@ -3,7 +3,7 @@ package com.shlok.ezer.mcp.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import com.shlok.ezer.core.cap.mcp.McpCatalogParser
+import com.shlok.ezer.core.engine.mcpclient.McpCatalogParser
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.gallery.checkForEveryone
 import org.junit.Assert.assertTrue

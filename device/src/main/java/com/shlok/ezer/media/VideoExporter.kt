@@ -6,7 +6,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.os.Bundle
 import android.provider.MediaStore
-import com.shlok.ezer.core.cap.video.SavedVideo
+import com.shlok.ezer.core.media.SavedVideo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive

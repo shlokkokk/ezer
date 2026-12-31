@@ -1,6 +1,7 @@
 package com.shlok.ezer.core.agent
 
-import com.shlok.ezer.core.learn.knowledge.GuideInfo
+import com.shlok.ezer.core.engine.agent.context.GuideRecommender
+import com.shlok.ezer.core.engine.knowledge.GuideInfo
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

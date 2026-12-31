@@ -1,18 +1,18 @@
 package com.shlok.ezer.core.screen.vision
 
-import com.shlok.ezer.core.screen.uistate.ScreenFamily
-import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.engine.screen.ScreenDiagnosis
 import com.shlok.ezer.core.prompt.Feedback
-import com.shlok.ezer.core.screen.uistate.ScreenDiagnosis
+import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.screen.uistate.ScreenFamily
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.TreeAdequacy
 import com.shlok.ezer.core.screen.uistate.TreeQuality
 import com.shlok.ezer.core.screen.uistate.UiElement
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
-import kotlin.math.roundToInt
 
 const val LOCATE_SCREEN_CHANGE = 8
 

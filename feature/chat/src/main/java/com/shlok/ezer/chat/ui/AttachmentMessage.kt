@@ -1,11 +1,11 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.core.agent.AttachmentLines
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
 import com.shlok.ezer.platform.ViewerKind
 import com.shlok.ezer.platform.ViewerKinds
 import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.data
 import com.shlok.ezer.strings.chat
+import com.shlok.ezer.strings.data
 
 object AttachmentMessage {
     

@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.run
 
+import com.shlok.ezer.core.engine.run.RunInbox
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test

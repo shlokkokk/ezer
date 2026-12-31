@@ -6,12 +6,13 @@ import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
+import com.shlok.ezer.core.prompt.Feedback
 
 class VisionService(
     private val model: ChatModel,
     val ops: ImageOps,
     private val fallbacks: List<ChatModel> = emptyList(),
-    private val onModelSwitch: ((from: ChatModel, to: ChatModel, error: ModelError) -> Unit)? = null,
+    val onModelSwitch: ((from: ChatModel, to: ChatModel, error: ModelError) -> Unit)? = null,
 ) {
     
     constructor(
@@ -35,6 +36,9 @@ class VisionService(
     
     suspend fun askWithGrounding(system: String, text: String, images: List<ByteArray>): Answer {
         val parts = listOf(Part.Text(text)) + images.map { ModelImage.part(it, ops) }
+        if (images.isNotEmpty() && parts.none { it is Part.Image }) {
+            throw ModelError.BadResponse(Feedback["image_unreadable"])
+        }
         val messages = listOf(Message(Role.User, parts, Author.Ezer))
         var lastError: ModelError? = null
 

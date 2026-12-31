@@ -9,8 +9,8 @@ import android.util.Log
 import com.shlok.ezer.core.miniapp.ActionResult
 import com.shlok.ezer.core.miniapp.FeedDecl
 import com.shlok.ezer.core.miniapp.FeedState
-import com.shlok.ezer.core.miniapp.Feeds
-import com.shlok.ezer.core.miniapp.LocalMiniAppPort
+import com.shlok.ezer.core.engine.miniapp.Feeds
+import com.shlok.ezer.core.engine.miniapp.LocalMiniAppPort
 import com.shlok.ezer.core.miniapp.MiniAppEntry
 import com.shlok.ezer.core.miniapp.MiniAppManifest
 import com.shlok.ezer.core.miniapp.NoticeHit

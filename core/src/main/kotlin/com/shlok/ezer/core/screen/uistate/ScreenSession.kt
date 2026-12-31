@@ -1,11 +1,31 @@
 package com.shlok.ezer.core.screen.uistate
 
-import com.shlok.ezer.core.tool.StepTimer
-import com.shlok.ezer.core.tool.ToolDispatcher
+import com.shlok.ezer.core.engine.tool.Glance
+import com.shlok.ezer.core.engine.screen.visual.Recall
+import com.shlok.ezer.core.engine.screen.visual.Shots
+import com.shlok.ezer.core.net.UrlHost
+import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.screen.observation.InputHints
+import com.shlok.ezer.core.screen.observation.Look
+import com.shlok.ezer.core.screen.observation.ObsKind
+import com.shlok.ezer.core.screen.observation.Observation
+import com.shlok.ezer.core.screen.observation.Place
+import com.shlok.ezer.core.screen.observation.Trust
+import com.shlok.ezer.core.screen.vision.LocateRegistry
+import com.shlok.ezer.core.screen.vision.Locator
+import com.shlok.ezer.core.screen.vision.VisionService
 import com.shlok.ezer.core.screen.visual.FrameDiff
 import com.shlok.ezer.core.screen.visual.FrameGrid
-import com.shlok.ezer.core.screen.visual.Recall
-import com.shlok.ezer.core.screen.visual.Shots
+import com.shlok.ezer.core.tool.HINT_DISPLAY_CAPTURE
+import com.shlok.ezer.core.tool.HINT_PROTECTED
+import com.shlok.ezer.core.engine.tool.MAX_READ_CHARS
+import com.shlok.ezer.core.tool.NOTE_CHANGED_DURING_READ
+import com.shlok.ezer.core.tool.StepTimer
+import com.shlok.ezer.core.tool.ToolDispatcher
+import com.shlok.ezer.core.tool.ToolExecution
+import com.shlok.ezer.core.tool.Verb
+import com.shlok.ezer.core.tool.okObj
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
@@ -15,25 +35,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import kotlin.math.roundToInt
-import com.shlok.ezer.core.screen.vision.LocateRegistry
-import com.shlok.ezer.core.screen.vision.Locator
-import com.shlok.ezer.core.screen.vision.VisionService
-import com.shlok.ezer.core.screen.observation.InputHints
-import com.shlok.ezer.core.screen.observation.Look
-import com.shlok.ezer.core.screen.observation.ObsKind
-import com.shlok.ezer.core.screen.observation.Observation
-import com.shlok.ezer.core.screen.observation.Place
-import com.shlok.ezer.core.screen.observation.Trust
-import com.shlok.ezer.core.prompt.Feedback
-import com.shlok.ezer.core.tool.HINT_PROTECTED
-import com.shlok.ezer.core.tool.HINT_DISPLAY_CAPTURE
-import com.shlok.ezer.core.tool.MAX_READ_CHARS
-import com.shlok.ezer.core.tool.NOTE_CHANGED_DURING_READ
-import com.shlok.ezer.core.tool.ToolExecution
-import com.shlok.ezer.core.tool.Verb
-import com.shlok.ezer.core.tool.okObj
-import com.shlok.ezer.core.net.UrlHost
 
 internal const val MAX_ELEMENTS = 200
 
@@ -237,19 +238,19 @@ internal class ScreenSession(
     }
 
     
-    suspend fun currentView(): ToolDispatcher.Glance? {
+    suspend fun currentView(): Glance? {
         if (!visionEnabled && !adaptiveVision) return null
         val peeked = screenAttempt { screen.peek() } ?: return null
         if (peeked.packageName == null && peeked.elements.isEmpty() && !peeked.hasWindow) return null
         if (textOnlyDepth > 0) {
             val obs = screenAttempt { observe(withImage = false, recordFrame = false) } ?: return null
             val shotId = (obs.content["screenshotId"] as? JsonPrimitive)?.content?.toIntOrNull() ?: return null
-            return ToolDispatcher.Glance(JsonObject(obs.content - "ok"), null, shotId, obs.observations)
+            return Glance(JsonObject(obs.content - "ok"), null, shotId, obs.observations)
         }
         if (adaptiveVision) {
             val obs = screenAttempt { observe(withImage = false, adaptiveImage = visionEnabled) } ?: return null
             val shotId = (obs.content["screenshotId"] as? JsonPrimitive)?.content?.toIntOrNull() ?: return null
-            return ToolDispatcher.Glance(JsonObject(obs.content - "ok"), obs.image, shotId, obs.observations)
+            return Glance(JsonObject(obs.content - "ok"), obs.image, shotId, obs.observations)
         }
         val obs = screenAttempt { observe(withImage = false) } ?: return null
         val s = lastSnapshot ?: return null
@@ -259,7 +260,7 @@ internal class ScreenSession(
         if (png != null) recalls.indexOfLast { it.id == shotId }.takeIf { it >= 0 }?.let { i ->
             val r = recalls[i]; recalls[i] = Recall(r.id, r.step, r.app, png, r.elementsText)
         }
-        return ToolDispatcher.Glance(JsonObject(obs.content - "ok"), png, shotId, obs.observations)
+        return Glance(JsonObject(obs.content - "ok"), png, shotId, obs.observations)
     }
 
     

@@ -1,70 +1,74 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.chat.ChatTarget
+import kotlinx.coroutines.flow.Flow
+import com.shlok.ezer.cap.sandbox.ImportResult
 import com.shlok.ezer.cap.web.KeptPage
 import com.shlok.ezer.chat.BranchCopyResult
 import com.shlok.ezer.chat.BranchWorkspace
+import com.shlok.ezer.chat.ChatReduce
+import com.shlok.ezer.chat.ChatReduce.active
+import com.shlok.ezer.chat.ChatReduce.reduce
+import com.shlok.ezer.chat.ChatReduce.sizeLabel
+import com.shlok.ezer.chat.ChatReduce.where
+import com.shlok.ezer.chat.ChatReduce.withAttachments
+import com.shlok.ezer.chat.ChatTarget
 import com.shlok.ezer.chat.ConversationSettings
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.ConversationSummary
 import com.shlok.ezer.chat.CurrentChat
 import com.shlok.ezer.chat.DeleteBatch
 import com.shlok.ezer.chat.DeleteImpact
+import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.Project
 import com.shlok.ezer.chat.ProjectDeleteImpact
 import com.shlok.ezer.chat.ProjectStore
 import com.shlok.ezer.chat.SharedDraft
 import com.shlok.ezer.chat.SharedDraftAttachment
 import com.shlok.ezer.chat.SharedDraftStore
-import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.chat.WorkspaceResolver
 import com.shlok.ezer.contracts.AttachmentFailure
-import com.shlok.ezer.cap.sandbox.ImportResult
-import com.shlok.ezer.chat.ChatReduce
-import com.shlok.ezer.chat.Exchange
-import com.shlok.ezer.core.agent.QuoteMessage
-import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.learn.memory.MemoryItem
-import com.shlok.ezer.core.learn.memory.MemoryNote
-import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.learn.skills.SkillNote
-import com.shlok.ezer.contracts.TaskRunNotes
-import com.shlok.ezer.settings.ModelChoice
-import com.shlok.ezer.settings.Prerequisites
-import com.shlok.ezer.takeover.Takeover
-import com.shlok.ezer.contracts.SteerNote
-import com.shlok.ezer.contracts.SteerState
 import com.shlok.ezer.contracts.QueuedFollowUp
 import com.shlok.ezer.contracts.QueuedSource
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kotlin.coroutines.CoroutineContext
-import com.shlok.ezer.chat.ChatReduce.active
-import com.shlok.ezer.chat.ChatReduce.reduce
-import com.shlok.ezer.chat.ChatReduce.sizeLabel
-import com.shlok.ezer.chat.ChatReduce.where
-import com.shlok.ezer.chat.ChatReduce.withAttachments
+import com.shlok.ezer.contracts.SharedFile
+import com.shlok.ezer.contracts.SteerNote
+import com.shlok.ezer.contracts.SteerState
+import com.shlok.ezer.contracts.TaskRunNotes
+import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
+import com.shlok.ezer.core.engine.memory.MemoryItem
+import com.shlok.ezer.core.engine.memory.MemoryNote
+import com.shlok.ezer.core.engine.skills.SkillNote
+import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.files.ui.LibraryAddPlan
 import com.shlok.ezer.files.ui.LibraryAttachmentResult
 import com.shlok.ezer.files.ui.LibraryFileHandle
 import com.shlok.ezer.files.ui.LibraryMergeResult
 import com.shlok.ezer.files.ui.LibraryStaged
 import com.shlok.ezer.i18n.ToolLabels
+import com.shlok.ezer.settings.ModelChoice
+import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.taskEngine
+import com.shlok.ezer.takeover.Takeover
+import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 class ChatViewModel(
     internal val scope: CoroutineScope,
@@ -88,12 +92,16 @@ class ChatViewModel(
     internal val activeConversations: StateFlow<List<String>> = MutableStateFlow(emptyList()),
     
     internal val runGoal: (String) -> String? = { null },
+
+    /** Whether the task of this chat only looks whether a scheduled task may start. */
+    internal val runChecks: (String) -> Boolean = { false },
     
     internal val runState: (String) -> StateFlow<TaskState>? = { null },
     
     internal val runStage: (String) -> StateFlow<Takeover.Stage>? = { null },
     
-    internal val runActivities: (String) -> StateFlow<List<RunEvent.Activity>>? = { null },
+    /** What the task of this chat does, also when the task starts only after somebody looks. */
+    internal val runActivities: (String) -> Flow<List<RunEvent.Activity>> = { flowOf(emptyList()) },
     
     internal val runOrigin: suspend (runId: String) -> String? = { null },
     
@@ -173,7 +181,7 @@ class ChatViewModel(
     internal val workspaceResolver: WorkspaceResolver? = null,
     
     internal val mainModels: MainModelCatalog? = null,
-    internal val handovers: com.shlok.ezer.core.remote.Handovers? = null,
+    internal val handovers: com.shlok.ezer.core.engine.remote.Handovers? = null,
     internal val approvals: com.shlok.ezer.settings.ApprovalPrefs? = null,
     
     desk: DeskChatDeps? = null,
@@ -357,7 +365,13 @@ class ChatViewModel(
         active.groupBy(store::shownConversation)
     }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
-    
+    /** The chats with a task that stands still until the user answers, allows or does something. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val waitingChats: StateFlow<Set<String>> = runningByShown.flatMapLatest { byShown ->
+        val flows = byShown.flatMap { (shown, tasks) -> tasks.mapNotNull { task -> runState(task)?.map { state -> shown.takeIf { state.waitsForUser } } } }
+        if (flows.isEmpty()) flowOf(emptySet()) else combine(flows) { it.filterNotNull().toSet() }
+    }.stateIn(scope, SharingStarted.Eagerly, emptySet())
+
     val otherRunning: StateFlow<List<String>> = combine(runningByShown, _ui.map { it.conversationId }.distinctUntilChanged()) { byShown, current ->
         byShown.keys.filter { it != current }
     }.stateIn(scope, SharingStarted.Eagerly, emptyList())
@@ -375,9 +389,15 @@ class ChatViewModel(
         scope.launch {
             store.changes.collect { id ->
                 if (id == _ui.value.conversationId) {
-                    val records = kotlinx.coroutines.withContext(io) { session.savedRecords(id) }
+                    var seen: Int
+                    // What was shown while this was read is newer, so it is read again.
+                    do {
+                        seen = live.syncs
+                        val read = kotlinx.coroutines.withContext(io) { session.savedRecords(id) }
+                        if (seen == live.syncs && id == _ui.value.conversationId) live.syncSaved(id, session.saved(read))
+                        else seen = -1
+                    } while (seen < 0 && id == _ui.value.conversationId)
                     if (id == _ui.value.conversationId) {
-                        live.syncSaved(id, session.saved(records))
                         refreshMainModel()
                     }
                 }
@@ -497,6 +517,7 @@ class ChatViewModel(
     fun input(text: String) = drafting.input(text)
     internal fun saveDraftTexts(): List<String> = drafting.saveDraftTexts()
     internal fun restoreDraftTexts(saved: List<String>) = drafting.restoreDraftTexts(saved)
+    fun startWith(text: String): Boolean = drafting.startWith(text)
     fun openSharedDraft(
         prepared: SharedDraft,
         inCurrentConversation: Boolean = false,

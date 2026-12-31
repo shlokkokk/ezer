@@ -1,5 +1,7 @@
 package com.shlok.ezer.core.tool
 
+import com.shlok.ezer.core.engine.tool.EvidenceLog
+import com.shlok.ezer.core.engine.tool.Args
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.GateTarget

@@ -1,14 +1,16 @@
 package com.shlok.ezer.task
 
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.Flow
 import com.shlok.ezer.contracts.SteerNote
 import com.shlok.ezer.contracts.SteerState
 import android.graphics.Bitmap
 import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.remote.RemoteSteer
+import com.shlok.ezer.core.engine.remote.RemoteSteer
 import com.shlok.ezer.takeover.Takeover
-import com.shlok.ezer.core.model.ModelSwitch
+import com.shlok.ezer.core.engine.model.ModelSwitch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,6 +64,12 @@ class TaskCenterState(lowRam: Boolean) {
     val _shownTask = MutableStateFlow<Pair<String, TaskState>?>(null)
     val shownTask: StateFlow<Pair<String, TaskState>?> = _shownTask.asStateFlow()
     fun run(conversationId: String): TaskRun? = _runs.value.firstOrNull { it.conversationId == conversationId }
+
+    /** What the task of [conversationId] does. A card can be on the screen before its task is in the list, so it waits for it. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    fun activitiesOf(conversationId: String): Flow<List<RunEvent.Activity>> =
+        _runs.map { all -> all.firstOrNull { it.conversationId == conversationId } }.distinctUntilChanged { a, b -> a === b }
+            .flatMapLatest { it?.activities ?: flowOf(emptyList()) }
     
     fun asking(threadId: String): TaskRun? =
         _runs.value.firstOrNull { it.askThread == threadId && it.activeAsk != null } ?: run(threadId)

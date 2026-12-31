@@ -1,12 +1,12 @@
 package com.shlok.ezer.channel
 
 import com.shlok.ezer.cap.sandbox.JVM_GATE
-import com.shlok.ezer.core.cap.discord.DiscordAttachment
-import com.shlok.ezer.core.cap.discord.DiscordMessage
-import com.shlok.ezer.core.cap.discord.DiscordReferencedMessage
-import com.shlok.ezer.core.cap.discord.DiscordUser
+import com.shlok.ezer.core.engine.channels.DiscordAttachment
+import com.shlok.ezer.core.engine.channels.DiscordMessage
+import com.shlok.ezer.core.engine.channels.DiscordReferencedMessage
+import com.shlok.ezer.core.engine.channels.DiscordUser
 import com.shlok.ezer.core.run.ChannelPeer
-import com.shlok.ezer.core.workspace.SandboxTree
+import com.shlok.ezer.core.engine.workspace.TreeLock
 import com.shlok.ezer.discord.StoredDiscordImages
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -24,7 +24,7 @@ class ChannelImagePolicyTest {
     private val png = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47) + ByteArray(64)
 
     private fun images(workspace: File, downloads: Map<String, ByteArray>) = StoredDiscordImages(
-        tmp.newFolder(), { workspace }, JVM_GATE, SandboxTree(), { url, _ -> downloads.getValue(url) }, { 1024L }, { true }, { null },
+        tmp.newFolder(), { workspace }, JVM_GATE, TreeLock(), { url, _ -> downloads.getValue(url) }, { 1024L }, { true }, { null },
         prepare = { bytes, ext -> PreparedInboundImage(bytes, ext) },
     )
 

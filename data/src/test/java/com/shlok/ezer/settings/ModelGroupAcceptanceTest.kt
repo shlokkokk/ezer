@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.agent.GroupPool
+import com.shlok.ezer.core.engine.agent.model.GroupPool
+import com.shlok.ezer.core.engine.model.ModelSession
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.GroupMember
@@ -10,20 +11,19 @@ import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.ModelGroup
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.ModelRole
-import com.shlok.ezer.core.model.ModelSession
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.model.Usage
 import com.shlok.ezer.core.model.usage.UsagePurpose
 import com.shlok.ezer.core.model.usage.UsageSource
+import javax.crypto.KeyGenerator
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import javax.crypto.KeyGenerator
 
 class ModelGroupAcceptanceTest {
     @get:Rule val tmp = TemporaryFolder()
@@ -89,7 +89,12 @@ class ModelGroupAcceptanceTest {
         override val capabilities: Capabilities,
         private val reply: () -> ModelReply,
     ) : ChatModel {
-        override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply = reply()
+        override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply {
+            // Only a request that went out is counted.
+            kotlinx.coroutines.currentCoroutineContext()[com.shlok.ezer.core.engine.model.RequestWatch]
+                ?.sending(1, com.shlok.ezer.core.model.ModelProtocol.ChatCompletions, "a.test", kotlinx.serialization.json.JsonObject(emptyMap()))
+            return reply()
+        }
     }
 }
 

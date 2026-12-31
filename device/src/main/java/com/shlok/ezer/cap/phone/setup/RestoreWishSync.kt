@@ -1,12 +1,13 @@
 package com.shlok.ezer.cap.phone.setup
 
+import com.shlok.ezer.core.engine.device.RestoreWishEngine
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.cap.phone.shell.HelperHub
 import com.shlok.ezer.core.device.shell.A11yObservation
 import com.shlok.ezer.core.device.shell.RecoveryCapability
 import com.shlok.ezer.core.device.shell.RecoveryConsent
 import com.shlok.ezer.core.device.shell.RestoreWish
-import com.shlok.ezer.core.device.shell.RestoreWishSender
+import com.shlok.ezer.core.engine.device.RestoreWishSenderEngine
 import com.shlok.ezer.shell.IEzerShell
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,8 +30,8 @@ class RestoreWishSync(
     private val accessibility: Flow<A11yObservation>,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val sender = RestoreWishSender<IEzerShell> { shell, wish ->
-        runCatching { shell.setRestoreWish(wish.flags) }
+    private val sender = RestoreWishSenderEngine<IEzerShell> { shell, wish ->
+        runCatching { shell.setRestoreWish(RestoreWishEngine.flags(wish)) }
             .onFailure { EzerLog.w(TAG, "cannot hand the restore wish to the helper", it) }
             .isSuccess
     }
@@ -44,7 +45,7 @@ class RestoreWishSync(
             on
         }
         val wishes = combine(capsuleAlways, taskRunning, consent, accessibilityOn) { always, busy, c, on ->
-            RestoreWish.of(always, busy, c.wants(RecoveryCapability.Accessibility), on)
+            RestoreWishEngine.of(always, busy, c.wants(RecoveryCapability.Accessibility), on)
         }.distinctUntilChanged()
         scope.launch { combine(hub.shell, wishes, ::Pair).collect { (shell, wish) -> sender.update(shell, wish) } }
     }

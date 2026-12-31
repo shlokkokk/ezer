@@ -1,26 +1,36 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.agent.context.ContextBuilder
+import com.shlok.ezer.core.engine.agent.context.ContextCompressor
+import com.shlok.ezer.core.engine.agent.context.ContextKind
+import com.shlok.ezer.core.engine.agent.context.Conversation
+import com.shlok.ezer.core.engine.agent.talk.AttachedPage
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
+import com.shlok.ezer.core.engine.agent.talk.NoticeTurn
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.memory.MemoryKind
+import com.shlok.ezer.core.engine.memory.MemorySource
+import com.shlok.ezer.core.engine.memory.UserUtterances
+import com.shlok.ezer.core.engine.memory.finishReply
+import com.shlok.ezer.core.engine.memory.memStore
+import com.shlok.ezer.core.engine.proactive.ObservedContext
+import com.shlok.ezer.core.engine.run.RunInbox
+import com.shlok.ezer.core.engine.web.FakeWebPort
 import com.shlok.ezer.core.model.Author
-import com.shlok.ezer.core.learn.memory.MemoryKind
-import com.shlok.ezer.core.learn.memory.MemorySource
-import com.shlok.ezer.core.learn.memory.UserUtterances
-import com.shlok.ezer.core.learn.memory.finishReply
-import com.shlok.ezer.core.learn.memory.memStore
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
-import com.shlok.ezer.core.proactive.ObservedContext
-import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.run.RunId
-import com.shlok.ezer.core.run.RunInbox
 import com.shlok.ezer.core.run.RunInput
 import com.shlok.ezer.core.run.RunSpec
+import com.shlok.ezer.core.run.record.RunEvent
+import com.shlok.ezer.core.run.record.RunSink
+import com.shlok.ezer.core.testing.TOOLS
 import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.core.cap.web.FakeWebPort
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -29,8 +39,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.testing.TOOLS
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 class AgentLoopMemoryTest {
     private val manual = MemorySource("manual", atMs = 1)
@@ -104,7 +112,7 @@ class AgentLoopMemoryTest {
             AgentLoop(model, toolDispatcher(FakeScreen(), memory = s, utterances = UserUtterances()), "B", memory = s).run("Keep answers short from now on, remember that")
         }
         assertTrue(end.toString(), end is com.shlok.ezer.core.agent.TaskState.Succeeded)
-        val notice = com.shlok.ezer.core.prompt.Feedback["loop.end_not_done_after_change"]
+        val notice = com.shlok.ezer.core.engine.prompt.Feedback["loop.end_not_done_after_change"]
         assertTrue(model.requests[2].flatMap { it.parts }.filterIsInstance<Part.Text>().any { notice in it.text })
     }
 
@@ -133,7 +141,7 @@ class AgentLoopMemoryTest {
         val found = model.requests[1].last { it.role == Role.Tool }.parts.filterIsInstance<Part.ToolResult>().single().content
         val result = model.requests[2].last { it.role == Role.Tool }.parts.filterIsInstance<Part.ToolResult>().single().content
         assertTrue("$found -> $result", "\"ok\":true" in result)
-        assertTrue(s.items.value.none { it.id == target.id && it.status == com.shlok.ezer.core.learn.memory.MemoryStatus.active })
+        assertTrue(s.items.value.none { it.id == target.id && it.status == com.shlok.ezer.core.engine.memory.MemoryStatus.active })
     }
 
     @Test fun aDeleteProposedDuringADiscussionIsNotCarriedOut() {
@@ -151,7 +159,7 @@ class AgentLoopMemoryTest {
         }
         assertTrue(end.toString(), end is com.shlok.ezer.core.agent.TaskState.Succeeded)
         assertTrue(events.filterIsInstance<RunEvent.ToolResult>().single { it.tool == "memory_edit" }.resultJson.contains("edit_not_requested"))
-        assertTrue("That one is still there", s.items.value.any { it.id == target.id && it.status == com.shlok.ezer.core.learn.memory.MemoryStatus.active })
+        assertTrue("That one is still there", s.items.value.any { it.id == target.id && it.status == com.shlok.ezer.core.engine.memory.MemoryStatus.active })
     }
 
     @Test fun severalRefusedSavesDoNotStopTheRunAsFailed() {
@@ -206,13 +214,13 @@ class AgentLoopMemoryTest {
         }
         assertTrue(end.toString(), end is com.shlok.ezer.core.agent.TaskState.Succeeded)
         assertEquals(10, s.items.value.size)
-        assertTrue(s.items.value.all { it.source.type == com.shlok.ezer.core.learn.memory.MemoryContext.INFERRED })
+        assertTrue(s.items.value.all { it.source.type == com.shlok.ezer.core.engine.memory.MemoryContext.INFERRED })
     }
 
     @Test fun aRunThatFindsAnInferredMemoryFinishesNormally() {
         val s = memStore()
         s.add(MemoryKind.fact, "User often orders from that place on Midtown Road", listOf("takeout"),
-            MemorySource(com.shlok.ezer.core.learn.memory.MemoryContext.INFERRED, "Sum up a few things yourself and save them to memory", atMs = 1)).getOrThrow()
+            MemorySource(com.shlok.ezer.core.engine.memory.MemoryContext.INFERRED, "Sum up a few things yourself and save them to memory", atMs = 1)).getOrThrow()
         val events = mutableListOf<RunEvent>()
         val model = FakeModel(
             ModelReply(listOf(Part.ToolCall("s1", "memory_search", """{"query":"takeout"}""")), StopReason.ToolUse, null),

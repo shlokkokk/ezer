@@ -1,13 +1,13 @@
 package com.shlok.ezer.core.cap.web
 
+import com.shlok.ezer.core.engine.run.waitOrSteer
+import com.shlok.ezer.core.engine.screen.IdleScroll
+import com.shlok.ezer.core.engine.screen.PlacePace
 import com.shlok.ezer.core.net.UrlHost
-import com.shlok.ezer.core.run.waitOrSteer
+import com.shlok.ezer.core.screen.uistate.DwellInterrupted
+import com.shlok.ezer.core.screen.uistate.PageLimitReached
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
-import com.shlok.ezer.core.screen.uistate.DwellInterrupted
-import com.shlok.ezer.core.screen.uistate.IdleScroll
-import com.shlok.ezer.core.screen.uistate.PageLimitReached
-import com.shlok.ezer.core.screen.uistate.PlacePace
 
 internal class PageDwell(
     private val pacing: PagePacing,

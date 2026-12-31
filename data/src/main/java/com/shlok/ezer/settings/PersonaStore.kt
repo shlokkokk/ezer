@@ -1,8 +1,9 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.prompt.PersonaPrompt
+import com.shlok.ezer.core.engine.prompt.PersonaPrompt
 import com.shlok.ezer.core.prompt.PersonaStyle
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.DamagedFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -188,7 +189,7 @@ class PersonaStore(private val dir: File) {
     @Synchronized private fun save(list: List<Persona>, active: String? = _activeId.value, name: String = this.name) {
         dir.mkdirs()
         val text = json.encodeToString(PersonaFile(personas = list, active = active, name = name))
-        AtomicFiles.write(file, text, durable = false, move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.WriteDirect)
+        AtomicFiles.write(file, text, durable = true, move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.WriteDirect)
         _personas.value = list
         _activeId.value = active
         this.name = name
@@ -205,7 +206,7 @@ class PersonaStore(private val dir: File) {
                 .map { if (PersonaPrompt.nicknameAccepted(it.nickname)) it else it.copy(nickname = "") }
             Loaded(personas, stored.active?.takeIf { id -> personas.any { it.id == id } }, stored.name)
         }.getOrElse {
-            runCatching { AtomicFiles.quarantine(file, AtomicFiles.Quarantine.RenameBad, dedupe = false) }
+            runCatching { DamagedFiles.quarantine(file, DamagedFiles.Quarantine.RenameBad, dedupe = false) }
             Loaded(emptyList(), null)
         }
     }

@@ -1,9 +1,11 @@
 package com.shlok.ezer.core.calls
 
-import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.FakeModel
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.run.RunInbox
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
@@ -13,11 +15,9 @@ import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.DeliveryState
 import com.shlok.ezer.core.run.Interaction
 import com.shlok.ezer.core.run.RunId
-import com.shlok.ezer.core.run.RunInbox
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.RunSpec
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.screen.vision.LocScreen
 import com.shlok.ezer.core.testing.answerReply
 import kotlinx.coroutines.ExperimentalCoroutinesApi

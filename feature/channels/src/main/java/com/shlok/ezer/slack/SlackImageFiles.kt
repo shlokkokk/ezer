@@ -8,12 +8,12 @@ import com.shlok.ezer.channel.SavedChannelImage
 import com.shlok.ezer.channel.StoredRemoteImages
 import com.shlok.ezer.channel.prepareInboundImage
 import com.shlok.ezer.channel.withInboundExtension
-import com.shlok.ezer.core.cap.slack.SlackApi
-import com.shlok.ezer.core.cap.slack.SlackMessage
+import com.shlok.ezer.core.engine.channels.SlackApi
+import com.shlok.ezer.core.engine.channels.SlackMessage
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
-import com.shlok.ezer.core.workspace.SandboxTree
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
+import com.shlok.ezer.core.engine.workspace.TreeLock
+import com.shlok.ezer.core.engine.workspace.FileGate
 import java.io.File
 import java.io.InputStream
 
@@ -31,8 +31,8 @@ class StoredSlackImages(
     constructor(
         tempDir: File,
         workspace: (String) -> File,
-        gate: WorkspaceFileGate,
-        tree: SandboxTree,
+        gate: FileGate,
+        tree: TreeLock,
         download: suspend (String, String, Long) -> ByteArray,
         maxDownloadBytes: () -> Long,
         room: (String) -> Boolean,

@@ -6,7 +6,7 @@ import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.cap.sandbox.workspaceKeyOf
 import com.shlok.ezer.core.cap.sandbox.ShareRules
-import com.shlok.ezer.core.frontdesk.DeskDocument
+import com.shlok.ezer.core.engine.frontdesk.DeskDocument
 import com.shlok.ezer.chat.DeskReports
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

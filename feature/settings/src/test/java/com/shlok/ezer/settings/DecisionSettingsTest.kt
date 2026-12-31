@@ -3,8 +3,8 @@ package com.shlok.ezer.settings
 import com.shlok.ezer.core.model.decision.DecisionConfig
 import com.shlok.ezer.core.model.decision.DecisionError
 import com.shlok.ezer.core.model.decision.DecisionProtocol
-import com.shlok.ezer.core.model.decision.GoogleDecisionModel
-import com.shlok.ezer.core.model.decision.SystemOneDecisionModel
+import com.shlok.ezer.core.engine.model.GoogleDecisionModel
+import com.shlok.ezer.core.engine.model.SystemOneDecisionModel
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.Usage
 import com.shlok.ezer.core.model.usage.UsagePurpose
@@ -18,9 +18,9 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
-import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.core.engine.miniapp.PageValues
 import com.shlok.ezer.core.model.decision.DecisionModel
-import com.shlok.ezer.core.screen.observation.Untrusted
+import com.shlok.ezer.core.engine.screen.Untrusted
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test

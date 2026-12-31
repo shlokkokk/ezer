@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.run.record
 
 import com.shlok.ezer.core.action.ActionRisk
-import com.shlok.ezer.core.action.ConfirmDecision.Companion.STAYS
-import com.shlok.ezer.core.action.PREVIEWED
+import com.shlok.ezer.core.engine.action.ConfirmDecision.Companion.STAYS
+import com.shlok.ezer.core.engine.action.PREVIEWED
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Place

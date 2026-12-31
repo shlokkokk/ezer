@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.self
 
-import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.tool.FakeScreen
 import kotlinx.coroutines.test.runTest

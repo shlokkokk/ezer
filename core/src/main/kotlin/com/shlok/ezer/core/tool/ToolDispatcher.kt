@@ -1,28 +1,38 @@
 package com.shlok.ezer.core.tool
 
-import com.shlok.ezer.core.learn.knowledge.Link
-import com.shlok.ezer.core.miniapp.PageValues
-import com.shlok.ezer.core.learn.knowledge.KnowledgeEntry
-import com.shlok.ezer.core.screen.observation.CORE_SOURCE
-import com.shlok.ezer.core.screen.observation.ObsKind
-import com.shlok.ezer.core.screen.observation.Observation
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
-import com.shlok.ezer.core.learn.memory.Change
-import com.shlok.ezer.core.learn.memory.UserUtterances
+import com.shlok.ezer.core.engine.tool.EvidenceLog
+import com.shlok.ezer.core.engine.tool.ArgError
+import com.shlok.ezer.core.engine.tool.Args
+import com.shlok.ezer.core.engine.tool.Glance
+import com.shlok.ezer.core.capability.Capability
+import com.shlok.ezer.core.capability.Paced
+import com.shlok.ezer.core.capability.PromptEnv
+import com.shlok.ezer.core.capability.PromptSections
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.knowledge.KnowledgeEntry
+import com.shlok.ezer.core.engine.knowledge.Link
+import com.shlok.ezer.core.engine.memory.Change
+import com.shlok.ezer.core.engine.memory.MemoryContext
+import com.shlok.ezer.core.engine.memory.MemoryStatus
+import com.shlok.ezer.core.engine.memory.UserUtterances
+import com.shlok.ezer.core.engine.miniapp.PageValues
+import com.shlok.ezer.core.engine.run.SKIPPED_FOR_NEW_MESSAGE
+import com.shlok.ezer.core.engine.run.waitOrSteer
+import com.shlok.ezer.core.engine.safety.verify.Evidence
+import com.shlok.ezer.core.engine.screen.visual.Shots
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.ToolSpec
-import com.shlok.ezer.core.learn.memory.MemoryContext
-import com.shlok.ezer.core.learn.memory.MemoryStatus
 import com.shlok.ezer.core.person.Given
 import com.shlok.ezer.core.person.OutsideGuard
 import com.shlok.ezer.core.person.Person
 import com.shlok.ezer.core.person.PersonGuard
 import com.shlok.ezer.core.prompt.Feedback
-import com.shlok.ezer.core.safety.gate.SecretText
 import com.shlok.ezer.core.safety.gate.GateTarget
-import com.shlok.ezer.core.run.SKIPPED_FOR_NEW_MESSAGE
-import com.shlok.ezer.core.run.waitOrSteer
-import com.shlok.ezer.core.safety.verify.Evidence
+import com.shlok.ezer.core.safety.gate.SecretText
+import com.shlok.ezer.core.safety.guard.OffScreenGuard
+import com.shlok.ezer.core.screen.observation.CORE_SOURCE
+import com.shlok.ezer.core.screen.observation.ObsKind
+import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.vision.ImageOps
 import com.shlok.ezer.core.screen.vision.ModelImage
 import com.shlok.ezer.core.screen.vision.VisionService
@@ -33,12 +43,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import com.shlok.ezer.core.screen.visual.Shots
-import com.shlok.ezer.core.capability.Capability
-import com.shlok.ezer.core.capability.Paced
-import com.shlok.ezer.core.capability.PromptEnv
-import com.shlok.ezer.core.capability.PromptSections
-import com.shlok.ezer.core.safety.guard.OffScreenGuard
 
 class ToolDispatcher internal constructor(
     private val capabilities: List<Capability>,
@@ -237,14 +241,14 @@ class ToolDispatcher internal constructor(
     private var executed = 0
 
     
-    var manualControl: com.shlok.ezer.core.run.ManualControl? = null
-    private val manualObserver = com.shlok.ezer.core.run.ManualControl.Observer()
+    var manualControl: com.shlok.ezer.core.engine.run.ManualControl? = null
+    private val manualObserver = com.shlok.ezer.core.engine.run.ManualControl.Observer()
 
     private suspend fun dispatch(call: Part.ToolCall, step: Int?, sub: SubActions?): ToolExecution {
         return try { withScreenControl(call.name, successful = { it: ToolExecution -> it.content["ok"] != JsonPrimitive(false) }) {
             dispatchAutomatic(call, step, sub)
-        } } catch (e: com.shlok.ezer.core.run.ManualControl.Interrupted) {
-            fail(com.shlok.ezer.core.run.ManualControl.CHANGED, e.message.orEmpty(), recoverable = true)
+        } } catch (e: com.shlok.ezer.core.engine.run.ManualControl.Interrupted) {
+            fail(com.shlok.ezer.core.engine.run.ManualControl.CHANGED, e.message.orEmpty(), recoverable = true)
         }
     }
 
@@ -406,7 +410,7 @@ class ToolDispatcher internal constructor(
 
     
     
-    fun noteUserScreen(screen: com.shlok.ezer.core.screen.user.UserScreen) {
+    fun noteUserScreen(screen: com.shlok.ezer.core.engine.screen.user.UserScreen) {
         if (screen.blocked || screen.lines.isEmpty()) return
         screen.lines.forEach { outside?.read(it.text) }
         evidenceLog.observe(Observation(ObsKind.Read, screen.lines.joinToString("\n") { it.text }, source = CORE_SOURCE,
@@ -490,7 +494,6 @@ class ToolDispatcher internal constructor(
     suspend fun imageNow(): Pair<ByteArray, Int>? = surfaces.imageNow()
 
     
-    class Glance(val content: JsonObject, val image: ByteArray?, val imageId: Int, val observations: List<Observation> = emptyList())
 
     
     suspend fun lookNow(): Glance? = surfaces.viewNow()?.let { v -> Glance(secrets.hide(v.content) as JsonObject, v.image, v.imageId, remember(v.observations, surface)) }

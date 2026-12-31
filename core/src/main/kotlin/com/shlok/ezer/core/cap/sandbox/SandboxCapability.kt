@@ -1,13 +1,15 @@
 package com.shlok.ezer.core.cap.sandbox
 
+import com.shlok.ezer.core.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxPort
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.CapabilityKey
 import com.shlok.ezer.core.capability.CapabilityStatus
 import com.shlok.ezer.core.capability.PromptEnv
 import com.shlok.ezer.core.safety.guard.OffScreenGuard
-import com.shlok.ezer.core.learn.knowledge.ScriptManifest
-import com.shlok.ezer.core.learn.knowledge.ScriptState
-import com.shlok.ezer.core.learn.knowledge.BundledScripts
+import com.shlok.ezer.core.engine.knowledge.ScriptManifest
+import com.shlok.ezer.core.engine.knowledge.ScriptState
+import com.shlok.ezer.core.engine.knowledge.BundledScripts
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.ToolContext

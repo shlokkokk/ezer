@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.components.fieldName
 import com.shlok.ezer.ui.components.FoundText
 import com.shlok.ezer.ui.components.pressScale
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -152,7 +153,7 @@ internal fun ConversationRowContent(
     val showProjectName = showProjectMark && !item.projectName.isNullOrBlank()
     Column {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            if (item.running) Box(Modifier.size(7.dp).background(c.accent, CircleShape))
+            if (item.running) Box(Modifier.size(7.dp).background(if (item.waiting) c.warnSolid else c.accent, CircleShape))
             if (item.pinned) Icon(EzerIcons.Pin, S.chat.drawerPinnedMark, Modifier.size(14.dp).testTag("conversation-pin"), tint = c.ink3)
             if (showProjectMark && item.projectId != null && !showProjectName) Icon(EzerIcons.Folder, S.design.chatProjectShared, Modifier.size(14.dp).testTag("conversation-project"), tint = c.ink3)
             if (item.branch) Icon(EzerIcons.Route, S.chat.branchOrigin, Modifier.size(14.dp).testTag("conversation-branch"), tint = c.ink3)
@@ -191,7 +192,7 @@ internal fun ConversationRowContent(
                 if (sub.isNotEmpty()) {
                     val inSub = remember(sub, terms) { matchRanges(sub, terms) }
                     // The line is only below the title, unless the words are found here alone.
-                    FoundText(sub, inSub, Modifier.weight(1f, fill = !showProjectName), style = ConversationTime, color = c.ink3, maxLines = 1, pen = inTitle.isEmpty())
+                    FoundText(sub, inSub, Modifier.weight(1f, fill = !showProjectName), style = ConversationTime, color = if (item.waiting) c.warn else c.ink3, maxLines = 1, pen = inTitle.isEmpty())
                 }
             }
         }
@@ -210,7 +211,7 @@ internal fun RenameConversationDialog(title: String, onSave: (String) -> Unit, o
         text = {
             KeyboardDismissArea {
                 EzerTextField(
-                    value, { value = it }, Modifier.fillMaxWidth().focusRequester(focus).keepsKeyboard().testTag("rename-conversation-field"),
+                    value, { value = it }, Modifier.fillMaxWidth().focusRequester(focus).keepsKeyboard().fieldName(S.chat.drawerRenameTitle).testTag("rename-conversation-field"),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { if (ok) onSave(value.text.trim()) }),
@@ -232,7 +233,7 @@ internal fun DeleteConversationDialog(title: String, impact: DeleteImpact, onCon
         S.chat.drawerDeleteBody(title = title),
         if (impact.runningTask) S.chat.drawerDeleteRunning else null,
         if (impact.schedules > 0) S.chat.drawerDeleteSchedules(schedules = impact.schedules) else null,
-        if (impact.keptChildren > 0) S.chat.drawerDeleteChildren(count = impact.keptChildren) else null,
+        if (impact.taskChats > 0) S.chat.drawerDeleteTaskChats(count = impact.taskChats) else null,
     ).joinToString("\n")
     EzerDialog(
         onDismissRequest = onDismiss,
@@ -251,13 +252,13 @@ internal fun DeleteConversationDialog(title: String, impact: DeleteImpact, onCon
 internal fun DeleteManyConversationsDialog(
     count: Int, runningTasks: Int, schedules: Int,
     onConfirm: () -> Unit, onDismiss: () -> Unit,
-    keptChildren: Int = 0,
+    taskChats: Int = 0,
 ) {
     val body = listOfNotNull(
         S.chat.drawerDeleteManyBody(count = count),
         if (runningTasks > 0) S.chat.drawerDeleteManyRunning(count = runningTasks) else null,
         if (schedules > 0) S.chat.drawerDeleteManySchedules(schedules = schedules) else null,
-        if (keptChildren > 0) S.chat.drawerDeleteManyChildren(count = keptChildren) else null,
+        if (taskChats > 0) S.chat.drawerDeleteTaskChats(count = taskChats) else null,
     ).joinToString("\n")
     EzerDialog(
         onDismissRequest = onDismiss,

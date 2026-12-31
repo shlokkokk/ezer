@@ -1,8 +1,8 @@
 package com.shlok.ezer.proactive
 
-import com.shlok.ezer.core.proactive.ObservedTopic
-import com.shlok.ezer.core.proactive.TopicKind
-import com.shlok.ezer.core.proactive.TopicPoolData
+import com.shlok.ezer.core.engine.proactive.ObservedTopic
+import com.shlok.ezer.core.engine.proactive.TopicKind
+import com.shlok.ezer.core.engine.proactive.TopicPoolData
 import com.shlok.ezer.settings.AesGcmKeyCipher
 import java.io.File
 import javax.crypto.KeyGenerator

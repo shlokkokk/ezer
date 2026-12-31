@@ -1,5 +1,6 @@
 package com.shlok.ezer.calls
 
+import com.shlok.ezer.core.engine.device.PhoneIdentityResolver
 import com.shlok.ezer.core.device.DeviceProfile
 import com.shlok.ezer.core.device.VendorFamily
 import org.junit.Assert.assertEquals
@@ -19,11 +20,11 @@ class CallAudioConflictsTest {
     @Test
     fun vendorHintFollowsTheDeviceProfileFamily() {
         val xiaomi = S.calls.audioConflictHintXiaomi
-        assertEquals(xiaomi, CallAudioConflicts.vendorHint(DeviceProfile.family("Xiaomi", "Redmi")))
-        assertEquals(xiaomi, CallAudioConflicts.vendorHint(DeviceProfile.family("unknown", "POCO")))
-        assertEquals(null, CallAudioConflicts.vendorHint(DeviceProfile.family("HONOR", "HONOR")))
-        assertEquals(null, CallAudioConflicts.vendorHint(DeviceProfile.family(null, null)))
-        assertEquals(null, CallAudioConflicts.vendorHint(DeviceProfile.family("Xiaomi", "Xiaomi", "sdk_gphone64_arm64")))
+        assertEquals(xiaomi, CallAudioConflicts.vendorHint(PhoneIdentityResolver.family("Xiaomi", "Redmi")))
+        assertEquals(xiaomi, CallAudioConflicts.vendorHint(PhoneIdentityResolver.family("unknown", "POCO")))
+        assertEquals(null, CallAudioConflicts.vendorHint(PhoneIdentityResolver.family("HONOR", "HONOR")))
+        assertEquals(null, CallAudioConflicts.vendorHint(PhoneIdentityResolver.family(null, null)))
+        assertEquals(null, CallAudioConflicts.vendorHint(PhoneIdentityResolver.family("Xiaomi", "Xiaomi", "sdk_gphone64_arm64")))
         VendorFamily.entries.filter { it != VendorFamily.Xiaomi }.forEach { assertEquals(null, CallAudioConflicts.vendorHint(it)) }
     }
 

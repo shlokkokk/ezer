@@ -1,8 +1,9 @@
-package com.shlok.ezer.core.learn.memory
+package com.shlok.ezer.core.engine.memory
 
-import com.shlok.ezer.core.agent.AgentLoop
-import com.shlok.ezer.core.tool.execute
 import com.shlok.ezer.core.agent.FakeModel
+import com.shlok.ezer.core.engine.agent.AgentLoop
+import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.tool.ToolDispatcher
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
@@ -14,7 +15,7 @@ import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.HandBack
 import com.shlok.ezer.core.tool.HandBackOutcome
-import com.shlok.ezer.core.tool.ToolDispatcher
+import com.shlok.ezer.core.tool.execute
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
@@ -32,17 +33,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.assembly.toolDispatcher
 
 private class MemPersistence : MemoryPersistence {
     override fun load() = emptyList<MemoryItem>()
     override fun save(items: List<MemoryItem>) {}
 }
 
-internal fun memStore(inferenceAllowed: () -> Boolean = { false }): MemoryStore {
-    var seq = 0
-    return MemoryStore(MemPersistence(), clock = { 1L }, ids = { "id${++seq}" }, inferenceAllowed = inferenceAllowed)
-}
+// memStore moved to EngineMemTestHelpers.kt
 
 private var callSeq = 0
 internal fun memCall(name: String, args: JsonObject = JsonObject(emptyMap())) = Part.ToolCall("mc${++callSeq}", name, args.toString())
@@ -53,7 +50,7 @@ internal fun saveArgs(kind: String, content: String, quote: String) = buildJsonO
 internal fun editArgs(op: String, id: String, quote: String, content: String? = null) = buildJsonObject {
     put("op", op); put("id", id); put("quote", quote); content?.let { put("content", it) }
 }
-internal val finishReply = com.shlok.ezer.core.testing.answerReply("ok")
+// finishReply moved to EngineMemTestHelpers.kt
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MemoryToolsTest {
@@ -90,7 +87,7 @@ class MemoryToolsTest {
     }
 
     @Test fun quoteFromWebPageRejected() {
-        val web = com.shlok.ezer.core.cap.web.FakeWebPort()
+        val web = com.shlok.ezer.core.engine.web.FakeWebPort()
         web.page = web.page.copy(text = "Recipient Alex Chen Address 100 Midtown Road, Eastside")
         val store = memStore()
         val d = toolDispatcher(FakeScreen(), memory = store, utterances = UserUtterances().apply { add("Check my orders") }, web = web)
@@ -520,7 +517,7 @@ class MemoryToolsTest {
         assertEquals("true", rows.single { "Midtown Road" in it.s("content") }.s("inferred"))
         assertFalse(rows.single { "cilantro" in it.s("content") }.containsKey("inferred"))
         val obs = com.shlok.ezer.core.general.MemorySearch.observations(
-            buildJsonObject { put("query", "takeout") }, com.shlok.ezer.core.tool.ToolExecution(found), com.shlok.ezer.core.tool.EvidenceLog())
+            buildJsonObject { put("query", "takeout") }, com.shlok.ezer.core.tool.ToolExecution(found), com.shlok.ezer.core.engine.tool.EvidenceLog())
         val said = obs.single { it.kind == com.shlok.ezer.core.screen.observation.ObsKind.UserSaid }
         val own = obs.single { it.kind == com.shlok.ezer.core.screen.observation.ObsKind.Fact }
         assertTrue("cilantro" in said.text); assertFalse("Midtown Road" in said.text)

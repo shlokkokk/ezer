@@ -1,5 +1,8 @@
 package com.shlok.ezer.miniapp.ui
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import com.shlok.ezer.ui.components.EmptyNote
 import com.shlok.ezer.ui.components.rememberLoaded
 import com.shlok.ezer.ui.components.LoadedContent
 import androidx.compose.foundation.clickable
@@ -12,12 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,7 +34,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shlok.ezer.core.miniapp.MiniAppEntry
 import com.shlok.ezer.miniapp.MiniAppActivity
 import com.shlok.ezer.miniapp.MiniApps
-import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.PageScaffold
@@ -78,10 +77,10 @@ fun MiniAppsScreen(onBack: () -> Unit, onNew: () -> Unit, extraActions: List<Min
                 }
             }
         }
+        else EmptyNote(S.miniapp.listEmpty, icon = EzerIcons.Cube)
         GroupCard {
             actions.forEachIndexed { i, a -> ListRow(a.icon, a.label, first = i == 0, onClick = a.onClick, modifier = Modifier.testTag(a.tag)) }
         }
-        if (list != null && list.isEmpty()) FooterNote(S.miniapp.listEmpty)
     }
 }
 

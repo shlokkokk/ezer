@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
@@ -24,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerRadius
@@ -33,16 +36,19 @@ import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.design
 
 @Composable
-fun LazyPage(title: String, onBack: () -> Unit, state: LazyListState, content: LazyListScope.() -> Unit) {
+fun LazyPage(
+    title: String, onBack: () -> Unit, state: LazyListState, right: (@Composable RowScope.() -> Unit)? = null,
+    between: Dp = 0.dp, listModifier: Modifier = Modifier, content: LazyListScope.() -> Unit,
+) {
     PageBackground {
         Column(Modifier.fillMaxSize()) {
             val collapse = rememberTitleCollapse(state)
-            TopBar(title, EzerIcons.Back, onBack, S.design.back, collapse = collapse)
+            TopBar(title, EzerIcons.Back, onBack, S.design.back, right = right, collapse = collapse)
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val sides = pageSides(maxWidth)
                 LazyColumn(
-                    Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars),
-                    state = state,
+                    listModifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars),
+                    state = state, verticalArrangement = Arrangement.spacedBy(between),
                     contentPadding = PaddingValues(start = sides, end = sides, bottom = EzerSpace.S24),
                 ) {
                     item(key = "page-title", contentType = 3) { PageTitle(title, collapse) }

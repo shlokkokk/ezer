@@ -59,8 +59,8 @@ class ConversationTitlerTest {
     
     @Test fun pageContextIsNotPartOfTheTitleInput() = runBlocking {
         val m = Titler("Pick headphones")
-        val first = com.shlok.ezer.core.agent.AttachedPage.compose(
-            com.shlok.ezer.core.agent.AttachedPage.Page("https://shop.example.com/s", "Search results"), "pick the best reviewed one")
+        val first = com.shlok.ezer.core.engine.agent.talk.AttachedPage.compose(
+            com.shlok.ezer.core.engine.agent.talk.AttachedPage.Page("https://shop.example.com/s", "Search results"), "pick the best reviewed one")
         assertEquals("Pick headphones", ConversationTitler.generate(listOf(m), first))
         assertTrue(text(m).contains("pick the best reviewed one"))
         assertFalse(text(m).contains("shop.example.com"))
@@ -94,7 +94,7 @@ class ConversationTitlerTest {
 
     @Test fun screenOnlyMessageIsNotTitled() = runBlocking {
         val m = Titler("Screen")
-        val line = com.shlok.ezer.core.screen.user.UserScreenMessage.line("abc")
+        val line = com.shlok.ezer.core.engine.screen.user.UserScreenMessage.line("abc")
         assertNull(ConversationTitler.generate(listOf(m), line))
         assertTrue(m.requests.isEmpty())
         ConversationTitler.generate(listOf(m), line + "\nwhat is this")

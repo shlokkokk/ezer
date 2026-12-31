@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.proactive
 
-import com.shlok.ezer.core.learn.memory.SensitiveFilter
+import com.shlok.ezer.core.engine.memory.SensitiveFilter
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message

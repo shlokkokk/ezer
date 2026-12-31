@@ -12,7 +12,7 @@ import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.core.device.shell.BuiltinShellControl
 import com.shlok.ezer.core.device.shell.BuiltinShellFailure
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
-import com.shlok.ezer.core.device.shell.PairingCode
+import com.shlok.ezer.core.engine.device.PairingCodeParser
 import com.shlok.ezer.core.device.shell.PairingDiscovery
 import com.shlok.ezer.cap.phone.shell.SystemIntents
 import kotlinx.coroutines.CoroutineScope
@@ -160,7 +160,7 @@ class PairingCoordinator(context: Context, private val control: BuiltinShellCont
 
     
     fun submit(raw: String, port: Int?): Job? {
-        val code = PairingCode.normalize(raw)
+        val code = PairingCodeParser.normalize(raw)
         if (code == null) {
             Log.i(TAG, "entered code is not 6 digits")
             show(PairingNotice.EnterCode(port, PhoneSetupCopy.NOTIFY_CODE_INVALID))

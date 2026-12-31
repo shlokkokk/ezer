@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -65,11 +64,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.platform.LocalDensity
 import com.shlok.ezer.core.model.usage.ModelUsage
 import com.shlok.ezer.core.model.usage.ProviderUsage
 import com.shlok.ezer.core.model.usage.UsageBucket
-import com.shlok.ezer.core.model.usage.UsageLedger
-import com.shlok.ezer.core.model.usage.UsageQuery
+import com.shlok.ezer.core.engine.model.UsageLedger
+import com.shlok.ezer.core.engine.model.UsageQuery
 import com.shlok.ezer.core.model.usage.UsageRange
 import com.shlok.ezer.core.model.usage.UsageReport
 import com.shlok.ezer.core.model.usage.UsageStep
@@ -79,16 +81,15 @@ import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.IconTile
 import com.shlok.ezer.ui.components.EzerCard
+import com.shlok.ezer.ui.components.SelectChip
 import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.SegmentedControl
-import com.shlok.ezer.ui.components.cardSurface
 import com.shlok.ezer.ui.theme.EzerColors
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.components.Link
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.ui.theme.EzerRadius
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.Instant
@@ -134,7 +135,7 @@ object UsageCopy {
     val OTHERS: String get() = S.settings.usageOthers
     val DELETED: String get() = S.settings.usageDeleted
     val CHANGE_DATES: String get() = S.settings.usageChangeDates
-    const val UNIT = TokenFormat.UNIT
+    val UNIT: String get() = TokenFormat.UNIT
 
     
     const val COLORED = 3
@@ -147,8 +148,6 @@ object UsageCopy {
 
     
     fun settingsValue(weekTokens: Long): String = if (weekTokens <= 0) NONE else S.settings.usageLast7d(tokens = tokens(weekTokens))
-
-    fun calls(n: Long) = S.design.times(count = n.toInt())
 
     fun missing(n: Long) = S.settings.usageMissing(count = n.toInt())
 
@@ -356,15 +355,27 @@ private fun TotalsCard(t: UsageTotals) {
                     style = EzerType.Value, fontWeight = FontWeight.Medium, color = c.ink2,
                 )
             }
-            Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Stat(S.settings.usageInput, UsageCopy.tokens(t.input), Modifier.weight(1f))
-                Stat(S.settings.usageOutput, UsageCopy.tokens(t.output), Modifier.weight(1f))
-                Stat(S.design.usageCached, UsageCopy.tokens(t.cached), Modifier.weight(1f))
-                Stat(S.settings.usageCalls, UsageCopy.calls(t.calls), Modifier.weight(1f))
+            val stats = listOf(
+                S.settings.usageInput to t.input, S.settings.usageOutput to t.output, S.design.usageCached to t.cached, S.settings.usageCalls to t.calls,
+            )
+            Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                stats.chunked(if (largeText()) 2 else 4).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        row.forEach { (label, value) -> Stat(label, UsageCopy.tokens(value), Modifier.weight(1f)) }
+                    }
+                }
             }
         }
     }
 }
+
+/** Text so large that four columns, or a name next to its bar, no longer fit. */
+@Composable
+private fun largeText(): Boolean = LocalDensity.current.fontScale > 1.3f
+
+/** Room for text that grows with it. */
+@Composable
+private fun room(size: TextUnit): Dp = with(LocalDensity.current) { size.toDp() }
 
 private val TotalStyle = EzerType.Display
 
@@ -384,7 +395,10 @@ private fun ChartCard(title: String, hint: String, content: @Composable () -> Un
     val c = EzerTheme.colors
     EzerCard(Modifier.padding(top = 12.dp)) {
         Column(Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 16.dp, bottom = 14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            if (largeText()) {
+                Text(title, style = CardTitle, color = c.ink)
+                Text(hint, style = EzerType.Hint, color = c.ink3)
+            } else Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, Modifier.weight(1f), style = CardTitle, color = c.ink)
                 Text(hint, style = EzerType.Hint, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -416,33 +430,33 @@ private fun RankRow(
     dim: Boolean = false, bold: Boolean = false, onClick: (() -> Unit)? = null, tag: String,
 ) {
     val c = EzerTheme.colors
-    Row(
+    val style = (if (mono) RankMono else RankText).let { if (bold) it.copy(fontWeight = FontWeight.SemiBold) else it }
+    val ink = if (muted) c.ink3 else c.ink
+    val own = largeText()
+    Column(
         Modifier.fillMaxWidth()
             .then(if (onClick != null) Modifier.clip(RowShape).clickable(role = Role.Button, onClick = onClick) else Modifier)
             .alpha(if (dim) 0.4f else 1f)
             .padding(vertical = 8.dp)
             .testTag(tag),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(
-            name, Modifier.width(118.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
-            style = (if (mono) RankMono else RankText).let { if (bold) it.copy(fontWeight = FontWeight.SemiBold) else it },
-            color = if (muted) c.ink3 else c.ink,
-        )
-        Box(Modifier.weight(1f).height(14.dp)) {
-            Canvas(Modifier.fillMaxWidth().fillMaxHeight()) {
-                val w = (size.width * fraction.coerceIn(0f, 1f)).coerceAtLeast(2.dp.toPx())
-                val r = 4.dp.toPx().coerceAtMost(w / 2)
-                val path = Path().apply {
-                    addRoundRect(RoundRect(0f, 0f, w, size.height, topRightCornerRadius = CornerRadius(r), bottomRightCornerRadius = CornerRadius(r)))
+        if (own) Text(name, style = style, color = ink)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (!own) Text(name, Modifier.width(118.dp), maxLines = 1, overflow = TextOverflow.Ellipsis, style = style, color = ink)
+            Box(Modifier.weight(1f).height(14.dp)) {
+                Canvas(Modifier.fillMaxWidth().fillMaxHeight()) {
+                    val w = (size.width * fraction.coerceIn(0f, 1f)).coerceAtLeast(2.dp.toPx())
+                    val r = 4.dp.toPx().coerceAtMost(w / 2)
+                    val path = Path().apply {
+                        addRoundRect(RoundRect(0f, 0f, w, size.height, topRightCornerRadius = CornerRadius(r), bottomRightCornerRadius = CornerRadius(r)))
+                    }
+                    drawPath(path, color)
                 }
-                drawPath(path, color)
             }
-        }
-        Column(Modifier.width(74.dp), horizontalAlignment = Alignment.End) {
-            Text(UsageCopy.tokens(tokens), style = RankValue, color = c.ink, maxLines = 1)
-            Text(UsageCopy.percent(share), style = RankShare, color = c.ink3, maxLines = 1)
+            Column(Modifier.width(room(74.sp)), horizontalAlignment = Alignment.End) {
+                Text(UsageCopy.tokens(tokens), style = RankValue, color = c.ink, maxLines = 1)
+                Text(UsageCopy.percent(share), style = RankShare, color = c.ink3, maxLines = 1)
+            }
         }
     }
 }
@@ -454,27 +468,8 @@ private val RankValue = EzerType.Caption
 private val RankShare = EzerType.Micro
 
 @Composable
-private fun UsageChip(text: String, selected: Boolean, onClick: () -> Unit, deleted: Boolean = false, tag: String) {
-    val c = EzerTheme.colors
-    val fg = when {
-        selected -> c.onAccent
-        deleted -> c.ink3
-        else -> c.ink
-    }
-    Box(
-        Modifier.height(34.dp)
-            .then(if (selected) Modifier.background(c.accent, EzerShapes.Pill) else Modifier.cardSurface(c, EzerShapes.Pill))
-            .clip(EzerShapes.Pill)
-            .selectable(selected, role = Role.Tab, onClick = onClick)
-            .padding(horizontal = 14.dp)
-            .testTag(tag),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(if (deleted) text + UsageCopy.DELETED else text, maxLines = 1, color = fg, style = ChipText)
-    }
-}
-
-private val ChipText = EzerType.Body.copy(fontWeight = FontWeight.Medium)
+private fun UsageChip(text: String, selected: Boolean, onClick: () -> Unit, deleted: Boolean = false, tag: String) =
+    SelectChip(if (deleted) text + UsageCopy.DELETED else text, selected, onClick, Modifier.testTag(tag))
 
 private data class StackPart(val slot: Int?, val tokens: Long)
 
@@ -496,7 +491,7 @@ private fun TrendChart(report: UsageReport, selected: String?, today: LocalDate)
     }
     val nice = UsageCopy.niceMax(series.maxOf { it.tokens })
     var tapped by remember(series) { mutableStateOf<Int?>(null) }
-    val gutter = 38.dp
+    val gutter = room(38.sp)
 
     FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         colored.forEach { p -> LegendItem(c.series[UsageCopy.colorSlot(p)!!], UsageCopy.providerName(p)) }
@@ -578,7 +573,7 @@ private val LegendShape = EzerShapes.Micro
 
 @Composable
 private fun GridLabel(text: String, modifier: Modifier) {
-    Text(text, modifier.width(34.dp), style = GridText, color = EzerTheme.colors.ink3, textAlign = TextAlign.End, maxLines = 1)
+    Text(text, modifier.width(room(34.sp)), style = GridText, color = EzerTheme.colors.ink3, textAlign = TextAlign.End, maxLines = 1)
 }
 
 private val GridText = EzerType.Micro
@@ -639,6 +634,6 @@ private fun UsageRangePicker(today: LocalDate, from: LocalDate?, to: LocalDate?,
         },
         dismissButton = { TextButton(onDismiss) { Text(S.design.cancel) } },
     ) {
-        DateRangePicker(state, Modifier.weight(1f), showModeToggle = false)
+        DateRangePicker(state, Modifier.weight(1f).padding(top = 20.dp), showModeToggle = false)
     }
 }

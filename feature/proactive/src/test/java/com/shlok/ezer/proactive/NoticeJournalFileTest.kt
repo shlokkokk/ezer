@@ -1,7 +1,7 @@
 package com.shlok.ezer.proactive
 
-import com.shlok.ezer.core.proactive.NoticeEntry
-import com.shlok.ezer.core.proactive.NoticeJournalData
+import com.shlok.ezer.core.engine.proactive.NoticeEntry
+import com.shlok.ezer.core.engine.proactive.NoticeJournalData
 import com.shlok.ezer.settings.AesGcmKeyCipher
 import com.shlok.ezer.settings.KeyCipher
 import java.io.File

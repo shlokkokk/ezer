@@ -1,6 +1,6 @@
 package com.shlok.ezer.voicecall
 
-import com.shlok.ezer.core.frontdesk.DeskWords
+import com.shlok.ezer.core.engine.frontdesk.DeskWords
 
 const val ECHO_WINDOW_CAPACITY_CHARS = 500
 

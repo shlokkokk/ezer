@@ -4,6 +4,7 @@ import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import com.shlok.ezer.core.testing.verb
@@ -47,7 +48,7 @@ class ConfirmationGateTest {
         val due = page.copy(elements = page.elements + el("Total $25", top = 800))
         assertTrue(approved(request(null)).permits(hit, due, 2) is Permit.Mismatch)
         assertTrue(approved(request("$150-200/day")).permits(hit, due, 2) is Permit.Mismatch)
-        assertEquals(Permit.Allowed, approved(request("¥25")).permits(hit, due, 2))
+        assertEquals(Permit.Allowed, approved(request("$25")).permits(hit, due, 2))
     }
 
     @Test fun contactButtonApprovalChecksTargetOnScreen() {
@@ -108,7 +109,7 @@ class ConfirmationGateTest {
     @Test fun orderAmountMustBeOnScreen() {
         fun order(amount: String?) = ConfirmationRequest(IrrevAction.order, "Headphones", "Buy a pair of headphones", amount, "com.a")
         val page = ScreenSnapshot("s", "com.a", listOf(el("Headphones", top = 300), el("¥25.00", top = 400), el("Buy now", top = 900)), 1080, 2400)
-        assertEquals(Permit.Allowed, approved(order("$25")).permits(hit(IrrevAction.order), page, 2))
+        assertEquals(Permit.Allowed, approved(order("¥25")).permits(hit(IrrevAction.order), page, 2))
         assertTrue(approved(order("¥39")).permits(hit(IrrevAction.order), page, 2) is Permit.Mismatch)
         assertTrue(approved(order(null)).permits(hit(IrrevAction.order), page, 2) is Permit.Mismatch)
     }
@@ -116,8 +117,16 @@ class ConfirmationGateTest {
     @Test fun dollarAndTraditionalTotalsBindTheAmount() {
         fun order(amount: String) = ConfirmationRequest(IrrevAction.order, "earphones", "Buy a pair of earphones", amount, "com.a")
         val page = ScreenSnapshot("s", "com.a", listOf(el("earphones", top = 300), el("Shipping €60", top = 350), el("Total €1,290", top = 400), el("Checkout", top = 900)), 1080, 2400)
-        assertEquals(Permit.Allowed, approved(order("NT$1290")).permits(hit(IrrevAction.order), page, 2))
-        assertTrue(approved(order("NT$60")).permits(hit(IrrevAction.order), page, 2) is Permit.Mismatch)
+        assertEquals(Permit.Allowed, approved(order("€1290")).permits(hit(IrrevAction.order), page, 2))
+        assertTrue(approved(order("€60")).permits(hit(IrrevAction.order), page, 2) is Permit.Mismatch)
+    }
+
+    @Test fun aYesInOneCurrencyIsNoneInAnother() {
+        fun shop(total: String) = page(at(total, 0, 400, 999, 460), at("Buy now", 0, 900, 999, 960))
+        fun ok(said: String, total: String) = approved(order(said)).permits(hit(IrrevAction.order), shop(total), 2) == Permit.Allowed
+        for ((said, total) in listOf("₹500" to "$500", "₹500" to "€500", "$500" to "Total £500", "500 rupees" to "Total: $500", "INR 500" to "EUR 500")) assertFalse("$said / $total", ok(said, total))
+        for ((said, total) in listOf("₹500" to "Rs. 500", "Rs 500" to "TotalRs.500", "500 rupees" to "₹500.00", "INR 1,500" to "Total ₹1,500", "500" to "$500", "US$500" to "$500", "500 dollars" to "USD 500", "€500" to "500 EUR"))
+            assertTrue("$said / $total", ok(said, total))
     }
 
     @Test fun approvalSurvivesOtherGesturesAndIsUsedOnce() {
@@ -147,7 +156,7 @@ class ConfirmationGateTest {
         ), 1080, 2400)
         assertTrue(approved(order("25")).permits(hit(IrrevAction.order), page, 2) is Permit.Mismatch)
         assertTrue(approved(order("$3")).permits(hit(IrrevAction.order), page, 2) is Permit.Mismatch)
-        assertEquals(Permit.Allowed, approved(order("$2599")).permits(hit(IrrevAction.order), page, 2))
+        assertEquals(Permit.Allowed, approved(order("¥2599")).permits(hit(IrrevAction.order), page, 2))
         val total = ScreenSnapshot("s", "com.a", listOf(
             el("Headphones", top = 100), el("¥2599", top = 200), el("Shipping $10", top = 300), el("Total:", top = 900), el("¥2609", top = 900), el("Place order", top = 900),
         ), 1080, 2400)
@@ -171,7 +180,7 @@ class ConfirmationGateTest {
     @Test fun splitTotalIsJoined() {
         val p = page(at("Total:", 0, 900, 150, 960), at("¥", 160, 900, 190, 960), at("1299", 200, 900, 300, 960), at(".00", 300, 900, 350, 960),
             at("Place order", 700, 900, 999, 960))
-        assertEquals(Permit.Allowed, approved(order("$1299")).permits(Irreversible(IrrevAction.order, "Place order"), p, 2))
+        assertEquals(Permit.Allowed, approved(order("¥1299")).permits(Irreversible(IrrevAction.order, "Place order"), p, 2))
         assertTrue(approved(order("1299.5")).permits(Irreversible(IrrevAction.order, "Place order"), p, 2) is Permit.Mismatch)
         val unreadable = page(at("Total:", 0, 900, 150, 960), at("¥2599", 0, 300, 999, 360), at("Place order", 700, 900, 999, 960))
         assertTrue(approved(order("2599")).permits(Irreversible(IrrevAction.order, "Place order"), unreadable, 2) is Permit.Mismatch)

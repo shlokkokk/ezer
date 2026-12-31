@@ -3,7 +3,7 @@ package com.shlok.ezer.cap.sandbox
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.shlok.ezer.core.cap.sandbox.RootfsExtractor
+import com.shlok.ezer.core.engine.sandbox.ImageUnpacker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.fail
 import org.junit.BeforeClass
@@ -35,7 +35,7 @@ class SandboxSmokeTest {
 
     private fun execInRootfs(vararg command: String): Result = exec(
         listOf(
-            lib("__KEEP_LIBEZERRUN_SO__"), "--",
+            lib("libezerrun.so"), "--",
             lib("libproot.so"), "--kill-on-exit", "--link2symlink", "-0",
             "-r", rootfs.absolutePath,
         ) + ProotDevices.bindArgs() + listOf("-b", "/proc", "-b", "/sys", "-w", "/") + command,
@@ -100,8 +100,8 @@ class SandboxSmokeTest {
                 ProotDevices.prepareRootfsDev(dest, AndroidFdSys.gate)
                 return
             }
-            if (dest.exists()) RootfsExtractor.deleteTree(dest)
-            context.assets.open(BundledRuntime.ASSET).use { RootfsExtractor.extractTar(XZInputStream(it.buffered()), dest) }
+            if (dest.exists()) ImageUnpacker.deleteTree(dest)
+            context.assets.open(BundledRuntime.ASSET).use { ImageUnpacker.unpack(XZInputStream(it.buffered()), dest) }
             ProotDevices.prepareRootfsDev(dest, AndroidFdSys.gate)
             marker.writeText(BundledRuntime.VERSION)
         }

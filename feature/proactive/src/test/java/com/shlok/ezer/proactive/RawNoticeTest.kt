@@ -1,7 +1,7 @@
 package com.shlok.ezer.proactive
 
 import android.app.Notification
-import com.shlok.ezer.core.proactive.NoticeMessage
+import com.shlok.ezer.core.engine.proactive.NoticeMessage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

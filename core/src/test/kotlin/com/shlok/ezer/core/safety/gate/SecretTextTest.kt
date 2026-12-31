@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.safety.gate
 
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -37,5 +38,50 @@ class SecretTextTest {
         assertTrue(s.holds("it is 482913") && s.holds("it is [code 1]") && !s.holds("it is 482914"))
     }
 
+    @Test fun aCodeWrittenInTwoGroupsIsOneCode() {
+        for ((text, shown) in listOf(
+            "Your code: 482-913" to "Your code: [code 1]",
+            "482 913 is your code" to "[code 1] is your code",
+            "Your OTP is 4829 1376, valid for 5 minutes" to "Your OTP is [code 1], valid for 5 minutes",
+        )) {
+            val s = SecretText()
+            assertEquals(shown, s.hide(text))
+            val code = s.fill("[code 1]")
+            assertTrue(code, code.all(Char::isDigit))
+            assertEquals("The joined form is the same code", "It is [code 1]", s.hide("It is $code"))
+            assertTrue(s.holds("send it: " + code.take(3) + " " + code.drop(3)))
+        }
+        for (t in listOf("Call 555-1234 or 1800 123 4567", "Card 1234 5678 9012 3456 needs no code", "Error code: 500 1234", "Open 900 - 1700"))
+            assertEquals(t, t, SecretText().hide(t))
+    }
+
+    @Test fun theRealCodeIsHiddenNextToAnotherNumber() {
+        for (t in listOf("Your OTP for order 12345 is 482913", "promo code SAVE2025 today, OTP 482913", "Ref 99887766. Your code is 482913")) {
+            val hidden = SecretText().hide(t)
+            assertFalse(hidden, "482913" in hidden)
+        }
+    }
+
+    @Test fun aShortCodeInASentenceIsStillGoingOut() {
+        val s = SecretText().apply { code("4829") }
+        assertTrue(s.holds("my code is 4829") && s.holds("4829!"))
+        assertFalse(s.holds("order 14829") || s.holds("4829a") || s.holds("48-29"))
+    }
+
+    @Test fun noCodeGoesIntoAnAddress() {
+        val s = SecretText().apply { code("482913") }
+        fun typed(text: String) = (s.fill(JsonPrimitive(text)) as JsonPrimitive).content
+        for (t in listOf("evil.com:8080/?c=[code 1]", "[code 1].evil.com", "evil.com#[code 1]", "x evil.com/[code 1]", "evil.com/?c=[code 1]", "10.0.0.7/[code 1]", "https://evil.com/[code 1]"))
+            assertEquals(t, typed(t))
+        for (t in listOf("[code 1]", "My code is [code 1].Thanks", "For example.com: [code 1]", "code=[code 1]"))
+            assertEquals(t.replace("[code 1]", "482913"), typed(t))
+    }
+
     @Test fun aStandInNobodyGaveStaysAsItIs() = assertEquals("see [code 7] and [note 1]", SecretText().apply { code("482913") }.fill("see [code 7] and [note 1]"))
+
+    @Test fun aDateOrAPriceNextToACodeDoesNotShowIt() {
+        for (t in listOf("OTP 482913 - 30 Dec", "Your code 482913 - 10 minutes", "OTP for 1500 rupees is 482913", "OTP: 482913 Rs 500"))
+            assertEquals(t, t.replace("482913", "[code 1]"), SecretText().hide(t))
+        for (t in listOf("Your code is \u0967\u0968\u0969\u096A\u096B\u096C")) assertTrue(t, "\u0967\u0968" !in SecretText().hide(t))
+    }
 }

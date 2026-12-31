@@ -1,7 +1,7 @@
 package com.shlok.ezer.chat.ui
 
 import com.shlok.ezer.ui.components.rememberAsk
-import com.shlok.ezer.core.frontdesk.DeskStep
+import com.shlok.ezer.core.engine.frontdesk.DeskStep
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import com.shlok.ezer.core.run.record.RunEvent
@@ -38,8 +38,8 @@ import androidx.compose.ui.unit.dp
 import com.shlok.ezer.chat.ChatReduce
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
-import com.shlok.ezer.core.frontdesk.DeskTaskPhase
-import com.shlok.ezer.core.frontdesk.DeskTaskView
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskPhase
+import com.shlok.ezer.core.engine.frontdesk.DeskTaskView
 import com.shlok.ezer.ui.components.cardSurface
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
@@ -69,7 +69,7 @@ private fun DeskTaskCard(view: DeskTaskView, key: String, reduceMotion: Boolean,
     val style = deskPhaseStyle(view)
     val needsYou = view.state == DeskTaskPhase.NeedsYou && view.need != null
     val source = remember(view.taskId) { vm.runActivities(view.taskId) }
-    val activities = source?.collectAsState()?.value.orEmpty()
+    val activities by source.collectAsState(emptyList())
     val steps = remember(activities) { deskActionSteps(activities, vm.toolLabels::label, vm.appLabel) }
     val line = when {
         view.jumpTo != null && view.line != null -> view.line
@@ -120,7 +120,8 @@ internal fun TaskCard(
                     color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    line ?: steps.lastOrNull()?.text ?: S.chat.deskCardPreparing,
+                    // The question itself stands in the card below, once is enough.
+                    (if (need != null && onLine == null) deskPhaseStyle(phase).label else line) ?: steps.lastOrNull()?.text ?: S.chat.deskCardPreparing,
                     Modifier.padding(top = 1.dp).then(onLine?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier),
                     style = TrayText, color = if (waiting) c.warn else c.ink2,
                     maxLines = 2, overflow = TextOverflow.Ellipsis,

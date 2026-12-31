@@ -10,11 +10,11 @@ import com.shlok.ezer.channel.ChannelImagePolicy
 import com.shlok.ezer.channel.PreparedInboundImage
 import com.shlok.ezer.channel.prepareInboundImage
 import com.shlok.ezer.cap.sandbox.workspaceKeyOf
-import com.shlok.ezer.core.cap.telegram.TelegramApi
+import com.shlok.ezer.core.engine.channels.TelegramApi
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
-import com.shlok.ezer.core.workspace.SandboxTree
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
+import com.shlok.ezer.core.engine.workspace.TreeLock
+import com.shlok.ezer.core.engine.workspace.FileGate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -62,8 +62,8 @@ internal class StoredTelegramImages(
     private val tempDir: File,
     private val download: suspend (String, String) -> ByteArray,
     private val workspace: (String) -> File,
-    private val gate: WorkspaceFileGate,
-    private val tree: SandboxTree,
+    private val gate: FileGate,
+    private val tree: TreeLock,
     private val room: (String) -> Boolean,
     private val openExport: (String) -> InputStream?,
     

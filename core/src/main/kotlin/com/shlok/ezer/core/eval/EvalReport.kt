@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.eval
 
 import com.shlok.ezer.core.run.record.RunMetrics
-import com.shlok.ezer.core.run.record.RunStats
+import com.shlok.ezer.core.engine.run.record.RunSummary
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -159,7 +159,7 @@ object EvalReport {
     private fun metricsSection(sb: StringBuilder, scores: List<Pair<TaskScore, Observed>>) {
         val rows = scores.mapNotNull { (s, o) -> o.metrics?.let { s.id to it } }
         if (rows.isEmpty()) return
-        val st = RunStats.of(rows.map { it.second })
+        val st = RunSummary.of(rows.map { it.second })
         sb.appendLine("## Run summary")
         sb.appendLine()
         sb.appendLine("From run records (${rows.size} tasks): time counts from when Ezer starts processing, reads and actions are split by the kind the executor reports, and sub-steps in a batch are not double counted.")

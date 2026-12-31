@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.learn.skills
 
-import com.shlok.ezer.core.assembly.knownToolNames
+import com.shlok.ezer.core.engine.assembly.knownToolNames
 import com.shlok.ezer.core.learn.knowledge.FrontMatter
 import com.shlok.ezer.core.learn.knowledge.GuideCatalog
 import org.junit.Assert.assertEquals

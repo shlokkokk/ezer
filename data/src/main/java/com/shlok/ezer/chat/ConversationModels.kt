@@ -14,7 +14,7 @@ data class ConversationSummary(
     val via: String? = null,
 ) {
     val origin: Origin? get() = via?.takeIf { it.isNotBlank() }?.let { Origin.Via(it) }
-        ?: Origin.Computer.takeIf { com.shlok.ezer.core.remote.RemoteTaskService.isConversation(id) }
+        ?: Origin.Computer.takeIf { com.shlok.ezer.core.engine.remote.RemoteTaskService.isConversation(id) }
 
     sealed interface Origin {
         data class Via(val name: String) : Origin

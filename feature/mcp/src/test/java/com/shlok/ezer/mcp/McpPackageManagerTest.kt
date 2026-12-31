@@ -2,20 +2,20 @@ package com.shlok.ezer.mcp
 
 import com.shlok.ezer.settings.McpPackageConsent
 
-import com.shlok.ezer.core.cap.mcp.McpCatalog
-import com.shlok.ezer.core.cap.mcp.McpCopy
-import com.shlok.ezer.core.cap.mcp.McpPackageSpec
-import com.shlok.ezer.core.cap.mcp.McpPreset
-import com.shlok.ezer.core.cap.mcp.McpStdioLauncher
-import com.shlok.ezer.core.cap.mcp.McpStdioProcess
-import com.shlok.ezer.core.cap.sandbox.CommandResult
-import com.shlok.ezer.core.cap.sandbox.SandboxPort
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
-import com.shlok.ezer.core.learn.knowledge.ScriptEntry
-import com.shlok.ezer.core.workspace.NioFdSys
+import com.shlok.ezer.core.engine.mcpclient.McpCatalog
+import com.shlok.ezer.core.engine.mcpclient.McpCopy
+import com.shlok.ezer.core.engine.mcpclient.McpPackageSpec
+import com.shlok.ezer.core.engine.mcpclient.McpPreset
+import com.shlok.ezer.core.engine.mcpclient.McpStdioLauncher
+import com.shlok.ezer.core.engine.mcpclient.McpStdioProcess
+import com.shlok.ezer.core.sandbox.CommandResult
+import com.shlok.ezer.core.sandbox.SandboxPort
+import com.shlok.ezer.core.sandbox.SandboxStatus
+import com.shlok.ezer.core.engine.knowledge.ScriptEntry
+import com.shlok.ezer.core.engine.workspace.JvmFdSys
 import com.shlok.ezer.core.workspace.SandboxError
-import com.shlok.ezer.core.workspace.SandboxTree
-import com.shlok.ezer.core.workspace.WorkspaceFileGate
+import com.shlok.ezer.core.engine.workspace.TreeLock
+import com.shlok.ezer.core.engine.workspace.FileGate
 import com.shlok.ezer.settings.KeyCipher
 import com.shlok.ezer.settings.McpServerStore
 import kotlinx.coroutines.CancellationException
@@ -58,7 +58,7 @@ class McpPackageManagerTest {
 
     
     private class FakePort : SandboxPort {
-        override val tree = SandboxTree()
+        override val tree = TreeLock()
         val runs = mutableListOf<List<String>>()
         val markers = mutableSetOf<String>()
         var installExit = 0
@@ -81,7 +81,7 @@ class McpPackageManagerTest {
         }
 
         override fun hostPath(workspace: String, sandboxPath: String, forWrite: Boolean): File? = null
-        override val files = WorkspaceFileGate(NioFdSys)
+        override val files = FileGate(JvmFdSys)
         override fun hostRoot(workspace: String, normalized: String, forWrite: Boolean): Pair<File, String>? = null
         override suspend fun share(file: File, name: String, download: Boolean): String = ""
         override fun freeBytes(): Long = 1L shl 30

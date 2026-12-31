@@ -1,13 +1,5 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.ui.components.nameWhenEmpty
-import androidx.compose.foundation.layout.widthIn
-import com.shlok.ezer.ui.components.FieldBar
-import com.shlok.ezer.contracts.AttachmentFailure
-import com.shlok.ezer.contracts.AttachmentFailureReason
-import com.shlok.ezer.core.agent.QuoteMessage
-import com.shlok.ezer.ui.components.keepsKeyboard
-import com.shlok.ezer.ui.components.pageBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +13,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
@@ -41,14 +34,14 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -59,7 +52,19 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
+import com.shlok.ezer.contracts.AttachmentFailure
+import com.shlok.ezer.contracts.AttachmentFailureReason
 import com.shlok.ezer.contracts.AttachmentRules
+import com.shlok.ezer.core.engine.agent.talk.QuoteMessage
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.taskEngine
+import com.shlok.ezer.ui.components.FieldBar
+import com.shlok.ezer.ui.components.keepsKeyboard
+import com.shlok.ezer.ui.components.nameWhenEmpty
+import com.shlok.ezer.ui.components.pageBackground
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerSize
@@ -77,11 +82,6 @@ import com.shlok.ezer.voice.ui.rememberVoiceHold
 import com.shlok.ezer.voice.ui.voiceState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.design
-import com.shlok.ezer.strings.platform
-import com.shlok.ezer.strings.taskEngine
-import com.shlok.ezer.strings.chat
 
 @Composable
 internal fun Composer(
@@ -146,7 +146,7 @@ internal fun Composer(
     sendFromIme: Boolean = false,
     draftKey: String? = null,
     
-    deskHidden: List<com.shlok.ezer.core.frontdesk.DeskTaskView> = emptyList(),
+    deskHidden: List<com.shlok.ezer.core.engine.frontdesk.DeskTaskView> = emptyList(),
     
     onTaskOpen: (String) -> Unit = {},
     /** Lies on top of everything else, such as which backup model is at work. */

@@ -206,7 +206,7 @@ private fun LocalFunAsr(savedUrl: String?, savedLanguage: AsrLanguage, probe: Li
     ) {
         InputRow(
             S.voiceEngine.speechFunasrAddress, address, { address = it }, S.voiceEngine.speechFunasrEnterAddress,
-            first = true, keyboard = KeyboardType.Uri, labelWidth = 84.dp, modifier = Modifier.testTag("speech-funasr-address"),
+            first = true, keyboard = KeyboardType.Uri, modifier = Modifier.testTag("speech-funasr-address"),
         )
     }
     LanguagePicker(language) { language = it }
@@ -243,11 +243,11 @@ private fun BailianFunAsr(
         InputRow(
             "API Key", key, { key = it },
             if (configured) S.voiceEngine.speechBailianKeepKey else S.voiceEngine.speechBailianEnterKey,
-            first = true, secret = true, labelWidth = 116.dp, modifier = Modifier.testTag("speech-bailian-key"),
+            first = true, secret = true, modifier = Modifier.testTag("speech-bailian-key"),
         )
         InputRow(
             S.voiceEngine.speechBailianWorkspace, workspaceText, { workspaceText = it }, S.voiceEngine.speechBailianWorkspaceHint,
-            labelWidth = 116.dp, modifier = Modifier.testTag("speech-bailian-workspace"),
+            modifier = Modifier.testTag("speech-bailian-workspace"),
         )
     }
     GroupLabel(S.voiceEngine.speechBailianModelLabel)
@@ -258,7 +258,7 @@ private fun BailianFunAsr(
         }
         InputRow(
             S.voiceEngine.speechBailianOtherModel, if (model in listed) "" else model,
-            { model = it.trim().ifEmpty { BailianProtocol.DEFAULT_MODEL } }, BailianProtocol.DEFAULT_MODEL, labelWidth = 116.dp,
+            { model = it.trim().ifEmpty { BailianProtocol.DEFAULT_MODEL } }, BailianProtocol.DEFAULT_MODEL,
         )
     }
     LanguagePicker(language) { language = it }

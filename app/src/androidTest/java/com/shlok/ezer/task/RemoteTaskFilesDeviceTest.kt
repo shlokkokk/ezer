@@ -8,11 +8,15 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.EzerApp
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.contracts.WorkspaceKey
-import com.shlok.ezer.core.agent.AttachmentLines
-import com.shlok.ezer.core.remote.PendingUploads
-import com.shlok.ezer.core.remote.RemoteTask
+import com.shlok.ezer.core.engine.agent.talk.AttachmentLines
+import com.shlok.ezer.core.engine.remote.PendingUploads
+import com.shlok.ezer.core.engine.remote.RemoteTask
 import com.shlok.ezer.mcp.McpServerState
 import com.shlok.ezer.ui.MainActivity
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.Base64
+import java.util.UUID
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -23,10 +27,6 @@ import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.ByteArrayOutputStream
-import java.io.File
-import java.util.Base64
-import java.util.UUID
 
 /** Uses the production authenticated listener, task service, inbox and MediaStore with a local scripted model. */
 @RunWith(AndroidJUnit4::class)

@@ -1,13 +1,13 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.learn.knowledge.GuideCatalog
-import com.shlok.ezer.core.run.record.RunEvent
+import com.shlok.ezer.core.engine.assembly.knownTools
+import com.shlok.ezer.core.engine.knowledge.GuideCatalog
+import com.shlok.ezer.core.engine.screen.map.ScreenGraph
+import com.shlok.ezer.core.engine.screen.map.ScreenMapStore
 import com.shlok.ezer.core.learn.replay.Anchors
-import com.shlok.ezer.core.screen.map.ScreenGraph
-import com.shlok.ezer.core.screen.map.ScreenMapStore
+import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.settings.MemorySwitches
-import com.shlok.ezer.core.assembly.knownTools
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

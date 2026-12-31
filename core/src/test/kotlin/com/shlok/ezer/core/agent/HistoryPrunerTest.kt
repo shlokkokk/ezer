@@ -1,13 +1,14 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.engine.agent.context.HistoryPruner
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
+import com.shlok.ezer.core.testing.TOOLS
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.core.testing.TOOLS
 
 class HistoryPrunerTest {
     private val big = """[{"ref":"@e1","name":"${"x".repeat(500)}"}]"""

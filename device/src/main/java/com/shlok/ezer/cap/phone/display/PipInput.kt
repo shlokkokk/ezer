@@ -1,6 +1,6 @@
 package com.shlok.ezer.cap.phone.display
 
-import com.shlok.ezer.core.run.ManualControl
+import com.shlok.ezer.core.engine.run.ManualControl
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.StateFlow
 

@@ -41,13 +41,15 @@ class AppAccessStoreTest {
         assertFalse(store.current().canShare("app"))
     }
 
-    @Test fun corruptFileFallsBackToAllowingAndShowsResetOnThePage() {
+    @Test fun corruptFileBlocksEveryAppUntilTheReset() {
         file().writeText("{bad")
         val store = AppAccessStore(file())
         assertFalse(store.current().available)
-        assertNull(store.current().denial("app"))
+        assertEquals("app_access_unreadable", store.current().denial("app")?.code)
+        assertEquals("app_access_unreadable", store.current().denial(null)?.code)
         store.reset()
         assertTrue(store.current().available)
+        assertNull(store.current().denial("app"))
     }
 
     @Test fun livePolicyReferenceSeesChangesAndUnknownTargetIsSeparate() {

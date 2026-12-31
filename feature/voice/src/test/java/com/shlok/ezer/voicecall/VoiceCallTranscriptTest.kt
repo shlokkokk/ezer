@@ -92,7 +92,7 @@ class VoiceCallTranscriptTest {
         assertEquals("conv-9", id1)
         assertEquals("take the cat for its vaccine", t1.userText)
         assertEquals("OK, written down", t1.outcome)
-        assertEquals(com.shlok.ezer.core.agent.DeskTurn.STATUS, t1.status)
+        assertEquals(com.shlok.ezer.core.engine.agent.talk.DeskTurn.STATUS, t1.status)
         assertEquals(1_000L, t1.atMs)
         val (id2, t2) = h.appended[1]
         assertEquals("conv-9", id2)
