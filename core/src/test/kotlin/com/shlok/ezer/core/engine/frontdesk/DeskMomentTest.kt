@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.engine.frontdesk
 
+import com.shlok.ezer.core.run.PhonePause
 import kotlinx.coroutines.test.runTest
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
@@ -37,5 +38,14 @@ class DeskMomentTest {
     fun manySchedulesAreCounted() = runTest {
         val text = none.atMoment({ now }, { zone }) { List(15) { DeskSchedule("p$it", now, true, false, false) } }.render("")!!
         assertTrue(text, text.endsWith("- and 3 more"))
+    }
+
+    @Test
+    fun aPauseOfPhoneControlIsTold() = runTest {
+        val hour = none.atMoment({ now }, { zone }, pause = { PhonePause(now + 3_600_000) }).render("")!!
+        assertTrue(hour, "PAUSED by the user, until Wednesday 2026-12-30 19:10." in hour)
+        val open = none.atMoment({ now }, { zone }, pause = { PhonePause(null) }).render("")!!
+        assertTrue(open, "until they turn it on again" in open)
+        assertTrue("PAUSED" !in none.atMoment({ now }, { zone }).render("")!!)
     }
 }

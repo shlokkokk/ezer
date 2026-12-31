@@ -1,5 +1,6 @@
 package com.shlok.ezer.frontdesk
 
+import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.chat.AndroidBranchWorkspace
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.RetryAttachmentStatus
@@ -85,7 +86,7 @@ class DeskRegistry(
         )::recall,
         miniApps = { said -> withContext(Dispatchers.IO) { MiniAppsAccess.of(app).deskIndex(said) } },
         moment = { conversationId, background ->
-            background.atMoment(System::currentTimeMillis) {
+            background.atMoment(System::currentTimeMillis, pause = { FeatureFlags.get(app).phonePause() }) {
                 withContext(Dispatchers.IO) { TriggerRuntime.list(app) }.map { plan ->
                     DeskSchedule(
                         title = plan.reminderText ?: PageValues.plain(plan.goal), nextAtMs = plan.nextAtMs, on = plan.enabled,
