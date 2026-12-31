@@ -121,18 +121,27 @@ class ConversationDeleterTest {
         assertEquals(1, store.turns("task-one").size)
     }
 
+    /** Several names, because the order in which a folder lists its files depends on them and on the disk. */
     @Test fun whenATaskChatCannotBeDeletedTheChatStays() = runTest {
-        val dir = tmp.newFolder()
-        val store = ConversationStore(dir)
-        store.append("a", Turn("check", "sunny", "succeeded"))
-        store.append("c1", Turn("work", "done", "succeeded"))
-        store.setDeskParent("c1", "a")
-        // A folder where a file belongs makes deleting it fail.
-        val main = dir.listFiles()!!.single { it.name.startsWith("c1") && it.name.endsWith(".jsonl") || it.name == "c1.json" }
-        java.io.File(dir, main.name + ".stuck").mkdirs()
-        assertTrue(runCatching { deleter(store).delete("a") }.isFailure)
-        assertEquals(listOf("a"), store.list().map { it.id })
-        assertEquals("a", store.deskParent("c1"))
+        for (task in (1..24).map { "task-$it" }) {
+            val dir = tmp.newFolder()
+            val store = ConversationStore(dir)
+            store.append("a", Turn("check", "sunny", "succeeded"))
+            store.append(task, Turn("work", "done", "succeeded"))
+            store.setTitle(task, "Work")
+            store.setDeskParent(task, "a")
+            // A folder where a file belongs makes deleting it fail.
+            val main = dir.listFiles()!!.single { it.name == "$task.jsonl" || it.name == "$task.json" }
+            File(dir, main.name + ".stuck").mkdirs()
+            assertTrue(runCatching { deleter(store).delete("a") }.isFailure)
+            assertEquals(task, "a", store.deskParent(task))
+            assertEquals(task, "Work", store.title(task))
+            assertEquals(listOf("a"), store.list().map { it.id })
+            assertTrue(File(dir, main.name + ".stuck").delete())
+            deleter(store).delete("a")
+            assertTrue(store.list().isEmpty())
+            assertNull(store.deskParent(task))
+        }
     }
 
     

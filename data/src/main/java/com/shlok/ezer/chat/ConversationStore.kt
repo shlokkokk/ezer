@@ -301,12 +301,10 @@ class ConversationStore(
             settingsFile(conversationId).name, settingsFile(conversationId).name + ".tmp")
         val files = dir.listFiles { f -> f.name == main || f.name.startsWith("$main.") || f.name in metadata }
             ?: if (Files.notExists(dir.toPath())) emptyArray() else throw IOException("Cannot list conversation files")
-        // Leave the history in place if any of its companion files cannot be removed.
-        files.sortedBy { it.name == main }.forEach { file ->
-            val path = file.toPath()
-            if (Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) throw IOException("Unexpected conversation directory: ${file.name}")
-            Files.deleteIfExists(path)
-        }
+        files.firstOrNull { Files.isDirectory(it.toPath(), LinkOption.NOFOLLOW_LINKS) }?.let { throw IOException("Unexpected conversation directory: ${it.name}") }
+        // Leave the history in place if any of its companion files cannot be removed. Whose work it is goes last, so it never stays without an owner.
+        val owner = deskParentFile(conversationId).name
+        files.sortedBy { when (it.name) { owner -> 2; main -> 1; else -> 0 } }.forEach { Files.deleteIfExists(it.toPath()) }
         usageRevision.value++
         deleted += safe(conversationId)
         liveDeskParents.remove(safe(conversationId))
