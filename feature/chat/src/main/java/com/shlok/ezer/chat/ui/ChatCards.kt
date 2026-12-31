@@ -265,7 +265,7 @@ internal fun NeedCard(
                 Box(Modifier.size(8.dp).background(c.warnSolid, CircleShape))
                 Text(title, style = NeedTitle, color = c.ink)
             }
-            Text(tapPaths(body), Modifier.padding(top = 6.dp), style = CardBody, color = c.ink2)
+            if (body.isNotBlank()) Text(tapPaths(body), Modifier.padding(top = 6.dp), style = CardBody, color = c.ink2)
             if (options != null) {
                 Column(Modifier.padding(top = 14.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) { options() }
             }

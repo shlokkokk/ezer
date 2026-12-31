@@ -615,6 +615,14 @@ class DeskChatOpsTest {
             io = StandardTestDispatcher(testScheduler), desk = deps, sandboxReady = MutableStateFlow(true),
             activeConversations = MutableStateFlow(listOf("child-1")),
             runGoal = { "book Japanese food for tomorrow" }, runState = { running }).also { runCurrent() }
+        assertEquals(emptySet<String>(), vm.waitingChats.value)
+        running.value = TaskState.WaitingInput("Which day?")
+        runCurrent()
+        assertEquals(vm.runningByShown.value.keys, vm.waitingChats.value)
+        assertEquals(1, vm.waitingChats.value.size)
+        running.value = TaskState.Running(2, "working")
+        runCurrent()
+        assertEquals(emptySet<String>(), vm.waitingChats.value)
         vm.pageShown(true)
         vm.switchTo("child-1")
         runCurrent()
@@ -932,6 +940,30 @@ class DeskChatOpsTest {
         assertTrue(sent)
         assertEquals(choice, h.vm.ui.value.mainModel.override)
         assertEquals(choice, store.settings(h.vm.ui.value.conversationId!!).main)
+    }
+
+    @Test fun startingTheSameThingTwiceOpensTheChatThatIsStillWaiting() = runTest {
+        val h = harness(ScriptBrain({ _, ctx -> ctx.say("good.") }), sharedDrafts = SharedDraftStore(tmp.newFolder()))
+        fun open() = h.vm.ui.value.conversationId
+        assertTrue(h.vm.startWith("Build me a mini app: "))
+        runCurrent()
+        val first = open()
+        assertEquals("Build me a mini app: ", h.vm.ui.value.input)
+        assertTrue(h.vm.startWith("Build me a mini app: "))
+        assertEquals(first, open())
+        h.vm.newConversation()
+        runCurrent()
+        assertTrue(h.vm.startWith("Build me a mini app: "))
+        runCurrent()
+        assertEquals("found again from another chat", first, open())
+        assertEquals("Build me a mini app: ", h.vm.ui.value.input)
+        h.vm.input("Build me a mini app: a water counter")
+        assertTrue(h.vm.startWith("Build me a mini app: "))
+        runCurrent()
+        assertTrue("words of the user are never taken over", first != open())
+        h.vm.switchTo(first!!)
+        runCurrent()
+        assertEquals("Build me a mini app: a water counter", h.vm.ui.value.input)
     }
 
     @Test fun confirmedSharedDraftReplacementKeepsPendingChoiceForActualSend() = runTest {

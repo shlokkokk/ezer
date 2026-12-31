@@ -381,7 +381,9 @@ fun ChatScreen(
     PageBackground {
         CompositionLocalProvider(
             LocalMessageMenu provides menuHost,
-            LocalResendEditedTurn provides { idx -> if (vm.editableTurn("u$idx") != null) confirmResendTurn = idx },
+            LocalResendEditedTurn provides { idx ->
+                if (vm.editableTurn("u$idx") != null) { if (leavesNothing(ui.exchanges, idx)) vm.resendEditedTurn(idx, check) else confirmResendTurn = idx }
+            },
         ) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val sides = pageSides(maxWidth)
@@ -438,7 +440,7 @@ fun ChatScreen(
             menuOpen = menuOpen,
             liftProgress = { lift.value },
             showMenuButton = !adaptive.hasNavigation || screenDocked,
-            othersRunning = others.isNotEmpty(),
+            othersRunning = others.isNotEmpty(), othersWaiting = vm.anotherChatWaits(ui.conversationId),
             title = conversationTitle?.takeIf { it.isNotBlank() && !emptyConversation },
             currentProject = currentProject,
             canExport = ui.conversationId != null && ui.exchanges.isNotEmpty(),

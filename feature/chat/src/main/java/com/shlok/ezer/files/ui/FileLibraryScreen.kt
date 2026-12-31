@@ -3,14 +3,12 @@ package com.shlok.ezer.files.ui
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.content.Context
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -41,7 +39,6 @@ import com.shlok.ezer.chat.ChatTitleFormat
 import com.shlok.ezer.chat.ui.ChatViewModel
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.data
-import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.device
 import com.shlok.ezer.strings.chat
 
@@ -381,7 +378,7 @@ fun FileLibraryScreen(
                     SearchField(query, { query = it }, S.chat.fileLibrarySearch, Modifier.testTag("file-library-search"))
                     FlowRow(
                         Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         val pillMaxWidth = ((LocalConfiguration.current.screenWidthDp.dp - 32.dp - 10.dp) / 2).coerceAtLeast(120.dp)
@@ -459,7 +456,7 @@ fun FileLibraryScreen(
                     S.chat.fileLibraryLoadFailed, onRetry = { revision++ },
                     retryLabel = S.chat.fileLibraryRetry,
                 )
-                rows.isEmpty() -> EmptyNote(if (allRows.isEmpty()) S.chat.fileLibraryNone else S.chat.fileLibraryEmpty)
+                rows.isEmpty() -> EmptyNote(if (allRows.isEmpty()) S.chat.fileLibraryNone else S.chat.fileLibraryEmpty, icon = EzerIcons.Doc)
                 else -> {
                     val groups = rows.groupBy { row ->
                         row.at?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() }

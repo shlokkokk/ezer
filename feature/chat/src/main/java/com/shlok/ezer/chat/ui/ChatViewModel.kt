@@ -54,6 +54,7 @@ import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -61,6 +62,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -360,7 +363,13 @@ class ChatViewModel(
         active.groupBy(store::shownConversation)
     }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
-    
+    /** The chats with a task that stands still until the user answers, allows or does something. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val waitingChats: StateFlow<Set<String>> = runningByShown.flatMapLatest { byShown ->
+        val flows = byShown.flatMap { (shown, tasks) -> tasks.mapNotNull { task -> runState(task)?.map { state -> shown.takeIf { state.waitsForUser } } } }
+        if (flows.isEmpty()) flowOf(emptySet()) else combine(flows) { it.filterNotNull().toSet() }
+    }.stateIn(scope, SharingStarted.Eagerly, emptySet())
+
     val otherRunning: StateFlow<List<String>> = combine(runningByShown, _ui.map { it.conversationId }.distinctUntilChanged()) { byShown, current ->
         byShown.keys.filter { it != current }
     }.stateIn(scope, SharingStarted.Eagerly, emptyList())
@@ -506,6 +515,7 @@ class ChatViewModel(
     fun input(text: String) = drafting.input(text)
     internal fun saveDraftTexts(): List<String> = drafting.saveDraftTexts()
     internal fun restoreDraftTexts(saved: List<String>) = drafting.restoreDraftTexts(saved)
+    fun startWith(text: String): Boolean = drafting.startWith(text)
     fun openSharedDraft(
         prepared: SharedDraft,
         inCurrentConversation: Boolean = false,

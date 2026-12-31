@@ -120,7 +120,8 @@ internal fun TaskCard(
                     color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    line ?: steps.lastOrNull()?.text ?: S.chat.deskCardPreparing,
+                    // The question itself stands in the card below, once is enough.
+                    (if (need != null && onLine == null) deskPhaseStyle(phase).label else line) ?: steps.lastOrNull()?.text ?: S.chat.deskCardPreparing,
                     Modifier.padding(top = 1.dp).then(onLine?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier),
                     style = TrayText, color = if (waiting) c.warn else c.ink2,
                     maxLines = 2, overflow = TextOverflow.Ellipsis,

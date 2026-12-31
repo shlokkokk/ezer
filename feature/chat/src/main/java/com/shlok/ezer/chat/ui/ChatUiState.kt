@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.chat.SharedDraft
@@ -31,6 +32,13 @@ data class PendingAttachment(
     val workspaceConversationId: String? = null,
     val workspacePath: String? = null,
 )
+
+/** The task stands still until the user answers, allows or does something. */
+internal val TaskState.waitsForUser: Boolean get() = when (this) {
+    is TaskState.WaitingInput, is TaskState.WaitingConfirmation, is TaskState.WaitingTakeover -> true
+    is TaskState.Held -> reason.needsYou
+    else -> false
+}
 
 enum class PipMode { Running, NeedsYou, Done }
 

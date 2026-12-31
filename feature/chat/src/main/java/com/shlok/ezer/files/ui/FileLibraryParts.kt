@@ -1,9 +1,9 @@
 package com.shlok.ezer.files.ui
 
+import com.shlok.ezer.ui.components.TopBar
 import android.text.format.DateFormat as AndroidDateFormat
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.selection.selectable
@@ -45,17 +45,8 @@ import com.shlok.ezer.strings.chat
 internal fun LibraryTopBar(canSelect: Boolean, working: Boolean, onBack: () -> Unit, onSelect: () -> Unit) {
     val c = EzerTheme.colors
     val enabled = canSelect && !working
-    Box(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(60.dp)) {
-        Text(
-            S.design.fileLibraryTitle, Modifier.align(Alignment.Center).padding(horizontal = 92.dp),
-            style = EzerType.Title, color = c.ink, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
-        )
-        Row(
-            Modifier.fillMaxSize().padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            BarIconButton(EzerIcons.Back, S.design.back, onBack)
+    TopBar(S.design.fileLibraryTitle, EzerIcons.Back, onBack, S.design.back, right = if (!canSelect) null else {
+        {
             TextButton(
                 onClick = onSelect, enabled = enabled,
                 contentPadding = PaddingValues(horizontal = 12.dp),
@@ -64,7 +55,7 @@ internal fun LibraryTopBar(canSelect: Boolean, working: Boolean, onBack: () -> U
                 Text(S.chat.fileLibrarySelect, style = EzerType.Body, color = if (enabled) c.ink else c.ink3)
             }
         }
-    }
+    })
 }
 
 @Composable
@@ -124,7 +115,7 @@ internal fun LibraryFilterPill(
     Box(modifier) {
         Row(
             Modifier.heightIn(min = 40.dp).clip(shape)
-                .background(if (active || expanded) (if (c.isDark) c.ink.copy(alpha = 0.2f) else c.greySoft) else c.surface)
+                .background(if (active || expanded) (if (c.isDark) c.ink.copy(alpha = 0.2f) else c.greySoft) else c.fill)
                 .clickable(role = Role.Button, onClick = onToggle)
                 .padding(start = 14.dp, end = 10.dp),
             verticalAlignment = Alignment.CenterVertically,

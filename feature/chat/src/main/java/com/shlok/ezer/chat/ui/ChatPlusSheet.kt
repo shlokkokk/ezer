@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.components.SheetHandleHeight
 import com.shlok.ezer.ui.theme.EzerMotion
 import com.shlok.ezer.ui.components.EzerSheet
 import androidx.compose.animation.animateContentSize
@@ -77,7 +78,6 @@ internal data class PlusSkill(val name: String, val display: String, val descrip
 
 private enum class PlusView { Main, Photos, Skills, Tasks }
 
-private val PlusHandleHeight = 22.dp
 private val PlusInset = 12.dp
 
 internal fun readClipboardText(context: Context): String? {
@@ -125,11 +125,10 @@ internal fun ChatPlusSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = c.bg,
-        dragHandle = { PlusHandle() },
         scrimColor = Color.Black.copy(alpha = 0.28f),
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val body = (maxHeight * 0.82f - PlusHandleHeight).coerceAtLeast(0.dp)
+            val body = (maxHeight * 0.82f - SheetHandleHeight).coerceAtLeast(0.dp)
             val main = view == PlusView.Main
             Column(
                 Modifier.fillMaxWidth()
@@ -240,13 +239,6 @@ internal fun ChatPlusSheet(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun PlusHandle() {
-    Box(Modifier.fillMaxWidth().height(PlusHandleHeight), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(width = 36.dp, height = 5.dp).background(EzerTheme.colors.ink3.copy(alpha = 0.35f), CircleShape))
     }
 }
 

@@ -65,6 +65,17 @@ internal class ChatDraftOps(private val vm: ChatViewModel, private val session: 
     }
 
     
+    /** Opens a new chat with [text] typed in. A chat already waiting with just these words is opened again, so that no empty copies pile up. */
+    fun startWith(text: String): Boolean {
+        fun untouched(id: String, draft: ComposerDraft) = draft.input == text && draft.attachments.isEmpty() && draft.quote == null &&
+            !draft.importing && draft.projectId == null && store.turns(id).isEmpty()
+        val open = _ui.value
+        if (open.conversationId?.let { untouched(it, open.draft()) } == true) return true
+        val waiting = session.drafts.value.entries.firstOrNull { (id, draft) -> untouched(id, draft) }?.key
+        if (waiting != null) { vm.switchTo(waiting); return true }
+        return openSharedDraft(SharedDraft("", text))
+    }
+
     fun openSharedDraft(
         prepared: SharedDraft,
         inCurrentConversation: Boolean = false,

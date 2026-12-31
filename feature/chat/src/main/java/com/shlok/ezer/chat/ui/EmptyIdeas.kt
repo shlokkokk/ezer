@@ -35,6 +35,9 @@ private val seeds = listOf(
 internal object PromoSeen {
     private const val PREFS = "chat_empty_state"
     private const val KEY = "promos_done"
+
+    /** Marked once somebody tried an idea. Before that the app asks for nothing. */
+    const val TRIED = "tried"
     fun all(context: Context): Set<String> = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet(KEY, emptySet()).orEmpty()
     fun mark(context: Context, id: String) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -42,17 +45,20 @@ internal object PromoSeen {
     }
 }
 
+/** Things to try first, of different kinds. A wish of the app itself ([promos], a star or sharing it) is one line at most, and the last. */
 internal fun pickIdeas(promos: List<Idea>, library: List<Idea>, random: Random, filler: () -> List<Idea>): List<Idea> {
-    val out = promos.take(EMPTY_IDEAS).toMutableList()
+    val wish = promos.take(1)
+    val room = EMPTY_IDEAS - wish.size
+    val out = mutableListOf<Idea>()
     val pool = library.shuffled(random).toMutableList()
-    while (out.size < EMPTY_IDEAS && pool.isNotEmpty()) {
+    while (out.size < room && pool.isNotEmpty()) {
         val used = out.mapNotNullTo(HashSet()) { it.scene }
         val next = pool.firstOrNull { it.scene !in used } ?: pool.first()
         out += next
         pool -= next
     }
-    if (out.size < EMPTY_IDEAS) out += filler().shuffled(random).take(EMPTY_IDEAS - out.size)
-    return out
+    if (out.size < room) out += filler().shuffled(random).take(room - out.size)
+    return out + wish
 }
 
 internal fun loadEmptyIdeas(context: Context, random: Random): List<Idea> {
@@ -64,7 +70,7 @@ internal fun loadEmptyIdeas(context: Context, random: Random): List<Idea> {
     }.getOrNull()
 
     val seen = PromoSeen.all(context)
-    val promos = ChatCopy.promos.mapIndexedNotNull { i, p ->
+    val own = ChatCopy.promos.mapIndexedNotNull { i, p ->
         val needs = when (p.kind) {
             ChatCopy.ExampleKind.Follow -> "com.twitter.android"
             ChatCopy.ExampleKind.GroupChat -> "com.whatsapp"
@@ -73,12 +79,14 @@ internal fun loadEmptyIdeas(context: Context, random: Random): List<Idea> {
         if (p.kind.name in seen || (needs != null && !installed(needs))) return@mapIndexedNotNull null
         Idea(RecommendedTask("promo-$i", p.title, p.prompt), promoIcon(p.kind), promoId = p.kind.name)
     }
+    val (wishes, once) = own.partition { it.promoId == ChatCopy.ExampleKind.Web.name || it.promoId == ChatCopy.ExampleKind.Share.name }
     val library = IdeaLibrary.load(context, uiLocale()).mapIndexedNotNull { i, e ->
         if (e.packages.none(::installed)) return@mapIndexedNotNull null
         Idea(RecommendedTask("idea-lib-$i", e.text, e.text), sceneIcon(e.scene), e.scene)
     }
-    return pickIdeas(promos, library, random) {
-        seeds.mapNotNull { seed ->
+    return pickIdeas(if (PromoSeen.TRIED in seen) wishes else emptyList(), once + library, random) {
+        val anyPhone = ChatCopy.examples.map { Idea(RecommendedTask("idea-${it.kind}", it.title, it.prompt), promoIcon(it.kind)) }
+        anyPhone + seeds.mapNotNull { seed ->
             handler(seed.intent()) ?: return@mapNotNull null
             val text = seed.text()
             Idea(RecommendedTask("idea-${seed.id}", text, text), seed.icon)

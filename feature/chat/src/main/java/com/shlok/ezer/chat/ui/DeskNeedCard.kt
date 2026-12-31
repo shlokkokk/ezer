@@ -76,9 +76,11 @@ internal fun DeskNeedCard(view: DeskTaskView, key: String, onAnswer: (String) ->
         else -> null
     }
     val body = need.prompt ?: view.line.orEmpty()
+    // Inside the task's own card its name is already there: the question is the heading.
+    val asked = LocalNeedInline.current && asking && body.isNotBlank()
     Box(Modifier.testTag(key)) {
         NeedCard(
-            title, body,
+            if (asked) body else title, if (asked) "" else body,
             footer = foot?.let { res ->
                 {
                     Text(

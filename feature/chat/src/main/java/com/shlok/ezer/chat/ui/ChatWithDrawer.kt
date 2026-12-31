@@ -135,6 +135,7 @@ fun ChatWithDrawer(
     }
     val others by vm.otherRunning.collectAsStateWithLifecycle()
     val runningByShown by vm.runningByShown.collectAsStateWithLifecycle()
+    val waitingChats by vm.waitingChats.collectAsStateWithLifecycle()
     fun close(then: () -> Unit = {}) {
         scope.launch {
             if (reduceMotion) drawer.snapTo(DrawerValue.Closed) else drawer.close()
@@ -379,9 +380,9 @@ fun ChatWithDrawer(
                         outcome.truncated,
                     )
                 }
-                val sections = remember(all, current, others, runningByShown, deleted, projects) {
+                val sections = remember(all, current, others, runningByShown, waitingChats, deleted, projects) {
                     drawerSections(all.filter { it.id !in deleted }, current, others.filter { it !in deleted }, vm::runningGoal, System.currentTimeMillis(), projects = projects,
-                        otherSubtitle = { id -> deskWorkLine(id, runningByShown, vm::runningGoal) })
+                        otherSubtitle = { id -> deskWorkLine(id, runningByShown, vm::runningGoal) }, waiting = waitingChats)
                 }
                 val archivedRows = remember(all, current, deleted, runningIds, projectNames) {
                     val now = System.currentTimeMillis()

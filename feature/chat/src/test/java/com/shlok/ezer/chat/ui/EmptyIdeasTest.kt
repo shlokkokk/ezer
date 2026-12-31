@@ -17,10 +17,12 @@ class EmptyIdeasTest {
         Idea(RecommendedTask(id, id, id), EzerIcons.Apps, scene, if (promo) id else null)
 
     
-    @Test fun promosComeFirst() {
-        val promos = listOf(idea("star", promo = true), idea("follow", promo = true), idea("group", promo = true))
-        val picked = pickIdeas(promos, listOf(idea("a", "food")), Random(1)) { error("no padding needed") }
-        assertEquals(listOf("star", "follow", "group"), picked.map { it.task.id })
+    @Test fun aWishOfTheAppIsOneLineAndTheLast() {
+        val promos = listOf(idea("star", promo = true), idea("share", promo = true))
+        val picked = pickIdeas(promos, listOf(idea("a", "food"), idea("b", "go"), idea("c", "shop")), Random(1)) { error("no padding needed") }
+        assertEquals(3, picked.size)
+        assertEquals("star", picked.last().task.id)
+        assertTrue(picked.dropLast(1).none { it.promoId != null })
     }
 
     
@@ -29,8 +31,8 @@ class EmptyIdeasTest {
         repeat(20) { seed ->
             val picked = pickIdeas(listOf(idea("star", promo = true)), library, Random(seed)) { emptyList() }
             assertEquals(3, picked.size)
-            assertEquals("star", picked.first().task.id)
-            val scenes = picked.drop(1).map { it.scene }
+            assertEquals("star", picked.last().task.id)
+            val scenes = picked.dropLast(1).map { it.scene }
             assertEquals(scenes.distinct(), scenes)
         }
     }

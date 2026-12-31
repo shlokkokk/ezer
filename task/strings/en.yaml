@@ -314,7 +314,7 @@ fail_guard_failures:
 fail_guard_sandbox_loop:
   text: "the same command kept failing when repeated unchanged"
 fail_auth:
-  text: "The model service rejected the request: the API key is invalid or lacks permission. Check in Settings that the API key is correct and allowed to use this model."
+  text: "The model service rejected the request: the API key is invalid or lacks permission. Check in Settings › Models that the API key is correct and allowed to use this model."
 fail_illegal_header:
   text: "The API key contains characters that can’t be used. In Settings › Models, paste only the key itself, without notes, line breaks or emoji."
 fail_quota:

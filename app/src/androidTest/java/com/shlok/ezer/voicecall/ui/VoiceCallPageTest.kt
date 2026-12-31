@@ -457,7 +457,7 @@ class VoiceCallPageTest {
                 )
             }
         }
-        compose.onNodeWithText("Set up realtime voice first").assertIsDisplayed()
+        compose.onNodeWithText("Pick a voice service first").assertIsDisplayed()
         compose.onNodeWithText("Set up").performClick()
         assertEquals(1, setups.get())
     }

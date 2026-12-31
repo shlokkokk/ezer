@@ -71,6 +71,7 @@ internal fun TopBarIcon(
     label: String,
     tag: String,
     badge: Boolean = false,
+    waiting: Boolean = false,
     onClick: () -> Unit,
 ) {
     val c = EzerTheme.colors
@@ -84,7 +85,7 @@ internal fun TopBarIcon(
         if (badge) {
             Box(
                 Modifier.align(Alignment.TopEnd).padding(top = 11.dp, end = 10.dp).size(8.dp)
-                    .background(c.bg, CircleShape).padding(1.dp).background(c.accent, CircleShape),
+                    .background(c.bg, CircleShape).padding(1.dp).background(if (waiting) c.warnSolid else c.accent, CircleShape),
             )
         }
     }
