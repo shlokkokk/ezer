@@ -11,8 +11,8 @@ internal object NothingDone {
     private val ACT = Regex(
         "^\\W*$POLITE(?:" +
             "(?:call|dial|ring|phone|whatsapp|send|reply to|text|message|email)(?!\\W+(?:me|us|ideas?|templates?|drafts?|about|for|of|to emojis?|scripts?|cent(?:er|re)s?)\\b)" +
-            "|open|launch|install|uninstall|(?:turn|switch) (?:on|off)|set (?:an?|the|my) (?:\\w+ ){0,3}(?:alarm|timer)" +
-            ")\\b(?=\\W+\\w)",
+            "|open|launch|install|uninstall|(?:turn|switch) (?:on|off))\\b(?=\\W+\\w)" +
+            "|^\\W*${POLITE}set (?:an?|the|my) (?:\\w+ ){0,3}(?:alarm|timer)\\b",
         RegexOption.IGNORE_CASE,
     )
 
