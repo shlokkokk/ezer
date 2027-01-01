@@ -104,6 +104,16 @@ object CapsuleCards {
         is CardView.Kept -> null
     }
 
+    /**
+     * Words from the assistant panel belong to a task that is at work or asks something. Everything else is a new request with a
+     * chat of its own: nobody sees the last chat while they speak, and what was asked there must not be done again.
+     */
+    fun handedIn(runs: List<CardRun>, follow: String?): Pair<CardView, CardInputKind> {
+        val card = of(runs.filter { it.kind.active }, follow)
+        val kind = card?.let(::input)?.kind
+        return if (card != null && (kind == CardInputKind.Steer || kind == CardInputKind.Answer)) card to kind else CardView.Chat(null, fresh = true) to CardInputKind.Start
+    }
+
     private fun inputFor(content: CardContent): CardInput? = when (content) {
         is CardContent.Working, is CardContent.Held -> CardInput(HINT_STEER, CardInputKind.Steer)
         is CardContent.Question -> CardInput(HINT_ANSWER, CardInputKind.Answer)
