@@ -379,7 +379,7 @@ fun RealtimeVoiceScreen(store: ProviderStore, onBack: () -> Unit, onOpenCalls: (
             }
             if (voicesOpen) {
                 VoicePickerSheet(
-                    VoiceVoices.withCurrent(VoiceVoices.realtime(binding.protocol), binding.speaker),
+                    VoiceVoices.withCurrent(VoiceVoices.realtime(binding.protocol, binding.endpoint), binding.speaker),
                     onPick = { voice -> voiceModels.catalog.upsertModel(selectedModel.copy(realtime = binding.copy(speaker = voice))) },
                     onDismiss = { voicesOpen = false },
                 )

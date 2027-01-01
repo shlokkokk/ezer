@@ -4,6 +4,7 @@ import com.shlok.ezer.voice.model.adapters.AndroidSystemSttAdapter
 import com.shlok.ezer.voice.model.adapters.AndroidSystemTtsAdapter
 import com.shlok.ezer.voice.model.adapters.BailianSttAdapter
 import com.shlok.ezer.voice.model.adapters.FunAsrSttAdapter
+import com.shlok.ezer.voice.model.adapters.GeminiLiveAdapter
 import com.shlok.ezer.voice.model.adapters.GeminiTtsAdapter
 import com.shlok.ezer.voice.model.adapters.OpenAiRealtimeAdapter
 import com.shlok.ezer.voice.model.adapters.OpenAiRealtimeSpeechTtsAdapter
@@ -25,6 +26,7 @@ class VoiceAdapterRegistry(
     ) + VendorTtsAdapter.PROTOCOLS.map(::VendorTtsAdapter),
     realtimeAdapters: List<RealtimeAdapter> = listOf(
         OpenAiRealtimeAdapter(),
+        GeminiLiveAdapter(),
     ),
 ) {
     private val stt = sttAdapters.associateBy { it.protocol }

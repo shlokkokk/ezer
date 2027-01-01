@@ -10,6 +10,7 @@ import com.shlok.ezer.settings.providerKey
 import com.shlok.ezer.settings.providerKeys
 import com.shlok.ezer.core.engine.model.keyRejectionOf
 import com.shlok.ezer.core.model.KeyLedger
+import com.shlok.ezer.core.model.KeyRejection
 import com.shlok.ezer.core.engine.model.withKeyRotation
 import kotlinx.coroutines.CancellationException
 import java.security.MessageDigest
@@ -24,6 +25,8 @@ interface VoiceProviderAccountSource {
     fun headers(provider: Provider): Map<String, String>
     
     fun keyCount(id: String): Int = 1
+
+    fun hasFreeKey(id: String): Boolean = false
     
     fun keyLedger(id: String): KeyLedger = KeyLedger { _, _, _ -> }
 }
@@ -38,6 +41,8 @@ class ProviderStoreVoiceAccountSource(private val store: ProviderStore) : VoiceP
     override fun keyRevision(id: String): Long = store.providerKeyRevisions.value[id] ?: 0L
     override fun headers(provider: Provider): Map<String, String> = store.clientHeaders(provider)
     override fun keyCount(id: String): Int = store.providerKeys(id).size
+    override fun hasFreeKey(id: String): Boolean =
+        store.providerKeys(id).any { KeyPool.shared.statusOf(id, it) == KeyPool.KeyStatus.Active }
     override fun keyLedger(id: String): KeyLedger = KeyPool.shared.ledger(id)
 }
 
@@ -136,9 +141,20 @@ class VoiceAccountResolver(
         (model.account as? ResolvedAccount.ExistingProvider)?.let { providers.keyCount(it.provider.id) > 1 } == true
 
     
+    /** The service refused the key of [model] after it had taken it, so the next one to ask gets another. */
+    fun keyRefused(model: ResolvedVoiceModel, rejection: KeyRejection) {
+        val account = model.account as? ResolvedAccount.ExistingProvider ?: return
+        if (rejection.record) providers.keyLedger(account.provider.id).rejected(account.credentials.apiKey, rejection.retryAfterMs, rejection.status)
+    }
+
+    /** Whether the account of [service] has a key that the service has not refused lately. */
+    fun hasFreeKey(service: VoiceService): Boolean =
+        (service.account as? VoiceAccount.ExistingProvider)?.let { providers.hasFreeKey(it.providerId) } == true
+
     suspend fun <T> withPooledKey(
         model: ResolvedVoiceModel,
         mayRetry: () -> Boolean = { true },
+        rejectionOf: (Throwable) -> KeyRejection? = ::keyRejectionOf,
         send: suspend (ResolvedVoiceModel) -> T,
     ): T {
         val account = model.account as? ResolvedAccount.ExistingProvider ?: return send(model)
@@ -148,7 +164,7 @@ class VoiceAccountResolver(
             nextKey = { providers.activeApiKey(providerId) ?: resolvedKey },
             ledger = providers.keyLedger(providerId),
             rejectionOf = { outcome: Result<T> ->
-                outcome.exceptionOrNull()?.takeIf { mayRetry() }?.let(::keyRejectionOf)
+                outcome.exceptionOrNull()?.takeIf { mayRetry() }?.let(rejectionOf)
             },
             succeeded = { outcome -> outcome.isSuccess },
             send = { key ->

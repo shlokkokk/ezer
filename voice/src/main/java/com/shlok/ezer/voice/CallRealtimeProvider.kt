@@ -34,6 +34,9 @@ interface CallRealtimeSession : AutoCloseable {
 
     
     fun sendUserText(text: String): Boolean = false
+
+    /** Returns once the connection is really gone. */
+    suspend fun awaitClosed() {}
     override fun close()
 }
 
@@ -67,6 +70,6 @@ class ProfileRealtimeProvider : CallRealtimeProvider {
         enablePhoneDtmf: Boolean,
         languageTag: String?,
     ): CallRealtimeSession {
-        return LiveVoiceClient(endpoint = profile.endpoint).connect(credentials, config(profile, systemPrompt, enablePhoneDtmf, languageTag))
+        return LiveVoiceOpener.open(profile.protocol, profile.endpoint, credentials, config(profile, systemPrompt, enablePhoneDtmf, languageTag))
     }
 }

@@ -200,7 +200,8 @@ class PhoneDesk(
         private const val POLICY = "Follow the call rules and authorization boundaries above; if anything conflicts, apply the stricter rule."
 
         
-        fun canCue(standard: Boolean, protocol: CallVoiceProtocol): Boolean = standard || protocol == CallVoiceProtocol.OPENAI_REALTIME
+        fun canCue(standard: Boolean, protocol: CallVoiceProtocol): Boolean = standard || protocol == CallVoiceProtocol.OPENAI_REALTIME ||
+            protocol == CallVoiceProtocol.GEMINI_LIVE
 
         
         const val RELAY_BY_CUE = "The owner's reply will arrive as a hint starting with \"[Ezer hint for you...]\"; relay it in your own words without reading the hint verbatim."

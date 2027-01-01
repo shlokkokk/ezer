@@ -35,7 +35,8 @@ import com.shlok.ezer.ui.components.appDetailsIntent
 import com.shlok.ezer.voice.CallRealtimeSession
 import com.shlok.ezer.voice.CallVoiceProfile
 import com.shlok.ezer.voice.CallVoiceProtocol
-import com.shlok.ezer.voice.LiveVoiceClient
+import com.shlok.ezer.voice.model.VoiceModelRef
+import com.shlok.ezer.voice.LiveVoiceOpener
 import com.shlok.ezer.voice.LiveVoiceConfig
 import com.shlok.ezer.voice.LiveVoiceCredentials
 import com.shlok.ezer.voice.LiveVoiceException
@@ -351,24 +352,35 @@ class VoiceCallController(
     
     /** The chosen live model, its backups that have a key, and the step-by-step call when the user added it as the last way out. */
     private fun liveModels(chosen: CallVoiceProfile, conversation: String): List<VoiceCallModel> {
-        val first = liveModel(chosen.name.ifBlank { chosen.model }, conversation, chosen) { activeCredentials(chosen) }
-        if (!realtime.migrated) return listOf(first)
+        val current = realtime.current().takeIf { realtime.migrated }
+            ?: return listOf(VoiceCallModel(chosen.name.ifBlank { chosen.model }) {
+                connectLive(conversation, chosen, activeCredentials(chosen) ?: throw LiveVoiceException(LiveVoiceException.Kind.AUTH))
+            })
         val selections = realtime.catalog.state.value.selections
         val backups = selections.realtimeFallbacks.mapNotNull { ref ->
             val profile = runCatching { realtime.profile(ref) }.getOrNull()
                 ?.takeIf { it.protocol.supportsInAppCall && it.credentialsConfigured } ?: return@mapNotNull null
-            liveModel(profile.name.ifBlank { profile.model }, conversation, profile) { runCatching { realtime.credentials(ref) }.getOrNull() }
+            liveModel(ref, profile, conversation)
         }
         val last = if (selections.realtimeThenStandard && cascade.blocker(CallUse.InApp) == null) stepByStep(conversation) else null
-        return listOf(first) + backups + listOfNotNull(last)
+        return listOf(liveModel(current, chosen, conversation)) + backups + listOfNotNull(last)
     }
 
-    private fun liveModel(
-        name: String, conversation: String, p: CallVoiceProfile, credentials: () -> LiveVoiceCredentials?,
-    ) = VoiceCallModel(name) {
+    private fun liveModel(ref: VoiceModelRef, shown: CallVoiceProfile, conversation: String) =
+        VoiceCallModel(shown.name.ifBlank { shown.model }, hasFreeKey = { realtime.hasFreeKey(ref) }) {
+            try {
+                realtime.open(ref) { profile, credentials -> connectLive(conversation, profile, credentials) }
+            } catch (e: VoiceModelError) {
+                throw LiveVoiceException(LiveVoiceException.Kind.AUTH)
+            }
+        }
+
+    private suspend fun connectLive(conversation: String, p: CallVoiceProfile, credentials: LiveVoiceCredentials): CallRealtimeSession {
         val board = deps.desks.background(conversation).opening(deps.turns(conversation)).orEmpty().take(MAX_OPENING_BOARD_CHARS)
-        LiveVoiceClient(endpoint = p.endpoint).connect(
-            credentials() ?: throw LiveVoiceException(LiveVoiceException.Kind.AUTH),
+        return LiveVoiceOpener.open(
+            p.protocol,
+            p.endpoint,
+            credentials,
             LiveVoiceConfig(
                 systemPrompt = board,
                 speaker = p.speaker,

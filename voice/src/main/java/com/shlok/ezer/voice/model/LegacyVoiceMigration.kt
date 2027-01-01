@@ -177,6 +177,7 @@ class LegacyVoiceMigration(
                     realtime = RealtimeBinding(
                         protocol = when (profile.protocol) {
                             CallVoiceProtocol.OPENAI_REALTIME -> RealtimeProtocol.OpenAiRealtime
+                            CallVoiceProtocol.GEMINI_LIVE -> RealtimeProtocol.GeminiLive
                         },
                         endpoint = profile.endpoint,
                         speaker = profile.speaker,
