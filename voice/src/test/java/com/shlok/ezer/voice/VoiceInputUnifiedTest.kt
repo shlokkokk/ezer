@@ -72,7 +72,7 @@ class VoiceInputUnifiedTest {
     private class FakeRecorder : Recorder {
         override val level: StateFlow<Float> = MutableStateFlow(0f)
         override fun start(): Boolean = true
-        override fun stop(): ShortArray = ShortArray(Wav.RATE)
+        override fun stop(): ShortArray = ShortArray(Wav.RATE) { (kotlin.math.sin(it / 6.0) * 5_000).toInt().toShort() }
         override fun cancel() {}
     }
 

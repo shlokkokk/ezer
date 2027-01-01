@@ -337,7 +337,7 @@ class VoiceFailoverSimulationTest {
         val recorder = object : Recorder {
             override val level: StateFlow<Float> = MutableStateFlow(0f)
             override fun start() = true
-            override fun stop() = ShortArray(Wav.RATE)
+            override fun stop() = ShortArray(Wav.RATE) { (kotlin.math.sin(it / 6.0) * 5_000).toInt().toShort() }
             override fun cancel() {}
         }
         val session = ProviderSpeech(

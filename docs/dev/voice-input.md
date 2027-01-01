@@ -131,3 +131,13 @@ When the phone has no usable built-in recognition and the user has not configure
 - **UI** (`voice/ui/VoicePacksSection.kt`, `VoicePacksViewModel.kt`): a separate page under Settings › Voice and calls › Offline listening, one card per pack in three groups (on this phone, best for your language, others): what it is good at, its name and size or "Downloaded", its languages (a long list unfolds), and below that its buttons; a pack that is loading fills its card. The buttons are (Download / Cancel with percentage / Delete; Update plus Delete when a new version exists, Download again when damaged), and the reason for a failed download written under the row. Packs recommended for the current UI language come first, marked "Recommended". The "This phone" group on the voice input page (`feature/settings/voice/ui/SpeechInputPage.kt`) lists only installed packs, and also lists a selected pack whose files are missing, marked "Needs download"; the last row, "Voice packs", opens this page. Downloads are not promoted on first launch.
 
 The `content-transcribe` skill is the agent transcribing **audio files**, which is separate from voice input here and independent of it.
+
+## When nobody said anything
+
+Speech models make up a line for a silent recording, often a credit such as "Subtitles by the Amara.org community". Three things keep it from becoming a message (`NothingSaid` in `core/src/main/kotlin/com/shlok/ezer/core/voice`, used by `ProviderSpeech`):
+
+- A recording in which nothing stands out from the room is not sent at all. Anything loud is left to the model.
+- Lines that are known to be made up are taken out of the text.
+- Whisper at Groq and OpenAI tells for each part how likely it is that nobody spoke. Such parts are left out.
+
+Then it counts as nothing heard. The system prompt says as well that words which make no sense as a request are asked about and passed on to nobody.

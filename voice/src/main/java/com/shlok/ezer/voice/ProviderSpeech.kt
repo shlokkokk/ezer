@@ -1,6 +1,7 @@
 package com.shlok.ezer.voice
 
 import com.shlok.ezer.core.model.ModelError
+import com.shlok.ezer.core.voice.NothingSaid
 import com.shlok.ezer.voice.model.VoiceModelError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -48,7 +49,7 @@ class ProviderSpeech(
         levels?.cancel()
         work = scope.launch {
             val pcm = recorder.stop()
-            if (pcm.size < Wav.RATE * MIN_MS / 1000) {
+            if (pcm.size < Wav.RATE * MIN_MS / 1000 || NothingSaid.silent(pcm)) {
                 out.finish(SpeechEvent.Final(""))
                 return@launch
             }
@@ -56,7 +57,7 @@ class ProviderSpeech(
             val wav = Wav.encode(pcm)
             val result = withTimeoutOrNull(timeoutMs) {
                 try {
-                    SpeechEvent.Final(transcribe(wav))
+                    SpeechEvent.Final(NothingSaid.clean(transcribe(wav)))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: ModelError) {

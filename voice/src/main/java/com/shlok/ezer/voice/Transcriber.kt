@@ -2,6 +2,7 @@ package com.shlok.ezer.voice
 
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.engine.model.ServiceCalls
+import com.shlok.ezer.core.voice.NothingSaid
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderConfig
 import com.shlok.ezer.voice.model.RetiredVoiceModels
@@ -12,6 +13,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import okhttp3.MediaType.Companion.toMediaType
@@ -27,7 +29,7 @@ class Transcriber(
 ) {
     suspend fun transcribe(
         p: Provider, key: String?, model: String, method: TranscribeMethod, wav: ByteArray, language: String?,
-        mime: String = "audio/wav", filename: String = "audio.wav",
+        mime: String = "audio/wav", filename: String = "audio.wav", live: Boolean = false,
     ): String {
         val base = p.baseUrl.trim().trimEnd('/')
         val gemini = p.kind == ProviderConfig.Kind.Gemini
@@ -39,6 +41,8 @@ class Transcriber(
                     .addFormDataPart("file", filename, wav.toRequestBody(mime.toMediaType()))
                     .addFormDataPart("model", sent)
                     .apply { if (!language.isNullOrBlank()) addFormDataPart(languageField(sent), language) }
+                    // Then it says for each part how sure it is that somebody spoke. Only asked where it is known to work.
+                    .apply { if (live && doubts(base, sent)) addFormDataPart("response_format", "verbose_json") }
                     .build()
                 builder("$base/audio/transcriptions", key, gemini).post(body).build()
             }
@@ -92,7 +96,7 @@ class Transcriber(
 
     private fun parse(method: TranscribeMethod, root: JsonObject): String {
         val text = when (method) {
-            TranscribeMethod.AudioTranscriptions -> root.str("text")
+            TranscribeMethod.AudioTranscriptions -> said(root) ?: root.str("text")
             TranscribeMethod.ChatInputAudio, TranscribeMethod.ChatInputAudioUri, TranscribeMethod.ChatInputAudioOnly -> {
                 val msg = ((root["choices"] as? JsonArray)?.firstOrNull() as? JsonObject)?.get("message") as? JsonObject
                 when (val c = msg?.get("content")) {
@@ -110,6 +114,18 @@ class Transcriber(
         return (text ?: throw ModelError.BadResponse("no text field")).trim()
     }
 
+    /** The parts in which somebody spoke, or null when the answer does not tell. */
+    private fun said(root: JsonObject): String? {
+        val parts = (root["segments"] as? JsonArray)?.mapNotNull { it as? JsonObject }?.ifEmpty { null } ?: return null
+        val spoken = parts.filterNot { part ->
+            val silence = part.num("no_speech_prob") ?: return@filterNot false
+            silence > NO_SPEECH && ((part.num("avg_logprob") ?: 0.0) < UNSURE || NothingSaid.unsure(part.str("text").orEmpty()))
+        }
+        return if (spoken.size == parts.size) null else spoken.joinToString("") { it.str("text").orEmpty() }
+    }
+
+    private fun JsonObject.num(k: String): Double? = (this[k] as? JsonPrimitive)?.doubleOrNull
+
     private fun JsonObject.str(k: String): String? = (this[k] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
 
     private fun base64(b: ByteArray): String = Base64.getEncoder().encodeToString(b)
@@ -126,6 +142,13 @@ class Transcriber(
     companion object {
         /** Long recordings take a while. */
         private const val TIMEOUT_SEC = 300
+        /** The limits Whisper itself uses to skip a silent part. */
+        private const val NO_SPEECH = 0.6
+        private const val UNSURE = -1.0
+
+        internal fun doubts(base: String, model: String): Boolean =
+            model.startsWith("whisper") && RetiredVoiceModels.hostOf(base) in setOf("api.groq.com", "api.openai.com")
+
         private val JSON = "application/json".toMediaType()
 
         

@@ -18,11 +18,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ProviderSpeechTest {
-    private class FakeRecorder(private val ms: Int, private val starts: Boolean = true) : Recorder {
+    private class FakeRecorder(private val ms: Int, private val starts: Boolean = true, private val loud: Int = 5_000) : Recorder {
         override val level: StateFlow<Float> = MutableStateFlow(0f)
         var cancelled = 0
         override fun start() = starts
-        override fun stop() = ShortArray(Wav.RATE * ms / 1000)
+        override fun stop() = ShortArray(Wav.RATE * ms / 1000) { (kotlin.math.sin(it / 6.0) * loud).toInt().toShort() }
         override fun cancel() { cancelled++ }
     }
 
@@ -67,6 +67,22 @@ class ProviderSpeechTest {
         s.release()
         assertEquals(listOf(SpeechEvent.Final("")), events(s))
         assertFalse(called)
+    }
+
+    @Test
+    fun silenceIsNeverTurnedIntoWords() {
+        var called = false
+        val s = ProviderSpeech(FakeRecorder(8_000, loud = 20), { called = true; "Subtitles by the Amara.org community" }, scope)
+        s.release()
+        assertEquals(listOf(SpeechEvent.Final("")), events(s))
+        assertFalse(called)
+    }
+
+    @Test
+    fun aLineNobodySaidIsDropped() {
+        val s = ProviderSpeech(FakeRecorder(1_000), { "Subtitles by the Amara.org community" }, scope)
+        s.release()
+        assertEquals(listOf(SpeechEvent.Converting, SpeechEvent.Final("")), events(s))
     }
 
     @Test
