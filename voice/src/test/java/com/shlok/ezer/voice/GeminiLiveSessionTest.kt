@@ -3,6 +3,7 @@ package com.shlok.ezer.voice
 import java.util.Base64
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
@@ -153,9 +154,9 @@ class GeminiLiveSessionTest {
     @Test fun `notes and notices wait for a quiet moment`() = call {
         send("""{"modelTurn":{"parts":[{"inlineData":{"data":"$SOUND"}}]}}""")
         expect(LiveVoiceEvent.AssistantAudioStarted)
-        var spoken: Boolean? = null
+        val spoken = CompletableDeferred<Boolean>()
         assertTrue(session.sendContext("It rains."))
-        assertTrue(session.sendNotice("Done.") { spoken = it })
+        assertTrue(session.sendNotice("Done.") { spoken.complete(it) })
         service.nothing("clientContent")
         send("""{"generationComplete":true,"turnComplete":true}""")
         assertEquals("false", service.next("clientContent").getValue("turnComplete").jsonPrimitive.content)
@@ -164,7 +165,8 @@ class GeminiLiveSessionTest {
         send("""{"generationComplete":true,"turnComplete":true}""")
         while (next() != LiveVoiceEvent.AssistantAudioEnded) Unit
         while (next() != LiveVoiceEvent.AssistantAudioEnded) Unit
-        assertEquals(true, spoken)
+        // The answer comes right after the event, not with it.
+        assertEquals(true, withTimeout(3_000) { spoken.await() })
     }
 
     @Test fun `tool calls run once and go back together`() = call {
