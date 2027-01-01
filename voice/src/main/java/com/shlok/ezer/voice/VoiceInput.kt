@@ -169,7 +169,7 @@ class VoiceInput(
                         pool?.nextKey ?: { providers.providerKeys(provider.id).firstOrNull() },
                         pool?.keyLedger,
                     ) { key ->
-                        transcriber(provider).transcribe(provider, key, spec.model, spec.method, wav, iso)
+                        transcriber(provider).transcribe(provider, key, spec.model, spec.method, wav, iso, live = true)
                     }
                 })
             }

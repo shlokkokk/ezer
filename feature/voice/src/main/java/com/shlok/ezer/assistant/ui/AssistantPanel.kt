@@ -200,6 +200,11 @@ private fun MicButton(talk: HoldTalk, onTap: () -> Unit, onHoldStart: () -> Unit
             .pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown()
+                    // A long press on a microphone that is on turns it off like a short one. It must not send.
+                    if (talk.active && !talk.released) {
+                        if (waitForUpOrCancellation() != null) onTap()
+                        return@awaitEachGesture
+                    }
                     val tapped = withTimeoutOrNull(HOLD_MS) { waitForUpOrCancellation() != null }
                     if (tapped != null) {
                         if (tapped) onTap()

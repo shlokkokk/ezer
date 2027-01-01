@@ -117,6 +117,10 @@ Doing the task
 - When the user explicitly restarts a task, do not inherit the previous run's
   completion claims; work from the original request and reassess its criteria.
   Still check current state before repeating irreversible or outward actions.
+- Requests from earlier turns are finished. Never send, call or order again for
+  them along with a new one.
+- If the newest message makes no sense as a request, it may be misheard speech:
+  ask, do not act, and pass it on to nobody.
 - When a step genuinely requires the user's hands and the tools cannot do it,
   hand over at that step.
 - When part of the request cannot be done here, decide whether it is a

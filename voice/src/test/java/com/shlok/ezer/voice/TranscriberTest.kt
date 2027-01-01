@@ -48,6 +48,27 @@ class TranscriberTest {
         assertEquals("hello", out)
     }
 
+    /** Groq and OpenAI tell for each part how likely it is that nobody spoke. Other servers may not know the question. */
+    @Test
+    fun partsInWhichNobodySpokeAreLeftOut() = runBlocking {
+        val p = provider(ProviderConfig.Kind.OpenAiCompat, "/v1")
+        fun part(text: String, silence: Double, sure: Double) = """{"text":"$text","no_speech_prob":$silence,"avg_logprob":$sure}"""
+        suspend fun heard(vararg parts: String): String {
+            server.enqueue(MockResponse().setBody("""{"text":"all of it","segments":[${parts.joinToString(",")}]}"""))
+            return t.transcribe(p, "k", "whisper-large-v3", TranscribeMethod.AudioTranscriptions, wav, "en", live = true)
+        }
+        assertEquals("all of it", heard(part(" Send hello", 0.01, -0.2)))
+        assertEquals("Send hello", heard(part(" Send hello", 0.01, -0.2), part(" Thank you.", 0.9, -0.3)))
+        assertEquals("", heard(part(" Thank you.", 0.9, -0.3)))
+        assertEquals("said and heard well", "all of it", heard(part(" Thank you.", 0.1, -0.3)))
+        assertEquals("", heard(part(" Something made up", 0.8, -1.4)))
+        assertFalse("only asked where it works", server.takeRequest().body.readUtf8().contains("verbose_json"))
+        assertTrue(Transcriber.doubts("https://api.groq.com/openai/v1", "whisper-large-v3-turbo"))
+        assertTrue(Transcriber.doubts("https://api.openai.com/v1", "whisper-1"))
+        assertFalse(Transcriber.doubts("https://api.openai.com/v1", "gpt-4o-transcribe"))
+        assertFalse(Transcriber.doubts("http://192.168.1.4:8000/v1", "whisper-1"))
+    }
+
     @Test
     fun languageFieldFollowsTheModelFamily() {
         assertEquals("languages[]", Transcriber.languageField("gpt-transcribe"))

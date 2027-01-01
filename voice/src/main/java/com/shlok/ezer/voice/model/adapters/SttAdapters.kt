@@ -234,6 +234,7 @@ private fun providerTranscribe(model: ResolvedVoiceModel, tag: String): Utteranc
             spec.method,
             wav,
             SystemSpeech.isoCode(tag),
+            live = true,
         )
     }
 }
