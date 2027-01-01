@@ -47,7 +47,7 @@ internal class RateLimits(private val clock: () -> Long = { System.nanoTime() / 
 
     private companion object {
         const val MIN_WAIT_MS = 1_000L
-        const val MAX_SERVER_WAIT_MS = 30_000L
+        const val MAX_SERVER_WAIT_MS = 60_000L
         const val MAX_WAIT_MS = 60_000L
     }
 }

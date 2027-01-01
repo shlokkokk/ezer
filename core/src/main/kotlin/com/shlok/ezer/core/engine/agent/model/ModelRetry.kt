@@ -37,6 +37,7 @@ internal class ModelRetry(private val policy: RetryPolicy, private val maxRetrie
         fun skipCooling(model: String, later: List<String>): Boolean =
             limits.remainingMs(model) > PATIENCE_WITH_NEXT_MS && later.any { limits.remainingMs(it) <= PATIENCE_WITH_NEXT_MS }
 
+        fun restsFor(model: String): Long = limits.remainingMs(model)
         suspend fun beforeSend(model: String) = limits.awaitClear(model)
         fun succeeded(model: String) = limits.reportSuccess(model)
     }

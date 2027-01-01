@@ -10,7 +10,7 @@ class RetryPolicy(
     val maxRetries: Int = 3,
     private val baseMs: Long = 1_000,
     private val maxBackoffMs: Long = 8_000,
-    private val retryAfterCapMs: Long = 30_000,
+    private val retryAfterCapMs: Long = 60_000,
     /** All waits of one task together. */
     val taskWaitBudgetMs: Long = 5 * 60_000,
     private val jitter: () -> Double = { Random.nextDouble() },

@@ -2,8 +2,10 @@ package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.engine.agent.loop.SpeedFlags
 import com.shlok.ezer.core.engine.agent.model.ModelCaller
+import com.shlok.ezer.core.engine.agent.model.ModelRetry
 import com.shlok.ezer.core.engine.agent.model.RetryPolicy
 import com.shlok.ezer.core.engine.assembly.toolDispatcher
+import com.shlok.ezer.core.engine.net.RateLimits
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
@@ -42,8 +44,8 @@ class ModelCallerRetryWaitTest {
     private val now = { t += 10; t }
     private val history = listOf(Message(Role.User, listOf(Part.Text("Look it up")), Author.User))
 
-    private fun caller(model: ChatModel, retry: RetryPolicy) =
-        ModelCaller(model, toolDispatcher(FakeScreen()), null, SpeedFlags.OFF, retry, {}, now).also { it.reset("") }
+    private fun caller(model: ChatModel, retry: RetryPolicy, busy: (Boolean) -> Unit = {}) =
+        ModelCaller(model, toolDispatcher(FakeScreen()), null, SpeedFlags.OFF, retry, {}, now, busy = busy).also { it.reset("") }
 
     @Test fun retryWaitStartsAtTheFirstRequest() = runTest {
         val model = Scripted(now, 100, ModelError.Server(500))
@@ -51,6 +53,20 @@ class ModelCallerRetryWaitTest {
         caller.ask(history, emptyList(), step = 1)
         assertEquals(2, model.calls)
         assertEquals(model.sentAt[1] - model.sentAt[0], caller.lastRetryWaitMs)
+    }
+
+    @Test fun waitsAsLongAsTheServiceAskedAndSaysSo() = runTest {
+        val before = ModelRetry.limits
+        ModelRetry.limits = RateLimits { testScheduler.currentTime }
+        try {
+            val told = mutableListOf<Pair<Boolean, Long>>()
+            val model = Scripted(now, 0, ModelError.RateLimited(59_000))
+            caller(model, RetryPolicy()) { told += it to testScheduler.currentTime }.ask(history, emptyList(), step = 1)
+            assertEquals("one try more is enough", 2, model.calls)
+            assertEquals(listOf(false to 0L, true to 0L, false to 59_000L), told)
+        } finally {
+            ModelRetry.limits = before
+        }
     }
 
     @Test fun firstAttemptSuccessReportsNoRetryWait() = runTest {

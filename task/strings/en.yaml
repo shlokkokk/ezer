@@ -281,6 +281,8 @@ skill_repair_suggested:
 skill_learned_trial:
   text: "{assistant} learned a skill, now on trial: {description}"
   args: { description: text }
+waiting_for_model_limit:
+  text: "The model’s limit is reached. Going on by itself in a moment."
 model_rate_limited:
   text: "The model service is rate limiting requests, even after retrying. Please try again later or check your account’s rate limits."
 fail_step_limit:

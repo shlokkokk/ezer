@@ -1,15 +1,18 @@
 package com.shlok.ezer.core.engine.frontdesk
 
+import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
+import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StreamingChatModel
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.engine.model.ConversationMeter
+import com.shlok.ezer.core.engine.model.EndlessText
 import com.shlok.ezer.core.engine.prompt.Prompts
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
@@ -51,7 +54,11 @@ class LlmBrain(
     private val history = DeskHistory(maxMessages, model.capabilities.contextTokens)
     private val canStartWork = tools.any { it.name == DeskTools.DISPATCH }
 
-    override fun seed(prior: List<Turn>) = history.seed(prior)
+    /** A model that reads its own endless text goes on with it. */
+    override fun seed(prior: List<Turn>) = history.seed(prior.map { turn ->
+        val sane = if (turn.status == DeskTurn.STATUS) EndlessText.before(turn.outcome) else null
+        if (sane == null) turn else turn.copy(outcome = sane)
+    })
 
     override fun heard(userText: String) = history.addUser(userText, Author.User)
 
@@ -77,7 +84,10 @@ class LlmBrain(
         var mayAskAgain = answering != null && canStartWork
         for (round in 1..maxToolRounds) {
             if (round > 1) ctx.nextRound()
-            val parts = ask(ctx, round).parts.filter { it !is Part.Thinking }
+            val answer = ask(ctx, round).parts.filter { it !is Part.Thinking }
+            val sane = EndlessText.before(answer.text())
+            val parts = if (sane == null) answer else listOfNotNull(sane.ifEmpty { null }?.let { Part.Text(it) }) + answer.filter { it !is Part.Text }
+            if (sane != null && parts.isEmpty()) throw ModelError.BadResponse("the model only repeated itself")
             val written = Message(Role.Assistant, parts.ifEmpty { listOf(Part.Text("")) }, Author.Ezer)
             history.add(written)
             val calls = parts.filterIsInstance<Part.ToolCall>()
@@ -90,7 +100,7 @@ class LlmBrain(
             mayAskAgain = false
             val allUnderWay = use(calls, ctx)
             // The reply is complete. Asked again, the model would only tell of work as done that has just begun.
-            if (allUnderWay && parts.text().isNotBlank()) return history.moveWordsToEnd(written)
+            if (allUnderWay && (parts.text().isNotBlank() || sane != null)) return history.moveWordsToEnd(written)
         }
     }
 
@@ -136,13 +146,17 @@ class LlmBrain(
         // While something is spoken more text arrives. Only the latest matters, it has all of it.
         val soFar = Channel<String>(Channel.CONFLATED)
         var said = 0
+        var stuck = false
         val speaker = launch {
             for (text in soFar) {
                 // Another service took over and starts anew.
                 if (text.length < said) said = 0
                 val from = said
                 said = text.length
-                if (from < text.length) ctx.say(text.substring(from))
+                if (said == 0) stuck = false
+                if (stuck || from >= text.length) continue
+                stuck = EndlessText.before(text) != null
+                ctx.say(text.substring(from))
             }
         }
         val reply = try {
@@ -153,7 +167,7 @@ class LlmBrain(
         speaker.join()
         // Some services give the text only at the end.
         val whole = reply.parts.text()
-        if (whole.length > said && whole.isNotBlank()) ctx.say(whole.substring(said))
+        if (!stuck && whole.length > said && whole.isNotBlank()) ctx.say(whole.substring(said))
         reply
     }
 

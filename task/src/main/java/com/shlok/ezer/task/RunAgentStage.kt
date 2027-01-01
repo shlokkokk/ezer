@@ -35,6 +35,8 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -236,6 +238,14 @@ internal suspend fun TaskRun.assembleTakeover(a: RunAssembly, agent: AgentLoop, 
             publish(it)
             env.evalHooks.answerFor(it)?.let { answer -> agent.answerInput(answer) }
             env.evalHooks.decisionFor(it)?.let { approved -> agent.answerConfirmation(approved) }
+        }
+    }
+    side.launch {
+        agent.waitsForModel.collect { waits ->
+            val now = agent.state.value as? TaskState.Running ?: return@collect
+            val shown = runState._state.value as? TaskState.Running ?: return@collect
+            if (waits) publish(shown.copy(narration = S.taskEngine.waitingForModelLimit, progress = null, preview = null))
+            else if (shown.narration == S.taskEngine.waitingForModelLimit) publish(now)
         }
     }
     side.launch { service.takeoverQueue.changes.collect { service.refreshNotifications(this@assembleTakeover) } }
