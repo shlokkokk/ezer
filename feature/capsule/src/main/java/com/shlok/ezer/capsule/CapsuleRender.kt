@@ -41,15 +41,23 @@ internal fun CapsuleController.render(s: Snapshot): Unit = com.shlok.ezer.diag.t
     if (shown.kind == CapsuleKind.HandedOver) resetCard()
     view = shown
     if (CapsuleLauncher.closesOnChange(arcOpen, shown.kind)) closeArc(instant = true)
-    if (shown.kind.needsYou) {
+    val runs = model.cardRuns()
+    val before = card
+    if (shown.kind.needsYou && !writing()) {
         pinned = null
         savedList = false
         savedFill = null
     }
-    card = if (expanded) pinned ?: CapsuleCards.of(model.cardRuns(), follow, idle, s.kept) else null
+    card = when {
+        !expanded -> null
+        pinned != null -> pinned
+        before != null && writing() && runs.none { it.run.conversationId == follow } -> CapsuleCards.held(before, runs)
+        else -> CapsuleCards.of(runs, follow, idle, s.kept)
+    }
+    card?.let { showDraftOf(CapsuleCards.conversationOf(it)) }
     if (!savedList && savedFill == null) (card as? CardView.Chat)?.let(CapsuleCards::conversationOf)?.let(model::viewed)
     if (expanded && card == null) resetCard()
-    taskList = cardTasks(model.cardRuns(), card)
+    taskList = cardTasks(runs, card)
     updateThread(card as? CardView.Chat, s.runs)
     if (inputUi.open && card?.let(CapsuleCards::input) == null) closeInput()
     val detail = card as? CardView.Detail
@@ -123,7 +131,7 @@ internal fun CapsuleController.refresh() {
 internal fun CapsuleController.forget(id: String) {
     model.forget(id)
     if (follow == id) follow = null
-    drafts.remove(id)
+    drafts.forget(id)
     if (idle?.conversationId == id) idle = if (expanded) CardView.Chat(null) else null
     if (pinned?.conversationId == id) pinned = CardView.Chat(null)
     refresh()
@@ -149,6 +157,7 @@ internal fun CapsuleController.hide(clearLastLook: Boolean = false) {
     talk.abort()
     talkIdle = null
     talkInto = null
+    talkFor = null
     noteJob?.cancel()
     note = null
     window?.close()
@@ -185,8 +194,18 @@ internal fun CapsuleController.resetCard() {
     cardHandle = null
     closeInput()
     inputUi = inputUi.collapsed()
+    drafts.cardClosed()
     watchPreview(null)
     updateThread(null, emptyList())
+}
+
+/** The card must not change under the user's fingers. */
+private fun CapsuleController.writing(): Boolean = card != null && !closing && (inputUi.open || inputUi.canSend || capturing || savedFill != null)
+
+private fun CapsuleController.showDraftOf(conversationId: String?) {
+    if (conversationId == drafts.owner) return
+    closeInput()
+    inputUi = drafts.moveTo(conversationId, inputUi)
 }
 
 internal fun CapsuleController.syncWindowVisibility() {

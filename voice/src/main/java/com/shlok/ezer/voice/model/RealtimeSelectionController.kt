@@ -1,6 +1,7 @@
 package com.shlok.ezer.voice.model
 
 import com.shlok.ezer.voice.CallRealtimeProvider
+import com.shlok.ezer.voice.CallRealtimeSession
 import com.shlok.ezer.voice.CallVoiceProfile
 import com.shlok.ezer.voice.LiveVoiceCredentials
 import com.shlok.ezer.voice.model.adapters.realtimeProfile
@@ -43,7 +44,7 @@ class RealtimeSelectionController(private val environment: VoiceModelEnvironment
     fun callProvider(): CallRealtimeProvider {
         val ref = callCurrent() ?: throw VoiceModelError.IncompleteConfig("No Realtime model is selected")
         val resolved = requireModel(ref).let { it.copy(model = forCalls(it.model)) }
-        return environment.registry.realtime(resolved).create(resolved)
+        return PooledRealtimeProvider(resolved, environment.accountResolver, environment.registry)
     }
 
     fun callProfile(): CallVoiceProfile {
@@ -79,8 +80,20 @@ class RealtimeSelectionController(private val environment: VoiceModelEnvironment
 
     fun provider(ref: VoiceModelRef): CallRealtimeProvider {
         val model = requireModel(ref)
-        return environment.registry.realtime(model).create(model)
+        return PooledRealtimeProvider(model, environment.accountResolver, environment.registry)
     }
+
+    /** Opens the model at [ref] in its own way, with the keys of its account in turn. */
+    suspend fun open(
+        ref: VoiceModelRef, connect: suspend (CallVoiceProfile, LiveVoiceCredentials) -> CallRealtimeSession,
+    ): CallRealtimeSession {
+        val profile = profile(ref)
+        return environment.accountResolver.openPooled(requireModel(ref)) { connect(profile, LiveVoiceCredentials(it.account.credentials.apiKey)) }
+    }
+
+    /** Whether the account of the model at [ref] has another key to go on with. */
+    fun hasFreeKey(ref: VoiceModelRef): Boolean =
+        runCatching { environment.accountResolver.hasFreeKey(requireBinding(ref).first) }.getOrDefault(false)
 
     fun provider(): CallRealtimeProvider {
         val ref = current() ?: throw VoiceModelError.IncompleteConfig("No Realtime model is selected")

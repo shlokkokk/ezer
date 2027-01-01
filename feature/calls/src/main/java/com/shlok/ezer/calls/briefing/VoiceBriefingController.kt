@@ -10,11 +10,12 @@ import android.content.pm.PackageManager
 import android.telecom.TelecomManager
 import com.shlok.ezer.voice.CallPlaybackTruncation
 import com.shlok.ezer.calls.CallTaskBrief
-import com.shlok.ezer.voice.LiveVoiceClient
+import com.shlok.ezer.voice.CallRealtimeSession
+import com.shlok.ezer.voice.CallVoiceProtocol
+import com.shlok.ezer.voice.LiveVoiceOpener
 import com.shlok.ezer.voice.LiveVoiceConfig
 import com.shlok.ezer.voice.LiveVoiceCredentials
 import com.shlok.ezer.voice.LiveVoiceEvent
-import com.shlok.ezer.voice.LiveVoiceSession
 import com.shlok.ezer.voice.OpenAiCallProtocol
 import com.shlok.ezer.i18n.AppLanguage
 import java.util.concurrent.atomic.AtomicReference
@@ -89,9 +90,10 @@ class VoiceBriefingController internal constructor(
     
     private val greetingText: () -> String = { VoiceBriefingConversation.GREETING },
 ) : AutoCloseable {
-    constructor(context: Context, scope: CoroutineScope, endpoint: String = OpenAiCallProtocol.ENDPOINT) : this(
+    constructor(context: Context, scope: CoroutineScope, endpoint: String = OpenAiCallProtocol.ENDPOINT,
+        protocol: CallVoiceProtocol = CallVoiceProtocol.OPENAI_REALTIME) : this(
         scope,
-        { credentials, config -> ProviderConnection(LiveVoiceClient(endpoint).connect(credentials, config)) },
+        { credentials, config -> ProviderConnection(LiveVoiceOpener.open(protocol, endpoint, credentials, config)) },
         { AndroidVoiceBriefingAudio(context.applicationContext) },
         {
             context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED &&
@@ -277,7 +279,7 @@ class VoiceBriefingController internal constructor(
     private fun safeGate(caller: () -> Boolean): Boolean = runCatching { localGate() && caller() }.getOrDefault(false)
 }
 
-private class ProviderConnection(private val session: LiveVoiceSession) : VoiceBriefingConnection {
+private class ProviderConnection(private val session: CallRealtimeSession) : VoiceBriefingConnection {
     override val playbackTruncation get() = session.playbackTruncation
     override val events get() = session.events
     override fun send(bytes: ByteArray) = session.sendPcm16(bytes)

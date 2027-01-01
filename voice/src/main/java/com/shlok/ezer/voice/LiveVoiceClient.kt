@@ -100,9 +100,10 @@ class LiveVoiceClient internal constructor(
     ): LiveVoiceSession {
         if (!credentials.valid) throw LiveVoiceException(LiveVoiceException.Kind.AUTH)
         val url = OpenAiCallProtocol.url(endpoint, config.model)
-        val request = Request.Builder().url(url).header("Authorization", "Bearer " + credentials.apiKey).build()
+        val dialect = RealtimeDialect.of(url.host)
+        val request = dialect.request(url, credentials.apiKey)
         val transcription = OpenAiCallProtocol.transcriptionModel(url)
-        val session = LiveVoiceSession(config, closeTimeoutMs, noticeMatchTimeoutMs, transcription)
+        val session = LiveVoiceSession(config, closeTimeoutMs, noticeMatchTimeoutMs, transcription, dialect)
         // Self-hosted servers (LocalAI) load their models before session.created.
         val timeoutMs = if (transcription == null) maxOf(connectTimeoutMs, 60_000) else connectTimeoutMs
         try {
@@ -136,6 +137,7 @@ class LiveVoiceSession internal constructor(
     private val closeTimeoutMs: Long,
     private val noticeMatchTimeoutMs: Long = 15_000,
     private val transcriptionModel: String? = OpenAiCallProtocol.TRANSCRIBE_MODEL,
+    private val dialect: RealtimeDialect = RealtimeDialect.OpenAi,
 ) : CallRealtimeSession {
     private enum class Phase { CONNECTING, CREATING, CONFIGURING, ACTIVE, ENDING_SOCKET, ENDED }
     private var phase = Phase.CONNECTING
@@ -269,6 +271,7 @@ class LiveVoiceSession internal constructor(
     }
     private val notices = ArrayDeque<PendingNotice>()
     private val replies = ReplyRequests(::send)
+    private val announced = AnnouncedCalls()
 
     private fun trackNotice(id: String, ended: (Boolean) -> Unit) {
         val pending = PendingNotice(id, ended)
@@ -344,7 +347,7 @@ class LiveVoiceSession internal constructor(
         if (socket?.close(1000, null) == true) armCloseWatchdog() else end(null, cancelSocket = true)
     }
 
-    suspend fun awaitClosed() = closed.await()
+    override suspend fun awaitClosed() = closed.await()
 
     @Synchronized internal fun abort(error: LiveVoiceException) {
         end(if (discardPending) null else error, cancelSocket = true)
@@ -367,10 +370,9 @@ class LiveVoiceSession internal constructor(
         when (type) {
             LiveVoiceProtocol.SESSION_CREATED -> if (phase == Phase.CREATING) {
                 phase = Phase.CONFIGURING
-                send(OpenAiCallProtocol.configure(config, transcriptionModel))
+                send(OpenAiCallProtocol.configure(config, transcriptionModel, dialect))
             }
             LiveVoiceProtocol.SESSION_UPDATED -> if (phase == Phase.CONFIGURING) {
-                // Only one update is outstanding. event_id may identify the server event itself.
                 phase = Phase.ACTIVE
                 ready.complete(Unit)
             }
@@ -389,6 +391,7 @@ class LiveVoiceSession internal constructor(
                 bindNotice((response?.get("metadata") as? JsonObject)?.string("ezer_notice_id"), response?.string("id"))
                 acceptResponseIdentity(response?.string("id"))
             }
+            "response.output_item.added", "response.function_call_arguments.done" -> announced.observe(frame)
             "response.done" -> { handleOpenAiResponse(frame); if (phase == Phase.ACTIVE) replies.replyEnded { id -> notices.any { it.id == id } } }
             LiveVoiceProtocol.INPUT_AUDIO_COMMITTED -> {
                 // LocalAI sends speech_started without item_id; the committed item names that same turn.
@@ -523,14 +526,11 @@ class LiveVoiceSession internal constructor(
     private fun handleOpenAiResponse(frame: JsonObject) {
         val response = frame["response"] as? JsonObject ?: return
         val id = response.string("id")
-        when (response.string("status")) {
-            "completed" -> noticeResponseDone(id, completed = true)
-            "cancelled", "failed", "incomplete" -> noticeResponseDone(id, completed = false)
-        }
-        when (response.string("status")) {
+        val status = response.string("status")
+        status?.let { noticeResponseDone(id, completed = it == "completed") }
+        val calls = announced.complete((response["output"] as? JsonArray).orEmpty().filterIsInstance<JsonObject>())
+        when (status) {
             "completed" -> {
-                val calls = (response["output"] as? JsonArray).orEmpty().filterIsInstance<JsonObject>()
-                    .filter { it.string("type") == "function_call" }
                 if (calls.isNotEmpty()) receiveFunctionCalls(buildJsonObject { put("items", JsonArray(calls)) }, id)
             }
             "cancelled" -> if (!isRetiredResponse(id) && (lastResponseId == null || lastResponseId == id)) {

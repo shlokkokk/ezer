@@ -43,7 +43,7 @@ internal fun rememberCallVoiceBriefing(
     val scope = rememberCoroutineScope()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val resources = androidx.compose.ui.platform.LocalResources.current
-    val controller = remember(runtime, profile.endpoint) { VoiceBriefingController(context, scope, profile.endpoint) }
+    val controller = remember(runtime, profile.endpoint, profile.protocol) { VoiceBriefingController(context, scope, profile.endpoint, profile.protocol) }
     val voice by controller.state.collectAsStateWithLifecycle()
     val currentAllowed by rememberUpdatedState(allowed)
     val currentAuthorized by rememberUpdatedState(onAuthorized)

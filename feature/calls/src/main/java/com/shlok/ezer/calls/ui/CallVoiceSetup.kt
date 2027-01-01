@@ -231,7 +231,7 @@ private fun RealtimeForCalls(
         }
         if (voicesOpen) {
             VoicePickerSheet(
-                VoiceVoices.withCurrent(VoiceVoices.realtime(binding.protocol), voice),
+                VoiceVoices.withCurrent(VoiceVoices.realtime(binding.protocol, binding.endpoint), voice),
                 onPick = { picked ->
                     if (own != null) run { runtime.selectCallVoice(own, picked) }
                     else voiceModels.catalog.upsertModel(model.copy(realtime = binding.copy(speaker = picked)))

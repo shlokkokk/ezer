@@ -6,10 +6,12 @@ import com.shlok.ezer.core.engine.tool.ToolArgs
 import com.shlok.ezer.core.engine.tool.flagAt
 import com.shlok.ezer.core.engine.tool.EvidenceLog
 import com.shlok.ezer.core.model.Part
+import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.safety.gate.SecretText
 import com.shlok.ezer.core.tool.ActionPass
 import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.ToolExecution
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 
@@ -20,9 +22,10 @@ internal class OldNew(task: ToolDispatcher, tools: List<EngineTool>, private val
     private val new = com.shlok.ezer.core.engine.tool.ToolDispatcher(emptyList(), now, emptyList(), old.ctx.config, { com.shlok.ezer.core.engine.tool.NoSurfaces })
     val differences = ArrayList<String>()
 
-    fun sheets() {
+    /** [added]: by tool, arguments that did not exist before. They must be there, must not be required, and everything else must be the same. */
+    fun sheets(added: Map<String, Set<String>> = emptyMap()) {
         val before = old.definitions().associateBy { it.name }
-        for (now in new.offeredNow()) assertEquals(now.name, before[now.name].toString().replace(", ", ",\n"), now.toString().replace(", ", ",\n"))
+        for (now in new.offeredNow().map { spec -> added[spec.name]?.let { without(spec, it) } ?: spec }) assertEquals(now.name, before[now.name].toString().replace(", ", ",\n"), now.toString().replace(", ", ",\n"))
         for (now in now) {
             val was = old.declared(now.name)!!
             assertEquals(now.name,
@@ -55,3 +58,14 @@ internal class OldNew(task: ToolDispatcher, tools: List<EngineTool>, private val
     }
 }
 private const val OLD = 9000
+
+/** What the web tools take that they did not take before. */
+internal val SEVERAL_LOOKUPS = mapOf("web_search" to setOf("more"), "web_fetch" to setOf("more"))
+
+/** [spec] without the arguments in [added], which must be there and must not be required. */
+internal fun without(spec: ToolSpec, added: Set<String>): ToolSpec {
+    val schema = Json.parseToJsonElement(spec.parametersJsonSchema) as JsonObject
+    val fields = schema.getValue("properties") as JsonObject
+    assertEquals(spec.name, added, fields.keys intersect added)
+    return spec.copy(parametersJsonSchema = JsonObject(schema + ("properties" to JsonObject(fields - added))).toString())
+}

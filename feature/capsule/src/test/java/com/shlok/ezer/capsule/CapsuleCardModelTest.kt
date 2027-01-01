@@ -60,6 +60,31 @@ class CapsuleCardModelTest {
         assertTrue(cardTasks(runs, null).isEmpty())
     }
 
+    @Test fun wordsSaidToOneTaskNeverAnswerAnother() {
+        val works = card("a", running)
+        val said = CapsuleCards.of(listOf(works))!!
+        val asks = card("b", TaskState.WaitingInput("Which address?"), CapsuleKind.NeedAnswer)
+        val now = CapsuleCards.again(said, listOf(asks, works))
+        assertEquals("c-a", CapsuleCards.conversationOf(now))
+        assertEquals(CardInputKind.Steer, CapsuleCards.input(now)?.kind)
+        val done = CapsuleCards.again(said, listOf(asks, card("a", TaskState.Succeeded("ready"), CapsuleKind.Done)))
+        assertEquals("a finished task goes on in its chat", CardInputKind.Continue, CapsuleCards.input(done)?.kind)
+        val gone = CapsuleCards.again(said, listOf(asks))
+        assertEquals("c-a" to CardInputKind.Start, CapsuleCards.conversationOf(gone) to CapsuleCards.input(gone)?.kind)
+        val new = CardView.Chat(null, fresh = true)
+        assertEquals("a new chat stays a new chat", new, CapsuleCards.again(new, listOf(asks)))
+    }
+
+    @Test fun theCardStaysWhereTheUserWrites() {
+        val works = card("a", running)
+        val asks = card("b", TaskState.WaitingInput("Which address?"), CapsuleKind.NeedAnswer)
+        val runs = listOf(asks, works)
+        assertEquals("b", keyOf(CapsuleCards.of(runs)))
+        assertEquals("a", keyOf(CapsuleCards.held(CapsuleCards.of(listOf(works))!!, runs)))
+        for (chat in listOf(CardView.Chat(null), CardView.Chat("c-x", title = "Trip"))) assertEquals(chat, CapsuleCards.held(chat, runs))
+        assertEquals("a", keyOf(CapsuleCards.held(CardView.Chat("c-a"), runs)))
+    }
+
     @Test fun oneRunOpensItsDetailDirectly() {
         val v = CapsuleCards.of(listOf(card("a", running)), null) as CardView.Detail
         assertEquals("a", v.run.run.key)
@@ -197,6 +222,16 @@ class CapsuleCardModelTest {
         val asks = card("b", TaskState.WaitingInput("what time?"), CapsuleKind.NeedAnswer)
         assertEquals(CardInputKind.Answer, goes(asks).first)
         assertEquals("a finished task does not hide one that asks", CardInputKind.Answer, goes(done, asks, follow = done.run.conversationId).first)
+    }
+
+    @Test fun wordsFromThePanelDoNotAnswerATaskThatAskedMeanwhile() {
+        fun goes(task: String?, vararg runs: CardRun) =
+            CapsuleCards.handedIn(runs.filter { it.run.conversationId == task }, task).let { (to, kind) -> kind to CapsuleCards.conversationOf(to) }
+        val works = card("a", running)
+        val asks = card("b", TaskState.WaitingInput("Which address?"), CapsuleKind.NeedAnswer)
+        assertEquals(CardInputKind.Start to null, goes(null, asks))
+        assertEquals(CardInputKind.Steer to "c-a", goes("c-a", asks, works))
+        assertEquals("the task ended meanwhile", CardInputKind.Start to null, goes("c-a", asks, card("a", TaskState.Succeeded("x"), CapsuleKind.Done)))
     }
 
     @Test fun afterSendingTheCardFollowsThatConversation() {

@@ -286,6 +286,7 @@ object TriggerRuntime {
         if (conversations.turns(trigger.threadId).none { it.runId == runId }) {
             conversations.append(trigger.threadId, Turn(trigger.goal, text, "succeeded", runId = runId))
         }
+        tellParent { ParentChatNews(conversations).tellAbout(trigger.threadId, runId, S.taskEngine.triggerReminder, text) }
         notifyLocal(context, trigger.threadId, key, S.taskEngine.triggerReminder, text)
         (context.applicationContext as? com.shlok.ezer.contracts.ChannelTaskAccess.Owner)
             ?.channelTaskAccess?.pushToOwnerChannel(context, "reminder:$key", text, trigger.channelPeer)
@@ -304,6 +305,7 @@ object TriggerRuntime {
         if (conversations.turns(trigger.threadId).none { it.runId == runId }) {
             conversations.append(trigger.threadId, Turn(trigger.goal, message, "failed", runId = runId))
         }
+        tellParent { ParentChatNews(conversations).tellAbout(trigger.threadId, runId, trigger.goal, message) }
         notifyLocal(context, trigger.threadId, key, S.taskEngine.triggerNotStarted, message)
     }
 
@@ -325,7 +327,13 @@ object TriggerRuntime {
         val conversations = ConversationOps.of(context)
         val runs = RunStoreOwner.of(context).all()
         writeUncertainTurn(runs, conversations, trigger.threadId, trigger.goal, message, key)
+        tellParent { ParentChatNews(conversations).tellAbout(trigger.threadId, "schedule-uncertain:$key", trigger.goal, message) }
         notifyLocal(context, trigger.threadId, key, S.taskEngine.triggerUnconfirmed, message)
+    }
+
+    /** The notification still says it when the chat cannot be written. */
+    private inline fun tellParent(say: () -> Unit) {
+        runCatching(say).onFailure { EzerLog.w("EzerTrigger", "could not tell the chat above", it) }
     }
 
     private fun notifyLocal(context: Context, threadId: String, key: String, title: String, text: String) {

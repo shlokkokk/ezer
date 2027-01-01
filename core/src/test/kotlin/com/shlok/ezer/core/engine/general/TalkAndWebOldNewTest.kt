@@ -60,7 +60,10 @@ class TalkAndWebOldNewTest {
     /** Several run at once, in no order. */
     private fun List<Pair<RunSpec, String?>>.byGoal() = sortedBy { it.first.goal }
 
-    @Test fun `sheets are letter by letter the same`() { both().sheets(); both(listOf("phone", "web")).sheets() }
+    @Test fun `sheets are letter by letter the same`() {
+        // Several searches or pages in one call are new. All else is as it was.
+        both().sheets(SEVERAL_LOOKUPS); both(listOf("phone", "web")).sheets(SEVERAL_LOOKUPS)
+    }
 
     @Test fun `talking to the user gives the same answers`() = runTest {
         val x = "x".repeat(1200)

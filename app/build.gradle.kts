@@ -15,8 +15,8 @@ android {
 
     defaultConfig {
         applicationId = "com.shlok.ezer"
-        versionCode = 81
-        versionName = "1.0.12"
+        versionCode = 82
+        versionName = "1.0.13"
         buildConfigField("String", "GIT_HASH", "\"$gitHash\"")
         buildConfigField("boolean", "BETA", "false")
         buildConfigField("boolean", "ADB_LOGS", "false")

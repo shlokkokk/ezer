@@ -213,17 +213,22 @@ class VoiceCallSession(
 
     private var switchAttempt = 0
 
+    /** Since when this connection carries the conversation. */
+    private var activeSinceNanos: Long? = null
+
     /** Goes on with the next model. The job that failed closes its session and the sound before the next one starts. */
     private fun moveOn(error: VoiceCallError, attempt: Int): Boolean {
         if (!error.anotherModelMayHelp) return false
         val failed: Job?
         synchronized(lock) {
             if (terminal) return true
-            val switch = line?.moveOn() ?: return false
+            val talkedMs = activeSinceNanos?.let { (clockNanos() - it) / 1_000_000L } ?: 0L
+            val switch = line?.moveOn(error, talkedMs) ?: return false
+            activeSinceNanos = null
             failed = runJob
             switchedFor = error
             switchAttempt = attempt + 1
-            _switching.value = switch
+            _switching.value = switch.takeUnless { it.sameModel }
             _state.value = VoiceCallState.Connecting
             runJob = scope.launch {
                 failed?.join()
@@ -252,6 +257,7 @@ class VoiceCallSession(
         try {
             synchronized(lock) {
                 retryScheduled = false
+                activeSinceNanos = null
                 if (terminal && _state.value !is VoiceCallState.Failed) return
                 terminal = false
             }
@@ -275,6 +281,7 @@ class VoiceCallSession(
             synchronized(lock) {
                 if (terminal) return
                 _state.value = VoiceCallState.Active(nowMillis())
+                activeSinceNanos = clockNanos()
                 switchedFor = null
                 _switching.value = null
             }

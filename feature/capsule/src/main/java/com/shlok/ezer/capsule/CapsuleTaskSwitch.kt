@@ -51,12 +51,8 @@ internal fun cardTasks(runs: List<CardRun>, card: CardView?): List<CardTask> {
 }
 
 internal fun CapsuleController.showTask(conversationId: String) {
-    val from = card?.let(CapsuleCards::conversationOf)
-    if (from == conversationId) return
-    // Words that were meant for one task must not reach another.
-    drafts[from] = inputUi.draft
+    if (card?.let(CapsuleCards::conversationOf) == conversationId) return
     closeInput()
-    inputUi = CardInputUi(draft = drafts.remove(conversationId).orEmpty())
     if (zoomed) zoom(false)
     pinned = null
     follow = conversationId

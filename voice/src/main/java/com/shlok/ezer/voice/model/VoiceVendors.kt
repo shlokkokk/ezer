@@ -1,6 +1,8 @@
 package com.shlok.ezer.voice.model
 
+import com.shlok.ezer.voice.GeminiLiveProtocol
 import com.shlok.ezer.voice.OpenAiCallProtocol
+import com.shlok.ezer.voice.RealtimeDialect
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderConfig
 import com.shlok.ezer.voice.BailianProtocol
@@ -97,6 +99,9 @@ object VoiceVendors {
     const val OPENAI_TTS = OpenAiCallProtocol.SPEECH_MODEL
     const val OPENAI_REALTIME = "gpt-realtime-2.1"
     const val GEMINI_STT = "gemini-2.5-flash"
+    val GEMINI_LIVE = listOf(GeminiLiveProtocol.MODEL to "Gemini 4 Live", "gemini-3.8-live" to "Gemini 3.8 Live")
+    const val XAI_REALTIME = "grok-voice-latest"
+    const val INWORLD_REALTIME = "openai/gpt-4.1-mini"
     val GEMINI_TTS = listOf("gemini-3.8-flash-tts" to "Gemini 3.8 Flash TTS", "gemini-3.8-flash-lite-tts" to "Gemini 3.8 Flash Lite TTS")
 
     
@@ -117,6 +122,9 @@ object VoiceVendors {
 
     private fun stt(service: String, id: String, name: String, binding: SttBinding) = VoiceModel(service, id, name, stt = binding)
     private fun tts(service: String, id: String, name: String, binding: TtsBinding) = VoiceModel(service, id, name, tts = binding)
+
+    private fun live(service: String, id: String, name: String, protocol: RealtimeProtocol, endpoint: String, voice: String) =
+        VoiceModel(service, id, name, realtime = RealtimeBinding(protocol, endpoint, voice))
 
     /** A vendor whose account is one API key and whose models do not depend on a region. */
     private fun keyOnly(
@@ -201,7 +209,19 @@ object VoiceVendors {
         listOf(stt(s, GEMINI_STT, "Gemini 2.5 Flash", SttBinding(SttProtocol.GeminiInline, endpoint = GEMINI_BASE))) +
             GEMINI_TTS.map { (id, name) ->
                 tts(s, id, name, TtsBinding(TtsProtocol.GeminiTts, GEMINI_BASE, voice = "Kore"))
+            } + GEMINI_LIVE.map { (id, name) ->
+                live(s, id, name, RealtimeProtocol.GeminiLive, GeminiLiveProtocol.ENDPOINT, GeminiLiveProtocol.VOICE)
             }
+    }
+
+    // ---- Live voices that speak OpenAI's protocol ----
+
+    private val xai = keyOnly("xai", "xAI Grok", chatAccounts = listOf(ChatAccountLink("api.x.ai"))) { s ->
+        listOf(live(s, XAI_REALTIME, "Grok Voice", RealtimeProtocol.OpenAiRealtime, RealtimeDialect.XAI_ENDPOINT, "eve"))
+    }
+
+    private val inworld = keyOnly("inworld", "Inworld") { s ->
+        listOf(live(s, INWORLD_REALTIME, "Inworld Realtime", RealtimeProtocol.OpenAiRealtime, RealtimeDialect.INWORLD_ENDPOINT, "Clive"))
     }
 
     private val siliconFlow = keyOnly("siliconflow", "SiliconFlow", VendorModelLists.siliconFlow(SILICONFLOW_BASE),
@@ -278,7 +298,7 @@ object VoiceVendors {
     )
 
     val all: List<VoiceVendor> = listOf(
-        openAi, gemini, elevenLabs, deepgram, azure, groq,
+        openAi, gemini, xai, inworld, elevenLabs, deepgram, azure, groq,
         bailian, miniMax, siliconFlow, zhipu, mimo,
     )
 

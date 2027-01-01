@@ -4,8 +4,12 @@ import android.content.Context
 import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import com.shlok.ezer.chat.ChatTarget
 import com.shlok.ezer.chat.ConversationCall
 import com.shlok.ezer.chat.RetryAttachmentStatus
@@ -128,6 +132,19 @@ internal fun ChatMessageMenuOverlay(
     val branchTurn = vm.branchTurn(menu.key)
     val retryTurn = vm.retryTurn(menu.key)
     val editableUser = vm.editableTurn(menu.key)
+    val canSpeak by vm.canSpeak.collectAsStateWithLifecycle()
+    val reading by vm.reading.collectAsStateWithLifecycle()
+    // The note is typed right away, so the keyboard comes with the quote.
+    fun quote(text: String) = closeMenu {
+        vm.quote(menu.from, text)
+        onEditRequest()
+    }
+    var choosing by rememberSaveable(menu.key) { mutableStateOf(false) }
+    var chosen by remember(menu.key) { mutableStateOf(false) }
+    if (choosing) {
+        if (!chosen) QuotePartSheet(menu.text, onQuote = { chosen = true; quote(it) }, onDismiss = { chosen = true; closeMenu {} })
+        return
+    }
     MessageMenu(
         menu,
         progress = progress,
@@ -135,7 +152,15 @@ internal fun ChatMessageMenuOverlay(
             closeMenu { onSaveTaskPrompt(menu.text) }
         }) else null,
         onCopy = { closeMenu { copyMessage(context, menu.text) } },
-        onQuote = { closeMenu { vm.quote(menu.from, menu.text) } },
+        reading = reading?.key == menu.key,
+        onReadAloud = if (canSpeak && menu.from == QuoteMessage.From.Ezer) ({
+            val stop = reading?.key == menu.key
+            closeMenu {
+                if (stop) vm.stopSpeaking() else vm.readAloud(menu.key, menu.source) { context.showNotice(S.chat.readAloudFailed, long = true) }
+            }
+        }) else null,
+        onQuote = { quote(menu.text) },
+        onQuotePart = if (QuotePart.offered(menu.text)) ({ choosing = true }) else null,
         onSelect = {
             closeMenu {
                 onSelect(menu.key)

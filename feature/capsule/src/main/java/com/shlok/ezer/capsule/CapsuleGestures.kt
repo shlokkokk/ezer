@@ -108,8 +108,14 @@ internal fun CapsuleController.tuckAtEdge() {
 }
 
 internal fun CapsuleController.freshChat(fresh: Boolean) {
+    val from = card as? CardView.Chat
     idle = idle?.copy(fresh = fresh)
     pinned = pinned?.copy(fresh = fresh)
+    if (from != null && from.target == drafts.owner) {
+        val to = from.copy(fresh = fresh)
+        drafts.carryTo(to.target)
+        card = to
+    }
     refresh()
 }
 

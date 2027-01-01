@@ -336,6 +336,8 @@ catalog_protocol_tts_chat_completions_audio:
   text: "Chat Completions audio"
 catalog_protocol_realtime_openai_realtime:
   text: "OpenAI Realtime"
+catalog_protocol_realtime_gemini_live:
+  text: "Gemini Live"
 catalog_tts_sample:
   text: "Hello, this is a voice test."
 catalog_provider_id_placeholder:

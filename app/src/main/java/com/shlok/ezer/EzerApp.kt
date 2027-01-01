@@ -13,6 +13,7 @@ import com.shlok.ezer.cap.web.WebProxy
 import com.shlok.ezer.capsule.CapsulePrefs
 import com.shlok.ezer.capsule.CapsuleVoice
 import com.shlok.ezer.capsule.handIn
+import com.shlok.ezer.capsule.wordsGoTo
 import com.shlok.ezer.contracts.CapsuleModeAccess
 import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.core.agent.TaskState
@@ -115,8 +116,10 @@ class EzerApp : Application(), AppOwners, com.shlok.ezer.home.HomeFaceOwner {
         capsule.yieldToTeaching()
     }
 
-    override fun handInToCapsule(shot: CapturedScreen?, words: String, onSent: (line: (String) -> String) -> Unit): Boolean =
-        capsule.handIn(shot, words) { kind -> onSent { CapsuleVoice.sent(kind, it) } }
+    override fun taskForWords(): String? = capsule.wordsGoTo()
+
+    override fun handInToCapsule(shot: CapturedScreen?, words: String, task: String?, onSent: (line: (String) -> String) -> Unit): Boolean =
+        capsule.handIn(shot, words, task) { kind -> onSent { CapsuleVoice.sent(kind, it) } }
 
     override fun externalDesk(uploads: RemoteUploads?): ExternalDeskEntry =
         ExternalDeskEntry(
