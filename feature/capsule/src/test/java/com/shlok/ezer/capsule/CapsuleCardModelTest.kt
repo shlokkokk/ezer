@@ -46,6 +46,20 @@ class CapsuleCardModelTest {
         assertEquals("a", keyOf(CapsuleCards.of(listOf(card("a", running)), null, kept = kept)))
     }
 
+    @Test fun otherTasksCanBeChangedToFromTheCard() {
+        val asks = card("b", TaskState.WaitingInput("what time?"), CapsuleKind.NeedAnswer)
+        val works = card("a", running)
+        assertTrue("one task needs no list", cardTasks(listOf(works), CapsuleCards.of(listOf(works))).isEmpty())
+        val runs = listOf(asks, works)
+        val first = cardTasks(runs, CapsuleCards.of(runs))
+        assertEquals(listOf("c-a" to false, "c-b" to true), first.map { it.conversationId to it.open })
+        val other = cardTasks(runs, CapsuleCards.of(runs, follow = "c-a"))
+        assertEquals("the places stay, only the open one changes", first.map { it.conversationId }, other.map { it.conversationId })
+        assertEquals(listOf("c-a"), other.filter { it.open }.map { it.conversationId })
+        assertEquals("from a new chat a running task can be reached", 1, cardTasks(listOf(works), CardView.Chat(null, fresh = true)).size)
+        assertTrue(cardTasks(runs, null).isEmpty())
+    }
+
     @Test fun oneRunOpensItsDetailDirectly() {
         val v = CapsuleCards.of(listOf(card("a", running)), null) as CardView.Detail
         assertEquals("a", v.run.run.key)

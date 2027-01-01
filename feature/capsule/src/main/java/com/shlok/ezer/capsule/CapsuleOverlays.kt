@@ -70,7 +70,7 @@ internal fun CapsuleController.CardOverlay() {
                     } ?: 0,
                     onQueued = { CapsuleCards.conversationOf(c)?.let(::open) },
                     switched = CapsuleCards.conversationOf(c)?.let { switches[it]?.lastOrNull() },
-                    asks = asks(c),
+                    asks = asks(c), tasks = taskList,
                 )
             }
         }

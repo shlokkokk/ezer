@@ -66,6 +66,7 @@ import com.shlok.ezer.strings.design
 internal fun ChatCard(
     card: CardView.Chat, thread: ChatThread?, actions: CardActions, elapsed: @Composable (Long?) -> String?,
     height: Dp, handle: Modifier, input: @Composable () -> Unit, queuedCount: Int = 0, onQueued: (() -> Unit)? = null,
+    switch: @Composable () -> Unit = {},
 ) {
     val r = card.run
     CardFrame(height) {
@@ -75,6 +76,7 @@ internal fun ChatCard(
             listOfNotNull(CapsuleCards.status(r.kind), elapsed(r.startedAt)).joinToString(" · "),
             actions, handle,
         )
+        switch()
         Box(Modifier.padding(top = 8.dp).weight(1f).fillMaxWidth()) {
             if (thread != null) key(card.target) { ThreadList(thread, card.conversationId, actions) }
         }

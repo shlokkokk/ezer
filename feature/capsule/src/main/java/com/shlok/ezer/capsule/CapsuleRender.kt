@@ -49,6 +49,7 @@ internal fun CapsuleController.render(s: Snapshot): Unit = com.shlok.ezer.diag.t
     card = if (expanded) pinned ?: CapsuleCards.of(model.cardRuns(), follow, idle, s.kept) else null
     if (!savedList && savedFill == null) (card as? CardView.Chat)?.let(CapsuleCards::conversationOf)?.let(model::viewed)
     if (expanded && card == null) resetCard()
+    taskList = cardTasks(model.cardRuns(), card)
     updateThread(card as? CardView.Chat, s.runs)
     if (inputUi.open && card?.let(CapsuleCards::input) == null) closeInput()
     val detail = card as? CardView.Detail
@@ -122,6 +123,7 @@ internal fun CapsuleController.refresh() {
 internal fun CapsuleController.forget(id: String) {
     model.forget(id)
     if (follow == id) follow = null
+    drafts.remove(id)
     if (idle?.conversationId == id) idle = if (expanded) CardView.Chat(null) else null
     if (pinned?.conversationId == id) pinned = CardView.Chat(null)
     refresh()

@@ -126,6 +126,8 @@ interface CardActions {
     fun voiceChat() {}
     
     fun setFollowUpMode(mode: FollowUpMode) {}
+
+    fun showTask(conversationId: String) {}
 }
 
 data class PendingScreen(val shot: CapturedScreen, val thumb: ImageBitmap?)
@@ -162,6 +164,8 @@ fun CapsuleCard(
     switched: ModelSwitch? = null,
     /** How often Ezer asks in this task, when that is not the usual way. */
     asks: String? = null,
+    /** The other tasks, to look at them without leaving the card. */
+    tasks: List<CardTask> = emptyList(),
 ) {
     val times: @Composable (Long?) -> String? = { start -> listOfNotNull(elapsed(start), asks).joinToString(" · ").ifEmpty { null } }
     val field = CapsuleCards.input(card)
@@ -172,6 +176,7 @@ fun CapsuleCard(
         val b = c.boundsInWindow()
         report(Rect(b.left.toInt(), b.top.toInt(), b.right.toInt(), b.bottom.toInt()))
     }
+    val switch: @Composable () -> Unit = { TaskSwitch(tasks, actions::showTask) }
     val inputRow: @Composable () -> Unit = {
         BackupNotice(switched?.let { it.failed to it.next }, onCancel = { switched?.stop() }, Modifier.padding(top = 10.dp))
         field?.let { InputRow(it, input, actions, stop = stopKey?.let { k -> { actions.stop(k) } }) }
@@ -179,8 +184,8 @@ fun CapsuleCard(
     Box(modifier.padding(CapsuleShadowRoom)) {
         when {
             zoomed && preview != null -> Zoomed(preview, actions)
-            card is CardView.Detail -> Detail(card, preview, actions, times, h, handle, inputRow, queuedCount, onQueued)
-            card is CardView.Chat -> ChatCard(card, thread, actions, times, h, handle, inputRow, queuedCount, onQueued)
+            card is CardView.Detail -> Detail(card, preview, actions, times, h, handle, inputRow, queuedCount, onQueued, switch)
+            card is CardView.Chat -> ChatCard(card, thread, actions, times, h, handle, inputRow, queuedCount, onQueued, switch)
             card is CardView.Kept -> KeptCard(card, preview, actions, h, handle)
         }
     }
