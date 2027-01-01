@@ -237,7 +237,7 @@ internal fun SteerSupplement(text: String) {
 internal fun AnswerArea(key: String, answer: String, modifier: Modifier, content: @Composable () -> Unit) {
     val plain = remember(answer) { MarkdownModel.toPlainText(answer) }
     MessageArea(
-        key, QuoteMessage.From.Ezer, plain, "selectable-answer", modifier,
+        key, QuoteMessage.From.Ezer, plain, "selectable-answer", modifier, source = answer,
         lifted = {
             LiftedMessage(EzerShapes.AnswerBubble, EzerTheme.colors.surface) {
                 MarkdownText(answer, AnswerText.copy(color = EzerTheme.colors.ink), Modifier.padding(horizontal = 14.dp, vertical = 12.dp), streaming = false)

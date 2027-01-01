@@ -33,11 +33,13 @@ internal suspend fun readAloudMigrated(
     settings: VoiceSettings,
     context: Context,
     tts: TtsSelectionController,
+    asked: Boolean = false,
     play: suspend (TtsModel, List<TtsRequest>, Boolean) -> Unit,
 ) {
     val state = settings.state.value
     if (!state.enabled) return
-    val ref = tts.current() ?: return
+    // Whoever asks to hear something hears it, with the phone's own voice when none was chosen.
+    val ref = tts.current() ?: TtsSelectionController.SYSTEM_TTS_REF.takeIf { asked } ?: return
     val protocol = tts.requireModel(ref).model.tts?.protocol?.settingsProtocol() ?: return
     val caps = settings.capabilities(protocol)
     if (text.isBlank()) return
@@ -45,14 +47,17 @@ internal suspend fun readAloudMigrated(
     play(model, speechRequests(text, state.voice, state.speed), streamable(state.speed))
 }
 
-suspend fun speakReadAloud(context: Context, voiceSettings: VoiceSettings, player: VoicePlayer, text: String) {
+/** [asked]: the user wants to hear this now, it is not read on its own. */
+suspend fun speakReadAloud(context: Context, voiceSettings: VoiceSettings, player: VoicePlayer, answer: String, asked: Boolean = false) {
+    val text = SpokenText.of(answer)
     val voiceModels = VoiceModelEnvironment.get(context)
-    if (voiceModels.tts.migrated) {
+    if (voiceModels.tts.migrated || asked) {
         readAloudMigrated(
             text,
             voiceSettings,
             context,
             voiceModels.tts,
+            asked,
             play = { model, requests, streaming -> player.playRequests(model, requests, streaming) },
         )
     } else {

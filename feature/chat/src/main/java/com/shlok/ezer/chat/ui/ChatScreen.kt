@@ -500,11 +500,11 @@ fun ChatScreen(
             onPickSpeech = openSpeechModel,
             onOpenVoicePacks = openVoicePacks,
             steerTarget = null,
-            onVoiceHolding = { voiceHolding = it },
+            onVoiceHolding = { voiceHolding = it; if (it) vm.stopSpeaking() },
             editRequest = editRequest,
             deskHidden = deskHidden,
             onTaskOpen = { if (!jumpToTask(it)) openDeskTask(it) },
-            notice = { ModelSwitchNotice(switches, ui); ComputerNotice(vm, ui) },
+            notice = { ModelSwitchNotice(switches, ui); ComputerNotice(vm, ui); ReadingNotice(vm) },
         )
 
         val composerBottomDp = with(density) { composerHeight.toDp() }

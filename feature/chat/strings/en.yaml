@@ -360,6 +360,16 @@ message_actions:
   text: "Message options"
 quote:
   text: "Quote"
+read_aloud:
+  text: "Read aloud"
+read_aloud_stop:
+  text: "Stop reading"
+read_aloud_failed:
+  text: "This could not be read aloud. Check the voice under Settings › Voice and calls › Read replies aloud."
+reading_starts:
+  text: "Getting the voice ready"
+reading_now:
+  text: "Reading aloud"
 select_text:
   text: "Select text"
 branch:

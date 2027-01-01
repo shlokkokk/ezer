@@ -117,12 +117,12 @@ internal fun chatViewModel(app: EzerApp): ChatViewModel = with(app) {
             onTeachingBlocked = {
                 android.widget.Toast.makeText(app, S.taskEngine.teachBlockedTask, android.widget.Toast.LENGTH_LONG).show()
             },
-            voiceReady = voiceSettings.state.map { it.enabled && it.choice != null }
-                .stateIn(appScope, SharingStarted.Eagerly, voiceSettings.state.value.enabled && voiceSettings.state.value.choice != null),
+            voiceReady = voiceSettings.state.map { it.enabled }.stateIn(appScope, SharingStarted.Eagerly, voiceSettings.state.value.enabled),
             autoRead = voiceSettings.state.map { it.enabled && it.autoRead }
                 .stateIn(appScope, SharingStarted.Eagerly, voiceSettings.state.value.let { it.enabled && it.autoRead }),
             voicePlayback = voicePlayer.state,
             speakText = { text -> chatMedia.speak(text) },
+            readText = { text -> com.shlok.ezer.voice.speakReadAloud(app, voiceSettings, voicePlayer, text, asked = true) },
             stopVoice = { voicePlayer.stop() },
             voiceFailed = voicePlayer::fail,
             projectStore = projects,
