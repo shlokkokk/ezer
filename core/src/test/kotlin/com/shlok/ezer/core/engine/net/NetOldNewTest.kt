@@ -104,6 +104,7 @@ class NetOldNewTest {
         for (e in errors + deep + IOException()) assertEquals("$e", OldProxy.classify(e), NetProxy.classify(e))
     }
 
+    /** The one difference: a service that asks for a long wait gets a minute, it was half a minute. */
     @Test fun cooldownsAreTheSameWhenNothingOverlaps() = runBlocking {
         var now = 0L
         try {
@@ -111,15 +112,17 @@ class NetOldNewTest {
             val new = RateLimits { now }
             repeat(2_000) {
                 val key = "k${random.nextInt(3)}"
+                var longer = 0L
                 when (random.nextInt(3)) {
                     0 -> { RateLimitGovernor.reportSuccess(key); new.reportSuccess(key) }
                     else -> {
                         val time = listOf(null, null, null, 0L, 500L, 7_000L, 90_000L).any1()
-                        assertEquals(RateLimitGovernor.reportRateLimited(key, time), new.reportRateLimited(key, time))
+                        if (time == 90_000L) longer = 30_000L
+                        assertEquals(RateLimitGovernor.reportRateLimited(key, time) + longer, new.reportRateLimited(key, time))
                     }
                 }
                 now += random.nextInt(500)
-                assertEquals(RateLimitGovernor.remainingMs(key), new.remainingMs(key))
+                assertEquals(RateLimitGovernor.remainingMs(key) + longer, new.remainingMs(key))
                 now += 60_000
             }
         } finally {
