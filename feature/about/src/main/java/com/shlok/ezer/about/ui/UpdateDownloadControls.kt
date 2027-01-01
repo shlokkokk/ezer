@@ -8,7 +8,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
@@ -26,7 +28,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -97,26 +98,29 @@ internal fun UpdateDownloadControls(release: ReleaseInfo) {
         if (context.packageManager.canRequestPackageInstalls()) install()
     }
 
-    LaunchedEffect(release.apkUrl, refresh) {
-        try {
-            do {
-                state = withContext(Dispatchers.IO) { updater.state(release) }
-                refusal = withContext(Dispatchers.IO) { updater.refusal(release) }
-                if (state.phase !in listOf(DownloadPhase.Downloading, DownloadPhase.Paused)) break
-                delay(1000)
-            } while (true)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            error = S.about::updateError
+    // It looks all the time the page is open: a download can also begin by itself.
+    LifecycleStartEffect(release.apkUrl, refresh) {
+        val looking = lifecycleScope.launch {
+            try {
+                while (true) {
+                    state = withContext(Dispatchers.IO) { updater.state(release) }
+                    refusal = withContext(Dispatchers.IO) { updater.refusal(release) }
+                    delay(1000)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                error = S.about::updateError
+            }
         }
+        onStopOrDispose { looking.cancel() }
     }
 
     val network by remember(automaticUpdates) { automaticUpdates.networks() }.collectAsStateWithLifecycle(automaticUpdates.network())
     val autoOn by automaticUpdates.enabled.collectAsStateWithLifecycle()
     val autoOnWifi = remember(autoOn, state, refresh) { automaticUpdates.willFetch(release) }
     UpdateDownloadActions(state, busy, error ?: refusal?.let { { refusalText(it) } }?.takeIf { state.phase == DownloadPhase.Failed || state.phase == DownloadPhase.Idle }, size = release.apkSize, autoOnWifi = autoOnWifi, network = network,
-        onDownload = { over -> run { withContext(Dispatchers.IO) { updater.download(release, overData = over != UpdateNetwork.Free) } } },
+        onDownload = { over -> run { automaticUpdates.wanted(release); withContext(Dispatchers.IO) { updater.download(release, overData = over != UpdateNetwork.Free) } } },
         onCancel = {
             run {
                 withContext(Dispatchers.IO) { updater.cancel() }
@@ -197,6 +201,7 @@ internal fun UpdateDownloadActions(
         state.phase == DownloadPhase.Paused && network != UpdateNetwork.Free -> S.about::updateWaitsForWifi
         state.phase == DownloadPhase.Idle && autoOnWifi && network != UpdateNetwork.Free -> S.about::updateOrWait
         state.phase == DownloadPhase.Idle && autoOnWifi -> S.about::updateWifiHint
+        downloading -> S.about::updateGoesOn
         state.phase == DownloadPhase.Ready -> S.about::updateInstallHint
         else -> null
     }

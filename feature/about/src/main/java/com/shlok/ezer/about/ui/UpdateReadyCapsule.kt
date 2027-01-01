@@ -65,7 +65,7 @@ fun BoxScope.UpdateCapsule(updates: AutomaticUpdates, latest: ReleaseInfo?, onOp
     val onData by updates.onData.collectAsStateWithLifecycle()
     fun ReleaseInfo?.current() = this?.takeIf { on && it.apkUrl == latest?.apkUrl }
     ready.current()?.let { release ->
-        val seen = { updates.dismiss(release) }
+        val seen = { updates.seen(release) }
         UpdateReadyCapsule(release, onInstall = { onOpen(release); seen() }, onTimeout = seen, onDisable = { updates.setEnabled(false) }, modifier)
         return
     }

@@ -70,6 +70,7 @@ class MainActivity : ComponentActivity() {
     private var openTeach by mutableStateOf(false)
     private var openCapsuleSettings by mutableStateOf(false)
     private var requestedNewChat by mutableStateOf(false)
+    private var requestedUpdate by mutableStateOf(false)
     private var keyShortcut by mutableStateOf<KeyShortcut?>(null)
     private var requestedSharedDraft by mutableStateOf<SharedDraftRequest?>(null)
     private var shareJob: Job? = null
@@ -119,6 +120,7 @@ class MainActivity : ComponentActivity() {
             !openTeach &&
             !openCapsuleSettings &&
             !requestedNewChat &&
+            !requestedUpdate &&
             requestedSharedDraft == null &&
             !isShareIntent(intent)
         val firstStart = coldMainLaunch && FirstStart.take(this)
@@ -163,6 +165,8 @@ class MainActivity : ComponentActivity() {
                                     keyShortcut = keyShortcut, onKeyShortcutDone = { keyShortcut = null },
                                     requestedNewChat = requestedNewChat,
                                     onNewChatOpened = { requestedNewChat = false },
+                                    requestedUpdate = requestedUpdate,
+                                    onUpdateOpened = { requestedUpdate = false },
                                 )
                             }
                             EzerNoticeHost()
@@ -219,6 +223,7 @@ class MainActivity : ComponentActivity() {
         if (request.callStandby) requestedCallStandby = true
         if (request.capsuleSettings) openCapsuleSettings = true
         if (request.newChat) requestedNewChat = true
+        if (request.update) requestedUpdate = true
         if (request.teach) {
             openTeach = true
             com.shlok.ezer.teach.TeachRuntime.of(application).prefill(request.teachGoal)
