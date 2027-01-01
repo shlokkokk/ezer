@@ -143,6 +143,8 @@ internal fun EzerRoot(
     keyShortcut: KeyShortcut? = null, onKeyShortcutDone: () -> Unit = {},
     requestedNewChat: Boolean = false,
     onNewChatOpened: () -> Unit = {},
+    requestedUpdate: Boolean = false,
+    onUpdateOpened: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val nav = rememberNavStack(AppRoute.Chat)
@@ -284,6 +286,14 @@ internal fun EzerRoot(
     // Up here, because a link in one of them opens a page: the sheet has to go, or the page opens behind it.
     var updateSheet by remember { mutableStateOf(false) }
     var installUpdate by remember { mutableStateOf<ReleaseInfo?>(null) }
+    LaunchedEffect(requestedUpdate) {
+        if (requestedUpdate) {
+            nav.reset()
+            app.updates.load()
+            installUpdate = app.updates.state.value.update
+            onUpdateOpened()
+        }
+    }
     DisposableEffect(Unit) {
         val open: (String) -> Boolean = { url ->
             browserReturn = true

@@ -157,6 +157,7 @@ internal fun EzerApp.startupSteps(): List<StartupStep> = listOf(
     StartupStep("proactive", automatic = true) { if (FeatureFlags.get(this).proactive()) proactive.start() },
     StartupStep("translation", automatic = true) { appScope.launch(Dispatchers.IO) { TranslationWork.of(this@startupSteps).resume() } },
     StartupStep("background upkeep") {
+        appScope.launch(Dispatchers.IO) { automaticUpdates.planAhead() }
         appScope.launch(Dispatchers.IO) { NoticeFeedListener.sync(this@startupSteps) }
         appScope.launch(Dispatchers.IO) { runCatching { TriggerRuntime.syncTimeZone(this@startupSteps); TriggerRuntime.rearm(this@startupSteps); com.shlok.ezer.task.showOpenPeople(this@startupSteps) } }
         appScope.launch(Dispatchers.IO) { runCatching { mcp.writeUsbScript() }.onFailure { EzerLog.w("EzerMcp", "cannot write USB script", it) } }
