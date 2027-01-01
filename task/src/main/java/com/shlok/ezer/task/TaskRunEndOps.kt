@@ -173,7 +173,8 @@ internal fun TaskService.recordTurn(store: ConversationOps, run: TaskRun, end: T
         .let { t -> keeper.recordFor(runId)?.let { (host, closed) -> t.copy(keptPage = host, keptPageClosed = closed) } ?: t }
     runCatching {
         val attachments = files.map { SharedAttachment(it.name, it.size, it.savedAs, it.uri, it.sha256) }
-        store.appendWithFiles(run.conversationId, turn, attachments, runEpoch = run.conversationEpoch)
+        // Nothing is said about a chat that was deleted while its task ran.
+        if (store.appendWithFiles(run.conversationId, turn, attachments, runEpoch = run.conversationEpoch)) tellParentChat(run, store, end, turn, attachments)
     }
         .onFailure { EzerLog.w(TAG, "could not save conversation turn", it) }
 }
