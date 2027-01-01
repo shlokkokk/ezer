@@ -1,5 +1,6 @@
 package com.shlok.ezer.voice
 
+import com.shlok.ezer.core.voice.NothingSaid
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -122,7 +123,7 @@ class HoldToTalk(private val clock: () -> Long, private val maxMs: Long = 60_000
             is SpeechEvent.Final -> {
                 session = null
                 val text = e.text.trim()
-                val result = if (text.isEmpty()) State.Problem(null) else State.Done(text, send = released && sendOnFinal)
+                val result = if (!NothingSaid.hasWords(text)) State.Problem(null) else State.Done(text, send = released && sendOnFinal)
                 if (released || now !is State.Listening) {
                     _state.value = result
                 } else {

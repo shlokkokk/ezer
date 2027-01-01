@@ -31,7 +31,7 @@ class NothingSaidTest {
         for (line in listOf(
             "Subtitles by the Amara.org community", "Untertitel der Amara.org-Community", "Sous-titres réalisés par la communauté d'Amara.org",
             "Subtítulos realizados por la comunidad de Amara.org", "Thanks for watching!", "Thank you so much for watching.", "Transcription by CastingWords",
-            "Please subscribe to my channel.", "[BLANK_AUDIO]", "(silence)", "  ",
+            "Please subscribe to my channel.", "[BLANK_AUDIO]", "(silence)", "  ", ".", "...", "…", " . ", "?!", "-", "♪", "।",
         )) assertEquals(line, "", NothingSaid.clean(line))
         assertEquals("Send hello.", NothingSaid.clean("Send hello. Subtitles by the Amara.org community"))
     }
@@ -39,7 +39,7 @@ class NothingSaidTest {
     @Test fun whatWasSaidStays() {
         for (line in listOf(
             "Open amara.org in the browser.", "Tell her thank you for watching the kids.", "Turn on subtitles", "Play music", "Thank you.",
-            "Send 3.5 km. Then call Sam!", "Subscribe me to the newsletter",
+            "Send 3.5 km. Then call Sam!", "Subscribe me to the newsletter", "7", "हाँ।", "好。",
         )) assertEquals(line, NothingSaid.clean(line))
     }
 }

@@ -43,6 +43,15 @@ class HoldToTalkTest {
     }
 
     @Test
+    fun aLoneDotIsNotSent() {
+        pressed()
+        now = 2_000
+        hold.release()
+        hold.onEvent(SpeechEvent.Final("."))
+        assertEquals(HoldToTalk.State.Problem(null), hold.state.value)
+    }
+
+    @Test
     fun cancelArmedDropsText() {
         val session = pressed()
         now = 2_000
