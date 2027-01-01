@@ -75,6 +75,17 @@ class VoiceShape {
 
     companion object {
         const val SIZE = 96
+
+        /** Whether these rows are somebody speaking, and not a sneeze, a knock or a clap. Learned from words of many people and from noises. */
+        internal fun isSpeech(rows: List<FloatArray>): Boolean {
+            val weights = Net.shared.speech
+            var sum = weights[SIZE]
+            for (row in rows) for (i in 0 until SIZE) sum += row[i] * weights[i] / rows.size
+            return sum > SPEECH
+        }
+
+        /** It rather lets a noise pass than refuse a word. */
+        private const val SPEECH = -0.5f
         internal const val WINDOW = 512
         /** Samples between two frames, and frames between two rows. */
         internal const val STEP = 160
@@ -143,7 +154,9 @@ private class Net(values: FloatArray) {
         add(Turn(3, 1, 96, 96, numbers(3 * 96 * 96), numbers(96), last = true))
     }
     /** What all speech has in common. Only the rest tells words apart. */
-    val middle = numbers(VoiceShape.SIZE).also { check(at == all.size) }
+    val middle = numbers(VoiceShape.SIZE)
+    /** What tells speech from other sounds, and where the border is. */
+    val speech = numbers(VoiceShape.SIZE + 1).also { check(at == all.size) }
 
     companion object {
         val shared: Net by lazy {
@@ -231,6 +244,10 @@ internal class Follower(private val example: Array<FloatArray>) {
     private var began2 = IntArray(size + 1)
     private var at = 0
 
+    /** How many rows the last match had. */
+    var length = 0
+        private set
+
     fun next(row: FloatArray): Float {
         cost2[0] = 0f; steps2[0] = 0f; began2[0] = at + 1
         for (i in 1..size) {
@@ -244,7 +261,7 @@ internal class Follower(private val example: Array<FloatArray>) {
             if (i > 1 && (cost2[i - 1] + off + ALONE) / (steps2[i - 1] + 1) < (c + off) / (s + 1)) { c = cost2[i - 1] + ALONE; s = steps2[i - 1]; b = began2[i - 1] }
             cost2[i] = c + off; steps2[i] = s + 1; began2[i] = b
         }
-        val length = at - began2[size] + 1
+        length = at - began2[size] + 1
         val distance = cost2[size] / steps2[size]
         cost = cost2.also { cost2 = cost }
         steps = steps2.also { steps2 = steps }

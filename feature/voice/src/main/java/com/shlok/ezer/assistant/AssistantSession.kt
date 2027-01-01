@@ -293,7 +293,10 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         sending = scope.launch {
             delay(READ_MS)
             ui.note = null
-            if (ui.draft == text && !talk.active) send(null)
+            if (ui.draft == text && !talk.active) {
+                wordsAt = SystemClock.elapsedRealtime()
+                send(null)
+            }
         }
     }
 
@@ -335,6 +338,10 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
     companion object {
         /** When the panel last came up, on the clock of [SystemClock.elapsedRealtime]. */
         @Volatile var shownAt = 0L
+            private set
+
+        /** When words said after the phrase were last sent, on the same clock. Then the phrase was meant. */
+        @Volatile var wordsAt = 0L
             private set
 
         /** In the arguments of the session: the phrase was heard, so it listens at once. */

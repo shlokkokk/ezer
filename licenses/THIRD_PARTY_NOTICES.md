@@ -385,7 +385,7 @@ SOFTWARE.
 ## Speech embedding (Google)
 
 - Project: https://www.kaggle.com/models/google/speech-embedding ("Training Keyword Spotters with Limited and Synthesized Speech Data", https://arxiv.org/abs/2002.01322), in the form published by https://github.com/dscripka/openWakeWord (release v0.5.1, `embedding_model.onnx`)
-- File: `core/src/main/resources/wake/voice.bin`. Changed: only the weights, written as 16-bit numbers in the order `VoiceShape` reads them, with the mel filters in front and the average of speech behind. Hears the wake-up phrase in the voice of the user, on the phone
+- File: `core/src/main/resources/wake/voice.bin`. Changed: only the weights, written as 16-bit numbers in the order `VoiceShape` reads them, with the mel filters in front and the average of speech and 97 numbers that tell speech from other sounds behind. Those were made for Ezer with Speech Commands v0.02 (https://arxiv.org/abs/1804.03209, Google, CC BY 4.0) and ESC-10 (https://github.com/karolpiczak/ESC-50, Karol J. Piczak, CC BY 3.0); no recording is in Ezer. Hears the wake-up phrase in the voice of the user, on the phone
 - License: Apache-2.0;Copyright Google LLC
 
 ## ONNX Runtime

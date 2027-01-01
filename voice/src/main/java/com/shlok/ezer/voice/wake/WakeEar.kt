@@ -32,6 +32,10 @@ class WakeEar(private val context: Context) {
     @Volatile private var record: AudioRecord? = null
     @Volatile private var stopped = false
 
+    /** With [End.Heard]: the voice with the way the phrase was just said, when that is worth keeping. */
+    @Volatile var news: VoicePrint? = null
+        private set
+
     /** The id of this recording, so it can be told apart from the ones that go first. */
     val session: Int? get() = record?.audioSessionId
 
@@ -85,7 +89,7 @@ class WakeEar(private val context: Context) {
             dead = if ((0 until n).all { chunk[it].toInt() == 0 }) dead + 1 else 0
             if (dead >= DEAD) { if (muted()) return End.Silenced else dead = 0 }
             val parts = gate.pass(chunk.copyOf(n))
-            if (parts.isNotEmpty() && hears.pass(parts)) return End.Heard.also { hears.report()?.let { EzerLog.i(TAG, "heard the phrase, $it") } }
+            if (parts.isNotEmpty() && hears.pass(parts)) return End.Heard.also { news = hears.news(); hears.report()?.let { EzerLog.i(TAG, "heard the phrase, $it") } }
             // Only how close it was, never what was said.
             if (sounds && parts.isEmpty()) hears.report()?.let { EzerLog.i(TAG, "somebody spoke, $it") }
             sounds = parts.isNotEmpty()
@@ -98,6 +102,7 @@ class WakeEar(private val context: Context) {
         fun pass(parts: List<ShortArray>): Boolean
         /** How close the last sound was, when that is worth a line in the log. */
         fun report(): String? = null
+        fun news(): VoicePrint? = null
         override fun close() = Unit
     }
 
@@ -109,6 +114,8 @@ class WakeEar(private val context: Context) {
             val strict = careful()
             return parts.fold(false) { heard, part -> voice.hears(part, strict) || heard }
         }
+
+        override fun news() = voice.news
 
         override fun report(): String? = voice.takeClosest().takeIf { it < limit + WORTH_A_LINE }?.let { "%.2f away, limit %.2f".format(java.util.Locale.ROOT, it, limit) }
     }
