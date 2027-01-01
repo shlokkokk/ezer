@@ -161,6 +161,8 @@ class ChatViewModel(
     internal val onTeachingBlocked: () -> Unit = {},
     
     private val speakText: suspend (String) -> Unit = {},
+    /** Reads what the user asked to hear. */
+    private val readText: suspend (String) -> Unit = speakText,
     private val stopVoice: () -> Unit = {},
     private val voicePlayback: StateFlow<com.shlok.ezer.voice.VoicePlayback> =
         MutableStateFlow(com.shlok.ezer.voice.VoicePlayback.Idle),
@@ -225,23 +227,22 @@ class ChatViewModel(
     
     val canSpeak: StateFlow<Boolean> get() = voiceReady
 
-    fun speak(text: String) {
-        scope.launch {
-            try {
-                speakText(text)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                voiceFailed(S.taskEngine.error(reason = e.message ?: e.javaClass.simpleName))
-            }
-        }
-    }
+    private val reader = ReadingAloud(scope, voicePlayback, stopVoice)
+    internal val reading: StateFlow<ReadingAloud.Now?> get() = reader.now
 
-    fun stopSpeaking() = stopVoice()
+    fun speak(text: String) = reader.start("", text, ::speechFailed, speakText)
+
+    /** Reads the message [key] because the user asked for it, so a failure has to be [told]. */
+    internal fun readAloud(key: String, text: String, told: () -> Unit) = reader.start(key, text, { speechFailed(it); told() }, readText)
+
+    private fun speechFailed(e: Exception) = voiceFailed(S.taskEngine.error(reason = e.message ?: e.javaClass.simpleName))
+
+    fun stopSpeaking() = reader.stop()
 
     
     fun playAudio(path: String) {
         val id = _ui.value.conversationId ?: return
+        reader.forget()
         scope.launch { playAudio(id, path) }
     }
 

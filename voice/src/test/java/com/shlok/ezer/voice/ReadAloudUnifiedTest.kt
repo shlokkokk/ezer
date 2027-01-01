@@ -77,6 +77,18 @@ class ReadAloudUnifiedTest {
         assertEquals(1.25f, settings.state.value.speed)
     }
 
+    @Test fun `asked to read without a chosen voice, the phone's own speaks`() = runTest {
+        val settings = VoiceSettings(MemoryPrefs())
+        val tts = controller()
+        tts.select(null)
+        var heard = 0
+        readAloudMigrated("hello", settings, FakeAppContext(), tts, asked = true, play = { _, _, _ -> heard++ })
+        assertEquals(1, heard)
+        settings.setEnabled(false)
+        readAloudMigrated("hello", settings, FakeAppContext(), tts, asked = true, play = { _, _, _ -> heard++ })
+        assertEquals("read aloud is off", 1, heard)
+    }
+
     @Test fun `disabled or unselected migrated voice skips silently`() = runTest {
         val settings = VoiceSettings(MemoryPrefs())
         val tts = controller()

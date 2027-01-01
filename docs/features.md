@@ -130,6 +130,7 @@ Open the call record to review, edit, save and copy the draft. It stays encrypte
 
 ## Read replies aloud
 
+- Long-press an answer and choose "Read aloud" to hear it. A bar above the message box says what is being read; "Stop" ends it. Formatting, links and code are left out.
 - Under Settings › Voice and calls › Read replies aloud, pick the voice: the phone's system text-to-speech, or a model from a connected provider that can read aloud. Tap "Listen" on the selected row to try it; its voice and speed are right below it. Pick "None" at the top if you don't want Ezer to make any sound: it then neither reads replies nor speaks on its own.
 - Turn on "Read every answer aloud" and Ezer reads each answer once it is written; it is off by default. Replies are read to the end however long they are, and models that can stream start speaking while the rest is still being made.
 - Which model takes over when the read-aloud model fails is set on the read-aloud page, under "If this fails".

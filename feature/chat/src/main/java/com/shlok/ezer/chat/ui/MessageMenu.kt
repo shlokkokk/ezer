@@ -65,6 +65,8 @@ internal class MessageTarget(
     val from: QuoteMessage.From,
     val text: String,
     val bounds: Rect,
+    /** With its formatting, which tells a voice what not to read. */
+    val source: String = text,
     val lifted: @Composable () -> Unit,
 )
 
@@ -82,6 +84,7 @@ internal fun MessageArea(
     text: String,
     selectTag: String,
     modifier: Modifier = Modifier,
+    source: String = text,
     lifted: @Composable () -> Unit,
     content: @Composable () -> Unit,
 ) {
@@ -93,7 +96,7 @@ internal fun MessageArea(
     val haptic = LocalHapticFeedback.current
     val label = S.chat.messageActions
     val bounds = remember { mutableStateOf(Rect.Zero) }
-    val open by rememberUpdatedState({ host.open(MessageTarget(key, from, text, bounds.value, lifted)) })
+    val open by rememberUpdatedState({ host.open(MessageTarget(key, from, text, bounds.value, source, lifted)) })
     Box(
         Modifier
             .onGloballyPositioned { bounds.value = Rect(it.positionInWindow(), it.size.toSize()) }
@@ -122,11 +125,16 @@ internal fun MessageMenu(
     onBranch: (() -> Unit)? = null,
     onBranchRetry: (() -> Unit)? = null,
     onSaveTask: (() -> Unit)? = null,
+    onReadAloud: (() -> Unit)? = null,
+    reading: Boolean = false,
 ) {
     LongPressMenu(
         target.bounds, progress, pane = S.chat.messageActions, tag = "message-menu",
         entries = buildList {
             add(MenuEntry(S.design.chatCopy, EzerIcons.Copy, "message-menu-copy", onClick = onCopy))
+            onReadAloud?.let {
+                add(MenuEntry(if (reading) S.chat.readAloudStop else S.chat.readAloud, if (reading) EzerIcons.Stop else EzerIcons.Sound, "message-menu-read", onClick = it))
+            }
             add(MenuEntry(S.chat.quote, EzerIcons.Quote, "message-menu-quote", onClick = onQuote))
             add(MenuEntry(S.chat.selectText, EzerIcons.SelectText, "message-menu-select", onClick = onSelect))
             onSaveTask?.let { add(MenuEntry(S.chat.savedTaskSave, EzerIcons.Star, "message-menu-save-task", onClick = it)) }
