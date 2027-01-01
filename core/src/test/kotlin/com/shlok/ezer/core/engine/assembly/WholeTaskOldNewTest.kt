@@ -7,7 +7,9 @@ import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.engine.general.SEVERAL_LOOKUPS
 import com.shlok.ezer.core.engine.general.withFormerGeneral
+import com.shlok.ezer.core.engine.general.without
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
 import com.shlok.ezer.core.engine.knowledge.GuideCatalog
 import com.shlok.ezer.core.general.GeneralGroup
@@ -97,7 +99,7 @@ class WholeTaskOldNewTest {
         for (origin in RunOrigin.entries) for (there in Attendance.entries) for (readOnly in listOf(false, true)) for (guest in listOf(false, true)) for (web in listOf(false, true)) {
             val run = RunSpec(RunId("r"), "goal", "chat", priorTurns = turns, provenance = RunProvenance(origin, there), readOnly = readOnly, guest = guest)
             val now = task(run, web); val was = before(run, web)
-            assertEquals("$run", was.definitions().joinToString("\n") { "$it" }, now.definitions().joinToString("\n") { "$it" })
+            assertEquals("$run", was.definitions().joinToString("\n") { "$it" }, now.definitions().joinToString("\n") { spec -> "${SEVERAL_LOOKUPS[spec.name]?.let { without(spec, it) } ?: spec}" })
             for (name in was.definitions().map { it.name }) assertEquals("$run", facts(was.declared(name), was.ctx, web), facts(now.declared(name), now.ctx, web))
             assertEquals(was.batchable(), now.batchable())
             for (tool in GeneralGroup.tools) was.verb(tool.name)?.let { assertEquals(it, now.verb(tool.name)) }

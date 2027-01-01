@@ -62,8 +62,7 @@ class TalkAndWebOldNewTest {
 
     @Test fun `sheets are letter by letter the same`() {
         // Several searches or pages in one call are new. All else is as it was.
-        val added = mapOf("web_search" to setOf("more"), "web_fetch" to setOf("more"))
-        both().sheets(added); both(listOf("phone", "web")).sheets(added)
+        both().sheets(SEVERAL_LOOKUPS); both(listOf("phone", "web")).sheets(SEVERAL_LOOKUPS)
     }
 
     @Test fun `talking to the user gives the same answers`() = runTest {

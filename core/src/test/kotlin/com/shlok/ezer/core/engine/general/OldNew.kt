@@ -34,13 +34,6 @@ internal class OldNew(task: ToolDispatcher, tools: List<EngineTool>, private val
         }
     }
 
-    private fun without(spec: ToolSpec, added: Set<String>): ToolSpec {
-        val schema = Json.parseToJsonElement(spec.parametersJsonSchema) as JsonObject
-        val fields = schema.getValue("properties") as JsonObject
-        assertEquals(spec.name, added, fields.keys intersect added)
-        return spec.copy(parametersJsonSchema = JsonObject(schema + ("properties" to JsonObject(fields - added))).toString())
-    }
-
     suspend fun call(name: String, args: String) {
         val call = Part.ToolCall("c", name, args)
         val before = old.execute(call, ActionPass(), 1)
@@ -65,3 +58,14 @@ internal class OldNew(task: ToolDispatcher, tools: List<EngineTool>, private val
     }
 }
 private const val OLD = 9000
+
+/** What the web tools take that they did not take before. */
+internal val SEVERAL_LOOKUPS = mapOf("web_search" to setOf("more"), "web_fetch" to setOf("more"))
+
+/** [spec] without the arguments in [added], which must be there and must not be required. */
+internal fun without(spec: ToolSpec, added: Set<String>): ToolSpec {
+    val schema = Json.parseToJsonElement(spec.parametersJsonSchema) as JsonObject
+    val fields = schema.getValue("properties") as JsonObject
+    assertEquals(spec.name, added, fields.keys intersect added)
+    return spec.copy(parametersJsonSchema = JsonObject(schema + ("properties" to JsonObject(fields - added))).toString())
+}
