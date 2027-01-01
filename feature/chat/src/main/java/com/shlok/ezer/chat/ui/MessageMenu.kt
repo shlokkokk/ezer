@@ -127,6 +127,7 @@ internal fun MessageMenu(
     onSaveTask: (() -> Unit)? = null,
     onReadAloud: (() -> Unit)? = null,
     reading: Boolean = false,
+    onQuotePart: (() -> Unit)? = null,
 ) {
     LongPressMenu(
         target.bounds, progress, pane = S.chat.messageActions, tag = "message-menu",
@@ -136,6 +137,7 @@ internal fun MessageMenu(
                 add(MenuEntry(if (reading) S.chat.readAloudStop else S.chat.readAloud, if (reading) EzerIcons.Stop else EzerIcons.Sound, "message-menu-read", onClick = it))
             }
             add(MenuEntry(S.chat.quote, EzerIcons.Quote, "message-menu-quote", onClick = onQuote))
+            onQuotePart?.let { add(MenuEntry(S.chat.quotePart, EzerIcons.Quote, "message-menu-quote-part", onClick = it)) }
             add(MenuEntry(S.chat.selectText, EzerIcons.SelectText, "message-menu-select", onClick = onSelect))
             onSaveTask?.let { add(MenuEntry(S.chat.savedTaskSave, EzerIcons.Star, "message-menu-save-task", onClick = it)) }
             onBranch?.let { add(MenuEntry(S.chat.branch, EzerIcons.Route, "message-menu-branch", onClick = it)) }

@@ -370,6 +370,12 @@ reading_starts:
   text: "Getting the voice ready"
 reading_now:
   text: "Reading aloud"
+quote_part:
+  text: "Quote part"
+quote_part_hint:
+  text: "Tap a sentence, or hold and drag to pick the exact words."
+quote_note:
+  text: "Add a note…"
 select_text:
   text: "Select text"
 branch:
