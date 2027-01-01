@@ -15,8 +15,11 @@ object NothingSaid {
         return loudest < maxOf(FAINT, levels.sorted()[levels.size / 5] * STANDS_OUT)
     }
 
+    /** False for a lone "." or "...", which models write for silence. */
+    fun hasWords(text: String): Boolean = text.any(Char::isLetterOrDigit)
+
     /** [text] without the lines nobody said. */
-    fun clean(text: String): String = text.trim().split(SENTENCE).filterNot { line -> line.isBlank() || CREDIT.containsMatchIn(line) || ALONE.matches(line.trim()) }
+    fun clean(text: String): String = text.trim().split(SENTENCE).filterNot { line -> !hasWords(line) || CREDIT.containsMatchIn(line) || ALONE.matches(line.trim()) }
         .joinToString(" ")
 
     /** Words that are as often made up as said, so a model that doubts them is believed. */
