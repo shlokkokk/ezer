@@ -112,9 +112,9 @@ class CapsuleController(
     
     internal var follow: String? = null
 
-    /** What can be changed to on the card, and the words not sent yet in each. */
+    /** What can be changed to on the card. */
     internal var taskList by mutableStateOf<List<CardTask>>(emptyList())
-    internal val drafts = HashMap<String?, String>()
+    internal val drafts = CardDrafts()
     
     internal var idle: CardView.Chat? = null
     
@@ -130,6 +130,8 @@ class CapsuleController(
     internal val talk = HoldTalk(context, { com.shlok.ezer.voice.VoiceInput.of(context) }, scope, ::spoken)
     internal var talkIdle: Deferred<CardView.Chat>? = null
     
+    /** The task the words are for. It is settled when the user starts to speak. */
+    internal var talkFor: ((CardView.Chat?) -> CardView?)? = null
     internal var talkInto by mutableStateOf<CardView.Chat?>(null)
     
     internal var note by mutableStateOf<CapsuleNote?>(null)

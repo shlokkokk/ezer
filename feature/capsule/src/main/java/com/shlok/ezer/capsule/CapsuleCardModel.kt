@@ -90,6 +90,21 @@ object CapsuleCards {
     }
 
     
+    /** The task of [card] as it is now, never another one. What was said to a task belongs to it, whatever asks meanwhile. */
+    fun again(card: CardView, runs: List<CardRun>): CardView {
+        val id = conversationOf(card) ?: return card
+        val same = runs.filter { it.run.conversationId == id }
+        return if (same.isEmpty()) CardView.Chat(id) else of(same, follow = id) ?: card
+    }
+
+    /** What the card shows while the user writes on it: the same conversation as before, also when another task asks something. */
+    fun held(shown: CardView, runs: List<CardRun>): CardView {
+        val id = conversationOf(shown)
+        return if (shown is CardView.Chat && shown.run == null && runs.none { it.run.conversationId == id && it.kind.active }) shown
+            else if (runs.none { it.run.conversationId == id }) CardView.Chat(id)
+            else of(runs, follow = id) ?: shown
+    }
+
     fun taskCard(r: CardRun): Boolean = r.kind.active && r.run.onScreen
 
     val HINT_STEER: String get() = S.design.chatPlaceholderBusy

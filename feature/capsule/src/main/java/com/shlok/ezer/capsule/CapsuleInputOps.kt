@@ -120,18 +120,20 @@ internal fun CapsuleController.previewScreen(into: CardView.Chat? = null) {
         if (into != null) pinned = into else CapsuleCards.conversationOf(target)?.let { follow = it }
         open()
         refresh()
+        val owner = drafts.owner
         val shot = captureScreen() ?: return@launch
         val thumb = withContext(Dispatchers.Default) { shot.jpeg?.let(::screenThumbnail) }
-        if (expanded) inputUi = inputUi.copy(screen = PendingScreen(shot, thumb))
+        if (expanded && drafts.owner == owner) inputUi = inputUi.copy(screen = PendingScreen(shot, thumb))
     }
 }
 
 internal fun CapsuleController.captureForCard() {
     if (capturing) return
     scope.launch {
+        val owner = drafts.owner
         val shot = captureScreen() ?: return@launch
         val thumb = withContext(Dispatchers.Default) { shot.jpeg?.let(::screenThumbnail) }
-        if (expanded) inputUi = inputUi.copy(screen = PendingScreen(shot, thumb))
+        if (expanded && drafts.owner == owner) inputUi = inputUi.copy(screen = PendingScreen(shot, thumb))
     }
 }
 

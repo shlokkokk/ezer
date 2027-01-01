@@ -28,6 +28,7 @@ internal fun CapsuleController.cancelTalk() {
     talkIdle?.cancel()
     talkIdle = null
     talkInto = null
+    talkFor = null
 }
 
 internal fun CapsuleController.toggleTalk() {
@@ -41,15 +42,19 @@ internal fun CapsuleController.beginTalk(byTouch: Boolean, into: CardView.Chat? 
     wake()
     clearNote()
     val loading = if (into == null && (v.kind == CapsuleKind.Idle || v.kind == CapsuleKind.Notice)) scope.async { loadIdle() } else null
-    when (val b = talk.begin(CapsuleVoice.title(into ?: CapsuleCards.of(model.cardRuns(), follow, idle)), byTouch)) {
+    val runs = model.cardRuns()
+    val followed = follow
+    val target = { chat: CardView.Chat? -> into ?: CapsuleCards.of(runs, followed, chat) }
+    when (val b = talk.begin(CapsuleVoice.title(target(idle)), byTouch)) {
         HoldTalk.Begin.Started -> {
+            talkFor = target
             talkInto = into
             talkIdle?.cancel()
             talkIdle = loading
             loading?.let {
                 scope.launch {
                     val chat = it.await()
-                    if (talk.active && talkIdle === it) talk.title = CapsuleVoice.title(CapsuleCards.of(model.cardRuns(), follow, chat))
+                    if (talk.active && talkIdle === it) talk.title = CapsuleVoice.title(target(chat))
                 }
             }
         }
@@ -68,11 +73,14 @@ internal fun CapsuleController.spoken(drop: TalkDrop, state: HoldToTalk.State) {
     val idleJob = talkIdle
     talkIdle = null
     val into = talkInto
+    val target = talkFor
     talkInto = null
+    talkFor = null
     when (state) {
         is HoldToTalk.State.Done -> scope.launch {
             idleJob?.let { idle = it.await() }
-            if (drop == TalkDrop.Edit) editSpoken(state.text, into) else sendSpoken(state.text, into)
+            val card = target?.invoke(idle)?.let { CapsuleCards.again(it, model.cardRuns()) }
+            if (drop == TalkDrop.Edit) editSpoken(state.text, into, card) else sendSpoken(state.text, card)
         }
         is HoldToTalk.State.Problem -> {
             idleJob?.cancel()
@@ -89,13 +97,13 @@ internal fun CapsuleController.spoken(drop: TalkDrop, state: HoldToTalk.State) {
     }
 }
 
-internal fun CapsuleController.sendSpoken(text: String, into: CardView.Chat? = null) {
-    val target = into ?: CapsuleCards.of(model.cardRuns(), follow, idle)
+internal fun CapsuleController.sendSpoken(text: String, target: CardView?) {
     val kind = target?.let(CapsuleCards::input)?.kind
     if (target == null || kind == null) {
+        target?.let(CapsuleCards::conversationOf)?.let { follow = it }
         open()
-        inputUi = inputUi.withSpoken(text)
         refresh()
+        inputUi = inputUi.withSpoken(text)
         return
     }
     submit(target, kind, text, CapsuleCards.conversationOf(target), inputUi.followUpMode)
@@ -103,11 +111,11 @@ internal fun CapsuleController.sendSpoken(text: String, into: CardView.Chat? = n
     refresh()
 }
 
-internal fun CapsuleController.editSpoken(text: String, into: CardView.Chat? = null) {
-    if (into != null) pinned = into
+internal fun CapsuleController.editSpoken(text: String, into: CardView.Chat?, target: CardView?) {
+    if (into != null) pinned = into else target?.let(CapsuleCards::conversationOf)?.let { follow = it }
     open()
-    inputUi = inputUi.withSpoken(text)
     refresh()
+    inputUi = inputUi.withSpoken(text)
     if (card?.let(CapsuleCards::input) != null) openInput()
 }
 
