@@ -1,11 +1,11 @@
 package com.shlok.ezer.capsule
 
 import com.shlok.ezer.ui.theme.EzerType
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -33,6 +32,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.runtime.LaunchedEffect
+import com.shlok.ezer.ui.theme.EzerMotion
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -113,7 +118,7 @@ private const val DIM = 0.28f
 @Composable
 internal fun CapsuleVoicePanel(
     talk: HoldTalk, anchorTop: Int, anchorBottom: Int, insetTop: Int, insetBottom: Int, tapSends: Boolean = false,
-    onCancel: (() -> Unit)? = null,
+    onCancel: (() -> Unit)? = null, onSend: () -> Unit = {},
 ) {
     if (!talk.active) return
     val c = EzerTheme.colors
@@ -127,12 +132,12 @@ internal fun CapsuleVoicePanel(
     }
     Layout(
         content = {
-            val tapCancel = if (!talk.byTouch) onCancel else null
-            Targets(talk, show = (talk.byTouch || tapCancel != null) && !talk.released, onCancel = tapCancel) { cancel, edit ->
+            // While a finger holds the capsule these are places to drop the words. After a tap the card has buttons instead.
+            if (talk.byTouch) Targets(talk, show = !talk.released) { cancel, edit ->
                 talk.cancelAt = cancel.onScreen()
                 talk.editAt = edit.onScreen()
-            }
-            Panel(talk, state, below, tapSends)
+            } else Box(Modifier)
+            Panel(talk, state, below, tapSends, onCancel?.takeIf { !talk.byTouch }, onSend)
         },
         modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)).testTag("capsule-voice"),
     ) { measurables, cons ->
@@ -140,7 +145,7 @@ internal fun CapsuleVoicePanel(
         val targets = measurables[0].measure(loose)
         val panel = measurables[1].measure(loose)
         val gap = PanelGap.roundToPx()
-        val between = TargetsGap.roundToPx()
+        val between = if (targets.height > 0) TargetsGap.roundToPx() else 0
         val total = targets.height + between + panel.height
         val top = insetTop + gap
         val bottom = cons.maxHeight - insetBottom - gap
@@ -161,23 +166,17 @@ internal fun CapsuleVoicePanel(
 }
 
 @Composable
-private fun Targets(talk: HoldTalk, show: Boolean, onCancel: (() -> Unit)?, onPlaced: (Rect, Rect) -> Unit) {
+private fun Targets(talk: HoldTalk, show: Boolean, onPlaced: (Rect, Rect) -> Unit) {
     val at = remember { arrayOf(Rect.Zero, Rect.Zero) }
     Row(
         Modifier.alpha(if (show) 1f else 0f),
         horizontalArrangement = Arrangement.spacedBy(56.dp),
     ) {
-        Target(
-            EzerIcons.Close, S.capsule.voiceCancel, hot = show && talk.aim == TalkDrop.Cancel, bad = true,
-            onClick = onCancel?.takeIf { show },
-        ) {
+        Target(EzerIcons.Close, S.capsule.voiceCancel, hot = show && talk.aim == TalkDrop.Cancel, bad = true) {
             at[0] = it
             if (!at[1].isEmpty) onPlaced(at[0], at[1])
         }
-        Target(
-            EzerIcons.Edit, S.capsule.voiceEdit, hot = show && talk.aim == TalkDrop.Edit, bad = false,
-            modifier = if (onCancel != null) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier,
-        ) {
+        Target(EzerIcons.Edit, S.capsule.voiceEdit, hot = show && talk.aim == TalkDrop.Edit, bad = false) {
             at[1] = it
             if (!at[0].isEmpty) onPlaced(at[0], at[1])
         }
@@ -185,10 +184,7 @@ private fun Targets(talk: HoldTalk, show: Boolean, onCancel: (() -> Unit)?, onPl
 }
 
 @Composable
-private fun Target(
-    icon: ImageVector, label: String, hot: Boolean, bad: Boolean, onClick: (() -> Unit)? = null, modifier: Modifier = Modifier,
-    onPlaced: (Rect) -> Unit,
-) {
+private fun Target(icon: ImageVector, label: String, hot: Boolean, bad: Boolean, onPlaced: (Rect) -> Unit) {
     val c = EzerTheme.colors
     val scale by animateFloatAsState(if (hot) 1.18f else 1f, if (EzerTheme.reduceMotion) snap() else tween(150), label = "target")
     val fill = when {
@@ -196,10 +192,7 @@ private fun Target(
         bad -> c.bad
         else -> c.accent
     }
-    Column(
-        modifier.then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(
             Modifier.size(TargetSize)
                 .onGloballyPositioned { onPlaced(it.boundsInWindow()) }
@@ -216,18 +209,30 @@ private fun Target(
 }
 
 @Composable
-private fun Panel(talk: HoldTalk, state: HoldToTalk.State, below: Boolean, tapSends: Boolean) {
+private fun Panel(
+    talk: HoldTalk, state: HoldToTalk.State, below: Boolean, tapSends: Boolean, onCancel: (() -> Unit)?, onSend: () -> Unit,
+) {
     val c = EzerTheme.colors
+    val still = EzerTheme.reduceMotion
     val listening = state as? HoldToTalk.State.Listening
     val converting = talk.released || state is HoldToTalk.State.Converting
     val aim = if (converting) TalkDrop.Send else talk.aim
     val cancel = aim == TalkDrop.Cancel
     val edit = aim == TalkDrop.Edit
+    val shown = remember { Animatable(if (still) 1f else 0f) }
+    LaunchedEffect(Unit) { if (!still) shown.animateTo(1f, tween(220, easing = EzerMotion.Decelerate)) }
     Column(
-        Modifier.padding(horizontal = 14.dp).widthIn(max = 520.dp).fillMaxWidth()
+        Modifier.padding(horizontal = 14.dp).widthIn(max = 420.dp).fillMaxWidth()
+            .graphicsLayer {
+                alpha = shown.value
+                val scale = 0.94f + 0.06f * shown.value
+                scaleX = scale
+                scaleY = scale
+                transformOrigin = TransformOrigin(0.5f, if (below) 0f else 1f)
+            }
             .glass(c, PanelShape, need = false)
             .then(if (cancel) Modifier.border(1.5.dp, c.bad, PanelShape) else Modifier)
-            .padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 14.dp, bottom = 14.dp)
+            .padding(horizontal = 20.dp, vertical = 18.dp)
             .testTag("capsule-voice-panel"),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -237,40 +242,26 @@ private fun Panel(talk: HoldTalk, state: HoldToTalk.State, below: Boolean, tapSe
                 else -> c.accent
             }
             Box(Modifier.size(8.dp).drawBehind { drawCircle(dot) })
-            Text(talk.title, Modifier.weight(1f, fill = false), style = HeadText, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (talk.engine.isNotEmpty()) {
-                Text(
-                    talk.engine, Modifier.background(c.fill, RoundedCornerShape(7.dp)).padding(horizontal = 8.dp, vertical = 2.dp),
-                    style = ChipText, color = c.ink2, maxLines = 1,
-                )
-            }
-            Spacer(Modifier.weight(1f))
+            Text(talk.title, Modifier.weight(1f), style = HeadText, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
             listening?.let { Text(elapsedClock(it.elapsedMs), style = TimeText, color = c.ink3) }
         }
         val heard = listening?.let { it.stable + it.tail }.orEmpty()
-        val ghost = when {
-            converting -> ""
-            listening?.live == true -> S.voiceEngine.sayNow
-            else -> S.voiceEngine.recording
-        }
-        if (converting && heard.isEmpty()) {
-            Row(
-                Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 52.dp).testTag("capsule-voice-converting"),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            ) {
-                Spinner(Modifier.size(15.dp), spinning = !EzerTheme.reduceMotion, track = c.accentSoft, head = c.accent)
-                Text(S.voiceEngine.converting, style = SaidText, color = c.ink2, maxLines = 1)
+        val style = if (cancel) SaidText.copy(textDecoration = TextDecoration.LineThrough) else SaidText
+        val modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 52.dp).alpha(if (cancel) 0.4f else 1f)
+        if (heard.isNotEmpty()) com.shlok.ezer.voice.ui.HeardText(listening?.stable.orEmpty(), listening?.tail.orEmpty(), style, maxLines = 5, modifier)
+        else Text(
+            if (converting) S.voiceEngine.converting else S.voiceEngine.sayNow,
+            if (converting) modifier.testTag("capsule-voice-converting") else modifier,
+            style = style, color = if (converting) c.ink2 else c.ink3, maxLines = 5, overflow = TextOverflow.Ellipsis,
+        )
+        Row(Modifier.fillMaxWidth().padding(top = 14.dp).heightIn(min = if (onCancel != null) KeyTouch else 22.dp), verticalAlignment = Alignment.CenterVertically) {
+            val keys = onCancel != null && !converting
+            if (keys) Key(EzerIcons.Close, S.capsule.voiceCancel, c.fill, c.ink, "capsule-voice-cancel", onCancel)
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                if (converting) Spinner(Modifier.size(20.dp), spinning = !still, track = c.accentSoft, head = c.accent)
+                else VoiceWave(listening?.level ?: 0f, flat = cancel, reduceMotion = still, color = if (cancel || edit) c.ink3 else c.accent)
             }
-        } else {
-            val style = if (cancel) SaidText.copy(textDecoration = TextDecoration.LineThrough) else SaidText
-            val modifier = Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 52.dp).alpha(if (cancel) 0.4f else 1f)
-            if (heard.isEmpty()) Text(ghost, modifier, style = style, color = c.ink3, maxLines = 5, overflow = TextOverflow.Ellipsis)
-            else com.shlok.ezer.voice.ui.HeardText(listening?.stable.orEmpty(), listening?.tail.orEmpty(), style, maxLines = 5, modifier)
-        }
-        if (!converting) {
-            Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
-                VoiceWave(listening?.level ?: 0f, flat = cancel, reduceMotion = EzerTheme.reduceMotion, color = if (cancel || edit) c.ink3 else c.accent)
-            }
+            if (keys) Key(EzerIcons.Up, S.capsule.voiceSend, c.accent, c.onAccent, "capsule-voice-send", onSend)
         }
         if (converting) return@Column
         val foot = when {
@@ -281,6 +272,21 @@ private fun Panel(talk: HoldTalk, state: HoldToTalk.State, below: Boolean, tapSe
             listening?.live == true -> (if (below) S.capsule.voiceFootSendDown else S.capsule.voiceFootSendUp)
             else -> (if (below) S.capsule.voiceFootConvertDown else S.capsule.voiceFootConvertUp)
         }
-        Text(foot, Modifier.fillMaxWidth().padding(top = 8.dp), style = FootText, color = c.ink3, maxLines = 2)
+        Text(foot, Modifier.fillMaxWidth().padding(top = 12.dp), style = FootText, color = c.ink3)
+        if (talk.engine.isNotEmpty()) Text(
+            talk.engine, Modifier.fillMaxWidth().padding(top = 2.dp), style = ChipText.copy(textAlign = TextAlign.Center), color = c.ink3, maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
+
+@Composable
+private fun Key(icon: ImageVector, label: String, fill: Color, ink: Color, tag: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(KeyTouch).clip(CircleShape).background(fill).clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label }.testTag(tag),
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, null, Modifier.size(24.dp), tint = ink) }
+}
+
+private val KeyTouch = 56.dp

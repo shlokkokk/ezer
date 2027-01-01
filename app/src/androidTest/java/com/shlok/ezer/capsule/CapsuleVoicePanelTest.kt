@@ -87,7 +87,8 @@ class CapsuleVoicePanelTest {
         }
         compose.onNodeWithTag("capsule-voice-cancel", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText("Edit").assertDoesNotExist()
-        compose.onNodeWithText("Cancel").assertHasClickAction().performClick()
+        compose.onNodeWithTag("capsule-voice-send").assertHasClickAction()
+        compose.onNodeWithTag("capsule-voice-cancel").assertHasClickAction().performClick()
         compose.waitForIdle()
         assertEquals(1, cancels)
         assertFalse("panel collapses after cancel", talk.active)

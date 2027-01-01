@@ -95,11 +95,12 @@ internal fun CapsuleController.VoicePanelOverlay() {
     if (!talk.active) return
     val a = windowOn?.overlays()?.area()
     val top = placedY + room()
-    val bottom = placedY + (window?.height ?: 0) - room()
+    // A hidden window has no height yet.
+    val bottom = placedY + maxOf(window?.height ?: 0, dp(CapsuleController.BALL_DP)) - room()
     EzerTheme(appearance = com.shlok.ezer.settings.rememberAppearance(), reduceMotion = animationsOff(context)) {
         CapsuleVoicePanel(
             talk, top, bottom.coerceAtLeast(top), a?.insetTop ?: 0, a?.insetBottom ?: 0, tapSends = talkInto != null,
-            onCancel = if (talkInto != null) ::cancelTalk else null,
+            onCancel = if (talkInto != null) ::cancelTalk else null, onSend = ::toggleTalk,
         )
     }
 }
