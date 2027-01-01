@@ -1,6 +1,7 @@
 package com.shlok.ezer.chat
 
 import com.shlok.ezer.contracts.SharedFile
+import com.shlok.ezer.core.engine.model.EndlessText
 import com.shlok.ezer.core.agent.FailureCode
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.engine.agent.end.FailureTexts
@@ -230,6 +231,7 @@ class DeskLine internal constructor(
             }
             if (fresh) return
             reply.append(delta)
+            EndlessText.before(reply.toString())?.let { reply.setLength(0); reply.append(it) }
             sink.said(reply.toString())
         }
 

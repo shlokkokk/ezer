@@ -24,7 +24,7 @@ class RateLimitsTest {
         assertEquals(1_000, RateLimits { 0 }.reportRateLimited("k", 0))
         assertEquals(1_000, RateLimits { 0 }.reportRateLimited("k", -5))
         assertEquals(12_000, RateLimits { 0 }.reportRateLimited("k", 12_000))
-        assertEquals(30_000, RateLimits { 0 }.reportRateLimited("k", Long.MAX_VALUE))
+        assertEquals(60_000, RateLimits { 0 }.reportRateLimited("k", Long.MAX_VALUE))
     }
 
     @Test fun withoutATimeEachLimitDoublesTheWaitUpToAMinute() {

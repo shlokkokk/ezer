@@ -428,6 +428,42 @@ class FrontdeskUnitTest {
         assertEquals(listOf("trip to Rome", "trip to Rome"), seenBgQueries)
     }
 
+    private class Stuck(val last: List<Part>) : StreamingChatModel {
+        val asked = ArrayList<List<Message>>()
+        override val capabilities = Capabilities(toolCalls = true, vision = false, contextTokens = 16_000, reasoning = false)
+        override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply = error("unused")
+        override suspend fun completeStreaming(system: String, messages: List<Message>, tools: List<ToolSpec>, onText: (String) -> Unit): ModelReply {
+            asked += messages
+            val text = "-in-progress" + "-in".repeat(300)
+            for (end in 12..text.length step 30) { onText(text.take(end)); kotlinx.coroutines.yield() }
+            return ModelReply(listOf(Part.Text(text)) + last, StopReason.EndTurn, null)
+        }
+    }
+
+    private class Listener : ReplyContext {
+        val said = StringBuilder()
+        val called = ArrayList<String>()
+        override suspend fun say(delta: String) { said.append(delta) }
+        override suspend fun callTool(name: String, arguments: JsonObject): JsonObject { called += name; return kotlinx.serialization.json.buildJsonObject { put("status", kotlinx.serialization.json.JsonPrimitive("started")) } }
+    }
+
+    @Test fun aModelThatRepeatsItselfIsNotReadOutButItsTaskStillStarts() = runTest {
+        val model = Stuck(listOf(Part.ToolCall("1", DeskTools.DISPATCH, "{}")))
+        val brain = LlmBrain(model, "sys", emptyList())
+        val ctx = Listener()
+        brain.reply("send hi to Sam", ctx)
+        assertEquals(listOf(DeskTools.DISPATCH), ctx.called)
+        assertTrue("stops soon after it is noticed: ${ctx.said.length}", ctx.said.length < 250)
+        brain.reply("and to Kim", Listener())
+        assertEquals(2, model.asked.size)
+        assertTrue("the model never reads it again", model.asked.drop(1).flatten().flatMap { it.parts }.filterIsInstance<Part.Text>().none { "-in-in" in it.text })
+    }
+
+    @Test fun aReplyThatIsOnlyRepetitionIsAFailure() = runTest {
+        val failure = runCatching { LlmBrain(Stuck(emptyList()), "sys", emptyList()).reply("hello", Listener()) }.exceptionOrNull()
+        assertTrue("$failure", failure is com.shlok.ezer.core.model.ModelError.BadResponse)
+    }
+
     /** The list of mini apps marks what others wrote. The desk must hand those marks on as they are, or the model takes it for its own background. */
     @Test fun marksAroundForeignWordsInTheBackgroundArriveWhole() = runTest {
         val seen = ArrayList<List<Message>>()

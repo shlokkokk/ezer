@@ -413,7 +413,7 @@ class AgentLoopTest {
 
     @Test fun rateLimitWaitIsCapped() = runTest {
         loop(FakeModel(ModelError.RateLimited(600_000), finish())).run("t")
-        assertTrue("cooldown should be capped near 30s: $currentTime", currentTime in 29_000..30_000)
+        assertTrue("cooldown should be capped near 60s: $currentTime", currentTime in 59_000..60_000)
     }
 
     @Test fun streamCutIsRetriedWithoutKeepingPartialText() = runTest {

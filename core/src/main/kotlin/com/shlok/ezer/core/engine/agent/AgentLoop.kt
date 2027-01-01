@@ -128,7 +128,11 @@ class AgentLoop(
     private val _state = MutableStateFlow<TaskState>(TaskState.Idle)
     val state: StateFlow<TaskState> = _state.asStateFlow()
 
-    internal val caller = ModelCaller(model, tools, router, flags, retry, ::emit, ::now, trace, modelFallbacks).also { it.promptTransform = promptTransform }
+    private val _waitsForModel = MutableStateFlow(false)
+
+    /** The limit of the model is reached, and the task waits until it may ask again. */
+    val waitsForModel: StateFlow<Boolean> = _waitsForModel.asStateFlow()
+    internal val caller = ModelCaller(model, tools, router, flags, retry, ::emit, ::now, trace, modelFallbacks, { _waitsForModel.value = it }).also { it.promptTransform = promptTransform }
     internal val review = AnswerReview(tools, verifier, ::emit, ::now)
     internal val user = UserExchange(tools, confirmations, confirmTimeoutMs, inputTimeoutMs, { tools.utterances }, ::show, ::emit, ::now, copyName)
     internal val replay = routes?.let { RouteReplay(it, tools, ::awaitGate, ::working, ::emit, clock) }

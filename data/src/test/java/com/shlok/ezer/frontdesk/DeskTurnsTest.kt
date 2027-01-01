@@ -110,6 +110,16 @@ class DeskTurnsTest {
         override fun seed(prior: List<Turn>) {}
     }
 
+    @Test fun endlessTextIsNeitherShownNorSaved() = runTest {
+        val store = ConversationStore(tmp.newFolder())
+        val line = turns(store).line("c")
+        val live = mutableListOf<String>()
+        val sink = object : DeskTurnSink { override suspend fun said(now: String) { live += now } }
+        line.queue.withLock { line.reply(SaysBrain("I'll send it now. -in-progress" + "-in".repeat(200)), "send hi to Sam", "d1", 1L, sink) }
+        assertEquals("I'll send it now.", live.last())
+        assertEquals("I'll send it now.", store.turns("c").single().outcome)
+    }
+
     @Test fun aTurnKeepsTheWordsOfTheLastRoundThatSpoke() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val line = turns(store).line("c")

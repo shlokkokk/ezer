@@ -43,6 +43,8 @@ internal class ModelCaller(
     private val now: () -> Long,
     private val trace: RunTrace? = null,
     fallbacks: List<ChatModel> = emptyList(),
+    /** Whether the task waits because the limit of the model is reached. */
+    private val busy: (Boolean) -> Unit = {},
 ) {
     private val fit = RequestFit(tools, emit, now)
     private var chain = Chain(listOf(model) + fallbacks)
@@ -225,7 +227,12 @@ internal class ModelCaller(
             val messages = request.messages()
             if (tools.inlineScreen) tools.setVisibleObservations(visibleReads(messages))
             try {
-                ModelRetry.beforeSend(using.name)
+                if (ModelRetry.restsFor(using.name) > WORTH_TELLING_MS) busy(true)
+                try {
+                    ModelRetry.beforeSend(using.name)
+                } finally {
+                    busy(false)
+                }
                 val sentAt = now()
                 lastRetryWaitMs = sentAt - (since.ms ?: sentAt.also { since.ms = it })
                 val send: suspend () -> ModelReply = { send(using, messages, specs, step, onText) }
@@ -259,6 +266,7 @@ internal class ModelCaller(
     }
 
     companion object {
+        private const val WORTH_TELLING_MS = 1_500L
         const val ROLE_MAIN = "main"
         const val ROLE_LIGHT = "light"
 
