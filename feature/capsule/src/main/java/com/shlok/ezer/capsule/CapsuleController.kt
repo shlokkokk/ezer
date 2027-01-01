@@ -111,6 +111,10 @@ class CapsuleController(
     internal val regionSession = com.shlok.ezer.capsule.region.RegionSession()
     
     internal var follow: String? = null
+
+    /** What can be changed to on the card, and the words not sent yet in each. */
+    internal var taskList by mutableStateOf<List<CardTask>>(emptyList())
+    internal val drafts = HashMap<String?, String>()
     
     internal var idle: CardView.Chat? = null
     
@@ -491,6 +495,7 @@ class CapsuleController(
             inputUi = inputUi.copy(draft = text)
         }
         override fun send() = this@CapsuleController.send()
+        override fun showTask(conversationId: String) = this@CapsuleController.showTask(conversationId)
         override fun freshChat(fresh: Boolean) = this@CapsuleController.freshChat(fresh)
         override fun loadEarlier() = this@CapsuleController.loadEarlier()
         override fun captureScreen() = captureForCard()

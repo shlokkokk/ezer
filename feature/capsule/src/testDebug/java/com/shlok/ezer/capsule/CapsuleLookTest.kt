@@ -105,6 +105,23 @@ class CapsuleLookTest {
         compose.onNodeWithTag("card").captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "capsule-card-backup.png"))
     }
 
+    private fun tasks(look: GalleryLook, name: String) {
+        val asked = mutableListOf<String>()
+        val actions = object : CardActions by NoActions { override fun showTask(conversationId: String) { asked += conversationId } }
+        val tasks = listOf(
+            CardTask("c", "Drawing a poster", CapsuleKind.Running, open = true), CardTask("d", "Book a table for two on Friday", CapsuleKind.NeedAnswer, open = false),
+            CardTask("e", "Weather", CapsuleKind.Done, open = false),
+        )
+        compose.setContent { GalleryFrame(look) { CapsuleCard(chat, null, false, actions, { null }, Modifier.testTag("card"), tasks = tasks) } }
+        compose.onNodeWithText("Book a table", substring = true).performClick()
+        assertEquals(listOf("d"), asked)
+        compose.onNodeWithTag("card").captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "$name.png"))
+    }
+
+    @Test fun anotherTaskIsOneTapAway() = tasks(GalleryLook(dark = true, reduceMotion = true), "capsule-card-tasks")
+
+    @Test fun anotherTaskIsOneTapAwayWithLargeText() = tasks(GalleryLook(largeText = true, rightToLeft = true, reduceMotion = true), "capsule-card-tasks-large")
+
     @Test
     fun aQuestionBeforeSendingCanAlsoStopTheTask() {
         val stopped = mutableListOf<String>()
