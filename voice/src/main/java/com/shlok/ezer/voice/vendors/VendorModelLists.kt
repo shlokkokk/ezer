@@ -110,9 +110,12 @@ internal object VendorModelLists {
     fun gemini(root: JsonElement): List<ListedModel> = entries(root).mapNotNull { model ->
         val id = model.first("name")?.removePrefix("models/") ?: return@mapNotNull null
         val methods = model["supportedGenerationMethods"].strings()
-        if (methods.isNotEmpty() && "generateContent" !in methods) return@mapNotNull null
+        val live = "bidiGenerateContent" in methods && "generateContent" !in methods
+        if (methods.isNotEmpty() && "generateContent" !in methods && !live) return@mapNotNull null
         val n = id.lowercase()
         val caps = when {
+            // Some of these only write down or translate what they hear, which is no conversation.
+            live -> if (("live" in n || "native-audio" in n) && "translate" !in n && "transcribe" !in n) RT else return@mapNotNull null
             "tts" in n -> TTS
             "image" in n || n.startsWith("gemma") || "embedding" in n -> emptySet()
             n.startsWith("gemini") -> STT

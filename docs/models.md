@@ -91,7 +91,9 @@ Accounts for voice input, reading replies aloud and voice calls are added under 
 | Z.ai | Speech input | API key |
 | Xiaomi MiMo | Read aloud | API key |
 | OpenAI | Speech input, read aloud, realtime calls | API key |
-| Google Gemini | Speech input, read aloud | API key |
+| xAI | Realtime calls | API key |
+| Inworld | Realtime calls | API key |
+| Google Gemini | Speech input, read aloud, realtime calls | API key |
 | Azure Speech | Speech input, read aloud | API key, region (such as eastasia) |
 | ElevenLabs | Speech input, read aloud | API key |
 | Deepgram | Speech input, read aloud | API key |
@@ -162,7 +164,7 @@ Open a model under **Settings › Models** and add backups under **If this fails
 - Once a task has switched to a fallback, the rest of that task uses it; the next task starts from the main model again. That start does not always wait for the main model: if it is still cooling down from a rate limit with more than 5 seconds left and a fallback behind it has at most 5 seconds left, the fallback is asked first; if the fallbacks cannot answer, the main model is asked once its cooldown ends.
 - If the whole chain fails, the error says what went wrong with the main model and with each fallback.
 - A role set to "Same as main" uses the backups of the main model. For screen reading only those that can see images take part.
-- Pictures, videos, audio files, the decision model and live calls can have backups too. While one is at work the chat or the call says which model failed and which one is trying now; "Cancel" stops the job there.
+- Pictures, videos, audio files, the decision model and live calls can have backups too. While one is at work the chat or the call says which model failed and which one is trying now; "Cancel" stops the job there. With several keys for one provider, a live call goes to the next key first and to the next model after that.
 - A video is only handed to a backup before the first service has accepted it, so nothing is paid for twice.
 
 ## Model groups

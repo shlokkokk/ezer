@@ -42,4 +42,5 @@ private fun vendorProtocolName(name: String): String? = when (name) {
 @Composable
 internal fun realtimeProtocolLabel(protocol: RealtimeProtocol): String = when (protocol) {
     RealtimeProtocol.OpenAiRealtime -> S.voiceEngine.catalogProtocolRealtimeOpenaiRealtime
+    RealtimeProtocol.GeminiLive -> S.voiceEngine.catalogProtocolRealtimeGeminiLive
 }

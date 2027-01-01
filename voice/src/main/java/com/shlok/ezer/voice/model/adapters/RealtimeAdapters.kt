@@ -4,6 +4,7 @@ import com.shlok.ezer.voice.CallRealtimeProvider
 import com.shlok.ezer.voice.CallRealtimeSession
 import com.shlok.ezer.voice.CallVoiceProfile
 import com.shlok.ezer.voice.CallVoiceProtocol
+import com.shlok.ezer.voice.GeminiLiveProtocol
 import com.shlok.ezer.voice.OpenAiCallProtocol
 import com.shlok.ezer.voice.ProfileRealtimeProvider
 import com.shlok.ezer.voice.LiveVoiceCredentials
@@ -22,6 +23,15 @@ import kotlinx.coroutines.flow.map
 interface RealtimeAdapter {
     val protocol: RealtimeProtocol
     fun create(model: ResolvedVoiceModel): CallRealtimeProvider
+}
+
+/** Google's own live protocol. */
+class GeminiLiveAdapter(
+    private val delegate: CallRealtimeProvider = ProfileRealtimeProvider(),
+) : RealtimeAdapter {
+    override val protocol = RealtimeProtocol.GeminiLive
+    override fun create(model: ResolvedVoiceModel): CallRealtimeProvider =
+        ConfiguredRealtimeProvider(model, model.realtimeBinding(protocol), delegate)
 }
 
 class OpenAiRealtimeAdapter(
@@ -46,14 +56,17 @@ private class CategorizedRealtimeSession(
 
 internal fun RealtimeBinding.callProtocol(): CallVoiceProtocol = when (protocol) {
     RealtimeProtocol.OpenAiRealtime -> CallVoiceProtocol.OPENAI_REALTIME
+    RealtimeProtocol.GeminiLive -> CallVoiceProtocol.GEMINI_LIVE
 }
 
 internal fun RealtimeBinding.defaultEndpoint(): String = when (protocol) {
     RealtimeProtocol.OpenAiRealtime -> OpenAiCallProtocol.ENDPOINT
+    RealtimeProtocol.GeminiLive -> GeminiLiveProtocol.ENDPOINT
 }
 
 internal fun RealtimeBinding.defaultSpeaker(): String = when (protocol) {
     RealtimeProtocol.OpenAiRealtime -> OpenAiCallProtocol.VOICE
+    RealtimeProtocol.GeminiLive -> GeminiLiveProtocol.VOICE
 }
 
 /** The display/connection profile for a Realtime model; secrets never pass through it. */

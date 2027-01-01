@@ -5,11 +5,12 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class CallVoiceProtocol {
     OPENAI_REALTIME,
+    GEMINI_LIVE,
     ;
 
     /** The in-app call needs a bidirectional realtime dialogue with tool calls. */
     val supportsInAppCall: Boolean get() = when (this) {
-        OPENAI_REALTIME -> true
+        OPENAI_REALTIME, GEMINI_LIVE -> true
     }
 }
 

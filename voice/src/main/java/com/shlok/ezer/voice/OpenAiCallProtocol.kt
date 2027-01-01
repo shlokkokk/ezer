@@ -62,7 +62,7 @@ object OpenAiCallProtocol {
     }.toString()
 
     /** Compatible servers (e.g. LocalAI) would try to load OpenAI's STT name; let them keep their own. */
-    fun transcriptionModel(url: okhttp3.HttpUrl): String? = TRANSCRIBE_MODEL.takeIf { url.host == "api.openai.com" }
+    fun transcriptionModel(url: okhttp3.HttpUrl): String? = RealtimeDialect.of(url.host).transcriptionModel
 
     
     fun url(endpoint: String, model: String): okhttp3.HttpUrl {
@@ -70,24 +70,29 @@ object OpenAiCallProtocol {
         require(base.startsWith("wss://")) { "Invalid realtime voice endpoint" }
         val parsed = (("https://" + base.removePrefix("wss://")).toHttpUrlOrNull()
             ?: throw IllegalArgumentException("Invalid realtime voice endpoint"))
+        val dialect = RealtimeDialect.of(parsed.host)
+        if (!dialect.modelInUrl) return dialect.address(parsed)
         return if (parsed.queryParameter("model") != null) parsed
         else parsed.newBuilder()
             .addQueryParameter("model", RetiredVoiceModels.current(parsed.host, VoiceCapability.REALTIME, model)).build()
     }
 
-    fun configure(config: LiveVoiceConfig, transcriptionModel: String? = TRANSCRIBE_MODEL) = buildJsonObject {
+    fun configure(config: LiveVoiceConfig, transcriptionModel: String? = TRANSCRIBE_MODEL, dialect: RealtimeDialect = RealtimeDialect.OpenAi) = buildJsonObject {
         put("type", "session.update")
         putJsonObject("session") {
             put("type", "realtime")
             put("instructions", instructions(config))
+            if (!dialect.modelInUrl) put("model", config.model)
+            val turns = buildJsonObject { put("type", "server_vad") }
+            if (dialect.flatVoice) { put("voice", config.speaker); put("turn_detection", turns) }
             val format = buildJsonObject { put("type", "audio/pcm"); put("rate", 24000) }
             putJsonObject("audio") {
                 putJsonObject("input") {
                     put("format", format)
                     putJsonObject("transcription") { transcriptionModel?.let { put("model", it) } }
-                    putJsonObject("turn_detection") { put("type", "server_vad") }
+                    if (!dialect.flatVoice) put("turn_detection", turns)
                 }
-                putJsonObject("output") { put("format", format); put("voice", config.speaker) }
+                putJsonObject("output") { put("format", format); if (!dialect.flatVoice) put("voice", config.speaker) }
             }
             val tools = buildList<JsonElement> {
                 if (config.enablePhoneDtmf) addAll(LiveVoiceProtocol.phoneCallTools(config.languageTag))
@@ -98,7 +103,7 @@ object OpenAiCallProtocol {
     }.toString()
 
     /** In-app call makes the model the front desk, so the spoken desk prompt leads the instructions. */
-    private fun instructions(config: LiveVoiceConfig): String = if (config.agentTools) {
+    internal fun instructions(config: LiveVoiceConfig): String = if (config.agentTools) {
         listOf(DeskPrompt.user(spoken = true, persona = config.deskPersona, toolIndex = DeskToolIndex.text), config.systemPrompt)
             .filter { it.isNotBlank() }.joinToString("\n\n")
     } else config.systemPrompt

@@ -5,6 +5,7 @@ import com.shlok.ezer.voice.CallRealtimeSession
 import com.shlok.ezer.voice.LiveVoiceEvent
 import com.shlok.ezer.voice.LiveVoiceException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -71,6 +72,40 @@ class VoiceCallBackupTest {
             assertEquals(null, h.session.switching.value)
             h.session.stopSwitching()
         }
+    }
+
+    @Test fun `a limit reached in the middle goes on with the next key of the same model`() = runTest {
+        lateinit var h: Harness
+        val opened = mutableListOf<String>()
+        val later = ArrayDeque(listOf(FakeRealtime(), FakeRealtime()))
+        var keys = 1
+        val line = VoiceCallLine(listOf(
+            VoiceCallModel("one", hasFreeKey = { keys-- > 0 }) { opened += "one"; if (opened.size == 1) h.rt else later.removeFirst() },
+            VoiceCallModel("two") { opened += "two"; later.removeFirst() },
+        ))
+        h = Harness(backgroundScope, connect = { line.open() }, clockNanos = { currentTime * 1_000_000L }, nowMillis = { currentTime }, line = line)
+        val second = later.first()
+        runCurrent()
+        reachActive(h, this)
+        advanceTimeBy(1_000)
+        h.rt.emit(LiveVoiceEvent.Failed(LiveVoiceException(LiveVoiceException.Kind.RATE_LIMITED)))
+        runCurrent()
+        assertEquals("the same model is no news for the user", null, h.session.switching.value)
+        reachActive(h, this)
+        advanceTimeBy(1_000)
+        second.emit(LiveVoiceEvent.Failed(LiveVoiceException(LiveVoiceException.Kind.RATE_LIMITED)))
+        runCurrent()
+        reachActive(h, this)
+        assertEquals(listOf("one", "one", "two"), opened)
+    }
+
+    @Test fun `a connection that held for a while is opened again before a backup takes over`() {
+        val line = VoiceCallLine(listOf("one", "two").map { VoiceCallModel(it) { error("not opened") } })
+        assertEquals(VoiceCallSwitch("one", "one"), line.moveOn(VoiceCallError.Disconnected, 20_000))
+        assertEquals(VoiceCallSwitch("one", "two"), line.moveOn(VoiceCallError.Disconnected, 0))
+        assertEquals("a model that drops every time is given up", 5, generateSequence { line.moveOn(VoiceCallError.Disconnected, 20_000) }.take(50).count() + 1)
+        line.restart()
+        assertEquals(VoiceCallSwitch("one", "two"), line.moveOn(VoiceCallError.RateLimited, 20_000))
     }
 
     @Test fun `a phone problem does not use up the backups`() = runTest {

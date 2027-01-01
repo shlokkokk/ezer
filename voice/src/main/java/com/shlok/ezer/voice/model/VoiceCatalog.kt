@@ -95,7 +95,7 @@ enum class CallEngine {
 enum class ThinkModel { Light, Main, Own }
 
 @Serializable
-enum class RealtimeProtocol { OpenAiRealtime }
+enum class RealtimeProtocol { OpenAiRealtime, GeminiLive }
 
 @Serializable
 enum class ChatInputAudioData { Base64, DataUri }
