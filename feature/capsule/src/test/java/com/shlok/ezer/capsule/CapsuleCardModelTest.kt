@@ -170,6 +170,21 @@ class CapsuleCardModelTest {
         assertNull(CapsuleCards.input(CapsuleCards.of(listOf(card("a", confirm, CapsuleKind.NeedConfirm, onScreen = false)), null)!!))
     }
 
+    @Test fun wordsFromThePanelJoinOnlyATaskThatIsAtWorkOrAsks() {
+        fun goes(vararg runs: CardRun, follow: String? = null) = CapsuleCards.handedIn(runs.toList(), follow).let { (to, kind) -> kind to CapsuleCards.conversationOf(to) }
+        val own = CardInputKind.Start to null
+        assertEquals(own, goes())
+        val done = card("a", TaskState.Succeeded("sent"), CapsuleKind.Done)
+        assertEquals(own, goes(done))
+        assertEquals("not even into the chat that was followed last", own, goes(done, follow = CapsuleCards.conversationOf(CapsuleCards.of(listOf(done), null)!!)))
+        assertEquals(own, goes(card("a", TaskState.Failed("x", FailKind.Model), CapsuleKind.Failed)))
+        assertEquals(own, goes(card("a", TaskState.WaitingTakeover("login", "sign in"), CapsuleKind.NeedTakeover)))
+        assertEquals(CardInputKind.Steer, goes(card("a", running)).first)
+        val asks = card("b", TaskState.WaitingInput("what time?"), CapsuleKind.NeedAnswer)
+        assertEquals(CardInputKind.Answer, goes(asks).first)
+        assertEquals("a finished task does not hide one that asks", CardInputKind.Answer, goes(done, asks, follow = done.run.conversationId).first)
+    }
+
     @Test fun afterSendingTheCardFollowsThatConversation() {
         val done = card("a", TaskState.Succeeded("ready"), CapsuleKind.Done)
         val other = card("b", running)

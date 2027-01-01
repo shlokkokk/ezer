@@ -4,13 +4,11 @@ import com.shlok.ezer.chat.UserScreenSend
 import com.shlok.ezer.core.engine.screen.user.CapturedScreen
 import kotlinx.coroutines.launch
 
+/** What was said or typed in the assistant panel. See [CapsuleCards.handedIn] for where it goes. */
 fun CapsuleController.handIn(shot: CapturedScreen?, words: String, sent: (CardInputKind) -> Unit): Boolean {
     if (sendBlocked()) return false
     scope.launch {
-        val chat = loadIdle()
-        val card = CapsuleCards.of(model.cardRuns(), follow, chat)
-        val input = card?.let(CapsuleCards::input)?.kind
-        val (target, kind) = if (card != null && input != null) card to input else chat to CardInputKind.Start
+        val (target, kind) = CapsuleCards.handedIn(model.cardRuns(), follow)
         if (shot == null) {
             submit(target, kind, words, CapsuleCards.conversationOf(target))
             refresh()
