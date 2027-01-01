@@ -37,6 +37,10 @@ Once chosen as the assistant, the system's "Default voice recognition" becomes E
 
 At the top of Settings › Voice and calls is a "Set as default digital assistant" group. It shows whether Ezer currently is the assistant (`RoleManager.isRoleHeld(ROLE_ASSISTANT)`, rechecked when returning to the page). Tapping it opens the system "Assist and voice input" page, or "Default apps" if that does not exist, or the settings home otherwise. Regular apps cannot request this role themselves; when the built-in helper (shell) is connected and the role is not yet set, an extra row "Set up with the built-in helper" runs `cmd role add-role-holder android.app.role.ASSISTANT <package>`, with the same effect as the user choosing it in system settings.
 
+## The panel
+
+`AssistantPanel` comes up from below. The microphone (`MicDisc`) is its one large thing and always says its state (`PanelMic`) with a symbol, a colour and words: on it is blue and moves with the voice, off it is grey with a line through it, while the speech model works a part of a ring turns, and before words go out by themselves the ring runs empty. A tap does the obvious: on turns off, off turns on, and during the last two it stops, so the words stay in the field. Only a microphone that is off can be held to talk. A long press on one that is on turns it off like a short one and never sends. Called up by the phrase it grows out of the middle and sends one ring outwards.
+
 ## The wake-up phrase
 
 Off by default. The row is below "Default digital assistant", because Android lets only the assistant start a microphone service from the background.
