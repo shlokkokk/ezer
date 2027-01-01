@@ -242,12 +242,14 @@ internal fun Composer(
                 else AttachTray.canSend(text, attachments, importing)
                 val chipShown = mainModel.available && mainModel.label != null && (mainModel.override != null || mainModel.fallback)
                 val oneLine = !fieldFocused && text.isEmpty() && attachments.isEmpty() && quote == null && editing == null && !chipShown && !approval.labelled
+                val noting = quote != null && editing == null
+                val hint = if (noting) S.chat.quoteNote else ChatCopy.placeholder(mode, hasHistory)
                 ComposerLayout(oneLine, reduceMotion, Modifier.weight(1f)) {
                     Box(Modifier.fillMaxWidth()) {
                         val converting = vState is HoldToTalk.State.Converting
                         if (text.isEmpty() && !converting) {
-                            if (vh != null) VoicePlaceholder(ChatCopy.voicePlaceholder(mode))
-                            else Text(ChatCopy.placeholder(mode, hasHistory), style = EzerType.Body, color = c.ink3, maxLines = 1)
+                            if (vh != null && !noting) VoicePlaceholder(ChatCopy.voicePlaceholder(mode))
+                            else Text(hint, style = EzerType.Body, color = c.ink3, maxLines = 1)
                         }
                         fun sendIfReady() {
                             val ready = if (editing != null) EditableMessageParts.canSave(editing.originalGoal, text)
@@ -257,7 +259,7 @@ internal fun Composer(
                         BasicTextField(
                             shownValue,
                             { v -> fieldValue = v; if (v.text != text) onText(v.text) },
-                            Modifier.fillMaxWidth().testTag("composer-field").nameWhenEmpty(text, ChatCopy.placeholder(mode, hasHistory)).focusRequester(field)
+                            Modifier.fillMaxWidth().testTag("composer-field").nameWhenEmpty(text, hint).focusRequester(field)
                                 .onPreviewKeyEvent { e ->
                                     val send = e.isCtrlPressed && (e.key == Key.Enter || e.key == Key.NumPadEnter)
                                     if (send && e.type == KeyEventType.KeyDown) sendIfReady()

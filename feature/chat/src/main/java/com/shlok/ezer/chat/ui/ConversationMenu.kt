@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -187,7 +189,9 @@ internal fun LongPressMenu(
         val rowW = bounds.width.roundToInt().coerceIn(0, w)
         val lifted = measurables[0].measure(Constraints(minWidth = rowW, maxWidth = rowW, maxHeight = (h / 2).coerceAtLeast(0)))
         val menuW = min(MenuWidth.roundToPx(), w).coerceAtLeast(0)
-        val menu = measurables[1].measure(Constraints(minWidth = menuW, maxWidth = menuW, maxHeight = h))
+        // On a low screen the entries scroll, so that the last ones do not end up below the edge.
+        val room = (h - insets.getTop(this) - insets.getBottom(this) - lifted.height - MenuGap.roundToPx()).coerceAtLeast(0)
+        val menu = measurables[1].measure(Constraints(minWidth = menuW, maxWidth = menuW, maxHeight = room))
         layout(w, h) {
             val origin = coordinates?.positionInWindow() ?: Offset.Zero
             val top = max(0f, insets.getTop(this@Layout) - origin.y)
@@ -231,7 +235,8 @@ private fun MenuCard(content: @Composable () -> Unit) {
         Modifier.floatShadow(c, EzerShapes.Card).clip(EzerShapes.Card)
             .background(c.surface)
             .border(0.5.dp, c.edge, EzerShapes.Card)
-            .semantics { popup() },
+            .semantics { popup() }
+            .verticalScroll(rememberScrollState()),
     ) { content() }
 }
 

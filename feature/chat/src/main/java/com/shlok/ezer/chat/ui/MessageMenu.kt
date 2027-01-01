@@ -122,12 +122,14 @@ internal fun MessageMenu(
     onBranch: (() -> Unit)? = null,
     onBranchRetry: (() -> Unit)? = null,
     onSaveTask: (() -> Unit)? = null,
+    onQuotePart: (() -> Unit)? = null,
 ) {
     LongPressMenu(
         target.bounds, progress, pane = S.chat.messageActions, tag = "message-menu",
         entries = buildList {
             add(MenuEntry(S.design.chatCopy, EzerIcons.Copy, "message-menu-copy", onClick = onCopy))
             add(MenuEntry(S.chat.quote, EzerIcons.Quote, "message-menu-quote", onClick = onQuote))
+            onQuotePart?.let { add(MenuEntry(S.chat.quotePart, EzerIcons.Quote, "message-menu-quote-part", onClick = it)) }
             add(MenuEntry(S.chat.selectText, EzerIcons.SelectText, "message-menu-select", onClick = onSelect))
             onSaveTask?.let { add(MenuEntry(S.chat.savedTaskSave, EzerIcons.Star, "message-menu-save-task", onClick = it)) }
             onBranch?.let { add(MenuEntry(S.chat.branch, EzerIcons.Route, "message-menu-branch", onClick = it)) }

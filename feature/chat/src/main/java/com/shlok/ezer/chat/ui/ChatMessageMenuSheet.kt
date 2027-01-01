@@ -4,8 +4,11 @@ import android.content.Context
 import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import com.shlok.ezer.chat.ChatTarget
 import com.shlok.ezer.chat.ConversationCall
 import com.shlok.ezer.chat.RetryAttachmentStatus
@@ -128,6 +131,16 @@ internal fun ChatMessageMenuOverlay(
     val branchTurn = vm.branchTurn(menu.key)
     val retryTurn = vm.retryTurn(menu.key)
     val editableUser = vm.editableTurn(menu.key)
+    // The note is typed right away, so the keyboard comes with the quote.
+    fun quote(text: String) = closeMenu {
+        vm.quote(menu.from, text)
+        onEditRequest()
+    }
+    var choosing by rememberSaveable(menu.key) { mutableStateOf(false) }
+    if (choosing) {
+        QuotePartSheet(menu.text, onQuote = ::quote, onDismiss = { closeMenu {} })
+        return
+    }
     MessageMenu(
         menu,
         progress = progress,
@@ -135,7 +148,8 @@ internal fun ChatMessageMenuOverlay(
             closeMenu { onSaveTaskPrompt(menu.text) }
         }) else null,
         onCopy = { closeMenu { copyMessage(context, menu.text) } },
-        onQuote = { closeMenu { vm.quote(menu.from, menu.text) } },
+        onQuote = { quote(menu.text) },
+        onQuotePart = if (QuotePart.offered(menu.text)) ({ choosing = true }) else null,
         onSelect = {
             closeMenu {
                 onSelect(menu.key)
