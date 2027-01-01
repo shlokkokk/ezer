@@ -1,5 +1,7 @@
 package com.shlok.ezer.settings.ui.models
 
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -140,6 +142,42 @@ class ModelsPagesTest {
         open = false
         after(100)
         assertEquals(listOf("remove 1"), done)
+    }
+
+    private val google = Provider(
+        "g", "Gemini", ProviderConfig.Kind.Gemini, "https://generativelanguage.googleapis.com",
+        listOf("gemma-4-26b-a4b-it", "gemini-2.5-pro", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash").map { ListedModel(it, toolCalls = true, vision = true, contextTokens = 1_000_000, reasoning = true) } +
+            listOf("gemini-3.5-transcribe", "gemini-3.1-flash-lite-image", "gemini-omni-1.1-flash", "gemini-4-argon", "lyria-4").map { ListedModel(it) },
+    )
+
+    private fun tried(state: ListState?) = ModelSetupUi(
+        AddForm.of(ProviderPresets.all.first()), providers = listOf(google), keyed = setOf("g"), configs = listOf(model("m", google, "gemma-4-26b-a4b-it")), roles = RoleChoices(main = "m"),
+        manualPick = listOfNotNull(state?.let { "g" to it }).toMap(), tried = mapOf("g" to "gemini-2.5-pro"),
+    )
+
+    @Test fun aTestShowsAtTheTappedModelAndTheOthersStayUsable() {
+        compose.mainClock.autoAdvance = false
+        show(GalleryLook(dark = true)) { RolePickerContent(tried(ListState.Running), ModelRole.Main, RolePickerActions(pick = { _, m -> done += m }), onBack = {}) }
+        after(700)
+        compose.onNodeWithTag("model-tried", useUnmergedTree = true).assertIsDisplayed()
+        looks("models-pick-testing")
+        compose.onNodeWithText("gemini-3.8-flash", substring = true).assertIsEnabled().performClick()
+        assertEquals(listOf("gemini-3.8-flash"), done)
+    }
+
+    @Test fun aModelThatCannotBeUsedSaysWhyWhereItWasTapped() {
+        show { RolePickerContent(tried(ListState.Failed("The provider’s limit for gemini-2.5-pro is reached right now. Wait a minute and tap it again, or pick another model.")), ModelRole.Main, RolePickerActions(), onBack = {}) }
+        compose.onNodeWithTag("model-tried", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag("manual-model-failed").assertDoesNotExist()
+        looks("models-pick-failed")
+    }
+
+    @Test fun modelsForOtherJobsAreFoldedAwayAndCanBeFound() {
+        show { RolePickerContent(tried(null), ModelRole.Main, RolePickerActions(), onBack = {}) }
+        compose.onNodeWithText("lyria-4", substring = true).assertDoesNotExist()
+        compose.onNodeWithTag("model-more").performScrollTo()
+        compose.onNodeWithText("More models").performClick()
+        compose.onNodeWithText("lyria-4", substring = true).assertExists()
     }
 
     @Test fun lightFollowsTheMainModel() {

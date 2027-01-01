@@ -260,6 +260,7 @@ internal suspend fun ModelSetupViewModel.probeModel(
                 val detail = e.detail.ifEmpty { e.message.orEmpty() }
                 ProbeOutcome.Failed(S.settings.modelProbeNotAvailable(model = model, detail = detail))
             }
+            is ModelError.RateLimited -> ProbeOutcome.Failed(S.settings.modelProbeBusy(model = model))
             is ModelError.ToolsUnsupported -> ProbeOutcome.Failed(S.settings.modelProbeNoToolsPick(model = model))
             is ModelError.ModelNotFound -> ProbeOutcome.Failed(
                 S.settings.modelProbeNotFound(model = model, example = ModelSetupCopy.modelExample(exampleKind)),

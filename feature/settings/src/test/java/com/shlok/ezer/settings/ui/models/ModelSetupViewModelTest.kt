@@ -163,6 +163,26 @@ class ModelSetupViewModelTest {
     }
 
     
+    @Test fun anotherModelCanBeTappedWhileOneIsTested() = runTest {
+        val store = store()
+        val p = store.connect("Relay", ProviderConfig.Kind.OpenAiCompat, "https://relay.test/v1", "k", listOf(ListedModel("a"), ListedModel("b"), ListedModel("c")))
+        assertTrue(store.use(ModelRole.Main, p.id, "a", ProviderPresets.custom.capabilities))
+        val vm = vm(store)
+        val picked = mutableListOf<String>()
+        vm.pick(ModelRole.Main, p.id, "b") { picked += "b" }
+        vm.pick(ModelRole.Main, p.id, "c") { picked += "c" }
+        assertEquals("c", vm.state.value.tried[p.id])
+        runCurrent()
+        assertEquals(listOf("c"), picked)
+        assertEquals("c", store.configFor(ModelRole.Main)?.model)
+        assertNull(vm.state.value.manualPick[p.id])
+
+        reply = { throw ModelError.RateLimited(null) }
+        vm.pick(ModelRole.Main, p.id, "b"); runCurrent()
+        assertEquals(ListState.Failed(S.settings.modelProbeBusy(model = "b")), vm.state.value.manualPick[p.id])
+        assertEquals("c", store.configFor(ModelRole.Main)?.model)
+    }
+
     @Test fun failedMainProbeKeepsThePreviousMain() = runTest {
         val store = store()
         val p = store.connect("Relay", ProviderConfig.Kind.OpenAiCompat, "https://relay.test/v1", "k", listOf(ListedModel("a"), ListedModel("b")))
@@ -176,6 +196,7 @@ class ModelSetupViewModelTest {
         assertEquals(0, picked)
         assertEquals("a", store.configFor(ModelRole.Main)?.model)
         assertEquals(ListState.Failed(S.settings.modelProbeNoToolsPick(model = "b")), vm.state.value.manualPick[p.id])
+        assertEquals("the page tells it at this model", "b", vm.state.value.tried[p.id])
         reply = { throw ModelError.ModelNotFound("b") }
         vm.pick(ModelRole.Main, p.id, "b"); runCurrent()
         assertEquals("a", store.configFor(ModelRole.Main)?.model)

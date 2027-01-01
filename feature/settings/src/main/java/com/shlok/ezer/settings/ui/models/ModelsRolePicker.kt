@@ -16,12 +16,14 @@ import com.shlok.ezer.settings.ModelOption
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderPresets
 import com.shlok.ezer.settings.RoleChoice
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
+import com.shlok.ezer.ui.components.FoldRow
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.InputRow
 import com.shlok.ezer.ui.components.ListRow
-import com.shlok.ezer.ui.components.ModelIdStyle
 import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.ui.components.PageIntro
 import com.shlok.ezer.ui.components.RadioRow
@@ -108,6 +110,7 @@ fun RolePickerContent(ui: ModelSetupUi, role: ModelRole, actions: RolePickerActi
             exclude = exclude,
             pickManual = actions.pickManual,
             manualState = ui.manualPick,
+            tried = ui.tried,
             listing = ui.listing,
         )
         if (providers.isEmpty()) FooterNote(ModelsCopy.ROLE_EMPTY)
@@ -126,6 +129,7 @@ internal fun ModelPickerRows(
     exclude: ((String, String) -> Boolean)? = null,
     pickManual: ((String, String) -> Unit)? = null,
     manualState: Map<String, ListState> = emptyMap(),
+    tried: Map<String, String> = emptyMap(),
     listing: Map<String, ListState> = emptyMap(),
 ) {
     val c = EzerTheme.colors
@@ -144,21 +148,32 @@ internal fun ModelPickerRows(
         anyShown = true
         GroupLabel(ModelsCopy.providerName(provider))
         val manual = manualState[provider.id]
+        val rows = shown.take(PICK_AT_MOST)
+        // What came of a tap is told at the row that was tapped. The end of a long list is out of sight.
+        val inRow = manual != null && rows.any { it.id == tried[provider.id] }
+        val (first, more) = ModelsInOrder.of(provider, rows, forVision, split = q.isEmpty() && rows.size > FILTER_FROM) { isSelected(provider.id, it) }
+        val row: @Composable (ModelOption, Boolean) -> Unit = { option, top ->
+            ModelPickRow(
+                option, selected = isSelected(provider.id, option.id), first = top, forVision = forVision,
+                tried = manual.takeIf { option.id == tried[provider.id] }, onClick = { pick(provider.id, option.id) },
+            )
+        }
         GroupCard {
-            shown.take(PICK_AT_MOST).forEachIndexed { i, option ->
-                RadioRow(
-                    option.id, selected = isSelected(provider.id, option.id),
-                    onClick = { pick(provider.id, option.id) }, first = i == 0,
-                    enabled = manual != ListState.Running, titleStyle = ModelIdStyle,
-                    below = { Tags(option, forVision = forVision) },
-                )
+            first.forEachIndexed { i, option -> row(option, i == 0) }
+            if (more.isNotEmpty()) {
+                var open by rememberSaveable(provider.id) { mutableStateOf(false) }
+                FoldRow(
+                    S.settings.modelPickMore, open || more.any { it.id == tried[provider.id] && manual != null }, { open = !open }, Modifier.testTag("model-more"),
+                    subtitle = S.settings.modelPickMoreNote, trailingText = "${more.size}", first = first.isEmpty(),
+                ) { more.forEach { row(it, false) } }
             }
             if (pickManual != null) {
-                ManualModel(provider, manual, first = shown.isEmpty()) { pickManual(provider.id, it) }
+                ManualModel(provider, manual.takeUnless { inRow }, first = shown.isEmpty()) { pickManual(provider.id, it) }
             }
         }
         val state = listing[provider.id]
         when {
+            inRow -> Unit
             manual is ListState.Failed -> FooterNote(manual.message, Modifier.testTag("manual-model-failed"), color = c.bad)
             manual == ListState.Running && shown.isNotEmpty() -> FooterNote(ModelSetupCopy.TESTING, Modifier.testTag("pick-probe-running"))
             state == ListState.Running -> FooterNote(ModelsCopy.LISTING)
