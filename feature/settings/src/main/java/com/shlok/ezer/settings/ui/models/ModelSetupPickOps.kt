@@ -96,7 +96,7 @@ internal fun ModelSetupViewModel.pickRole(
     role: ModelRole, providerId: String, model: String, onPicked: () -> Unit,
     verify: (suspend (Provider, String) -> String?)?,
 ) {
-    saveModelSelection(providerId, model, clearNote = role == ModelRole.Main, onPicked = onPicked, verify = verify) { provider, name ->
+    saveModelSelection(providerId, model, clearNote = role == ModelRole.Main, onPicked = onPicked, what = role, verify = verify) { provider, name ->
         if (use(role, provider, name, ModelOptions.ofProvider(provider, store.list()))) null
         else S.settings.modelContextSaveFailed
     }
@@ -120,7 +120,7 @@ internal fun ModelSetupViewModel.saveFallback(
     role: ModelRole, slot: Int, providerId: String, model: String, onPicked: () -> Unit,
     verify: (suspend (Provider, String) -> String?)?,
 ) {
-    saveModelSelection(providerId, model, clearNote = true, onPicked = onPicked, verify = verify) { provider, name ->
+    saveModelSelection(providerId, model, clearNote = true, onPicked = onPicked, what = role to slot, verify = verify) { provider, name ->
         if (store.configFor(role)?.let { it.providerId == provider.id && it.model == name } == true) {
             return@saveModelSelection (if (role == ModelRole.Main) S.settings.mainFallbackIsMain else S.settings.mainFallbackFailed)
         }
@@ -134,14 +134,20 @@ internal fun ModelSetupViewModel.saveFallback(
 }
 
 internal fun ModelSetupViewModel.saveModelSelection(
-    providerId: String, model: String, clearNote: Boolean, onPicked: () -> Unit,
+    providerId: String, model: String, clearNote: Boolean, onPicked: () -> Unit, what: Any = Unit,
     verify: (suspend (Provider, String) -> String?)? = null,
     save: (Provider, String) -> String?,
 ) {
     val name = model.trim()
-    if (name.isEmpty() || _state.value.manualPick[providerId] == ListState.Running) return
-    _state.update { it.copy(manualPick = it.manualPick + (providerId to ListState.Running)) }
-    scope.launch {
+    if (name.isEmpty()) return
+    if (_state.value.manualPick[providerId] == ListState.Running) {
+        val (place, job) = pickJobs[providerId] ?: return
+        if (_state.value.tried[providerId] == name || place != what) return
+        // Another one was tapped for the same place. Nobody has to wait for the first.
+        job.cancel()
+    }
+    _state.update { it.copy(manualPick = it.manualPick + (providerId to ListState.Running), tried = it.tried + (providerId to name)) }
+    pickJobs[providerId] = what to scope.launch {
         val problem = try {
             val checked = store.provider(providerId)
             when {

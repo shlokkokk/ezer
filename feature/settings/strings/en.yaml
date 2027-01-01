@@ -1549,6 +1549,15 @@ model_preset_kind_mismatch:
 model_use_preset:
   text: "Use the {provider} preset"
   args: { provider: text }
+model_pick_testing:
+  text: "Checking that it works…"
+model_pick_more:
+  text: "More models"
+model_pick_more_note:
+  text: "For pictures, sound or other jobs, or not sure to work here"
+model_probe_busy:
+  text: "The provider’s limit for {model} is reached right now. Wait a minute and tap it again, or pick another model."
+  args: { model: text }
 model_probe_not_available:
   text: "This account hasn’t activated “{model}” or has no access to it (the provider says: {detail}). Pick another model, or activate it in the provider’s console."
   args: { model: text, detail: text }

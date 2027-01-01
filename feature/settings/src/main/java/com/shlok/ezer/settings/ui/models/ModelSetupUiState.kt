@@ -210,6 +210,9 @@ data class ModelSetupUi(
     val saved: SavedProvider? = null,
     
     val manualPick: Map<String, ListState> = emptyMap(),
+
+    /** The model each entry of [manualPick] is about. */
+    val tried: Map<String, String> = emptyMap(),
     
     val retest: Map<Pair<String, String>, ListState> = emptyMap(),
     

@@ -50,6 +50,8 @@ class ModelSetupViewModel(
     val speechProbe: StateFlow<Map<String, String>> = _speechProbe.asStateFlow()
 
     internal var testJob: Job? = null
+    /** The choice that is being tested for each provider, and what it is for. */
+    internal val pickJobs = mutableMapOf<String, Pair<Any, Job>>()
     internal val refreshJobs = mutableMapOf<String, Job>()
 
     init {

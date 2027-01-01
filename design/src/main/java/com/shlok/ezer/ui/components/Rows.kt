@@ -328,7 +328,7 @@ private val RowIcon = 28.dp
 
 /** Rows on a page are told apart by space. Inside an outline they need a line. */
 @Composable
-private fun Modifier.topHairline(first: Boolean, start: Dp, color: Color): Modifier = topHairline(first, color) { start }
+fun Modifier.topHairline(first: Boolean, start: Dp, color: Color): Modifier = topHairline(first, color) { start }
 
 @Composable
 private fun Modifier.topHairline(first: Boolean, color: Color, start: () -> Dp): Modifier =
@@ -525,7 +525,7 @@ fun RadioRow(
 }
 
 @Composable
-private fun RadioMark(selected: Boolean, enabled: Boolean = true) {
+fun RadioMark(selected: Boolean, enabled: Boolean = true) {
     val c = EzerTheme.colors
     val reduce = EzerTheme.reduceMotion
     val active = selected && enabled
