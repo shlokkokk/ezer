@@ -203,7 +203,7 @@ arc_saved_empty:
 arc_saved_add:
   text: "Add some in Ezer"
 arc_talk_foot:
-  text: "Sends when you stop talking · tap the capsule to send now"
+  text: "Sends by itself when you stop talking"
 entries_auto:
   text: "Shows up on its own"
 entries_status:

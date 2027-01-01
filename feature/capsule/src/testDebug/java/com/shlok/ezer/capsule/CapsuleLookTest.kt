@@ -30,6 +30,7 @@ import com.shlok.ezer.ui.gallery.GalleryFrame
 import com.shlok.ezer.ui.gallery.GalleryLook
 import com.shlok.ezer.ui.theme.EzerTheme
 import java.io.File
+import kotlinx.coroutines.flow.receiveAsFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -114,6 +115,60 @@ class CapsuleLookTest {
         compose.onNodeWithTag("capsule-confirm-stop").performClick()
         assertEquals(listOf("a"), stopped)
         compose.onNodeWithTag("card").captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "capsule-card-confirm.png"))
+    }
+
+    private class Ear : com.shlok.ezer.voice.VoiceSource {
+        val out = kotlinx.coroutines.channels.Channel<com.shlok.ezer.voice.SpeechEvent>(kotlinx.coroutines.channels.Channel.UNLIMITED)
+        override fun spec() = com.shlok.ezer.voice.SpeechEngineSpec.System(onDevice = true)
+        override fun start(language: String?) = object : com.shlok.ezer.voice.SpeechSession {
+            override val events = out.receiveAsFlow()
+            override val live = true
+            override fun release() = Unit
+            override fun cancel() { out.close() }
+        }
+    }
+
+    private val taps = mutableListOf<String>()
+
+    private fun listening(look: GalleryLook, byTouch: Boolean, words: String = "") {
+        val ear = Ear()
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main.immediate)
+        val talk = com.shlok.ezer.voice.HoldTalk(org.robolectric.RuntimeEnvironment.getApplication(), { ear }, scope, { _, _ -> }, { true })
+        talk.begin("Listening", byTouch)
+        compose.setContent {
+            GalleryFrame(look) {
+                CapsuleVoicePanel(talk, 150, 260, 72, 72, tapSends = !byTouch, onCancel = { taps += "cancel" }.takeIf { !byTouch }, onSend = { taps += "send" })
+            }
+        }
+        ear.out.trySend(com.shlok.ezer.voice.SpeechEvent.Partial(words, ""))
+        ear.out.trySend(com.shlok.ezer.voice.SpeechEvent.Level(0.7f))
+        compose.waitForIdle()
+    }
+
+    private fun shot(name: String) = compose.onNodeWithTag("capsule-voice").captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "$name.png"))
+
+    @Test
+    fun afterATapTheListeningCardHasItsOwnButtons() {
+        listening(GalleryLook(dark = true, reduceMotion = true), byTouch = false)
+        for (name in listOf("cancel", "send")) compose.onNodeWithTag("capsule-voice-$name").assertHasClickAction().performClick()
+        assertEquals(listOf("cancel", "send"), taps)
+        compose.onNodeWithText("Edit").assertDoesNotExist()
+        shot("capsule-listening-tap")
+    }
+
+    @Test
+    fun whileHoldingTheWordsCanBeDroppedOnEditOrCancel() {
+        listening(GalleryLook(reduceMotion = true), byTouch = true, words = "Send Nora the photos from Sunday")
+        compose.onNodeWithText("Edit").assertExists()
+        compose.onNodeWithTag("capsule-voice-send").assertDoesNotExist()
+        shot("capsule-listening-hold")
+    }
+
+    @Test
+    fun theListeningCardFitsLargeTextAndOtherDirections() {
+        listening(GalleryLook(largeText = true, rightToLeft = true, reduceMotion = true), byTouch = false, words = "Send Nora the photos from Sunday and ask when she is free")
+        for (name in listOf("cancel", "send")) compose.onNodeWithTag("capsule-voice-$name").assertHasClickAction()
+        shot("capsule-listening-large")
     }
 
     @Test

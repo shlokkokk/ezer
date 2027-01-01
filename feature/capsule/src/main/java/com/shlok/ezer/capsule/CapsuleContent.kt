@@ -511,5 +511,5 @@ private fun CapsuleLogo() {
 internal fun Modifier.glass(c: EzerColors, shape: Shape, need: Boolean): Modifier =
     shadow(8.dp, shape, clip = false, ambientColor = c.floatShadow.copy(alpha = 0.25f), spotColor = c.floatShadow.copy(alpha = 0.3f))
         .clip(shape)
-        .background(c.surface.copy(alpha = 0.95f))
+        .background(c.surface)
         .then(if (need) Modifier.background(c.warnSoft).border(1.dp, c.warnSolid.copy(alpha = 0.5f), shape) else Modifier.border(0.5.dp, c.glassEdge, shape))
