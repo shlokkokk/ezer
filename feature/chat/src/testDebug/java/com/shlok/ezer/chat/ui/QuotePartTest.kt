@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -14,10 +17,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -123,6 +129,23 @@ class QuotePartTest {
         compose.onRoot().captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "quote-part-menu.png"))
         compose.onNodeWithTag("message-menu-quote-part").performClick()
         assertEquals(listOf("part"), quoted)
+    }
+
+    @Test fun theNoteIsAskedForAndTheFieldIsReady() {
+        var asked by mutableIntStateOf(0)
+        compose.setContent {
+            GalleryFrame(GalleryLook(reduceMotion = true)) {
+                Box(Modifier.testTag("page").width(360.dp).background(EzerTheme.colors.bg).padding(12.dp)) {
+                    val quote = QuoteMessage.Quote(QuoteMessage.From.Ezer, "The last train goes at 23:10.")
+                    Composer(Modifier, "", {}, ComposerMode.Idle, hasHistory = true, {}, {}, quote = quote, editRequest = asked, reduceMotion = true)
+                }
+            }
+        }
+        compose.onNodeWithText("Add a note…", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("page").captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "quote-part-note.png"))
+        compose.onNodeWithTag("composer-field").assertIsNotFocused()
+        asked++
+        compose.onNodeWithTag("composer-field").assertIsFocused()
     }
 
     /** A phone on its side. */

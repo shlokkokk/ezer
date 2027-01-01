@@ -137,8 +137,9 @@ internal fun ChatMessageMenuOverlay(
         onEditRequest()
     }
     var choosing by rememberSaveable(menu.key) { mutableStateOf(false) }
+    var chosen by remember(menu.key) { mutableStateOf(false) }
     if (choosing) {
-        QuotePartSheet(menu.text, onQuote = ::quote, onDismiss = { closeMenu {} })
+        if (!chosen) QuotePartSheet(menu.text, onQuote = { chosen = true; quote(it) }, onDismiss = { chosen = true; closeMenu {} })
         return
     }
     MessageMenu(
