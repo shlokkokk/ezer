@@ -12,6 +12,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
@@ -63,6 +64,13 @@ internal class AssistantUi {
     var note by mutableStateOf<String?>(null)
     var noteOpensEzer by mutableStateOf(false)
 
+    /** The words go out by themselves in a moment. */
+    var sending by mutableStateOf(false)
+
+    /** How often it came up, and how often because of the phrase. */
+    var opened by mutableIntStateOf(0)
+    var woken by mutableIntStateOf(0)
+
     fun reset(collecting: Boolean) {
         draft = ""
         this.collecting = collecting
@@ -71,6 +79,8 @@ internal class AssistantUi {
         shareBlocked = null
         note = null
         noteOpensEzer = false
+        sending = false
+        opened++
     }
 }
 
@@ -116,7 +126,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
                 reduceMotion = com.shlok.ezer.ui.theme.animationsOff(context),
             ) {
                 AssistantPanel(
-                    ui, talk,
+                    ui, talk, sendsInMs = READ_MS.toInt(),
                     onSend = { send(null) },
                     onDismiss = ::hide,
                     onMicTap = ::micTap,
@@ -156,6 +166,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         super.onShow(args, showFlags)
         shownAt = SystemClock.elapsedRealtime()
         if (woken) {
+            ui.woken++
             // Felt before it is seen: the phone may be in a hand or on a table.
             window?.window?.decorView?.performHapticFeedback(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS)
             begin(byTouch = false)
@@ -239,6 +250,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
     private fun keep() {
         if (sending?.isActive == true) ui.note = null
         sending?.cancel()
+        ui.sending = false
         if (!woken) return
         woken = false
         // Still talking: the words land in the field like after a tap on the microphone.
@@ -246,7 +258,13 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
     }
 
     private fun micTap() {
+        val stops = ui.sending || talk.active && talk.released
         keep()
+        if (stops) {
+            // Only the sending stops. Words that are still being written down land in the field.
+            tapMode = talk.active
+            return
+        }
         if (talk.active && !talk.released) {
             talk.finish(TalkDrop.Edit)
             return
@@ -289,10 +307,12 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
     private fun sendSoon(text: String) {
         woken = false
         ui.draft = text
+        ui.sending = true
         note(if (LockedWords.maySend(context)) S.voice.wakeSending else S.voice.wakeSendingLocked, opensEzer = false)
         sending = scope.launch {
             delay(READ_MS)
             ui.note = null
+            ui.sending = false
             if (ui.draft == text && !talk.active) {
                 wordsAt = SystemClock.elapsedRealtime()
                 send(null)

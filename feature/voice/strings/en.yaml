@@ -20,8 +20,28 @@ assistant_screen_add:
 assistant_share_blocked:
   text: "{app} isn’t shared with Ezer yet"
   args: { app: text }
-assistant_mic:
-  text: "Hold to talk, tap to dictate"
+mic_name:
+  text: "Microphone"
+mic_on:
+  text: "Microphone is on"
+mic_on_sub:
+  text: "Say what you need. Tap to turn it off."
+mic_off:
+  text: "Microphone is off"
+mic_off_sub:
+  text: "Tap it to talk, or type below"
+mic_writing:
+  text: "Writing down what you said"
+mic_writing_sub:
+  text: "The words show up below"
+mic_sending:
+  text: "Sending"
+mic_turn_on:
+  text: "Turn on"
+mic_turn_off:
+  text: "Turn off"
+mic_keep:
+  text: "Stop and edit"
 wake_title:
   text: "Wake-up phrase"
 wake_sub:
@@ -160,9 +180,9 @@ wake_unlock_body:
 wake_unlock_yes:
   text: "Allow"
 wake_sending_locked:
-  text: "Unlock the phone and this is sent. Tap the text or close this to stop."
+  text: "It is sent when you unlock the phone. Tap to stop."
 wake_sending:
-  text: "Sending in a moment. Tap the text or close this to stop."
+  text: "Tap to stop and change it"
 assistant_role_title:
   text: "Default digital assistant"
 assistant_role_on:

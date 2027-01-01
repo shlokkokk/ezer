@@ -20,17 +20,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -46,7 +42,9 @@ import com.shlok.ezer.platform.TouchFeedback.Moment
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.voice
 import com.shlok.ezer.ui.components.DrawnCheck
+import com.shlok.ezer.ui.components.rememberVoiceMotion
 import com.shlok.ezer.ui.components.sinksWhenPressed
+import com.shlok.ezer.ui.components.voiceShape
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerMotion
 import com.shlok.ezer.ui.theme.EzerShapes
@@ -55,10 +53,7 @@ import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.rememberHaptics
 import com.shlok.ezer.voice.wake.LessonHint
 import com.shlok.ezer.voice.wake.LessonStep
-import kotlin.math.PI
-import kotlin.math.cos
 import kotlin.math.min
-import kotlin.math.sin
 
 /**
  * Teaching and trying in one: a tap starts it, and from then on the user only speaks. The shape in the middle moves with the
@@ -83,20 +78,7 @@ internal fun WakeStage(phrase: String, known: Boolean, on: Boolean, step: Lesson
     }
     LaunchedEffect(trouble) { if (trouble) haptics.perform(Moment.Rejected) }
 
-    var time by remember { mutableFloatStateOf(0f) }
-    var loud by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(say != null, still) {
-        if (say == null) { loud = 0f; return@LaunchedEffect }
-        var last = 0L
-        while (true) withFrameNanos { at ->
-            val dt = if (last == 0L) 0f else ((at - last) / 1e9f).coerceAtMost(0.05f)
-            last = at
-            val goal = level()
-            // Up with the voice at once, down softly.
-            loud += (goal - loud) * (1f - kotlin.math.exp(-dt * if (goal > loud) 22f else 7f))
-            if (!still) time += dt
-        }
-    }
+    val motion = rememberVoiceMotion(say != null, level)
     val rest by animateFloatAsState(if (say != null) 0f else 1f, EzerMotion.standard(still), label = "rest")
     val closed by animateFloatAsState(if (works) 1f else 0f, EzerMotion.standard(still), label = "closed")
     val marks = List(VoiceLesson.TAKES) { i -> key(i) { animateFloatAsState(if (i < learned) 1f else 0f, EzerMotion.standard(still), label = "mark") } }
@@ -115,10 +97,10 @@ internal fun WakeStage(phrase: String, known: Boolean, on: Boolean, step: Lesson
             Canvas(Modifier.fillMaxSize()) {
                 val radius = min(size.width, size.height) / 2
                 ring(radius - 3.dp.toPx(), closed, marks.map { it.value }, c.greySoft, c.accent)
-                val voice = loud * (1f - rest)
+                val voice = motion.loud * (1f - rest)
                 val swell = 1f + 0.10f * pulse.value
-                shape(radius * (0.66f + 0.20f * voice) * swell, voice, time, c.accentSoft)
-                shape(radius * (0.50f + 0.13f * voice) * swell, voice * 0.8f, time + 2f, core)
+                voiceShape(radius * (0.66f + 0.20f * voice) * swell, voice, motion.time, c.accentSoft)
+                voiceShape(radius * (0.50f + 0.13f * voice) * swell, voice * 0.8f, motion.time + 2f, core)
             }
             val tint = if (trouble) c.ink2 else c.onAccent
             if (works) DrawnCheck(tint, Modifier.size(44.dp), draws = step == LessonStep.Works)
@@ -175,21 +157,3 @@ private fun DrawScope.ring(radius: Float, closed: Float, marks: List<Float>, emp
         if (mark > 0f) drawArc(full, start, (turn - gap) * mark, false, at, box, style = stroke)
     }
 }
-
-/** A circle whose edge is moved by the voice. Silent it is a plain circle. */
-private fun DrawScope.shape(radius: Float, voice: Float, time: Float, color: Color) {
-    if (voice < 0.01f) { drawCircle(color, radius); return }
-    val path = Path()
-    for (i in 0 until POINTS) {
-        val a = (2 * PI * i / POINTS).toFloat()
-        val wave = 0.5f * sin(2 * a + time * 2.1f) + 0.3f * sin(3 * a - time * 2.9f) + 0.2f * sin(5 * a + time * 4.3f)
-        val r = radius * (1f + 0.16f * voice * wave)
-        val x = center.x + r * cos(a)
-        val y = center.y + r * sin(a)
-        if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-    }
-    path.close()
-    drawPath(path, color)
-}
-
-private const val POINTS = 96
