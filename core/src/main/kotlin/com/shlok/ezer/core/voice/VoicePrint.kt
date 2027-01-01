@@ -71,6 +71,10 @@ class VoiceMatcher(private val print: VoicePrint) {
     /** The closest anything came since the last [takeClosest]. */
     private var best = 1f
 
+    /** How close the last chunk came. */
+    var away = 1f
+        private set
+
     /** The phrase as it was just said, when it was surely the phrase and not the same as what is known. */
     var news: VoicePrint? = null
         private set
@@ -79,12 +83,14 @@ class VoiceMatcher(private val print: VoicePrint) {
     fun hears(chunk: ShortArray, careful: Boolean = false): Boolean {
         val limit = print.limit - if (careful) CAREFUL else 0f
         var heard = false
+        away = 1f
         for (row in shape.pass(chunk)) {
             past.addLast(row)
             if (past.size > KEPT) past.removeFirst()
-            val away = closest(row)
-            best = minOf(best, away)
-            if (away < limit) { heard = true; remember(away) }
+            val now = closest(row)
+            away = minOf(away, now)
+            best = minOf(best, now)
+            if (now < limit) { heard = true; remember(now) }
         }
         return heard
     }

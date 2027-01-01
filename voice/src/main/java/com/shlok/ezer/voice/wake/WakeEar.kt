@@ -45,14 +45,14 @@ class WakeEar(private val context: Context) {
     }
 
     /**
-     * Blocks the thread until the phrase is heard or [stop] is called. [print] is the way the user says it, and with it that alone
-     * counts. Without it the letters in [lines] do, see [WakePhrase.lines]. [careful] is asked while somebody speaks, and true wants
-     * it closer to [print].
+     * Blocks the thread until the phrase is heard or [stop] is called. [print] is the way the user says it. What only nearly fits it
+     * counts when the letters in [lines] are in it too, see [WakePhrase.lines]. Without [print] the letters alone count. [careful] is
+     * asked while somebody speaks, and true wants it closer to [print] and lets no letters help.
      */
     fun listen(lines: String, print: VoicePrint? = null, careful: () -> Boolean = { false }): End {
         if (print == null && (lines.isBlank() || !supported())) return End.NoModel
         val hears = try {
-            if (print != null) ByVoice(print, careful) else ByLetters(guard(context).run { KeywordSpotter(context.assets, config()) } ?: return End.NoModel, lines)
+            if (print != null) ByVoice(print, careful) { letters(lines) } else ByLetters(spotter() ?: return End.NoModel, lines)
         } catch (e: Throwable) {
             EzerLog.w(TAG, "the listening model did not load", e)
             return End.NoModel
@@ -74,6 +74,18 @@ class WakeEar(private val context: Context) {
             }
         } finally {
             hears.close()
+        }
+    }
+
+    private fun spotter(): KeywordSpotter? = guard(context).run { KeywordSpotter(context.assets, config()) }
+
+    /** The second opinion for a voice, or null when this phone or this phrase has none. */
+    private fun letters(lines: String): SecondLook? {
+        if (lines.isBlank() || !supported()) return null
+        val spotter = runCatching { spotter() }.onFailure { EzerLog.w(TAG, "no second look", it) }.getOrNull() ?: return null
+        return object : SecondLook {
+            override fun finds(sound: List<ShortArray>): Boolean = ByLetters(spotter, lines, ownsSpotter = false).use { it.pass(sound) }
+            override fun close() = spotter.release()
         }
     }
 
@@ -106,21 +118,44 @@ class WakeEar(private val context: Context) {
         override fun close() = Unit
     }
 
-    internal class ByVoice(print: VoicePrint, private val careful: () -> Boolean) : Hears {
+    /** Looks for the letters of the phrase in a few seconds of sound. */
+    internal interface SecondLook : AutoCloseable {
+        fun finds(sound: List<ShortArray>): Boolean
+        override fun close() = Unit
+    }
+
+    /** [second] is asked for only when something nearly fits, which is rare, so its model is not in memory before. */
+    internal class ByVoice(print: VoicePrint, private val careful: () -> Boolean, private val second: () -> SecondLook? = { null }) : Hears {
         private val voice = VoiceMatcher(print)
         private val limit = print.limit
+        private val lately = ArrayDeque<ShortArray>()
+        private val letters = lazy { second() }
+        private var looksIn = -1
+        private var rests = 0
 
-        override fun pass(parts: List<ShortArray>): Boolean {
+        override fun pass(parts: List<ShortArray>): Boolean = parts.fold(false) { heard, part -> one(part) || heard }
+
+        private fun one(part: ShortArray): Boolean {
+            lately.addLast(part)
+            if (lately.size > LATELY) lately.removeFirst()
             val strict = careful()
-            return parts.fold(false) { heard, part -> voice.hears(part, strict) || heard }
+            if (voice.hears(part, strict)) return true
+            if (rests > 0) rests--
+            if (!strict && looksIn < 0 && rests == 0 && voice.away < limit + NEARLY) looksIn = WAITS
+            if (looksIn < 0 || looksIn-- > 0) return false
+            rests = RESTS
+            // Silence behind it, because the letters come out a little later than they are said.
+            return !strict && letters.value?.finds(lately + List(AFTER) { ShortArray(part.size) }) == true
         }
 
         override fun news() = voice.news
 
+        override fun close() { if (letters.isInitialized()) letters.value?.close() }
+
         override fun report(): String? = voice.takeClosest().takeIf { it < limit + WORTH_A_LINE }?.let { "%.2f away, limit %.2f".format(java.util.Locale.ROOT, it, limit) }
     }
 
-    private class ByLetters(private val spotter: KeywordSpotter, lines: String) : Hears {
+    private class ByLetters(private val spotter: KeywordSpotter, lines: String, private val ownsSpotter: Boolean = true) : Hears {
         private val stream = spotter.createStream(lines)
         private val loudness = Loudness()
 
@@ -136,7 +171,7 @@ class WakeEar(private val context: Context) {
 
         override fun close() {
             stream.release()
-            spotter.release()
+            if (ownsSpotter) spotter.release()
         }
     }
 
@@ -162,6 +197,13 @@ class WakeEar(private val context: Context) {
         /** Chunks of nothing at all, five seconds. */
         internal const val DEAD = 50
         private const val WORTH_A_LINE = 0.15f
+        /** So near the limit the letters are asked. Other words come this near too, and the letters refuse those. */
+        private const val NEARLY = 0.15f
+        /** In chunks: the sound the letters get, how long the end of the phrase is waited for, the silence after it, the time between two looks. */
+        private const val LATELY = 30
+        private const val WAITS = 3
+        private const val AFTER = 8
+        private const val RESTS = 8
 
         /** Whether the letters can be listened for. The voice of the user works on every phone. */
         fun supported(): Boolean = "arm64-v8a" in Build.SUPPORTED_ABIS
