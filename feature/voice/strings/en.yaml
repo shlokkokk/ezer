@@ -114,12 +114,14 @@ wake_works_off:
   text: "It works. Now switch it on below."
 wake_hint_louder:
   text: "Nothing heard yet. Come a little closer to the phone."
+wake_hint_noise:
+  text: "That was only a noise, so it doesn’t count"
 wake_hint_short:
   text: "That was very short. Say the whole phrase."
 wake_hint_long:
   text: "That was long. Say only the phrase, then pause."
 wake_hint_different:
-  text: "That one sounded different. Say it the way you always do."
+  text: "Not sure about that one. Just say it once more."
 wake_nobody:
   text: "Nothing heard"
 wake_nobody_sub:
@@ -128,6 +130,8 @@ wake_mic_busy:
   text: "The microphone is not free"
 wake_mic_busy_sub:
   text: "End the call or recording that uses it, then tap again"
+wake_learning:
+  text: "Starts again when the lesson is over"
 wake_switch:
   text: "Listen for “{phrase}”"
   args: { phrase: text }

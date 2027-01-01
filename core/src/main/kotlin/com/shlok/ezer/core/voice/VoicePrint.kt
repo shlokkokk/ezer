@@ -9,121 +9,205 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /**
- * How one person says one phrase: the shape of a few recordings, never the recordings. The first half of [examples] is as they
- * were said, the second half the same with noise over them. [limit] is how close is close enough for the first half.
+ * How one person says one phrase: the shape of a few recordings, never the recordings. [clean] is as they were said, [noisy] the
+ * same with noise over them, [later] comes from using it, in the rooms and moods of every day. [limit] is how close is close enough
+ * for [clean].
  */
-class VoicePrint internal constructor(internal val examples: List<Array<FloatArray>>, val limit: Float) {
-    fun save(): String = "$VERSION $limit " + examples.joinToString(" ") { rows ->
+class VoicePrint internal constructor(
+    internal val clean: List<Array<FloatArray>>, internal val noisy: List<Array<FloatArray>>, val limit: Float, internal val later: List<Array<FloatArray>> = emptyList(),
+) {
+    fun save(): String = "$VERSION $limit ${clean.size} ${noisy.size} " + (clean + noisy + later).joinToString(" ") { rows ->
         Base64.getEncoder().encodeToString(rows.flatMap { row ->
             val most = row.maxOf(::abs)
             row.map { (it / most * 127).roundToInt().toByte() }
         }.toByteArray())
     }
 
+    /** With one more way to say it. The oldest of [later] goes when there are many, what the user taught always stays. */
+    internal fun with(rows: Array<FloatArray>) = VoicePrint(clean, noisy, limit, (later + listOf(rows)).takeLast(LATER))
+
     override fun equals(other: Any?) = other is VoicePrint && other.save() == save()
     override fun hashCode() = save().hashCode()
 
     companion object {
         /** What version 1 saved came from another way to listen. Such a voice is learned again. */
-        private const val VERSION = "2"
-        private const val MOST = 16
+        private const val VERSION = "3"
+        private const val MOST = 24
+        internal const val LATER = 4
 
         fun read(saved: String): VoicePrint? = runCatching {
             val parts = saved.split(' ')
-            require(parts[0] == VERSION && parts.size in 3..MOST)
-            VoicePrint(parts.drop(2).map { part ->
-                val bytes = Base64.getDecoder().decode(part)
-                require(bytes.isNotEmpty() && bytes.size % VoiceShape.SIZE == 0)
-                Array(bytes.size / VoiceShape.SIZE) { r ->
-                    val length = sqrt((0 until VoiceShape.SIZE).sumOf { bytes[r * VoiceShape.SIZE + it].toDouble().pow(2) }).toFloat()
-                    require(length > 0)
-                    FloatArray(VoiceShape.SIZE) { bytes[r * VoiceShape.SIZE + it] / length }
-                }
-            }, parts[1].toFloat().also { require(it.isFinite()) }.coerceIn(VoiceLesson.STRICTEST, VoiceLesson.MOST_LOOSE))
+            require(parts.size in 3..MOST)
+            val before = if (parts[0] == VERSION) 4 else 2
+            require(before == 4 || parts[0] == "2")
+            val all = parts.drop(before).map(::rows)
+            val clean = if (before == 4) parts[2].toInt() else (all.size + 1) / 2
+            val noisy = if (before == 4) parts[3].toInt() else all.size - clean
+            require(clean > 0 && noisy >= 0 && clean + noisy <= all.size)
+            VoicePrint(
+                all.take(clean), all.subList(clean, clean + noisy),
+                parts[1].toFloat().also { require(it.isFinite()) }.coerceIn(VoiceLesson.STRICTEST, VoiceLesson.MOST_LOOSE), all.drop(clean + noisy),
+            )
         }.getOrNull()
+
+        private fun rows(part: String): Array<FloatArray> {
+            val bytes = Base64.getDecoder().decode(part)
+            require(bytes.isNotEmpty() && bytes.size % VoiceShape.SIZE == 0)
+            return Array(bytes.size / VoiceShape.SIZE) { r ->
+                val length = sqrt((0 until VoiceShape.SIZE).sumOf { bytes[r * VoiceShape.SIZE + it].toDouble().pow(2) }).toFloat()
+                require(length > 0)
+                FloatArray(VoiceShape.SIZE) { bytes[r * VoiceShape.SIZE + it] / length }
+            }
+        }
     }
 }
 
 /** Listens for a [VoicePrint] in a stream of sound. */
 class VoiceMatcher(private val print: VoicePrint) {
     private val shape = VoiceShape()
-    private val followers = print.examples.map(::Follower)
+    private val followers = print.clean.map { Follower(it) to 0f } + print.noisy.map { Follower(it) to NOISY } + print.later.map { Follower(it) to LATER }
+    private val past = ArrayDeque<FloatArray>()
 
     /** The closest anything came since the last [takeClosest]. */
     private var best = 1f
+
+    /** The phrase as it was just said, when it was surely the phrase and not the same as what is known. */
+    var news: VoicePrint? = null
+        private set
 
     /** True when the phrase just ended. [careful] wants it closer, for a phone that opens by it. */
     fun hears(chunk: ShortArray, careful: Boolean = false): Boolean {
         val limit = print.limit - if (careful) CAREFUL else 0f
         var heard = false
         for (row in shape.pass(chunk)) {
+            past.addLast(row)
+            if (past.size > KEPT) past.removeFirst()
             val away = closest(row)
             best = minOf(best, away)
-            if (away < limit) heard = true
+            if (away < limit) { heard = true; remember(away) }
         }
         return heard
+    }
+
+    private fun remember(away: Float) {
+        // Measured against what was taught, or what it learns could drift to another word step by step.
+        if (away < KNOWN || taught > print.limit - SURE) return
+        news = print.with(past.toList().takeLast(nearest).toTypedArray())
     }
 
     /** For the log: how close the sound since the last time came to the phrase. */
     fun takeClosest(): Float = best.also { best = 1f }
 
+    /** How many rows the phrase had in the best match of the last [closest]. */
+    private var nearest = 0
+    private var taught = 1f
+    private val lessons = print.clean.size + print.noisy.size
+
     /** How far the best example is away. */
-    internal fun closest(row: FloatArray): Float = followers.withIndex().minOf { (i, f) -> f.next(row) + if (i < followers.size / 2) 0f else NOISY }
+    internal fun closest(row: FloatArray): Float {
+        var least = 1f
+        taught = 1f
+        for ((i, known) in followers.withIndex()) {
+            val (follower, more) = known
+            val away = follower.next(row) + more
+            if (i < lessons) taught = minOf(taught, away)
+            if (away < least) { least = away; nearest = follower.length }
+        }
+        return least
+    }
 
     private companion object {
         const val CAREFUL = 0.03f
         /** An example with noise fits more sounds, so it has to fit better. */
         const val NOISY = 0.04f
+        const val LATER = 0.03f
+        /** Nearer than this it is what is known already. */
+        const val KNOWN = 0.12f
+        /** A sound that only just counts is nothing to learn from. */
+        const val SURE = 0.05f
+        /** Rows of the longest phrase, five seconds. */
+        const val KEPT = 64
     }
 }
 
-/** The user says the phrase a few times. Each take is judged at once, and a bad one is only asked for again. */
-class VoiceLesson {
-    enum class Take { Learned, TooShort, TooLong, Different }
+/**
+ * The user says the phrase a few times, each time as it comes. Nothing said is taken as the right one: the takes that belong
+ * together count, so a wrong one at any place, also the first, only costs one more try. Noises do not count at all.
+ */
+class VoiceLesson(private val speech: (List<FloatArray>) -> Boolean = VoiceShape::isSpeech) {
+    /** [Works]: it was learned before, and this was heard with it. */
+    enum class Take { Learned, Works, Noise, TooShort, TooLong, Different }
 
-    private val takes = mutableListOf<ShortArray>()
-    val count: Int get() = takes.size
-    val done: Boolean get() = count >= TAKES
+    private class Said(val words: ShortArray, val rows: Array<FloatArray>, val stream: List<FloatArray>)
+
+    private val said = mutableListOf<Said>()
+    private var takes = listOf<Said>()
+    private val missed = mutableListOf<Said>()
+
+    val count: Int get() = takes.size.coerceAtMost(TAKES)
+
+    /** What was learned, once there are enough takes. */
+    var print: VoicePrint? = null
+        private set
 
     fun add(sound: ShortArray): Take {
         val words = trim(sound)
         if (words.size < SHORTEST) return Take.TooShort
         if (words.size > LONGEST) return Take.TooLong
-        if (takes.isNotEmpty() && takes.minOf { distance(it, words) } > ALIKE) {
-            // With one take nobody knows which of the two was wrong. The newer one counts.
-            if (takes.size == 1) takes[0] = words
-            return Take.Different
-        }
-        takes += words
-        return Take.Learned
+        val stream = VoiceShape().pass(inRoom(words))
+        val new = Said(words, rows(words, stream), stream)
+        if (!speech(new.rows.toList())) return Take.Noise
+        print?.let { return check(it, new) }
+        said += new
+        if (said.size > KEPT) said.removeAt(0)
+        val before = count
+        sort()
+        return if (count > before) Take.Learned else Take.Different
     }
 
-    fun print(): VoicePrint {
-        val examples = takes.map(::rows)
+    /** The largest group of takes that sound like one of them. Of two as large the newer one. */
+    private fun sort() {
+        takes = said.map { one -> said.filter { it === one || distance(one, it) < ALIKE || distance(it, one) < ALIKE } }.withIndex()
+            .maxWith(compareBy({ it.value.size }, { it.index })).value
+        if (takes.size >= TAKES) print = learn()
+    }
+
+    private fun learn(): VoicePrint {
+        val takes = takes.takeLast(TAKES + 1)
         // How far the phrase is from itself when this user says it again.
-        val own = takes.indices.map { a -> takes.indices.filter { it != a }.minOfOrNull { distance(takes[it], takes[a]) } ?: 0f }.average().toFloat()
+        val own = takes.map { a -> takes.filter { it !== a }.minOf { distance(it, a) } }.average().toFloat()
         // Few other words are close to a long phrase, so it may be further away.
-        val long = ((examples.map { it.size }.average().toFloat() - SHORT_ROWS) * LONG_MAY).coerceIn(0f, LONG_MOST)
-        return VoicePrint(examples + takes.mapIndexed { i, take -> rows(inNoise(take, i + 1L)) }, (own * OWN + ROOM).coerceIn(STRICTEST, LOOSEST) + long)
+        val long = ((takes.map { it.rows.size }.average().toFloat() - SHORT_ROWS) * LONG_MAY).coerceIn(0f, LONG_MOST)
+        return VoicePrint(takes.map { it.rows }, takes.mapIndexed(::noisy), (own * OWN + ROOM).coerceIn(STRICTEST, LOOSEST) + long)
     }
 
-    /** Whether [print] hears the phrase in [sound]. When it only just does not, it gives back a print that does. Null for something else. */
-    fun check(print: VoicePrint, sound: ShortArray): VoicePrint? {
-        val words = trim(sound)
-        if (words.size < SHORTEST) return null
-        val matcher = VoiceMatcher(print)
-        val away = VoiceShape().pass(inRoom(words)).minOf(matcher::closest)
-        return if (away < print.limit - STEP_LOOSER) print else if (away < minOf(print.limit + JUST_MISSED, MOST_LOOSE - STEP_LOOSER)) VoicePrint(print.examples, away + STEP_LOOSER) else null
+    /** Whether what was learned hears [new]. Then it is one more example. When it only just does not, the limit gives a little. */
+    private fun check(known: VoicePrint, new: Said): Take {
+        val matcher = VoiceMatcher(known)
+        val away = new.stream.minOf(matcher::closest)
+        if (away < minOf(known.limit + JUST_MISSED, MOST_LOOSE - STEP_LOOSER)) {
+            print = VoicePrint(known.clean + listOf(new.rows), known.noisy + listOf(noisy(known.clean.size, new)), maxOf(known.limit, away + STEP_LOOSER))
+            return Take.Works
+        }
+        missed += new
+        if (missed.size == TAKES) {
+            // What was learned is not how the user says it. These last ones are, as far as they belong together.
+            said.clear(); said += missed; missed.clear()
+            print = null
+            sort()
+        }
+        return Take.Different
     }
 
-    private fun distance(a: ShortArray, b: ShortArray): Float {
-        val follower = Follower(rows(a))
-        return VoiceShape().pass(inRoom(b)).minOf(follower::next)
+    private fun noisy(at: Int, take: Said): Array<FloatArray> = inNoise(take.words, at + 1L).let { rows(it, VoiceShape().pass(inRoom(it))) }
+
+    private fun distance(a: Said, b: Said): Float {
+        val follower = Follower(a.rows)
+        return b.stream.minOf(follower::next)
     }
 
     /** The rows of the words, without those that hear mostly the room before or after. */
-    private fun rows(words: ShortArray): Array<FloatArray> {
-        val all = VoiceShape().pass(inRoom(words))
+    private fun rows(words: ShortArray, all: List<FloatArray>): Array<FloatArray> {
         fun row(sample: Int) = (sample / VoiceShape.STEP - VoiceShape.SEES).toFloat() / VoiceShape.BLOCK
         val first = ceil(row(BEFORE + BEGUN)).toInt()
         val last = row(BEFORE + words.size + ENDED).toInt()
@@ -176,7 +260,9 @@ class VoiceLesson {
         internal const val MOST_LOOSE = 0.46f
         private const val STEP_LOOSER = 0.02f
         private const val JUST_MISSED = 0.04f
-        private const val ALIKE = 0.45f
+        /** Of two takes of one person. Other words are this close once in forty times. */
+        private const val ALIKE = 0.50f
+        private const val KEPT = 8
         private const val OWN = 0.8f
         private const val ROOM = 0.23f
         private const val SHORT_ROWS = 7

@@ -204,6 +204,16 @@ class WakeService : Service() {
         }, OPENS_MS)
     }
 
+    /** The phrase was said in a new way. It is kept when a request followed, because then it was no mistake. */
+    private fun learnLater(before: VoicePrint?, news: VoicePrint) {
+        val asked = android.os.SystemClock.elapsedRealtime()
+        main.postDelayed({
+            if (AssistantSession.wordsAt < asked || prefs.voice() != before) return@postDelayed
+            EzerLog.i(TAG, "learned one more way to say the phrase")
+            prefs.setVoice(news)
+        }, LEARNS_MS)
+    }
+
     private fun ended(which: WakeEar, end: WakeEar.End) {
         if (ear !== which) return
         ear = null
@@ -214,6 +224,7 @@ class WakeService : Service() {
                 pause(AFTER_HEARD_MS)
                 lightUp()
                 open()
+                which.news?.let { learnLater(prefs.voice(), it) }
             }
             WakeEar.End.Stopped -> Unit
             WakeEar.End.Silenced -> {
@@ -283,6 +294,7 @@ class WakeService : Service() {
         private const val LIGHT_MS = 20_000L
         private const val SILENCED_MS = 60_000L
         private const val OPENS_MS = 1_500L
+        private const val LEARNS_MS = 60_000L
 
         private val _state = MutableStateFlow(WakeState.Off)
         val state: StateFlow<WakeState> = _state.asStateFlow()

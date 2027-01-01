@@ -171,7 +171,7 @@ internal fun WakeContent(
             }
         }
         if (own) ListRow(EzerIcons.Undo, S.voice.wakeReset, onClick = { onPhrase(null); text = WakePrefs.phraseFor(com.shlok.ezer.strings.Strings.assistant) }, modifier = Modifier.testTag("wake-reset"))
-        ListRow(EzerIcons.Wave, S.voice.wakeSwitch(phrase = phrase), if (on && state != WakeState.NotAssistant) WakeCopy.state(state) else null, first = !own) {
+        ListRow(EzerIcons.Wave, S.voice.wakeSwitch(phrase = phrase), if (!on || state == WakeState.NotAssistant) null else if (step is LessonStep.Say || step == LessonStep.Starting) S.voice.wakeLearning else WakeCopy.state(state), first = !own) {
             EzerSwitch(on, { onChoice(if (it) last else WakeWhen.Off) }, Modifier.testTag("wake-switch"))
         }
         if (state == WakeState.NotAssistant) ListRow(
