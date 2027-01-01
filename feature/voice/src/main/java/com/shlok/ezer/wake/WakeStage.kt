@@ -147,6 +147,7 @@ private fun detail(phrase: String, known: Boolean, on: Boolean, step: LessonStep
     LessonStep.Starting -> ""
     is LessonStep.Say -> when (step.hint) {
         LessonHint.Louder -> S.voice.wakeHintLouder
+        LessonHint.Noise -> S.voice.wakeHintNoise
         LessonHint.TooShort -> S.voice.wakeHintShort
         LessonHint.TooLong -> S.voice.wakeHintLong
         LessonHint.Different -> S.voice.wakeHintDifferent

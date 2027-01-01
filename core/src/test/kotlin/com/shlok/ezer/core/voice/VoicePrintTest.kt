@@ -15,6 +15,7 @@ import org.junit.Test
 class VoicePrintTest {
     private val rate = 16_000
     private val name = listOf(700 to 1200, 300 to 2300, 500 to 900, 350 to 1900)
+    private val wrong = listOf(300 to 700, 300 to 700)
     private val other = listOf(300 to 800, 750 to 1700, 280 to 2600, 600 to 1000)
 
     /** Vowels as two tones on a hum each, slid into each other: what a voice is to the shape, without a recording of anybody. */
@@ -38,8 +39,7 @@ class VoicePrintTest {
     private fun taught(): VoicePrint {
         val lesson = VoiceLesson()
         listOf(1.0, 1.08, 0.94).forEachIndexed { i, slow -> assertEquals(VoiceLesson.Take.Learned, lesson.add(room(0.4) + say(name, 118.0 + i * 3, slow, seed = i) + room(0.4))) }
-        assertTrue(lesson.done)
-        return lesson.print()
+        return checkNotNull(lesson.print)
     }
     private fun hears(print: VoicePrint, sound: ShortArray, careful: Boolean = false) =
         VoiceMatcher(print).let { m -> sound.toList().chunked(1_600).any { m.hears(it.toShortArray(), careful) } }
@@ -61,17 +61,77 @@ class VoicePrintTest {
         assertEquals(VoiceLesson.Take.TooShort, lesson.add(ShortArray(0)))
         assertEquals(VoiceLesson.Take.TooShort, lesson.add(ShortArray(rate)))
         assertEquals(0, lesson.count)
-        lesson.add(say(listOf(300 to 700, 300 to 700)))
-        assertEquals("one of two is wrong, the newer one stays", VoiceLesson.Take.Different, lesson.add(say(name)))
-        assertEquals(1, lesson.count)
-        assertEquals(VoiceLesson.Take.Learned, lesson.add(say(name, 123.0)))
     }
 
-    @Test fun theCheckTakesTheSamePhraseAndRefusesAnother() {
+    /** A breath, a knock, a blow into the microphone: sounds of the right length that nobody would call a word. */
+    @Test fun noisesDoNotCount() {
+        val random = Random(4)
+        var last = 0.0
+        val blow = ShortArray(rate * 7 / 10) { i -> last = last * 0.9 + random.nextInt(-1_000, 1_001); (last * sin(PI * i / (rate * 0.7))).toInt().toShort() }
+        val knock = ShortArray(rate / 2) { i -> (12_000 * kotlin.math.exp(-i / 900.0) * random.nextDouble(-1.0, 1.0)).toInt().toShort() }
+        val beep = ShortArray(rate / 2) { i -> (6_000 * sin(2 * PI * 1_400 * i / rate)).toInt().toShort() }
+        val lesson = VoiceLesson()
+        for (noise in listOf(blow, knock, beep)) assertTrue(lesson.add(room(0.4) + noise + room(0.4)) in setOf(VoiceLesson.Take.Noise, VoiceLesson.Take.TooShort))
+        assertEquals(0, lesson.count)
+        assertEquals(VoiceLesson.Take.Learned, lesson.add(say(name)))
+    }
+
+    @Test fun aWrongFirstTakeCostsOneMoreTryAndNothingElse() {
+        // The wrong word here is a hum, which the lesson would not even take.
+        val lesson = VoiceLesson(speech = { true })
+        assertEquals(VoiceLesson.Take.Learned, lesson.add(say(wrong, 90.0)))
+        assertEquals(VoiceLesson.Take.Different, lesson.add(say(name)))
+        assertEquals(VoiceLesson.Take.Learned, lesson.add(say(name, 123.0)))
+        assertEquals("also in the middle", VoiceLesson.Take.Different, lesson.add(say(wrong, 140.0)))
+        assertEquals(2, lesson.count)
+        assertEquals(VoiceLesson.Take.Learned, lesson.add(say(name, 117.0)))
+        val print = checkNotNull(lesson.print)
+        assertEquals(3, print.clean.size)
+        assertFalse("the wrong one is not in it", hears(print, room(1.0) + say(wrong, 90.0) + room(1.0)))
+    }
+
+    @Test fun theLastTakeIsATryAndOneMoreExample() {
+        val lesson = VoiceLesson()
+        repeat(3) { lesson.add(say(name, 118.0 + it)) }
+        assertEquals(VoiceLesson.Take.Different, lesson.add(room(0.4) + say(other, 121.0) + room(0.4)))
+        assertEquals(3, checkNotNull(lesson.print).clean.size)
+        assertEquals(VoiceLesson.Take.Works, lesson.add(room(0.4) + say(name, 126.0, 1.1) + room(0.4)))
+        assertEquals(4, checkNotNull(lesson.print).clean.size)
+    }
+
+    /** Somebody who changes their mind is not held to the first three. */
+    @Test fun threeMissesAreTheNewLesson() {
+        val lesson = VoiceLesson()
+        repeat(3) { lesson.add(say(name, 118.0 + it)) }
+        repeat(3) { assertEquals(VoiceLesson.Take.Different, lesson.add(say(other, 118.0 + it))) }
+        assertEquals(3, lesson.count)
+        assertEquals(VoiceLesson.Take.Works, lesson.add(say(other, 122.0)))
+    }
+
+    @Test fun itLearnsFromUseAndKeepsWhatWasTaught() {
+        var print = taught()
+        val taught = print.clean.size
+        var learned = 0
+        for (i in 0 until 12) {
+            val matcher = VoiceMatcher(print)
+            val said = room(1.0) + say(name, 135.0 + i * 3, 1.0 + (i % 5) * 0.06, loud = 3_000.0, seed = i) + room(1.0)
+            said.toList().chunked(1_600).any { matcher.hears(it.toShortArray()) }
+            matcher.news?.let { print = it; learned++ }
+        }
+        assertTrue("$learned", learned > 0)
+        assertEquals(taught, print.clean.size)
+        assertTrue(print.later.size in 1..VoicePrint.LATER)
+        assertEquals(print, VoicePrint.read(print.save()))
+        assertFalse(hears(print, room(1.0) + say(name.take(2), 122.0) + room(1.0)))
+        assertFalse(hears(print, room(1.0) + say(wrong, 122.0) + room(1.0)))
+        assertNull("the very same is no news", VoiceMatcher(print).let { m -> (room(1.0) + say(name, 118.0, 1.0, seed = 0) + room(0.4)).toList().chunked(1_600).any { m.hears(it.toShortArray()) }; m.news })
+    }
+
+    /** What 1.0.2 saved goes on working. */
+    @Test fun theFormatBeforeIsRead() {
         val print = taught()
-        assertNotNull(VoiceLesson().check(print, room(0.4) + say(name, 121.0) + room(0.4)))
-        assertNull(VoiceLesson().check(print, room(0.4) + say(other, 121.0) + room(0.4)))
-        assertNull(VoiceLesson().check(print, ShortArray(0)))
+        val old = "2 ${print.limit} " + print.save().split(' ').drop(4).joinToString(" ")
+        assertEquals(print, VoicePrint.read(old))
     }
 
     @Test fun itIsTheSameAfterSaving() {
@@ -79,7 +139,7 @@ class VoicePrintTest {
         val back = checkNotNull(VoicePrint.read(print.save()))
         assertEquals(print, back)
         assertTrue(hears(back, room(1.0) + say(name, 122.0) + room(1.0)))
-        for (broken in listOf("", "2", "1 0.3 AAAA", "2 0.3", "2 x AAAA", "2 0.3 AAAA", "2 0.3 !!", "2 NaN ${print.save().substringAfterLast(' ')}", print.save().dropLast(9), "2 0.3 " + "A".repeat(128))) assertNull(broken.take(20), VoicePrint.read(broken))
+        for (broken in listOf("", "2", "1 0.3 AAAA", "2 0.3", "2 x AAAA", "2 0.3 AAAA", "2 0.3 !!", "2 NaN ${print.save().substringAfterLast(' ')}", print.save().dropLast(9), "2 0.3 " + "A".repeat(128), print.save().replaceFirst(" 3 3 ", " 3 9 "), print.save().replaceFirst(" 3 3 ", " 0 3 "), print.save().replaceFirst(" 3 3 ", " x 3 "))) assertNull(broken.take(20), VoicePrint.read(broken))
     }
 
     /** The numbers come from the original network, run on the same sound. */

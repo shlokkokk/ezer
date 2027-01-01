@@ -22,7 +22,7 @@ sealed interface LessonStep {
 }
 
 /** Why the last sound did not count. */
-enum class LessonHint { Louder, TooShort, TooLong, Different }
+enum class LessonHint { Louder, Noise, TooShort, TooLong, Different }
 
 /** The user says the phrase three times and once more to try it. One recording from the first to the last word, kept in memory only. */
 class WakeLessons(private val open: () -> AudioRecord? = ::openMicrophone, private val now: () -> Long = SystemClock::elapsedRealtime) {
@@ -67,10 +67,7 @@ class WakeLessons(private val open: () -> AudioRecord? = ::openMicrophone, priva
         return null
     }
 
-    internal fun teach(read: () -> ShortArray?): VoicePrint? {
-        var lesson = VoiceLesson()
-        var print: VoicePrint? = null
-        var misses = 0
+    internal fun teach(lesson: VoiceLesson = VoiceLesson(), read: () -> ShortArray?): VoicePrint? {
         var lastSound = 0L
         var said = false
         while (true) {
@@ -89,25 +86,15 @@ class WakeLessons(private val open: () -> AudioRecord? = ::openMicrophone, priva
                 continue
             }
             said = false
-            val known = print
-            if (known == null) {
-                val hint = when (lesson.add(take)) {
-                    VoiceLesson.Take.Learned -> null
-                    VoiceLesson.Take.TooShort -> LessonHint.TooShort
-                    VoiceLesson.Take.TooLong -> LessonHint.TooLong
-                    VoiceLesson.Take.Different -> LessonHint.Different
-                }
-                if (lesson.done) print = lesson.print()
-                say(lesson.count, hint)
-            } else {
-                val works = lesson.check(known, take)
-                if (works != null) { _step.value = LessonStep.Works; return works }
-                if (++misses < CHECKS) say(lesson.count, LessonHint.Different) else {
-                    // What was learned is not how the user says it. Start over, and say so.
-                    lesson = VoiceLesson(); print = null; misses = 0
-                    say(0, LessonHint.Different)
-                }
+            val hint = when (lesson.add(take)) {
+                VoiceLesson.Take.Learned -> null
+                VoiceLesson.Take.Works -> { _step.value = LessonStep.Works; return lesson.print }
+                VoiceLesson.Take.Noise -> LessonHint.Noise
+                VoiceLesson.Take.TooShort -> LessonHint.TooShort
+                VoiceLesson.Take.TooLong -> LessonHint.TooLong
+                VoiceLesson.Take.Different -> LessonHint.Different
             }
+            say(lesson.count, hint)
         }
     }
 
@@ -115,7 +102,6 @@ class WakeLessons(private val open: () -> AudioRecord? = ::openMicrophone, priva
 
     private companion object {
         const val CHUNK = 1_600
-        const val CHECKS = 3
         const val LOUDER_MS = 7_000L
         const val GIVE_UP_MS = 30_000L
     }
