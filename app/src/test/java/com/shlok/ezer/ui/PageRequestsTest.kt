@@ -46,6 +46,7 @@ class PageRequestsTest {
         assertEquals(MainRequest(capsuleSettings = true), read("open_capsule_settings" to true))
         assertEquals(MainRequest(draftText = "hello"), read("draft_text" to "hello"))
         assertEquals(MainRequest(newChat = true), read("new_chat" to true))
+        assertEquals(MainRequest(update = true), read("open_update" to true))
     }
 
     @Test fun aValueWithoutItsPageAndEmptyTextAreNoRequest() {

@@ -156,7 +156,7 @@ diagnostics_loading:
 auto_update:
   text: "Auto-update"
 auto_update_detail:
-  text: "Downloads by itself on Wi-Fi, asks on mobile data and before installing"
+  text: "Downloads by itself on Wi-Fi, also while {assistant} is closed. Asks on mobile data and before installing."
 auto_update_disable:
   text: "Turn off auto-update"
 auto_update_ready:
@@ -304,3 +304,13 @@ update_cancel_body:
   critical: true
 update_cancel_yes:
   text: "Cancel download"
+update_channel:
+  text: "New version ready"
+  note: "Name of the notification setting"
+update_notice_title:
+  text: "Ezer {version} is ready"
+  args: { version: text }
+update_notice_text:
+  text: "Tap to install"
+update_goes_on:
+  text: "You can leave this page or close {assistant}. You get a notification when it is ready."

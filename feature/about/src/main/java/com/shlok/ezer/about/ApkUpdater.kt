@@ -37,6 +37,9 @@ class ApkUpdater(
     
     private val viaApp: Boolean get() = prefs.getBoolean("viaApp", false)
 
+    /** Ezer fetches the file itself right now, so it has to stay alive for it. */
+    internal val inApp: Boolean get() = viaApp
+
     private val refused = RefusedUpdates(context.getSharedPreferences("apk-update-refused", Context.MODE_PRIVATE)) { installedInfo(0).firstInstallTime }
 
     /** Why this very file was refused before. It is not downloaded by itself again. */
@@ -65,24 +68,29 @@ class ApkUpdater(
         return ApkDownloadState(DownloadPhase.Failed)
     }
 
-    /** [overData]: the owner agreed to spend mobile data. Without it the download waits when the phone leaves free Wi-Fi. */
+    /**
+     * Android does the download and shows it, also when Ezer is closed. Only behind a proxy of Ezer's own, which Android does not know,
+     * the app does it itself. [overData]: the owner agreed to spend mobile data. Without it the download waits when the phone leaves
+     * free Wi-Fi. [free]: the network to use when nobody asked for it by hand.
+     */
     @Synchronized
-    fun download(release: ReleaseInfo, wifi: Network? = null, overData: Boolean = false) {
+    fun download(release: ReleaseInfo, free: Network? = null, overData: Boolean = false) {
         val official = requireNotNull(release.apkUrl)
         ApkIntegrity.requireOfficialUrl(official)
-        if (wifi == null) refused.forget() else if (refusal(release) != null) return
+        if (free == null) refused.forget() else if (refusal(release) != null) return
         val proxy = net.proxyFor(Uri.parse(official).host.orEmpty())
-        if (prefs.getString("url", null) == official && state(release).phase in
-            listOf(DownloadPhase.Downloading, DownloadPhase.Ready)) return
+        val phase = state(release).phase
+        // A download that waits for Wi-Fi goes on where it stopped. Only a tap starts it again, to use another network.
+        if (phase == DownloadPhase.Downloading || phase == DownloadPhase.Ready || (free != null && phase == DownloadPhase.Paused)) return
         cancel()
         val folder = directory
         check(folder.mkdirs() || folder.isDirectory)
         folder.listFiles()?.forEach { it.delete() }
         release.apkSize?.let { size -> UpdateSpace.require(folder.usableSpace, size) }
         val target = File(folder, "update-${UUID.randomUUID()}.apk")
-        if (wifi != null || proxy != null) {
+        if (proxy != null) {
             check(prefs.edit().putBoolean("viaApp", true).putString("url", official).putString("file", target.name).commit()) { "could not save download" }
-            proxied.start(listOf(official), target, wifi) {
+            proxied.start(listOf(official), target, free) {
                 checkApk(it, release)
             }
             return
@@ -91,7 +99,11 @@ class ApkUpdater(
             .setTitle("Ezer ${release.version}")
             .setAllowedOverMetered(overData)
             .setMimeType("application/vnd.android.package-archive")
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
+            // When it is done Ezer tells it itself. If it may not, Android does.
+            .setNotificationVisibility(
+                if (UpdateNotice.allowed(context)) DownloadManager.Request.VISIBILITY_VISIBLE
+                else DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED,
+            )
             .setDestinationUri(Uri.fromFile(target))
         val id = manager.enqueue(request)
         if (!prefs.edit().putLong("id", id).putString("url", official).putString("file", target.name).commit()) {
@@ -100,8 +112,29 @@ class ApkUpdater(
         }
     }
 
+    /** Whether [id] is the download of an update. */
+    internal fun isMine(id: Long): Boolean = id != -1L && prefs.getLong("id", -1) == id
+
+    /** True when the update is here and may be installed. A wrong file is deleted and not fetched by itself again. */
+    @Synchronized
+    internal fun checked(release: ReleaseInfo): Boolean {
+        if (state(release).phase != DownloadPhase.Ready) return false
+        val target = requireNotNull(file)
+        // Reading the whole file once is enough. The installer button does it again.
+        if (prefs.getString("checked", null) == target.name) return true
+        return try {
+            checkApk(target, release)
+            prefs.edit().putString("checked", target.name).apply()
+            true
+        } catch (_: ApkRejected) {
+            cancel()
+            false
+        }
+    }
+
     @Synchronized
     fun cancel() {
+        UpdateNotice.clear(context)
         if (viaApp) proxied.cancel()
         val id = prefs.getLong("id", -1)
         if (id != -1L) manager.remove(id)

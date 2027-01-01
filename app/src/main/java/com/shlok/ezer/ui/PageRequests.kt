@@ -46,6 +46,8 @@ internal data class MainRequest(
     val draftText: String? = null,
     /** An empty chat with the keyboard open. */
     val newChat: Boolean = false,
+    /** The page that installs an update. */
+    val update: Boolean = false,
 ) {
     companion object {
         fun read(text: (String) -> String?, flag: (String) -> Boolean): MainRequest {
@@ -62,6 +64,7 @@ internal data class MainRequest(
                 capsuleSettings = flag(AppIntentExtras.EXTRA_OPEN_CAPSULE_SETTINGS),
                 draftText = words(AppIntentExtras.EXTRA_DRAFT_TEXT),
                 newChat = flag(AppIntentExtras.EXTRA_NEW_CHAT),
+                update = flag(AppIntentExtras.EXTRA_OPEN_UPDATE),
             )
         }
 
