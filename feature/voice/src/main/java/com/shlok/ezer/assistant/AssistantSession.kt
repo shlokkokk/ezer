@@ -96,6 +96,9 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
     private var woken = false
     private var sending: Job? = null
 
+    /** Where the words go. Settled before they are said, so that they never answer a task that asks in between. */
+    private var task: String? = null
+
     
     private var round = 0
     private val states = ArrayList<AssistState>()
@@ -165,6 +168,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
     override fun onShow(args: Bundle?, showFlags: Int) {
         super.onShow(args, showFlags)
         shownAt = SystemClock.elapsedRealtime()
+        task = capsule()?.taskForWords()
         if (woken) {
             ui.woken++
             // Felt before it is seen: the phone may be in a hand or on a table.
@@ -225,6 +229,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
     
     private fun send(spoken: String?) {
         val words = (spoken ?: ui.draft).trim()
+        val to = task
         scope.launch {
             if (ui.collecting) build()
             building?.await()
@@ -236,7 +241,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
                 return@launch
             }
             val label = words.ifEmpty { S.voice.assistantThisScreen }
-            val ok = com.shlok.ezer.contracts.CapsuleControlOwner.ofOrNull(context)?.handInToCapsule(shot, words) { line ->
+            val ok = capsule()?.handInToCapsule(shot, words, to) { line ->
                 Toast.makeText(context, line(label), Toast.LENGTH_SHORT).show()
             } == true
             if (ok) {
@@ -273,9 +278,12 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         tapMode = true
     }
 
+    private fun capsule() = com.shlok.ezer.contracts.CapsuleControlOwner.ofOrNull(context)
+
     private fun begin(byTouch: Boolean) {
         tapMode = false
         ui.note = null
+        if (ui.draft.isBlank()) task = capsule()?.taskForWords()
         when (talk.begin("", byTouch)) {
             HoldTalk.Begin.Started -> Unit
             HoldTalk.Begin.NoPermission -> note(S.design.capsuleVoiceNeedMic, opensEzer = true)
