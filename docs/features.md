@@ -51,6 +51,7 @@ Some apps can do things without being opened, such as adding a reminder or findi
 
 - Opens any website in the background and operates the page with real clicks and keyboard input. Pages open in desktop mode by default.
 - Reads the page text as well as the data the page itself receives; supports downloads and uploads.
+- Looks up several things at the same time when they do not depend on each other, such as the price of one product in three shops. Steps on the screen still go one after the other.
 - Logins persist. You can browse yourself from "Browser" in the side drawer, and sites you log into there are available to Ezer too.
 - Paces itself: consecutive page loads on the same site are spaced out, longer on sites that limit browsing speed. It recognizes anti-bot block pages and hands them to you instead of forcing through.
 
