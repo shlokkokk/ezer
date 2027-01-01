@@ -96,6 +96,7 @@ receiver	androidx.work.impl.background.systemalarm.RescheduleReceiver	exported=f
 receiver	androidx.work.impl.diagnostics.DiagnosticsReceiver	exported=true perm=android.permission.DUMP filters=[a=androidx.work.diagnostics.REQUEST_DIAGNOSTICS]
 receiver	androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver	exported=false
 receiver	com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver	exported=false
+receiver	com.shlok.ezer.about.UpdateDownloaded	exported=true filters=[a=android.intent.action.DOWNLOAD_COMPLETE]
 receiver	com.shlok.ezer.calls.CallNotificationAction	exported=false
 receiver	com.shlok.ezer.calls.OwnerReplyReceiver	exported=false
 receiver	com.shlok.ezer.home.HomeWidgetReceiver	exported=true meta=[android.appwidget.provider=@xml/home_widget] filters=[a=android.appwidget.action.APPWIDGET_UPDATE]
@@ -114,6 +115,7 @@ service	com.google.android.datatransport.runtime.backends.TransportBackendDiscov
 service	com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService	exported=false perm=android.permission.BIND_JOB_SERVICE
 service	com.google.mlkit.common.internal.MlKitComponentDiscoveryService	exported=false meta=[com.google.firebase.components:com.google.mlkit.common.internal.CommonComponentRegistrar=com.google.firebase.components.ComponentRegistrar,com.google.firebase.components:com.google.mlkit.vision.common.internal.VisionCommonRegistrar=com.google.firebase.components.ComponentRegistrar,com.google.firebase.components:com.google.mlkit.vision.text.internal.TextRegistrar=com.google.firebase.components.ComponentRegistrar]
 service	com.shlok.ezer.a11y.EzerAccessibilityService	exported=true perm=android.permission.BIND_ACCESSIBILITY_SERVICE meta=[android.accessibilityservice=@xml/accessibility_service] filters=[a=android.accessibilityservice.AccessibilityService]
+service	com.shlok.ezer.about.UpdateJob	exported=false perm=android.permission.BIND_JOB_SERVICE
 service	com.shlok.ezer.assist.EzerRecognitionService	exported=true meta=[android.speech=@xml/recognition_service] filters=[a=android.speech.RecognitionService]
 service	com.shlok.ezer.assist.EzerVoiceInteractionService	exported=true perm=android.permission.BIND_VOICE_INTERACTION meta=[android.voice_interaction=@xml/voice_interaction] filters=[a=android.service.voice.VoiceInteractionService]
 service	com.shlok.ezer.assist.EzerVoiceSessionService	exported=true perm=android.permission.BIND_VOICE_INTERACTION

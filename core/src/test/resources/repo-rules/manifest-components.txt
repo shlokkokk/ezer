@@ -18,6 +18,7 @@ provider	com.shlok.ezer.shell.HelperHandoffProvider
 provider	com.shlok.ezer.ui.ReportFilesProvider
 provider	com.shlok.ezer.web.WebFilesProvider
 provider	rikka.shizuku.ShizukuProvider
+receiver	com.shlok.ezer.about.UpdateDownloaded
 receiver	com.shlok.ezer.calls.CallNotificationAction
 receiver	com.shlok.ezer.calls.OwnerReplyReceiver
 receiver	com.shlok.ezer.home.HomeWidgetReceiver
@@ -27,6 +28,7 @@ receiver	com.shlok.ezer.task.LatePeopleReceiver
 receiver	com.shlok.ezer.task.TriggerAlarmReceiver
 receiver	com.shlok.ezer.teach.TeachReceiver
 service	com.shlok.ezer.a11y.EzerAccessibilityService
+service	com.shlok.ezer.about.UpdateJob
 service	com.shlok.ezer.assist.EzerRecognitionService
 service	com.shlok.ezer.assist.EzerVoiceInteractionService
 service	com.shlok.ezer.assist.EzerVoiceSessionService
